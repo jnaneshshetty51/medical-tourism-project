@@ -1,0 +1,175 @@
+.backLink {
+    margin-bottom: 1.5rem;
+}
+
+.backLink a {
+    color: var(--color-primary);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.875rem;
+}
+
+.backLink a:hover {
+    text-decoration: underline;
+}
+
+.pageHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 2rem;
+    gap: 1rem;
+}
+
+.pageTitle {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--color-gray-900);
+    margin-bottom: 0.5rem;
+}
+
+.pageDescription {
+    color: var(--color-gray-600);
+    font-size: 0.875rem;
+}
+
+.grid {
+    display: grid;
+    gap: 1.5rem;
+}
+
+.card {
+    background: white;
+    border-radius: var(--radius);
+    border: 1px solid var(--color-gray-200);
+    padding: 1.5rem;
+}
+
+.cardTitle {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--color-gray-900);
+    margin-bottom: 1.5rem;
+}
+
+.infoGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+}
+
+.infoItem {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.infoLabel {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-gray-600);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.infoValue {
+    font-size: 1rem;
+    color: var(--color-gray-900);
+    font-weight: 500;
+}
+
+.emptyText {
+    color: var(--color-gray-500);
+    font-style: italic;
+}
+
+.quotesList {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.quoteItem {
+    padding: 1rem;
+    background: var(--color-gray-50);
+    border-radius: var(--radius);
+    border: 1px solid var(--color-gray-200);
+}
+
+.quoteHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.quoteAmount {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--color-primary);
+}
+
+.quoteDate {
+    font-size: 0.875rem;
+    color: var(--color-gray-600);
+}
+
+.quoteDescription {
+    color: var(--color-gray-700);
+    margin: 0;
+}
+
+.documentsList {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.documentItem {
+    padding: 0.75rem 1rem;
+    background: var(--color-gray-50);
+    border-radius: var(--radius);
+    border: 1px solid var(--color-gray-200);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.notesList {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.noteItem {
+    padding: 1rem;
+    background: var(--color-gray-50);
+    border-radius: var(--radius);
+    border-left: 3px solid var(--color-primary);
+}
+
+.noteHeader {
+    margin-bottom: 0.5rem;
+}
+
+.noteDate {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-gray-600);
+}
+
+.noteContent {
+    color: var(--color-gray-700);
+    margin: 0;
+    line-height: 1.6;
+}
+
+@media (max-width: 768px) {
+    .pageHeader {
+        flex-direction: column;
+    }
+
+    .infoGrid {
+        grid-template-columns: 1fr;
+    }
+}

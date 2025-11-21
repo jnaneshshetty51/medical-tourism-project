@@ -1,0 +1,140 @@
+.container {
+    width: 100%;
+}
+
+.dropzone {
+    border: 2px dashed var(--color-border, #ddd);
+    border-radius: 12px;
+    padding: 3rem 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: var(--color-bg-secondary, #fafafa);
+}
+
+.dropzone:hover {
+    border-color: var(--color-primary, #0066cc);
+    background: var(--color-bg-hover, #f0f7ff);
+}
+
+.dropzone.dragging {
+    border-color: var(--color-primary, #0066cc);
+    background: var(--color-bg-hover, #f0f7ff);
+    transform: scale(1.02);
+}
+
+.uploadIcon {
+    color: var(--color-primary, #0066cc);
+    margin: 0 auto 1rem;
+}
+
+.dropzoneText {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--color-text-primary, #1a1a1a);
+    margin-bottom: 0.5rem;
+}
+
+.dropzoneHint {
+    font-size: 0.875rem;
+    color: var(--color-text-secondary, #666);
+}
+
+.fileList {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.fileItem {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem;
+    background: white;
+    border: 1px solid var(--color-border, #e5e5e5);
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+
+.fileItem:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.fileInfo {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex: 1;
+}
+
+.fileIcon {
+    color: var(--color-primary, #0066cc);
+    flex-shrink: 0;
+}
+
+.fileDetails {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+}
+
+.fileName {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-text-primary, #1a1a1a);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fileSize {
+    font-size: 0.75rem;
+    color: var(--color-text-secondary, #666);
+}
+
+.fileStatus {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.progress {
+    width: 100px;
+    height: 4px;
+    background: var(--color-bg-secondary, #f0f0f0);
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.progressBar {
+    height: 100%;
+    background: var(--color-primary, #0066cc);
+    transition: width 0.3s ease;
+}
+
+.successIcon {
+    color: var(--color-success, #22c55e);
+}
+
+.errorIcon {
+    color: var(--color-error, #ef4444);
+}
+
+.removeButton {
+    background: none;
+    border: none;
+    padding: 0.25rem;
+    cursor: pointer;
+    color: var(--color-text-secondary, #666);
+    transition: color 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.removeButton:hover {
+    color: var(--color-error, #ef4444);
+}

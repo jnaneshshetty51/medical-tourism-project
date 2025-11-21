@@ -1,0 +1,132 @@
+.pageHeader {
+    margin-bottom: 2rem;
+}
+
+.pageTitle {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--color-gray-900);
+    margin-bottom: 0.5rem;
+}
+
+.pageDescription {
+    color: var(--color-gray-600);
+    font-size: 1rem;
+}
+
+.filters {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+}
+
+.filterButton {
+    padding: 0.5rem 1rem;
+    background: white;
+    border: 1px solid var(--color-gray-300);
+    border-radius: var(--radius);
+    color: var(--color-gray-700);
+    cursor: pointer;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+
+.filterButton:hover {
+    background: var(--color-gray-50);
+    border-color: var(--color-gray-400);
+}
+
+.filterButton.active {
+    background: var(--color-primary);
+    color: white;
+    border-color: var(--color-primary);
+}
+
+.emptyState {
+    background: white;
+    border-radius: var(--radius);
+    border: 1px solid var(--color-gray-200);
+    padding: 3rem 1rem;
+    text-align: center;
+    color: var(--color-gray-600);
+}
+
+.emptyState p {
+    margin-bottom: 1.5rem;
+    font-size: 1.125rem;
+}
+
+.casesTable {
+    background: white;
+    border-radius: var(--radius);
+    border: 1px solid var(--color-gray-200);
+    overflow: hidden;
+}
+
+.casesTable table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.casesTable th {
+    text-align: left;
+    padding: 1rem;
+    background: var(--color-gray-50);
+    color: var(--color-gray-700);
+    font-weight: 600;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 2px solid var(--color-gray-200);
+}
+
+.casesTable td {
+    padding: 1rem;
+    border-bottom: 1px solid var(--color-gray-200);
+    color: var(--color-gray-700);
+}
+
+.casesTable tr:last-child td {
+    border-bottom: none;
+}
+
+.casesTable tr:hover {
+    background: var(--color-gray-50);
+}
+
+.caseId {
+    font-family: monospace;
+    font-weight: 600;
+    color: var(--color-gray-900);
+}
+
+.viewButton {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    background: var(--color-primary);
+    color: white;
+    text-decoration: none;
+    border-radius: var(--radius);
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+
+.viewButton:hover {
+    background: var(--color-primary-dark);
+    transform: translateY(-1px);
+}
+
+@media (max-width: 768px) {
+    .casesTable {
+        overflow-x: auto;
+        font-size: 0.875rem;
+    }
+
+    .casesTable th,
+    .casesTable td {
+        padding: 0.75rem 0.5rem;
+    }
+}

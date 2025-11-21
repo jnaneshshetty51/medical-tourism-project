@@ -1,0 +1,316 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Auth Models
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  password      String?   // For credentials auth
+  role          String    @default("PATIENT") // "SUPER_ADMIN", "STAFF", "PATIENT"
+  
+  // Patient-specific fields
+  phone             String?
+  dateOfBirth       DateTime?
+  gender            String?
+  country           String?
+  city              String?
+  address           String?
+  emergencyContact  String?
+  emergencyPhone    String?
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts      Account[]
+  sessions      Session[]
+  
+  // Relations
+  patientProfile Patient?
+  assignedCases  Case[]    @relation("AssignedStaff")
+  createdCases   Case[]    @relation("PatientCases")
+  assignedTasks  CaseTask[] @relation("AssignedTask")
+}
+
+model Account {
+  id                 String  @id @default(cuid())
+  userId             String
+  type               String
+  provider           String
+  providerAccountId  String
+  refresh_token      String?
+  access_token       String?
+  expires_at         Int?
+  token_type         String?
+  scope              String?
+  id_token           String?
+  session_state      String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// Domain Models
+
+model Patient {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  age       Int?
+  gender    String?
+  phone     String?
+  city      String?
+  country   String?
+  
+  medicalHistory String? // Structured medical history from Step 3 (JSON string)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Case {
+  id          String     @id @default(cuid())
+  status      String     @default("NEW") // NEW, QUOTE_SHARED, IN_PROGRESS, CLOSED
+  source      String?    // Website, WhatsApp, Referral, Partner
+  
+  patientId   String
+  patient     User       @relation("PatientCases", fields: [patientId], references: [id])
+  
+  assignedToId String?
+  assignedTo   User?     @relation("AssignedStaff", fields: [assignedToId], references: [id])
+  
+  treatmentType String?
+  destinationCity String?
+  
+  medicalInfo   String?    // Case-specific medical info overrides (JSON string)
+  documents     String?    // Array of document objects { name, url, type, uploadedBy, visibleToPatient } (JSON string)
+  internalNotes String?
+  
+  quotes        Quote[]
+  payments      Payment[]
+  notes         CaseNote[]
+  tasks         CaseTask[]
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model CaseNote {
+  id        String   @id @default(cuid())
+  caseId    String
+  case      Case     @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  content   String
+  authorId  String
+  createdAt DateTime @default(now())
+}
+
+model CaseTask {
+  id          String   @id @default(cuid())
+  caseId      String
+  case        Case     @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  
+  title       String
+  assignedToId String?
+  assignedTo   User?   @relation("AssignedTask", fields: [assignedToId], references: [id])
+  
+  dueDate     DateTime?
+  status      String   @default("PENDING") // PENDING, IN_PROGRESS, DONE
+  notes       String?
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Quote {
+  id          String   @id @default(cuid())
+  caseId      String
+  case        Case     @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  
+  hospitalId  String?
+  hospital    Hospital? @relation(fields: [hospitalId], references: [id])
+  
+  procedureName String
+  costMin       Float
+  costMax       Float
+  currency      String   @default("USD")
+  
+  hospitalStayDays Int?
+  totalStayDays    Int?
+  roomType         String?
+  inclusions       String? // Text or JSON
+  exclusions       String? // Text or JSON
+  notes            String?
+  
+  isRecommended    Boolean @default(false)
+  
+  createdAt     DateTime @default(now())
+}
+
+model Payment {
+  id          String   @id @default(cuid())
+  caseId      String
+  case        Case     @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  
+  label       String?  // Patient visible label
+  type        String?  // booking_advance, service_fee, etc.
+  amount      Float
+  currency    String   @default("USD")
+  status      String   // PENDING, SUCCESS, FAILED
+  gatewayId   String?
+  
+  description String?
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// CMS Models
+
+model Treatment {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  tagline     String?
+  overview    String? 
+  whyIndia    String?
+  procedures  String? 
+  costs       String?
+  stayInfo    String?
+  recovery    String?
+  popularCities String? // JSON array of city slugs or IDs
+  
+  heroImage   String?
+  seoTitle    String?
+  seoDesc     String?
+  
+  hospitals   Hospital[]
+  faqs        FAQ[]
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Destination {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  tagline     String?
+  overview    String? 
+  medicalStrengths String?
+  popularTreatments String?
+  keyHospitals String?
+  connectivity String? // Airport info
+  environment  String?
+  stayOptions  String? // Neighbourhoods
+  
+  heroImage   String?
+  seoTitle    String?
+  seoDesc     String?
+  
+  hospitals   Hospital[]
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Hospital {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  type        String?  // Multi-specialty, etc.
+  city        String
+  tagline     String?
+  overview    String? 
+  accreditations String?
+  bedCount    Int?
+  specialties String?
+  flagshipTreatments String?
+  suitableFor String?
+  airportInfo String?
+  internalContact String?
+  websiteUrl  String?
+  gallery     String? // JSON array of image URLs
+  isPartner   Boolean @default(false)
+  
+  destinationId String?
+  destination   Destination? @relation(fields: [destinationId], references: [id])
+  
+  treatments    Treatment[]
+  quotes        Quote[]
+  
+  heroImage     String?
+  logo          String?
+  seoTitle      String?
+  seoDesc       String?
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model BlogPost {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  content     String? 
+  category    String?
+  tags        String?
+  coverImage  String?
+  seoTitle    String?
+  seoDesc     String?
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model FAQ {
+  id          String   @id @default(cuid())
+  question    String
+  answer      String  
+  category    String?
+  priority    Int      @default(0)
+  showOnHome  Boolean  @default(false)
+  showOnFaq   Boolean  @default(true)
+  
+  treatmentId String?
+  treatment   Treatment? @relation(fields: [treatmentId], references: [id])
+  
+  createdAt   DateTime @default(now())
+}
+
+model StaticPage {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  content     String?
+  seoTitle    String?
+  seoDesc     String?
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
