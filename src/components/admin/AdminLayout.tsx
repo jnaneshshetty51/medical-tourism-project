@@ -13,7 +13,7 @@ export default function AdminLayout({ children, title }: { children: React.React
         { href: '/admin/patients', label: 'Patients', icon: '👥', roles: ['SUPER_ADMIN', 'STAFF'] },
         { href: '/admin/cms', label: 'Hospitals & Treatments', icon: '🏥', roles: ['SUPER_ADMIN', 'STAFF'] },
         { href: '/admin/documents', label: 'Documents', icon: '📁', roles: ['SUPER_ADMIN', 'STAFF'] },
-        { href: '/admin/payments', label: 'Payments & Finance', icon: '💰', roles: ['SUPER_ADMIN', 'STAFF'] },
+        { href: '/admin/finance', label: 'Payments & Finance', icon: '💰', roles: ['SUPER_ADMIN', 'STAFF'] },
         { href: '/admin/cms/blog', label: 'Content / CMS', icon: '📝', roles: ['SUPER_ADMIN'] },
         { href: '/admin/users', label: 'Users & Roles', icon: '👤', roles: ['SUPER_ADMIN'] },
         { href: '/admin/settings', label: 'Settings', icon: '⚙️', roles: ['SUPER_ADMIN'] },

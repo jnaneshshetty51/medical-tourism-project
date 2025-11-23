@@ -1,8 +1,13 @@
 import { redirect } from "next/navigation";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import prisma from "@/lib/prisma";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 
 export default async function AdminDashboard() {
     redirect("/admin/dashboard");
-<<<<<<< Current (Your changes)
+
     const session = await getServerSession(authOptions);
 
     // Calculate date 7 days ago
@@ -117,7 +122,7 @@ export default async function AdminDashboard() {
                                     </td>
                                 </tr>
                             ) : (
-                                recentCases.map((c) => (
+                                recentCases.map((c: any) => (
                                     <tr key={c.id} style={{ borderBottom: "1px solid var(--color-gray-100)" }}>
                                         <td style={{ padding: "0.75rem 0" }}>
                                             <div style={{ fontWeight: "500" }}>{c.patient.name || "Unknown"}</div>
@@ -148,6 +153,5 @@ export default async function AdminDashboard() {
             </div>
         </div>
     );
-=======
->>>>>>> Incoming (Background Agent changes)
+
 }

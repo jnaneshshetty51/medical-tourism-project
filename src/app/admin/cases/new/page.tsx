@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useEffect, Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import styles from './cases-new.module.css';
 
@@ -11,14 +11,16 @@ interface Patient {
     email: string | null;
 }
 
-export default function NewCasePage() {
+function NewCaseForm() {
     const router = useRouter();
+    const searchParams = useSearchParams();
+    const initialPatientId = searchParams.get('patientId') || '';
     const [loading, setLoading] = useState(false);
     const [patients, setPatients] = useState<Patient[]>([]);
     const [searching, setSearching] = useState(false);
 
     // Form State
-    const [patientId, setPatientId] = useState('');
+    const [patientId, setPatientId] = useState(initialPatientId);
     const [treatmentType, setTreatmentType] = useState('');
     const [destinationCity, setDestinationCity] = useState('');
     const [medicalInfo, setMedicalInfo] = useState('');
@@ -174,5 +176,13 @@ export default function NewCasePage() {
                 </form>
             </div>
         </div>
+    );
+}
+
+export default function NewCasePage() {
+    return (
+        <Suspense fallback={<div>Loading...</div>}>
+            <NewCaseForm />
+        </Suspense>
     );
 }

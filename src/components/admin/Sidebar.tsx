@@ -2,15 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { 
-  LayoutDashboard, 
-  BriefcaseMedical, 
-  Users, 
-  Building2, 
-  FileText, 
-  CreditCard, 
-  FileEdit, 
-  Shield, 
+import {
+  LayoutDashboard,
+  BriefcaseMedical,
+  Users,
+  Building2,
+  FileText,
+  CreditCard,
+  FileEdit,
+  Shield,
   Settings,
   LogOut
 } from "lucide-react";
@@ -61,7 +61,7 @@ const Sidebar = () => {
     },
     {
       title: "Content / CMS",
-      href: "/admin/content",
+      href: "/admin/cms",
       icon: FileEdit,
       roles: ["SUPER_ADMIN"],
     },
@@ -84,16 +84,16 @@ const Sidebar = () => {
       <div className={styles.logo}>
         <h2>AstraVeda Admin</h2>
       </div>
-      
+
       <nav className={styles.nav}>
         {menuItems.map((item) => {
           if (!item.roles.includes(userRole || "")) return null;
-          
+
           const isActive = pathname === item.href || pathname?.startsWith(`${item.href}/`);
-          
+
           return (
-            <Link 
-              key={item.href} 
+            <Link
+              key={item.href}
               href={item.href}
               className={`${styles.link} ${isActive ? styles.active : ""}`}
             >
