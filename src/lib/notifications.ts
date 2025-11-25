@@ -1,0 +1,63 @@
+import prisma from '@/lib/prisma';
+import { sendEmail } from '@/lib/email';
+
+export async function notifyUser(
+    userId: string,
+    type: 'EMAIL' | 'SMS' | 'WHATSAPP',
+    subject: string,
+    message: string
+) {
+    const user = await prisma.user.findUnique({ where: { id: userId } });
+    if (!user) return;
+
+    if (type === 'EMAIL' && user.email) {
+        await sendEmail(user.email, subject, message);
+    }
+    // Implement SMS/WhatsApp logic here if API available
+}
+
+export async function logCaseHistory(
+    caseId: string,
+    action: string,
+    details: string,
+    performedBy: string = 'SYSTEM'
+) {
+    await prisma.caseHistory.create({
+        data: {
+            caseId,
+            action,
+            details,
+            performedBy,
+        },
+    });
+}
+
+export async function updateCaseStatus(
+    caseId: string,
+    status: string,
+    performedBy: string
+) {
+    const oldCase = await prisma.case.findUnique({ where: { id: caseId } });
+
+    await prisma.case.update({
+        where: { id: caseId },
+        data: { status },
+    });
+
+    await logCaseHistory(
+        caseId,
+        'STATUS_CHANGE',
+        `Status changed from ${oldCase?.status} to ${status}`,
+        performedBy
+    );
+
+    // Notify patient
+    if (oldCase?.patientId) {
+        await notifyUser(
+            oldCase.patientId,
+            'EMAIL',
+            'Case Status Update',
+            `<p>Your case status has been updated to <strong>${status}</strong>.</p>`
+        );
+    }
+}

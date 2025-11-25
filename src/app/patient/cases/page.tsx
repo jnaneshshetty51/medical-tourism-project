@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import DashboardLayout from '@/components/dashboard/DashboardLayout';
 import StatusBadge from '@/components/dashboard/StatusBadge';
+import { patientNavLinks } from '@/lib/patientNav';
 import styles from './cases.module.css';
 
 interface Case {
@@ -56,10 +57,7 @@ export default function PatientCases() {
     if (sessionStatus === 'loading' || loading) {
         return (
             <DashboardLayout
-                navLinks={[
-                    { href: '/patient/dashboard', label: 'Dashboard', icon: '📊' },
-                    { href: '/patient/cases', label: 'My Cases', icon: '📋' },
-                ]}
+                navLinks={patientNavLinks}
                 title="Patient Portal"
             >
                 <div>Loading...</div>
@@ -69,10 +67,7 @@ export default function PatientCases() {
 
     return (
         <DashboardLayout
-            navLinks={[
-                { href: '/patient/dashboard', label: 'Dashboard', icon: '📊' },
-                { href: '/patient/cases', label: 'My Cases', icon: '📋' },
-            ]}
+            navLinks={patientNavLinks}
             title="Patient Portal"
         >
             <div className={styles.pageHeader}>

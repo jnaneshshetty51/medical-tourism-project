@@ -12,7 +12,10 @@ import {
   FileEdit,
   Shield,
   Settings,
-  LogOut
+  LogOut,
+  Megaphone,
+  MessageSquare,
+  Plug
 } from "lucide-react";
 import { signOut, useSession } from "next-auth/react";
 import styles from "./Sidebar.module.css";
@@ -58,6 +61,24 @@ const Sidebar = () => {
       href: "/admin/finance",
       icon: CreditCard,
       roles: ["SUPER_ADMIN", "STAFF"],
+    },
+    {
+      title: "Marketing",
+      href: "/admin/marketing",
+      icon: Megaphone,
+      roles: ["SUPER_ADMIN"],
+    },
+    {
+      title: "Communication",
+      href: "/admin/communication",
+      icon: MessageSquare,
+      roles: ["SUPER_ADMIN", "STAFF"],
+    },
+    {
+      title: "Integrations",
+      href: "/admin/integrations",
+      icon: Plug,
+      roles: ["SUPER_ADMIN"],
     },
     {
       title: "Content / CMS",

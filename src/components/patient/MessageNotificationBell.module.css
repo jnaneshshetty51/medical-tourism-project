@@ -1,0 +1,127 @@
+.wrapper {
+    position: relative;
+}
+
+.bellButton {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    border: 1px solid var(--color-gray-200);
+    background: white;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.bellButton:hover {
+    border-color: var(--color-primary);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
+}
+
+.icon {
+    width: 18px;
+    height: 18px;
+    color: var(--color-gray-700);
+}
+
+.badge {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    background: #ef4444;
+    color: white;
+    border-radius: 999px;
+    padding: 0 6px;
+    font-size: 0.65rem;
+    font-weight: 600;
+}
+
+.dropdown {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.5rem);
+    width: 320px;
+    background: white;
+    border: 1px solid var(--color-gray-200);
+    border-radius: 0.75rem;
+    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.15);
+    z-index: 200;
+    overflow: hidden;
+}
+
+.dropdownHeader {
+    padding: 1rem;
+    border-bottom: 1px solid var(--color-gray-100);
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.dropdownTitle {
+    font-weight: 600;
+    color: var(--color-gray-900);
+}
+
+.dropdownSubtitle {
+    font-size: 0.85rem;
+    color: var(--color-gray-500);
+}
+
+.enableButton {
+    border: 1px dashed var(--color-primary);
+    color: var(--color-primary);
+    background: rgba(37, 99, 235, 0.08);
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    cursor: pointer;
+}
+
+.caseList {
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+.caseItem {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.85rem 1rem;
+    text-decoration: none;
+    border-bottom: 1px solid var(--color-gray-100);
+}
+
+.caseItem:hover {
+    background: var(--color-gray-50);
+}
+
+.caseLabel {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-gray-900);
+}
+
+.caseMeta {
+    font-size: 0.75rem;
+    color: var(--color-gray-500);
+}
+
+.caseBadge {
+    background: var(--color-primary);
+    color: white;
+    border-radius: 999px;
+    padding: 0.15rem 0.65rem;
+    font-weight: 600;
+    font-size: 0.8rem;
+}
+
+.emptyState {
+    padding: 1rem;
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--color-gray-500);
+}
+

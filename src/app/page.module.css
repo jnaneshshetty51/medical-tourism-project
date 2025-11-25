@@ -1,5 +1,5 @@
 .hero {
-    background: linear-gradient(135deg, rgba(15, 61, 62, 0.95), rgba(0, 123, 167, 0.9)),
+    background: linear-gradient(135deg, rgba(2, 132, 199, 0.95), rgba(14, 165, 233, 0.9)),
         url('/images/hero-medical-tourism.png');
     background-size: cover;
     background-position: center;
@@ -69,7 +69,7 @@
 .sectionTitle {
     font-size: 2.75rem;
     font-weight: 700;
-    background: linear-gradient(135deg, var(--color-primary), #007BA7);
+    background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light));
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -113,7 +113,7 @@
     left: 0;
     right: 0;
     height: 4px;
-    background: linear-gradient(90deg, var(--color-primary), #007BA7);
+    background: linear-gradient(90deg, var(--color-primary), var(--color-primary-light));
     transform: scaleX(0);
     transition: transform 0.3s ease;
 }
@@ -125,13 +125,13 @@
 .card:hover {
     transform: translateY(-8px);
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-    border-color: rgba(0, 123, 167, 0.2);
+    border-color: rgba(2, 132, 199, 0.2);
 }
 
 .cardIcon {
     width: 64px;
     height: 64px;
-    background: linear-gradient(135deg, rgba(15, 61, 62, 0.1), rgba(0, 123, 167, 0.1));
+    background: linear-gradient(135deg, rgba(2, 132, 199, 0.1), rgba(14, 165, 233, 0.1));
     border-radius: 16px;
     display: flex;
     align-items: center;
@@ -142,7 +142,7 @@
 }
 
 .card:hover .cardIcon {
-    background: linear-gradient(135deg, var(--color-primary), #007BA7);
+    background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light));
     color: white;
     transform: scale(1.1) rotate(5deg);
 }
@@ -187,7 +187,7 @@
     transform: translateX(-50%);
     width: 56px;
     height: 56px;
-    background: linear-gradient(135deg, var(--color-primary), #007BA7);
+    background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light));
     color: white;
     border-radius: 50%;
     display: flex;
@@ -195,11 +195,11 @@
     justify-content: center;
     font-weight: 700;
     font-size: 1.5rem;
-    box-shadow: 0 4px 15px rgba(15, 61, 62, 0.3);
+    box-shadow: 0 4px 15px rgba(2, 132, 199, 0.3);
 }
 
 .ctaBand {
-    background: linear-gradient(135deg, var(--color-primary), #007BA7);
+    background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light));
     color: white;
     text-align: center;
     padding: 6rem 0;

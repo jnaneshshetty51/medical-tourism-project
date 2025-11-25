@@ -1,0 +1,288 @@
+.container {
+    background: white;
+    border-radius: var(--radius, 8px);
+    border: 1px solid var(--color-gray-200, #e5e7eb);
+    padding: 1.5rem;
+    margin-top: 1.5rem;
+}
+
+.header {
+    margin-bottom: 1.5rem;
+}
+
+.header h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--color-gray-900, #111827);
+    margin-bottom: 1rem;
+}
+
+.selector {
+    margin-top: 1rem;
+}
+
+.selector label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-gray-700, #374151);
+    margin-bottom: 0.5rem;
+}
+
+.checkboxes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.checkbox {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+
+.checkbox input[type="checkbox"] {
+    cursor: pointer;
+}
+
+.summaryGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.summaryCard {
+    border: 1px solid var(--color-gray-200, #e5e7eb);
+    border-radius: 12px;
+    padding: 1rem;
+    background: var(--color-gray-50, #f9fafb);
+}
+
+.summaryLabel {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-gray-500, #6b7280);
+    margin-bottom: 0.35rem;
+}
+
+.summaryValue {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--color-primary, #3b82f6);
+}
+
+.summaryMeta {
+    font-size: 0.9rem;
+    color: var(--color-gray-700, #374151);
+    margin-top: 0.25rem;
+}
+
+.summaryHighlight {
+    font-size: 0.8rem;
+    color: var(--color-green-700, #047857);
+    margin-top: 0.25rem;
+}
+
+.summaryButton {
+    margin-top: 0.75rem;
+    width: 100%;
+    padding: 0.45rem 0.75rem;
+    border-radius: 999px;
+    border: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+    background: var(--color-primary, #3b82f6);
+    color: white;
+    cursor: pointer;
+}
+
+.summaryButton:disabled {
+    background: var(--color-gray-300, #d1d5db);
+    cursor: not-allowed;
+}
+
+.summaryEmpty {
+    font-size: 0.85rem;
+    color: var(--color-gray-500, #6b7280);
+}
+
+.empty {
+    text-align: center;
+    padding: 2rem;
+    color: var(--color-gray-500, #6b7280);
+    font-style: italic;
+}
+
+.tableWrapper {
+    overflow-x: auto;
+}
+
+.comparisonTable {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+}
+
+.comparisonTable th {
+    background: var(--color-gray-50, #f9fafb);
+    padding: 1rem;
+    text-align: left;
+    font-weight: 600;
+    color: var(--color-gray-900, #111827);
+    border: 1px solid var(--color-gray-200, #e5e7eb);
+}
+
+.comparisonTable th:first-child {
+    background: var(--color-gray-100, #f3f4f6);
+    font-weight: 700;
+    min-width: 150px;
+}
+
+.comparisonTable td {
+    padding: 1rem;
+    border: 1px solid var(--color-gray-200, #e5e7eb);
+    vertical-align: top;
+}
+
+.featureLabel {
+    font-weight: 600;
+    color: var(--color-gray-700, #374151);
+    background: var(--color-gray-50, #f9fafb);
+}
+
+.quoteHeader {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.recommended {
+    background: var(--color-blue-50, #eff6ff) !important;
+}
+
+.badge {
+    display: inline-block;
+    padding: 0.25rem 0.5rem;
+    background: var(--color-primary, #3b82f6);
+    color: white;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.acceptedBadge {
+    display: inline-block;
+    padding: 0.25rem 0.5rem;
+    background: var(--color-green-500, #10b981);
+    color: white;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.preferredBadge {
+    display: inline-block;
+    padding: 0.25rem 0.5rem;
+    background: var(--color-yellow-100, #fef9c3);
+    color: var(--color-yellow-800, #854d0e);
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.alternativeBadge {
+    display: inline-block;
+    padding: 0.25rem 0.5rem;
+    background: var(--color-indigo-100, #e0e7ff);
+    color: var(--color-indigo-800, #3730a3);
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.expiredBadge {
+    display: inline-block;
+    padding: 0.25rem 0.5rem;
+    background: var(--color-red-100, #fee2e2);
+    color: var(--color-red-800, #991b1b);
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.cost {
+    color: var(--color-primary, #3b82f6);
+    font-size: 1.125rem;
+}
+
+.subtext {
+    font-size: 0.75rem;
+    color: var(--color-gray-500, #6b7280);
+    margin-top: 0.25rem;
+}
+
+.list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.list li {
+    padding: 0.25rem 0;
+    padding-left: 1rem;
+    position: relative;
+}
+
+.list li::before {
+    content: '•';
+    position: absolute;
+    left: 0;
+    color: var(--color-gray-400, #9ca3af);
+}
+
+.notes {
+    font-size: 0.8125rem;
+    color: var(--color-gray-600, #4b5563);
+    line-height: 1.5;
+}
+
+.selectButton {
+    padding: 0.5rem 1rem;
+    background: var(--color-primary, #3b82f6);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.selectButton:hover:not(:disabled) {
+    background: var(--color-primary-dark, #2563eb);
+}
+
+.selectButton:disabled {
+    background: var(--color-gray-300, #d1d5db);
+    cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+    .comparisonTable {
+        font-size: 0.75rem;
+    }
+
+    .comparisonTable th,
+    .comparisonTable td {
+        padding: 0.75rem 0.5rem;
+    }
+
+    .checkboxes {
+        flex-direction: column;
+    }
+}
+

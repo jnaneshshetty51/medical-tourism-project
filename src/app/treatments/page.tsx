@@ -1,72 +1,57 @@
-import Link from 'next/link';
-import { Heart, Activity, Shield, Calendar, Globe, Smile } from 'lucide-react';
-
-const treatments = [
-    {
-        title: "Cardiac Surgery",
-        slug: "cardiac-surgery",
-        desc: "Bypass, Valve Replacement, Pediatric Cardiac Care",
-        icon: <Heart size={40} />
-    },
-    {
-        title: "Oncology (Cancer)",
-        slug: "oncology",
-        desc: "Chemotherapy, Radiation, Surgical Oncology, Immunotherapy",
-        icon: <Activity size={40} />
-    },
-    {
-        title: "IVF & Fertility",
-        slug: "ivf-fertility",
-        desc: "High success rates, affordable cycles, donor programs",
-        icon: <Smile size={40} />
-    },
-    {
-        title: "Cosmetic Surgery",
-        slug: "cosmetic-surgery",
-        desc: "Liposuction, Rhinoplasty, Tummy Tuck, Hair Transplant",
-        icon: <Shield size={40} />
-    },
-    {
-        title: "Dental Care",
-        slug: "dental-care",
-        desc: "Implants, Veneers, Full Mouth Rehabilitation",
-        icon: <Smile size={40} />
-    },
-    {
-        title: "Ayurveda & Wellness",
-        slug: "ayurveda",
-        desc: "Detox, Rejuvenation, Chronic Disease Management",
-        icon: <Globe size={40} />
-    }
-];
+import { TreatmentsHero } from '@/components/treatments/TreatmentsHero';
+import { BrowseByConcern } from '@/components/treatments/BrowseByConcern';
+import { CoreSpecialities } from '@/components/treatments/CoreSpecialities';
+import { SpecialityBlocks } from '@/components/treatments/SpecialityBlocks';
+import { ConditionShortcuts } from '@/components/treatments/ConditionShortcuts';
+import { TreatmentExpectations } from '@/components/treatments/TreatmentExpectations';
+import { CostRanges } from '@/components/treatments/CostRanges';
+import { DestinationMatrix } from '@/components/treatments/DestinationMatrix';
+import { UnsureCta } from '@/components/treatments/UnsureCta';
+import { TreatmentFaq } from '@/components/treatments/TreatmentFaq';
+import { FinalTreatmentCta } from '@/components/treatments/FinalTreatmentCta';
 
 export default function TreatmentsPage() {
     return (
-        <div className="container section">
-            <h1 style={{ fontSize: '2.5rem', marginBottom: '1rem', color: 'var(--color-primary)' }}>Medical Treatments</h1>
-            <p style={{ fontSize: '1.2rem', color: 'var(--color-gray-500)', marginBottom: '3rem', maxWidth: '800px' }}>
-                We connect you with India's top specialists for a wide range of complex medical procedures.
-            </p>
+        <main className="min-h-screen bg-white">
+            <TreatmentsHero />
 
-            <div className="grid grid-cols-3">
-                {treatments.map((item) => (
-                    <div key={item.slug} style={{
-                        border: '1px solid var(--color-gray-200)',
-                        borderRadius: 'var(--radius)',
-                        padding: '2rem',
-                        transition: 'all 0.2s'
-                    }}>
-                        <div style={{ color: 'var(--color-primary)', marginBottom: '1.5rem' }}>
-                            {item.icon}
-                        </div>
-                        <h3 style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>{item.title}</h3>
-                        <p style={{ color: 'var(--color-gray-500)', marginBottom: '1.5rem', lineHeight: '1.6' }}>{item.desc}</p>
-                        <Link href={`/treatments/${item.slug}`} className="text-primary" style={{ fontWeight: 600 }}>
-                            View Details &rarr;
-                        </Link>
-                    </div>
-                ))}
+            <div className="bg-white">
+                <BrowseByConcern />
             </div>
-        </div>
+
+            <div className="bg-gray-50">
+                <CoreSpecialities />
+            </div>
+
+            <div className="bg-white">
+                <SpecialityBlocks />
+            </div>
+
+            <div className="bg-sky-50/50">
+                <ConditionShortcuts />
+            </div>
+
+            <div className="bg-white">
+                <TreatmentExpectations />
+            </div>
+
+            <div className="bg-gray-50">
+                <CostRanges />
+            </div>
+
+            <div className="bg-white">
+                <DestinationMatrix />
+            </div>
+
+            <div className="bg-sky-900 text-white">
+                <UnsureCta />
+            </div>
+
+            <div className="bg-white">
+                <TreatmentFaq />
+            </div>
+
+            <FinalTreatmentCta />
+        </main>
     );
 }

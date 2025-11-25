@@ -4,8 +4,16 @@ import { useState, useRef, DragEvent, ChangeEvent } from 'react';
 import { Upload, X, File, CheckCircle, AlertCircle } from 'lucide-react';
 import styles from './FileUpload.module.css';
 
+export interface UploadedFileMeta {
+    url: string;
+    fileName: string;
+    mimeType: string;
+    size: number;
+    originalName: string;
+}
+
 interface FileUploadProps {
-    onUploadComplete: (url: string, fileName: string) => void;
+    onUploadComplete: (file: UploadedFileMeta) => void;
     bucket?: 'documents' | 'images' | 'avatars';
     accept?: string;
     maxSize?: number; // in MB
@@ -103,7 +111,13 @@ export default function FileUpload({
                             : f
                     )
                 );
-                onUploadComplete(data.url, data.fileName);
+                onUploadComplete({
+                    url: data.url,
+                    fileName: data.fileName,
+                    mimeType: file.type,
+                    size: file.size,
+                    originalName: file.name,
+                });
             } else {
                 throw new Error(data.error || 'Upload failed');
             }

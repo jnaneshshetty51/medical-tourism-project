@@ -5,6 +5,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import AuthProvider from "@/components/AuthProvider";
 
+
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
@@ -18,14 +19,16 @@ export default function RootLayout({
     children: React.ReactNode;
 }>) {
     return (
-        <html lang="en">
+        <html lang="en" suppressHydrationWarning>
             <body className={inter.className}>
                 <AuthProvider>
+
                     <Header />
                     <main style={{ minHeight: 'calc(100vh - var(--header-height))' }}>
                         {children}
                     </main>
                     <Footer />
+
                 </AuthProvider>
             </body>
         </html>

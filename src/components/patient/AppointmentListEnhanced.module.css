@@ -1,0 +1,300 @@
+.container {
+    width: 100%;
+}
+
+.filters {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.filterButton {
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--color-gray-300, #d1d5db);
+    background: white;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-gray-700, #374151);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.filterButton:hover {
+    background: var(--color-gray-50, #f9fafb);
+}
+
+.filterButton.active {
+    background: var(--color-primary, #3b82f6);
+    color: white;
+    border-color: var(--color-primary, #3b82f6);
+}
+
+.loading,
+.empty {
+    text-align: center;
+    padding: 3rem;
+    color: var(--color-gray-500, #6b7280);
+    font-style: italic;
+}
+
+.list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.appointmentCard {
+    background: white;
+    border: 1px solid var(--color-gray-200, #e5e7eb);
+    border-radius: 8px;
+    padding: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+}
+
+.title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--color-gray-900, #111827);
+    margin: 0;
+}
+
+.followUpBadge {
+    font-size: 0.75rem;
+    color: var(--color-gray-600, #4b5563);
+    margin-top: 0.25rem;
+}
+
+.status {
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.status.pending {
+    background: var(--color-yellow-100, #fef9c3);
+    color: var(--color-yellow-800, #854d0e);
+}
+
+.status.confirmed {
+    background: var(--color-green-100, #dcfce7);
+    color: var(--color-green-800, #166534);
+}
+
+.status.cancelled {
+    background: var(--color-red-100, #fee2e2);
+    color: var(--color-red-800, #991b1b);
+}
+
+.status.completed {
+    background: var(--color-blue-100, #dbeafe);
+    color: var(--color-blue-800, #1e40af);
+}
+
+.details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.detailItem {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--color-gray-600, #4b5563);
+}
+
+.icon {
+    width: 1rem;
+    height: 1rem;
+    color: var(--color-gray-500, #6b7280);
+}
+
+.meetingLink {
+    margin-bottom: 1rem;
+}
+
+.videoButton {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: var(--color-blue-600, #2563eb);
+    color: white;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: background 0.2s;
+}
+
+.videoButton:hover {
+    background: var(--color-blue-700, #1d4ed8);
+}
+
+.followUps {
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+    background: var(--color-gray-50, #f9fafb);
+    border-radius: 6px;
+    font-size: 0.875rem;
+}
+
+.followUps strong {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: var(--color-gray-900, #111827);
+}
+
+.followUpItem {
+    display: block;
+    margin-top: 0.25rem;
+    color: var(--color-gray-600, #4b5563);
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-gray-200, #e5e7eb);
+}
+
+.actionButton {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--color-gray-300, #d1d5db);
+    background: white;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-gray-700, #374151);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.actionButton:hover {
+    background: var(--color-gray-50, #f9fafb);
+    border-color: var(--color-gray-400, #9ca3af);
+}
+
+.actionButton.cancelButton {
+    color: var(--color-red-600, #dc2626);
+    border-color: var(--color-red-300, #fca5a5);
+}
+
+.actionButton.cancelButton:hover {
+    background: var(--color-red-50, #fef2f2);
+}
+
+.buttonIcon {
+    width: 1rem;
+    height: 1rem;
+}
+
+.modalOverlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.modal {
+    background: white;
+    border-radius: 8px;
+    padding: 1.5rem;
+    max-width: 600px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.modal h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    color: var(--color-gray-900, #111827);
+}
+
+.notesSection {
+    margin-bottom: 1.5rem;
+}
+
+.notesSection label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-gray-700, #374151);
+    margin-bottom: 0.5rem;
+}
+
+.notesSection textarea {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid var(--color-gray-300, #d1d5db);
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-family: inherit;
+    resize: vertical;
+}
+
+.modalActions {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: flex-end;
+}
+
+.cancelButton,
+.saveButton {
+    padding: 0.625rem 1rem;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.cancelButton {
+    border: 1px solid var(--color-gray-300, #d1d5db);
+    background: white;
+    color: var(--color-gray-700, #374151);
+}
+
+.cancelButton:hover {
+    background: var(--color-gray-50, #f9fafb);
+}
+
+.saveButton {
+    border: none;
+    background: var(--color-primary, #3b82f6);
+    color: white;
+}
+
+.saveButton:hover:not(:disabled) {
+    background: var(--color-primary-dark, #2563eb);
+}
+
+.saveButton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+

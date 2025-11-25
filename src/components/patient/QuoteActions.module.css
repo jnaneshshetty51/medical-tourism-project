@@ -1,0 +1,303 @@
+.container {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.actions {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.button {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1rem;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+
+.button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.buttonIcon {
+    width: 1rem;
+    height: 1rem;
+}
+
+.acceptButton {
+    background: var(--color-green-500, #10b981);
+    color: white;
+}
+
+.acceptButton:hover:not(:disabled) {
+    background: var(--color-green-600, #059669);
+}
+
+.rejectButton {
+    background: var(--color-red-500, #ef4444);
+    color: white;
+}
+
+.rejectButton:hover:not(:disabled) {
+    background: var(--color-red-600, #dc2626);
+}
+
+.revisionButton {
+    background: var(--color-blue-500, #3b82f6);
+    color: white;
+}
+
+.revisionButton:hover:not(:disabled) {
+    background: var(--color-blue-600, #2563eb);
+}
+
+.downloadButton {
+    background: var(--color-gray-600, #4b5563);
+    color: white;
+}
+
+.downloadButton:hover:not(:disabled) {
+    background: var(--color-gray-700, #374151);
+}
+
+.questionButton {
+    background: var(--color-purple-500, #a855f7);
+    color: white;
+}
+
+.questionButton:hover:not(:disabled) {
+    background: var(--color-purple-600, #9333ea);
+}
+
+.negotiateButton {
+    background: var(--color-orange-500, #f97316);
+    color: white;
+}
+
+.negotiateButton:hover:not(:disabled) {
+    background: var(--color-orange-600, #ea580c);
+}
+
+.selectButton {
+    background: var(--color-yellow-500, #eab308);
+    color: white;
+}
+
+.selectButton:hover:not(:disabled) {
+    background: var(--color-yellow-600, #ca8a04);
+}
+
+.alternativeButton {
+    background: var(--color-indigo-500, #6366f1);
+    color: white;
+}
+
+.alternativeButton:hover:not(:disabled) {
+    background: var(--color-indigo-600, #4f46e5);
+}
+
+.selectionBadge {
+    margin-bottom: 0.75rem;
+}
+
+.preferredBadge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: var(--color-yellow-100, #fef9c3);
+    color: var(--color-yellow-800, #854d0e);
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.alternativeBadge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: var(--color-indigo-100, #e0e7ff);
+    color: var(--color-indigo-800, #3730a3);
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.badgeIcon {
+    width: 1rem;
+    height: 1rem;
+}
+
+.formGroup {
+    margin-bottom: 1rem;
+}
+
+.formGroup label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-gray-700, #374151);
+    margin-bottom: 0.5rem;
+}
+
+.input {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid var(--color-gray-300, #d1d5db);
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-family: inherit;
+}
+
+.input:focus {
+    outline: none;
+    border-color: var(--color-primary, #3b82f6);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.accepted,
+.rejected {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1rem;
+    border-radius: 6px;
+    font-weight: 500;
+}
+
+.accepted {
+    background: var(--color-green-50, #f0fdf4);
+    color: var(--color-green-700, #15803d);
+}
+
+.rejected {
+    background: var(--color-red-50, #fef2f2);
+    color: var(--color-red-700, #b91c1c);
+}
+
+.icon {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+/* Modal Styles */
+.modalOverlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 1rem;
+}
+
+.modal {
+    background: white;
+    border-radius: 8px;
+    padding: 1.5rem;
+    max-width: 500px;
+    width: 100%;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+}
+
+.modal h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--color-gray-900, #111827);
+    margin-bottom: 0.5rem;
+}
+
+.modal p {
+    color: var(--color-gray-600, #4b5563);
+    margin-bottom: 1rem;
+    font-size: 0.875rem;
+}
+
+.textarea {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid var(--color-gray-300, #d1d5db);
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-family: inherit;
+    resize: vertical;
+    margin-bottom: 1rem;
+}
+
+.textarea:focus {
+    outline: none;
+    border-color: var(--color-primary, #3b82f6);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.modalActions {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: flex-end;
+}
+
+.cancelButton {
+    padding: 0.625rem 1rem;
+    border: 1px solid var(--color-gray-300, #d1d5db);
+    background: white;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-gray-700, #374151);
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.cancelButton:hover {
+    background: var(--color-gray-50, #f9fafb);
+}
+
+.confirmButton {
+    padding: 0.625rem 1rem;
+    border: none;
+    background: var(--color-primary, #3b82f6);
+    color: white;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.confirmButton:hover:not(:disabled) {
+    background: var(--color-primary-dark, #2563eb);
+}
+
+.confirmButton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+    .actions {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .button {
+        width: 100%;
+        justify-content: center;
+    }
+}
+

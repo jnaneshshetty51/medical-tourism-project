@@ -28,8 +28,8 @@ export async function GET(request: Request) {
 
         if (search) {
             where.OR = [
-                { name: { contains: search, mode: 'insensitive' as const } },
-                { email: { contains: search, mode: 'insensitive' as const } },
+                { name: { contains: search } },
+                { email: { contains: search } },
             ];
         }
 

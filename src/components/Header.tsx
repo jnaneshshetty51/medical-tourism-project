@@ -2,10 +2,36 @@
 
 import Link from 'next/link';
 import { useSession, signOut } from 'next-auth/react';
+import { useState } from 'react';
+import { usePathname } from 'next/navigation';
 import styles from './Header.module.css';
+
+import { GlobalSearch } from '@/components/search/GlobalSearch';
+import { UserMenu } from '@/components/UserMenu';
 
 export default function Header() {
   const { data: session, status } = useSession();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const pathname = usePathname();
+
+  const toggleMenu = () => {
+    setIsMenuOpen(!isMenuOpen);
+  };
+
+  const isActive = (path: string) => {
+    if (path === '/') {
+      return pathname === '/';
+    }
+    return pathname?.startsWith(path);
+  };
+
+  const getLinkClass = (path: string) => {
+    return `${styles.navLink} ${isActive(path) ? 'text-sky-600 font-semibold' : ''}`;
+  };
+
+  const getMobileLinkClass = (path: string) => {
+    return `${styles.mobileNavLink} ${isActive(path) ? 'text-sky-600' : ''}`;
+  };
 
   return (
     <header className={styles.header}>
@@ -14,40 +40,107 @@ export default function Header() {
           astraveda.io
         </Link>
 
-        <nav className={styles.navLinks}>
-          <Link href="/" className={styles.navLink}>Home</Link>
-          <Link href="/treatments" className={styles.navLink}>Treatments</Link>
-          <Link href="/destinations" className={styles.navLink}>Destinations</Link>
-          <Link href="/hospitals" className={styles.navLink}>Hospitals</Link>
-          <Link href="/blog" className={styles.navLink}>Blog</Link>
-          <Link href="/about" className={styles.navLink}>About</Link>
-          <Link href="/contact" className={styles.navLink}>Contact</Link>
+        {/* Desktop Navigation */}
+        <nav className={`${styles.navLinks} ${styles.desktopNav}`}>
+          <Link href="/" className={getLinkClass('/')}>Home</Link>
+          <Link href="/treatments" className={getLinkClass('/treatments')}>Treatments</Link>
+          <Link href="/destinations" className={getLinkClass('/destinations')}>Destinations</Link>
+          <Link href="/hospitals" className={getLinkClass('/hospitals')}>Hospitals</Link>
         </nav>
 
-        <div className={styles.actions}>
+        <div className={`${styles.actions} ${styles.desktopActions} flex items-center gap-4`}>
+          <GlobalSearch />
+
           {status === 'loading' ? (
-            <span className={styles.loginLink}>Loading...</span>
+            <div className="h-10 w-20 bg-gray-100 animate-pulse rounded-lg"></div>
           ) : session ? (
-            <>
-              <span className={styles.loginLink}>
-                Welcome, {session.user?.name || session.user?.email}
-              </span>
-              <button
-                onClick={() => signOut({ callbackUrl: '/' })}
-                className={styles.loginLink}
-                style={{ background: 'none', border: 'none', cursor: 'pointer' }}
-              >
-                Logout
-              </button>
-            </>
+            <UserMenu />
           ) : (
-            <Link href="/login" className={styles.loginLink}>
-              Patient Login
-            </Link>
+            <div className="flex items-center gap-3">
+              <Link
+                href="/login"
+                className="text-sm font-medium text-gray-700 hover:text-sky-600 transition-colors"
+              >
+                Login
+              </Link>
+              <Link
+                href="/signup"
+                className="px-4 py-2 text-sm font-medium text-white bg-sky-600 rounded-lg hover:bg-sky-700 transition-colors shadow-sm shadow-sky-200"
+              >
+                Sign Up
+              </Link>
+            </div>
           )}
-          <Link href="/get-treatment-plan" className="btn btn-primary">
-            Get a Free Treatment Plan
-          </Link>
+        </div>
+
+        {/* Mobile Menu Button */}
+        <button
+          className={styles.mobileMenuBtn}
+          onClick={toggleMenu}
+          aria-label="Toggle menu"
+        >
+          <span className={`${styles.hamburger} ${isMenuOpen ? styles.open : ''}`}></span>
+        </button>
+
+        {/* Mobile Navigation Overlay */}
+        <div className={`${styles.mobileNav} ${isMenuOpen ? styles.mobileNavOpen : ''}`}>
+          <nav className={styles.mobileNavLinks}>
+            <Link href="/" className={getMobileLinkClass('/')} onClick={toggleMenu}>Home</Link>
+            <Link href="/treatments" className={getMobileLinkClass('/treatments')} onClick={toggleMenu}>Treatments</Link>
+            <Link href="/destinations" className={getMobileLinkClass('/destinations')} onClick={toggleMenu}>Destinations</Link>
+            <Link href="/hospitals" className={getMobileLinkClass('/hospitals')} onClick={toggleMenu}>Hospitals</Link>
+
+            <div className={styles.mobileActions}>
+              {status === 'loading' ? (
+                <span className={styles.mobileLoginLink}>Loading...</span>
+              ) : session ? (
+                <div className="flex flex-col gap-4 p-4 bg-gray-50 rounded-xl">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-sky-100 flex items-center justify-center text-sky-700 font-bold">
+                      {session.user?.name?.[0] || 'U'}
+                    </div>
+                    <div>
+                      <p className="font-medium text-gray-900">{session.user?.name}</p>
+                      <p className="text-xs text-gray-500">{session.user?.email}</p>
+                    </div>
+                  </div>
+                  <Link
+                    href="/dashboard"
+                    className="btn btn-secondary w-full justify-center"
+                    onClick={toggleMenu}
+                  >
+                    Dashboard
+                  </Link>
+                  <button
+                    onClick={() => {
+                      signOut({ callbackUrl: '/' });
+                      toggleMenu();
+                    }}
+                    className="btn btn-outline w-full justify-center text-red-600 border-red-200 hover:bg-red-50"
+                  >
+                    Logout
+                  </button>
+                </div>
+              ) : (
+                <div className="flex flex-col gap-3 w-full">
+                  <Link
+                    href="/login"
+                    className="btn btn-outline w-full justify-center"
+                    onClick={toggleMenu}
+                  >
+                    Login
+                  </Link>
+                  <Link
+                    href="/signup"
+                    className="btn btn-primary w-full justify-center"
+                    onClick={toggleMenu}
+                  >
+                    Sign Up
+                  </Link>
+                </div>
+              )}
+            </div>
+          </nav>
         </div>
       </div>
     </header>

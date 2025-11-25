@@ -1,0 +1,319 @@
+.page {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.pageHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1.5rem;
+}
+
+.pageHeader h1 {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+    color: var(--color-gray-900, #111827);
+}
+
+.pageHeader p {
+    color: var(--color-gray-600, #4b5563);
+}
+
+.caseSelect {
+    border: 1px solid var(--color-gray-300, #d1d5db);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    min-width: 220px;
+}
+
+.statusGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+}
+
+.statusCard {
+    border: 1px solid var(--color-gray-200, #e5e7eb);
+    border-radius: 12px;
+    padding: 1.25rem;
+    background: white;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.statusHeader {
+    display: flex;
+    gap: 0.75rem;
+}
+
+.statusHeader h3 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.statusSelect {
+    border-radius: 8px;
+    border: 1px solid var(--color-gray-300, #d1d5db);
+    padding: 0.5rem 0.75rem;
+    font-weight: 500;
+}
+
+.statusCard textarea {
+    border-radius: 8px;
+    border: 1px solid var(--color-gray-300, #d1d5db);
+    padding: 0.5rem 0.75rem;
+    min-height: 80px;
+}
+
+.statusActions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.statusActions button {
+    flex: 1;
+    padding: 0.5rem 0.75rem;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    background: var(--color-primary, #3b82f6);
+    color: white;
+    font-weight: 500;
+}
+
+.statusActions .secondary {
+    background: var(--color-gray-100, #f3f4f6);
+    color: var(--color-gray-700, #374151);
+}
+
+.gridTwo {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+}
+
+.card {
+    border: 1px solid var(--color-gray-200, #e5e7eb);
+    border-radius: 12px;
+    padding: 1.5rem;
+    background: white;
+}
+
+.cardHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.cardHeader h3 {
+    margin: 0;
+    font-size: 1.125rem;
+}
+
+.checklist {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.checklistItem {
+    display: flex;
+    gap: 0.75rem;
+    border: 1px solid var(--color-gray-200, #e5e7eb);
+    border-radius: 8px;
+    padding: 0.75rem;
+    align-items: flex-start;
+}
+
+.checklistItem input {
+    margin-top: 0.25rem;
+}
+
+.checklistItem strong {
+    display: block;
+}
+
+.required {
+    display: inline-block;
+    margin-top: 0.25rem;
+    font-size: 0.75rem;
+    color: var(--color-red-600, #dc2626);
+}
+
+.itinerary {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.itineraryDay {
+    border-left: 3px solid var(--color-primary, #3b82f6);
+    padding-left: 1rem;
+}
+
+.itineraryDay h4 {
+    margin: 0 0 0.25rem;
+}
+
+.localGuide section {
+    margin-bottom: 1rem;
+}
+
+.localGuide ul {
+    margin: 0;
+    padding-left: 1.25rem;
+}
+
+.contacts {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.contactItem {
+    border: 1px solid var(--color-gray-200, #e5e7eb);
+    border-radius: 8px;
+    padding: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.callButton {
+    margin-left: auto;
+    color: var(--color-primary, #3b82f6);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.insuranceGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.insuranceCard {
+    border: 1px solid var(--color-gray-200, #e5e7eb);
+    border-radius: 8px;
+    padding: 1rem;
+    background: var(--color-gray-50, #f9fafb);
+}
+
+.insuranceCard ul {
+    padding-left: 1.25rem;
+    margin: 0.5rem 0 0;
+}
+
+.currencyGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.currencyField {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.currencyField input,
+.currencyField select {
+    border: 1px solid var(--color-gray-300, #d1d5db);
+    border-radius: 8px;
+    padding: 0.5rem 0.75rem;
+}
+
+.currencyResult {
+    padding: 1rem;
+    border-radius: 8px;
+    border: 1px dashed var(--color-gray-300, #d1d5db);
+    background: var(--color-gray-50, #f9fafb);
+}
+
+.requestForm {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.requestForm textarea {
+    border: 1px solid var(--color-gray-300, #d1d5db);
+    border-radius: 8px;
+    padding: 0.5rem 0.75rem;
+}
+
+.requestForm button {
+    align-self: flex-start;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    border: none;
+    background: var(--color-primary, #3b82f6);
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.requestsList ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.requestsList li {
+    border: 1px solid var(--color-gray-200, #e5e7eb);
+    border-radius: 8px;
+    padding: 0.75rem;
+}
+
+.loading {
+    padding: 4rem;
+    text-align: center;
+    color: var(--color-gray-500, #6b7280);
+}
+
+.cardIcon {
+    width: 1.5rem;
+    height: 1.5rem;
+    color: var(--color-primary, #3b82f6);
+}
+
+.icon {
+    width: 1rem;
+    height: 1rem;
+    color: var(--color-gray-500, #6b7280);
+}
+
+.secondary {
+    background: var(--color-gray-100, #f3f4f6);
+    color: var(--color-gray-800, #1f2937);
+    border: 1px solid var(--color-gray-200, #e5e7eb);
+    border-radius: 8px;
+    padding: 0.5rem 0.75rem;
+    cursor: pointer;
+}
+
+@media (max-width: 768px) {
+    .pageHeader {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .statusActions {
+        flex-direction: column;
+    }
+
+    .statusGrid {
+        grid-template-columns: 1fr;
+    }
+}
+

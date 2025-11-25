@@ -1,42 +1,77 @@
-import Link from 'next/link';
-import { MapPin } from 'lucide-react';
-
-const destinations = [
-    { city: "Bangalore", strength: "IT Capital & Medical Hub", connect: "Direct intl. flights", slug: "bangalore" },
-    { city: "Manipal / Udupi", strength: "University Medical Town", connect: "Near Mangalore Airport", slug: "udupi" },
-    { city: "Mangalore", strength: "Coastal Healthcare Hub", connect: "International Airport", slug: "mangalore" },
-    { city: "Mysuru", strength: "Heritage & Wellness", connect: "Connected to Bangalore", slug: "mysuru" },
-    { city: "Hubli-Dharwad", strength: "North Karnataka Hub", connect: "Regional Airport", slug: "hubli" }
-];
+import { DestinationsHero } from '@/components/destinations/DestinationsHero';
+import { DestinationFilter } from '@/components/destinations/DestinationFilter';
+import { FeaturedCities } from '@/components/destinations/FeaturedCities';
+import { CityTreatmentMatrix } from '@/components/destinations/CityTreatmentMatrix';
+import { CityTypeExplainer } from '@/components/destinations/CityTypeExplainer';
+import { CitySpotlight } from '@/components/destinations/CitySpotlight';
+import { HospitalsByCity } from '@/components/destinations/HospitalsByCity';
+import { TravelConnectivity } from '@/components/destinations/TravelConnectivity';
+import { ClimateRecovery } from '@/components/destinations/ClimateRecovery';
+import { AccommodationOverview } from '@/components/destinations/AccommodationOverview';
+import { CulturalComfort } from '@/components/destinations/CulturalComfort';
+import { PatientStories } from '@/components/destinations/PatientStories';
+import { DestinationsUnsure } from '@/components/destinations/DestinationsUnsure';
+import { DestinationsFaq } from '@/components/destinations/DestinationsFaq';
+import { DestinationsFinalCta } from '@/components/destinations/DestinationsFinalCta';
 
 export default function DestinationsPage() {
     return (
-        <div className="container section">
-            <h1 style={{ fontSize: '2.5rem', marginBottom: '1rem', color: 'var(--color-primary)' }}>Medical Destinations</h1>
-            <p style={{ fontSize: '1.2rem', color: 'var(--color-gray-500)', marginBottom: '3rem', maxWidth: '800px' }}>
-                Explore the top cities in Karnataka offering world-class medical infrastructure and seamless connectivity.
-            </p>
+        <main className="min-h-screen bg-white">
+            <DestinationsHero />
 
-            <div className="grid grid-cols-3">
-                {destinations.map((item) => (
-                    <div key={item.slug} style={{
-                        border: '1px solid var(--color-gray-200)',
-                        borderRadius: 'var(--radius)',
-                        padding: '2rem',
-                        transition: 'all 0.2s'
-                    }}>
-                        <div style={{ color: 'var(--color-primary)', marginBottom: '1.5rem' }}>
-                            <MapPin size={40} />
-                        </div>
-                        <h3 style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>{item.city}</h3>
-                        <p style={{ color: 'var(--color-gray-500)', marginBottom: '0.5rem' }}><strong>Medical Strength:</strong> {item.strength}</p>
-                        <p style={{ color: 'var(--color-gray-500)', marginBottom: '1.5rem' }}><strong>Travel:</strong> {item.connect}</p>
-                        <Link href={`/destinations/${item.slug}`} className="text-primary" style={{ fontWeight: 600 }}>
-                            View City Details &rarr;
-                        </Link>
-                    </div>
-                ))}
+            <div className="bg-white">
+                <DestinationFilter />
             </div>
-        </div>
+
+            <div className="bg-gray-50">
+                <FeaturedCities />
+            </div>
+
+            <div className="bg-white">
+                <CityTreatmentMatrix />
+            </div>
+
+            <div className="bg-sky-50/50">
+                <CityTypeExplainer />
+            </div>
+
+            <div className="bg-white">
+                <CitySpotlight />
+            </div>
+
+            <div className="bg-gray-50">
+                <HospitalsByCity />
+            </div>
+
+            <div className="bg-white">
+                <TravelConnectivity />
+            </div>
+
+            <div className="bg-sky-50/30">
+                <ClimateRecovery />
+            </div>
+
+            <div className="bg-white">
+                <AccommodationOverview />
+            </div>
+
+            <div className="bg-gray-50">
+                <CulturalComfort />
+            </div>
+
+            <div className="bg-white">
+                <PatientStories />
+            </div>
+
+            <div className="bg-sky-900 text-white">
+                <DestinationsUnsure />
+            </div>
+
+            <div className="bg-white">
+                <DestinationsFaq />
+            </div>
+
+            <DestinationsFinalCta />
+        </main>
     );
 }

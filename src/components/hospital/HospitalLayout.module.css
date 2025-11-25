@@ -1,0 +1,116 @@
+.layout {
+    display: flex;
+    min-height: 100vh;
+    background: #f8fafc;
+}
+
+.sidebar {
+    width: 240px;
+    background: #0f172a;
+    color: white;
+    padding: 1.5rem 1rem 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.brandLink {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: white;
+    text-decoration: none;
+}
+
+.brandTagline {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.85rem;
+    margin-top: 0.25rem;
+}
+
+.nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.navLink {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 0.75rem;
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+    border-radius: 0.5rem;
+    font-weight: 500;
+}
+
+.navLink:hover,
+.navLink.active {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+}
+
+.contentArea {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 1.5rem 2rem;
+    border-bottom: 1px solid #e2e8f0;
+    background: white;
+}
+
+.headerEyebrow {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    color: #6366f1;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+}
+
+.headerTitle {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-top: 0.25rem;
+}
+
+.headerSubtitle {
+    color: #475569;
+}
+
+.userMeta {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.userName {
+    font-weight: 600;
+    color: #0f172a;
+}
+
+.userRole {
+    font-size: 0.85rem;
+    color: #475569;
+}
+
+.logoutButton {
+    border: 1px solid #cbd5f5;
+    border-radius: 0.5rem;
+    background: white;
+    padding: 0.4rem 0.9rem;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.main {
+    padding: 2rem;
+    flex: 1;
+}
+

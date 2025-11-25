@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import bcrypt from 'bcryptjs';
+import { createVerificationToken, sendVerificationEmail } from '@/lib/auth-utils';
 
 export async function POST(req: Request) {
     try {
@@ -9,6 +10,14 @@ export async function POST(req: Request) {
         if (!email || !password) {
             return NextResponse.json(
                 { message: 'Missing required fields' },
+                { status: 400 }
+            );
+        }
+
+        // Validate password strength
+        if (password.length < 6) {
+            return NextResponse.json(
+                { message: 'Password must be at least 6 characters long' },
                 { status: 400 }
             );
         }
@@ -28,18 +37,34 @@ export async function POST(req: Request) {
         // Hash password
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        // Create user
+        // Create user (email not verified yet)
         const user = await prisma.user.create({
             data: {
                 name,
                 email,
                 password: hashedPassword,
                 role: 'PATIENT',
+                emailVerified: null, // Will be set after verification
             },
         });
 
+        // Generate verification token
+        const token = await createVerificationToken(email, 'email');
+
+        // Send verification email
+        try {
+            await sendVerificationEmail(email, name, token);
+        } catch (emailError) {
+            console.error('Error sending verification email:', emailError);
+            // Don't fail registration if email fails, but log it
+        }
+
         return NextResponse.json(
-            { message: 'User created successfully', userId: user.id },
+            { 
+                message: 'User created successfully. Please check your email to verify your account.',
+                userId: user.id,
+                requiresVerification: true,
+            },
             { status: 201 }
         );
     } catch (error) {

@@ -1,4 +1,4 @@
-wimport { NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { isSuperAdmin, isAdmin } from '@/lib/admin-utils';

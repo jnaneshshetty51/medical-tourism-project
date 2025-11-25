@@ -23,6 +23,16 @@ export async function GET(
             include: {
                 patient: true,
                 quotes: {
+                    include: {
+                        hospital: {
+                            select: {
+                                id: true,
+                                slug: true,
+                                name: true,
+                                city: true,
+                            },
+                        },
+                    },
                     orderBy: {
                         createdAt: 'desc',
                     },
@@ -32,7 +42,17 @@ export async function GET(
                         createdAt: 'desc',
                     },
                 },
+                files: {
+                    orderBy: {
+                        createdAt: 'desc',
+                    },
+                },
                 notes: {
+                    orderBy: {
+                        createdAt: 'desc',
+                    },
+                },
+                history: {
                     orderBy: {
                         createdAt: 'desc',
                     },

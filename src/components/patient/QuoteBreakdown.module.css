@@ -1,0 +1,105 @@
+.container {
+    margin-top: 1rem;
+    border-top: 1px solid var(--color-gray-200, #e5e7eb);
+    padding-top: 1rem;
+}
+
+.toggleButton {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0.75rem;
+    background: var(--color-gray-50, #f9fafb);
+    border: 1px solid var(--color-gray-200, #e5e7eb);
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-gray-700, #374151);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.toggleButton:hover {
+    background: var(--color-gray-100, #f3f4f6);
+    border-color: var(--color-gray-300, #d1d5db);
+}
+
+.icon {
+    width: 1rem;
+    height: 1rem;
+    color: var(--color-gray-500, #6b7280);
+}
+
+.breakdown {
+    margin-top: 1rem;
+    padding: 1rem;
+    background: white;
+    border: 1px solid var(--color-gray-200, #e5e7eb);
+    border-radius: 6px;
+}
+
+.breakdownTable {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.breakdownRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--color-gray-100, #f3f4f6);
+}
+
+.breakdownRow:last-of-type {
+    border-bottom: none;
+}
+
+.category {
+    font-size: 0.875rem;
+    color: var(--color-gray-700, #374151);
+}
+
+.amount {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-gray-900, #111827);
+}
+
+.totalRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 0;
+    margin-top: 0.5rem;
+    border-top: 2px solid var(--color-gray-300, #d1d5db);
+    border-bottom: 2px solid var(--color-gray-300, #d1d5db);
+}
+
+.totalLabel {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-gray-900, #111827);
+}
+
+.totalAmount {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--color-primary, #3b82f6);
+}
+
+.note {
+    margin-top: 0.75rem;
+    padding: 0.75rem;
+    background: var(--color-blue-50, #eff6ff);
+    border-radius: 4px;
+    color: var(--color-blue-700, #1e40af);
+}
+
+.note small {
+    font-size: 0.75rem;
+    line-height: 1.5;
+}
+

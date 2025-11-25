@@ -26,6 +26,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
                     orderBy: { createdAt: 'desc' }
                 },
                 assignedTo: true,
+                files: {
+                    orderBy: { createdAt: 'desc' },
+                    where: { isLatest: true }
+                }
             },
         });
         if (!caseRecord) return NextResponse.json({ error: 'Case not found' }, { status: 404 });

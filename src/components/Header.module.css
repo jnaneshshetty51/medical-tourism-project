@@ -19,8 +19,11 @@
     font-weight: 700;
     color: var(--color-primary);
     letter-spacing: -0.02em;
+    z-index: 101;
+    /* Ensure logo stays above mobile menu */
 }
 
+/* Desktop Navigation */
 .navLinks {
     display: flex;
     gap: 2rem;
@@ -47,4 +50,134 @@
     font-size: 0.95rem;
     font-weight: 600;
     color: var(--color-primary);
+}
+
+/* Mobile Menu Button */
+.mobileMenuBtn {
+    display: none;
+    flex-direction: column;
+    justify-content: space-around;
+    width: 2rem;
+    height: 2rem;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    z-index: 102;
+    /* Above mobile menu */
+}
+
+.hamburger {
+    width: 2rem;
+    height: 0.25rem;
+    background: var(--color-primary);
+    border-radius: 10px;
+    transition: all 0.3s linear;
+    position: relative;
+    transform-origin: 1px;
+}
+
+.hamburger::before,
+.hamburger::after {
+    content: '';
+    width: 2rem;
+    height: 0.25rem;
+    background: var(--color-primary);
+    border-radius: 10px;
+    transition: all 0.3s linear;
+    position: absolute;
+    left: 0;
+}
+
+.hamburger::before {
+    transform: translateY(-0.6rem);
+}
+
+.hamburger::after {
+    transform: translateY(0.6rem);
+}
+
+/* Hamburger Animation */
+.hamburger.open {
+    background: transparent;
+}
+
+.hamburger.open::before {
+    transform: rotate(45deg);
+}
+
+.hamburger.open::after {
+    transform: rotate(-45deg);
+}
+
+/* Mobile Navigation Overlay */
+.mobileNav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    background: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    transform: translateX(100%);
+    transition: transform 0.3s ease-in-out;
+    z-index: 100;
+}
+
+.mobileNavOpen {
+    transform: translateX(0);
+}
+
+.mobileNavLinks {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+    width: 100%;
+    padding: 2rem;
+}
+
+.mobileNavLink {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--color-gray-800);
+    transition: color 0.2s;
+}
+
+.mobileNavLink:hover {
+    color: var(--color-primary);
+}
+
+.mobileActions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+    width: 100%;
+    max-width: 300px;
+    margin-top: 2rem;
+    border-top: 1px solid var(--color-gray-200);
+    padding-top: 2rem;
+}
+
+.mobileLoginLink {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--color-primary);
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 768px) {
+
+    .desktopNav,
+    .desktopActions {
+        display: none;
+    }
+
+    .mobileMenuBtn {
+        display: flex;
+    }
 }

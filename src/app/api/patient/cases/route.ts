@@ -21,6 +21,11 @@ export async function GET() {
                 quotes: true,
                 payments: true,
                 notes: true,
+                files: true,
+                history: {
+                    orderBy: { createdAt: 'asc' },
+                    take: 20,
+                },
             },
             orderBy: {
                 createdAt: 'desc',

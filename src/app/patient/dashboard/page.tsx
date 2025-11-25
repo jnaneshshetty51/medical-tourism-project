@@ -6,7 +6,17 @@ import { useSession } from 'next-auth/react';
 import DashboardLayout from '@/components/dashboard/DashboardLayout';
 import StatCard from '@/components/dashboard/StatCard';
 import StatusBadge from '@/components/dashboard/StatusBadge';
+import { CaseTimeline } from '@/components/dashboard/CaseTimeline';
+import { patientNavLinks } from '@/lib/patientNav';
 import styles from './dashboard.module.css';
+
+interface CaseHistory {
+    id: string;
+    action: string;
+    details: string | null;
+    performedBy: string | null;
+    createdAt: string;
+}
 
 interface Case {
     id: string;
@@ -16,6 +26,7 @@ interface Case {
     createdAt: string;
     quotes: any[];
     payments: any[];
+    history?: CaseHistory[];
 }
 
 interface Stats {
@@ -78,10 +89,7 @@ export default function PatientDashboard() {
     if (status === 'loading' || loading) {
         return (
             <DashboardLayout
-                navLinks={[
-                    { href: '/patient/dashboard', label: 'Dashboard', icon: '📊' },
-                    { href: '/patient/cases', label: 'My Cases', icon: '📋' },
-                ]}
+                navLinks={patientNavLinks}
                 title="Patient Portal"
             >
                 <div>Loading...</div>
@@ -91,10 +99,7 @@ export default function PatientDashboard() {
 
     return (
         <DashboardLayout
-            navLinks={[
-                { href: '/patient/dashboard', label: 'Dashboard', icon: '📊' },
-                { href: '/patient/cases', label: 'My Cases', icon: '📋' },
-            ]}
+            navLinks={patientNavLinks}
             title="Patient Portal"
         >
             <div className={styles.pageHeader}>
@@ -130,6 +135,45 @@ export default function PatientDashboard() {
                     icon="⏳"
                     iconColor="warning"
                 />
+            </div>
+
+            {cases[0]?.history?.length ? (
+                <div className="bg-white rounded-xl shadow border border-gray-100 p-6 mb-8">
+                    <div className="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 className="text-lg font-semibold text-gray-900">Case Timeline</h3>
+                            <p className="text-sm text-gray-500">
+                                {cases[0].treatmentType || 'Treatment'} — {cases[0].destinationCity || 'Destination'}
+                            </p>
+                        </div>
+                        <a href={`/patient/cases/${cases[0].id}`} className="text-sm text-blue-600 hover:underline">
+                            View Case
+                        </a>
+                    </div>
+                    <CaseTimeline history={cases[0].history!} />
+                </div>
+            ) : null}
+
+            {/* Widgets Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                {/* Upcoming Appointments */}
+                <div className="bg-white rounded-lg shadow p-6">
+                    <div className="flex justify-between items-center mb-4">
+                        <h3 className="font-semibold text-gray-800">Upcoming Appointments</h3>
+                        <a href="/patient/appointments" className="text-sm text-blue-600 hover:underline">View All</a>
+                    </div>
+                    {/* Ideally fetch and show 1-2 upcoming appointments here */}
+                    <div className="text-sm text-gray-500 italic">Check your appointments page for details.</div>
+                </div>
+
+                {/* Recent Messages */}
+                <div className="bg-white rounded-lg shadow p-6">
+                    <div className="flex justify-between items-center mb-4">
+                        <h3 className="font-semibold text-gray-800">Recent Messages</h3>
+                        <a href="/patient/messages" className="text-sm text-blue-600 hover:underline">Go to Chat</a>
+                    </div>
+                    <div className="text-sm text-gray-500 italic">Check your messages page for updates.</div>
+                </div>
             </div>
 
             {/* Recent Cases */}

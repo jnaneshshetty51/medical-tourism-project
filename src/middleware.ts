@@ -1,25 +1,46 @@
 import { withAuth } from "next-auth/middleware";
+import { NextResponse } from "next/server";
 
-export default withAuth({
-    callbacks: {
-        authorized: ({ req, token }) => {
-            const path = req.nextUrl.pathname;
+export default withAuth(
+    function middleware(req) {
+        const token = req.nextauth.token;
+        const pathname = req.nextUrl.pathname;
 
-            // Protect admin routes
-            if (path.startsWith("/admin")) {
-                return token?.role === "SUPER_ADMIN" || token?.role === "STAFF";
-            }
+        // Redirect to profile completion if profile is not completed
+        if (
+            token &&
+            token.role === 'PATIENT' &&
+            !token.profileCompleted &&
+            !pathname.startsWith('/complete-profile') &&
+            !pathname.startsWith('/api') &&
+            !pathname.startsWith('/_next') &&
+            pathname !== '/logout'
+        ) {
+            return NextResponse.redirect(new URL('/complete-profile', req.url));
+        }
 
-            // Protect patient routes
-            if (path.startsWith("/patient")) {
-                return token?.role === "PATIENT";
-            }
-
-            return true;
-        },
+        return NextResponse.next();
     },
-});
+    {
+        callbacks: {
+            authorized: ({ token, req }) => {
+                // Allow access to public pages
+                const publicPaths = ['/', '/login', '/signup', '/forgot-password', '/reset-password', '/verify-email', '/thank-you', '/treatments', '/destinations', '/hospitals', '/get-treatment-plan'];
+                const isPublicPath = publicPaths.some(path => req.nextUrl.pathname === path || req.nextUrl.pathname.startsWith(path + '/'));
+
+                if (isPublicPath) {
+                    return true;
+                }
+
+                // Require authentication for protected routes
+                return !!token;
+            },
+        },
+    }
+);
 
 export const config = {
-    matcher: ["/admin/:path*", "/patient/:path*"],
+    matcher: [
+        '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    ],
 };

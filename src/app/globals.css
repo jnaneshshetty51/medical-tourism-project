@@ -1,15 +1,24 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 :root {
-  /* Brand Colors - Enhanced Medical Tourism Palette */
-  --color-primary: #0f3d3e;
-  /* Deep Teal */
-  --color-primary-light: #1a5c5d;
-  --color-primary-dark: #0a2829;
-  --color-secondary: #d4af37;
-  /* Gold */
-  --color-secondary-light: #eac758;
-  --color-accent: #007BA7;
-  /* Medical Blue */
-  --color-accent-light: #00A3D9;
+  /* Brand Colors - Healthcare & Medical Theme */
+  --color-primary: #0284C7;
+  /* Calming Sky Blue - Trustworthy & Professional */
+  --color-primary-light: #0EA5E9;
+  /* Light Sky Blue - Friendly & Approachable */
+  --color-primary-dark: #0369A1;
+  /* Deep Sky Blue - Stability & Confidence */
+
+  --color-secondary: #14B8A6;
+  /* Fresh Teal - Healing & Positive */
+  --color-secondary-light: #5EEAD4;
+  /* Light Teal - Uplifting & Fresh */
+
+  --color-accent: #0F172A;
+  /* Slate 900 */
+  --color-accent-light: #334155;
 
   /* Semantic Colors */
   --color-success: #10b981;
@@ -18,8 +27,8 @@
   --color-info: #3b82f6;
 
   /* Neutral Colors - Expanded */
-  --color-background: #ffffff;
-  --color-foreground: #1a1a1a;
+  --color-background: #F9FAFB;
+  --color-foreground: #0F172A;
   --color-gray-50: #f9fafb;
   --color-gray-100: #f3f4f6;
   --color-gray-200: #e5e7eb;
@@ -66,7 +75,12 @@
   --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
   --transition-base: 300ms cubic-bezier(0.4, 0, 0.2, 1);
   --transition-slow: 500ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 500ms cubic-bezier(0.4, 0, 0.2, 1);
 }
+
+
+
+
 
 * {
   box-sizing: border-box;

@@ -49,81 +49,81 @@ export default function CMSPage() {
 
     return (
         <div className={styles.container}>
-                <div className={styles.header}>
-                    <h1>Content Management</h1>
-                    <p>Manage treatments, destinations, hospitals, and blog content</p>
-                </div>
-
-                {loading ? (
-                    <div className={styles.loading}>Loading...</div>
-                ) : (
-                    <>
-                        <div className={styles.stats}>
-                            <StatCard
-                                title="Treatments"
-                                value={stats.treatments}
-                                icon="💊"
-                            />
-                            <StatCard
-                                title="Destinations"
-                                value={stats.destinations}
-                                icon="🌍"
-                            />
-                            <StatCard
-                                title="Hospitals"
-                                value={stats.hospitals}
-                                icon="🏥"
-                            />
-                            <StatCard
-                                title="Blog Posts"
-                                value={stats.blogPosts}
-                                icon="📝"
-                            />
-                        </div>
-
-                        <div className={styles.sections}>
-                            <Link href="/admin/cms/treatments" className={styles.section}>
-                                <div className={styles.sectionIcon}>💊</div>
-                                <div className={styles.sectionContent}>
-                                    <h3>Treatments</h3>
-                                    <p>Manage medical procedures and treatments</p>
-                                    <span className={styles.count}>{stats.treatments} items</span>
-                                </div>
-                                <div className={styles.arrow}>→</div>
-                            </Link>
-
-                            <Link href="/admin/cms/destinations" className={styles.section}>
-                                <div className={styles.sectionIcon}>🌍</div>
-                                <div className={styles.sectionContent}>
-                                    <h3>Destinations</h3>
-                                    <p>Manage cities and locations</p>
-                                    <span className={styles.count}>{stats.destinations} items</span>
-                                </div>
-                                <div className={styles.arrow}>→</div>
-                            </Link>
-
-                            <Link href="/admin/cms/hospitals" className={styles.section}>
-                                <div className={styles.sectionIcon}>🏥</div>
-                                <div className={styles.sectionContent}>
-                                    <h3>Hospitals</h3>
-                                    <p>Manage healthcare facilities</p>
-                                    <span className={styles.count}>{stats.hospitals} items</span>
-                                </div>
-                                <div className={styles.arrow}>→</div>
-                            </Link>
-
-                            <Link href="/admin/cms/blog" className={styles.section}>
-                                <div className={styles.sectionIcon}>📝</div>
-                                <div className={styles.sectionContent}>
-                                    <h3>Blog Posts</h3>
-                                    <p>Manage articles and content</p>
-                                    <span className={styles.count}>{stats.blogPosts} items</span>
-                                </div>
-                                <div className={styles.arrow}>→</div>
-                            </Link>
-                        </div>
-                    </>
-                )}
+            <div className={styles.header}>
+                <h1>Content Management</h1>
+                <p>Manage treatments, destinations, hospitals, and blog content</p>
             </div>
+
+            {loading ? (
+                <div className={styles.loading}>Loading...</div>
+            ) : (
+                <>
+                    <div className={styles.stats}>
+                        <StatCard
+                            title="Treatments"
+                            value={stats.treatments}
+                            icon="💊"
+                        />
+                        <StatCard
+                            title="Destinations"
+                            value={stats.destinations}
+                            icon="🌍"
+                        />
+                        <StatCard
+                            title="Hospitals"
+                            value={stats.hospitals}
+                            icon="🏥"
+                        />
+                        <StatCard
+                            title="Blog Posts"
+                            value={stats.blogPosts}
+                            icon="📝"
+                        />
+                    </div>
+
+                    <div className={styles.sections}>
+                        <Link href="/admin/treatments" className={styles.section}>
+                            <div className={styles.sectionIcon}>💊</div>
+                            <div className={styles.sectionContent}>
+                                <h3>Treatments</h3>
+                                <p>Manage medical procedures and treatments</p>
+                                <span className={styles.count}>{stats.treatments} items</span>
+                            </div>
+                            <div className={styles.arrow}>→</div>
+                        </Link>
+
+                        <Link href="/admin/destinations" className={styles.section}>
+                            <div className={styles.sectionIcon}>🌍</div>
+                            <div className={styles.sectionContent}>
+                                <h3>Destinations</h3>
+                                <p>Manage cities and locations</p>
+                                <span className={styles.count}>{stats.destinations} items</span>
+                            </div>
+                            <div className={styles.arrow}>→</div>
+                        </Link>
+
+                        <Link href="/admin/hospitals" className={styles.section}>
+                            <div className={styles.sectionIcon}>🏥</div>
+                            <div className={styles.sectionContent}>
+                                <h3>Hospitals</h3>
+                                <p>Manage healthcare facilities</p>
+                                <span className={styles.count}>{stats.hospitals} items</span>
+                            </div>
+                            <div className={styles.arrow}>→</div>
+                        </Link>
+
+                        <Link href="/admin/blog-posts" className={styles.section}>
+                            <div className={styles.sectionIcon}>📝</div>
+                            <div className={styles.sectionContent}>
+                                <h3>Blog Posts</h3>
+                                <p>Manage articles and content</p>
+                                <span className={styles.count}>{stats.blogPosts} items</span>
+                            </div>
+                            <div className={styles.arrow}>→</div>
+                        </Link>
+                    </div>
+                </>
+            )}
+        </div>
     );
 }
