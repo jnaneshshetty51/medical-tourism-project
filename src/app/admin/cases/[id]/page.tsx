@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import styles from '../cases.module.css';
 import { DocumentUploader } from '@/components/documents/DocumentUploader';
 import { DocumentList } from '@/components/documents/DocumentList';
+import { CaseTimeline } from '@/components/dashboard/CaseTimeline';
 
 export default function CaseDetailPage() {
     const params = useParams();
@@ -34,6 +35,12 @@ export default function CaseDetailPage() {
         type: 'booking_advance',
         description: ''
     });
+    const [assignmentForm, setAssignmentForm] = useState({
+        hospitalId: '',
+        instructions: '',
+        dueDate: ''
+    });
+    const [assigning, setAssigning] = useState(false);
 
     useEffect(() => {
         if (params.id) {
@@ -190,6 +197,34 @@ export default function CaseDetailPage() {
         }
     };
 
+    const assignHospital = async () => {
+        if (!assignmentForm.hospitalId) return;
+        setAssigning(true);
+        try {
+            const res = await fetch(`/api/admin/cases/${params.id}/hospitals`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(assignmentForm),
+            });
+            if (res.ok) {
+                setAssignmentForm({
+                    hospitalId: '',
+                    instructions: '',
+                    dueDate: ''
+                });
+                fetchCaseDetails();
+                alert('Hospital assigned successfully');
+            } else {
+                const payload = await res.json().catch(() => ({}));
+                alert(payload.error || 'Unable to assign hospital');
+            }
+        } catch (error) {
+            console.error('Error assigning hospital:', error);
+        } finally {
+            setAssigning(false);
+        }
+    };
+
     const simulatePayment = async (paymentId: string) => {
         if (!confirm('Simulate successful payment?')) return;
         try {
@@ -242,7 +277,7 @@ export default function CaseDetailPage() {
             </div>
 
             <div className={styles.tabs}>
-                {['overview', 'medical', 'documents', 'notes', 'payments', 'tasks', 'quotes'].map((tab) => (
+                {['overview', 'medical', 'documents', 'notes', 'payments', 'tasks', 'quotes', 'hospitals', 'timeline'].map((tab) => (
                     <button
                         key={tab}
                         className={`${styles.tab} ${activeTab === tab ? styles.activeTab : ''}`}
@@ -275,6 +310,17 @@ export default function CaseDetailPage() {
                                 <div className={styles.value}>{caseData.assignedTo?.name || 'Unassigned'}</div>
                             </div>
                         </div>
+                    </div>
+                )}
+
+                {activeTab === 'timeline' && (
+                    <div className={styles.section}>
+                        <h3 className={styles.sectionTitle}>Case Timeline</h3>
+                        {caseData.history && caseData.history.length > 0 ? (
+                            <CaseTimeline history={caseData.history} />
+                        ) : (
+                            <p className={styles.empty}>No events logged yet.</p>
+                        )}
                     </div>
                 )}
 
@@ -525,6 +571,80 @@ export default function CaseDetailPage() {
                             ))}
                             {(!caseData.quotes || caseData.quotes.length === 0) && (
                                 <p>No quotes generated.</p>
+                            )}
+                        </div>
+                    </div>
+                )}
+
+                {activeTab === 'hospitals' && (
+                    <div className={styles.section}>
+                        <h3 className={styles.sectionTitle}>Hospital Assignments</h3>
+                        <p className={styles.description}>
+                            Assign partner hospitals to collaborate on this case. Hospital coordinators will be notified instantly.
+                        </p>
+                        <form onSubmit={(e) => {
+                            e.preventDefault();
+                            assignHospital();
+                        }} className={styles.addTaskForm} style={{ display: 'grid', gridTemplateColumns: '2fr 2fr 1fr auto', gap: '1rem', alignItems: 'end', marginTop: '1rem' }}>
+                            <div>
+                                <label className={styles.label}>Hospital</label>
+                                <select
+                                    className={styles.input}
+                                    value={assignmentForm.hospitalId}
+                                    onChange={(e) => setAssignmentForm({ ...assignmentForm, hospitalId: e.target.value })}
+                                    required
+                                >
+                                    <option value="">Select hospital</option>
+                                    {hospitals.map((h) => (
+                                        <option key={h.id} value={h.id}>{h.name} • {h.city}</option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div>
+                                <label className={styles.label}>Instructions</label>
+                                <input
+                                    type="text"
+                                    className={styles.input}
+                                    placeholder="Share requirements, SLA, etc."
+                                    value={assignmentForm.instructions}
+                                    onChange={(e) => setAssignmentForm({ ...assignmentForm, instructions: e.target.value })}
+                                />
+                            </div>
+                            <div>
+                                <label className={styles.label}>Due Date</label>
+                                <input
+                                    type="date"
+                                    className={styles.input}
+                                    value={assignmentForm.dueDate}
+                                    onChange={(e) => setAssignmentForm({ ...assignmentForm, dueDate: e.target.value })}
+                                />
+                            </div>
+                            <button type="submit" className={styles.saveBtn} disabled={assigning}>
+                                {assigning ? 'Assigning...' : 'Assign Hospital'}
+                            </button>
+                        </form>
+
+                        <div className={styles.list} style={{ marginTop: '2rem' }}>
+                            {caseData.hospitalAssignments?.length ? (
+                                caseData.hospitalAssignments.map((assignment: any) => (
+                                    <div key={assignment.id} className={styles.listItem}>
+                                        <div>
+                                            <strong>{assignment.hospital?.name}</strong>
+                                            <div className={styles.itemMeta}>
+                                                Status: {assignment.status}
+                                                {assignment.dueDate && ` • Due ${new Date(assignment.dueDate).toLocaleDateString()}`}
+                                            </div>
+                                            {assignment.instructions && (
+                                                <p style={{ marginTop: '0.25rem', color: '#475569' }}>{assignment.instructions}</p>
+                                            )}
+                                        </div>
+                                        <div className={styles.itemMeta}>
+                                            Assigned {new Date(assignment.createdAt).toLocaleString()}
+                                        </div>
+                                    </div>
+                                ))
+                            ) : (
+                                <p style={{ color: '#64748b' }}>No hospitals assigned yet.</p>
                             )}
                         </div>
                     </div>

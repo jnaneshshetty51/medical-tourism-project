@@ -18,8 +18,16 @@ export async function GET(
         const hospital = await prisma.hospital.findUnique({
             where: { id },
             include: {
-                destination: true
-            }
+                destination: true,
+                hospitalMembers: {
+                    include: {
+                        user: {
+                            select: { id: true, name: true, email: true, role: true },
+                        },
+                    },
+                    orderBy: { createdAt: 'desc' },
+                },
+            },
         });
 
         if (!hospital) {

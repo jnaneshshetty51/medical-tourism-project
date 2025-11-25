@@ -1,22 +1,55 @@
 import { withAuth } from "next-auth/middleware";
 import { NextResponse } from "next/server";
 
+const PUBLIC_PATHS = [
+    '/',
+    '/login',
+    '/signup',
+    '/forgot-password',
+    '/reset-password',
+    '/verify-email',
+    '/thank-you',
+    '/treatments',
+    '/destinations',
+    '/hospitals',
+    '/get-treatment-plan',
+];
+
+const isPublicPath = (pathname: string) =>
+    PUBLIC_PATHS.some((path) => pathname === path || pathname.startsWith(path + '/'));
+
+const requiresPatientProfile = (token: any, pathname: string) =>
+    token &&
+    token.role === 'PATIENT' &&
+    !token.profileCompleted &&
+    !pathname.startsWith('/complete-profile') &&
+    !pathname.startsWith('/api') &&
+    !pathname.startsWith('/_next') &&
+    pathname !== '/logout';
+
+const isHospitalRoute = (pathname: string) => pathname.startsWith('/hospital');
+const isAdminRoute = (pathname: string) => pathname.startsWith('/admin');
+const isPatientRoute = (pathname: string) => pathname.startsWith('/patient');
+
 export default withAuth(
     function middleware(req) {
         const token = req.nextauth.token;
-        const pathname = req.nextUrl.pathname;
+        const { pathname } = req.nextUrl;
 
-        // Redirect to profile completion if profile is not completed
-        if (
-            token &&
-            token.role === 'PATIENT' &&
-            !token.profileCompleted &&
-            !pathname.startsWith('/complete-profile') &&
-            !pathname.startsWith('/api') &&
-            !pathname.startsWith('/_next') &&
-            pathname !== '/logout'
-        ) {
-            return NextResponse.redirect(new URL('/complete-profile', req.url));
+        if (token) {
+            if (requiresPatientProfile(token, pathname)) {
+                return NextResponse.redirect(new URL('/complete-profile', req.url));
+            }
+
+            if (token.role === 'HOSPITAL') {
+                if (!isHospitalRoute(pathname) && !pathname.startsWith('/api')) {
+                    return NextResponse.redirect(new URL('/hospital/dashboard', req.url));
+                }
+            }
+
+            if (token.role === 'PATIENT' && isHospitalRoute(pathname)) {
+                return NextResponse.redirect(new URL('/patient/dashboard', req.url));
+            }
         }
 
         return NextResponse.next();
@@ -24,15 +57,12 @@ export default withAuth(
     {
         callbacks: {
             authorized: ({ token, req }) => {
-                // Allow access to public pages
-                const publicPaths = ['/', '/login', '/signup', '/forgot-password', '/reset-password', '/verify-email', '/thank-you', '/treatments', '/destinations', '/hospitals', '/get-treatment-plan'];
-                const isPublicPath = publicPaths.some(path => req.nextUrl.pathname === path || req.nextUrl.pathname.startsWith(path + '/'));
+                const pathname = req.nextUrl.pathname;
 
-                if (isPublicPath) {
+                if (isPublicPath(pathname)) {
                     return true;
                 }
 
-                // Require authentication for protected routes
                 return !!token;
             },
         },

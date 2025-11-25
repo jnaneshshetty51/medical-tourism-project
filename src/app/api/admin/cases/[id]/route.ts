@@ -17,6 +17,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
                 quotes: true,
                 payments: true,
                 notes: true,
+                history: {
+                    orderBy: { createdAt: 'desc' },
+                },
                 tasks: {
                     include: {
                         assignedTo: {
@@ -29,7 +32,22 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
                 files: {
                     orderBy: { createdAt: 'desc' },
                     where: { isLatest: true }
-                }
+                },
+                hospitalAssignments: {
+                    include: {
+                        hospital: {
+                            select: {
+                                id: true,
+                                name: true,
+                                city: true,
+                            }
+                        },
+                        createdBy: {
+                            select: { id: true, name: true, email: true }
+                        },
+                    },
+                    orderBy: { createdAt: 'desc' },
+                },
             },
         });
         if (!caseRecord) return NextResponse.json({ error: 'Case not found' }, { status: 404 });

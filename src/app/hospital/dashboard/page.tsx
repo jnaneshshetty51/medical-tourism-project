@@ -14,6 +14,10 @@ interface HospitalCase {
     patientName: string | null;
     patientEmail: string | null;
     updatedAt: string;
+    assignmentId?: string | null;
+    assignmentStatus?: string | null;
+    assignmentDueDate?: string | null;
+    assignmentInstructions?: string | null;
     latestQuote: {
         id: string;
         status: string;
@@ -140,7 +144,7 @@ export default function HospitalDashboard() {
                         <tr>
                             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Case</th>
                             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Patient</th>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quote Status</th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Assignment</th>
                             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Updated</th>
                         </tr>
                     </thead>
@@ -157,13 +161,23 @@ export default function HospitalDashboard() {
                                     <p className="text-xs text-gray-500">{caseItem.patientEmail || '—'}</p>
                                 </td>
                                 <td className="px-6 py-4">
-                                    {caseItem.latestQuote ? (
-                                        <div>
-                                            <span className="text-sm font-medium text-gray-900">{caseItem.latestQuote.status}</span>
-                                            <p className="text-xs text-gray-500 mt-1">{caseItem.latestQuote.procedureName}</p>
-                                        </div>
-                                    ) : (
-                                        <span className="text-sm text-amber-600">Quote pending</span>
+                                    <div>
+                                        <span className="text-sm font-medium text-gray-900">
+                                            {caseItem.assignmentStatus || 'Not assigned'}
+                                        </span>
+                                        {caseItem.assignmentDueDate && (
+                                            <p className="text-xs text-gray-500 mt-1">
+                                                Due {new Date(caseItem.assignmentDueDate).toLocaleDateString()}
+                                            </p>
+                                        )}
+                                        {caseItem.assignmentInstructions && (
+                                            <p className="text-xs text-gray-400 mt-1">{caseItem.assignmentInstructions}</p>
+                                        )}
+                                    </div>
+                                    {caseItem.latestQuote && (
+                                        <p className="text-xs text-gray-500 mt-2">
+                                            Quote: {caseItem.latestQuote.status} ({caseItem.latestQuote.procedureName})
+                                        </p>
                                     )}
                                 </td>
                                 <td className="px-6 py-4 text-sm text-gray-500">

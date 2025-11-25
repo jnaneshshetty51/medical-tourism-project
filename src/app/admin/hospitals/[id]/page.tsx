@@ -35,6 +35,10 @@ export default function HospitalForm({ params }: { params: Promise<{ id: string 
     const [destinations, setDestinations] = useState<any[]>([]);
     const [loading, setLoading] = useState(!isNew);
     const [saving, setSaving] = useState(false);
+    const [members, setMembers] = useState<any[]>([]);
+    const [memberEmail, setMemberEmail] = useState('');
+    const [memberRole, setMemberRole] = useState('COORDINATOR');
+    const [memberSaving, setMemberSaving] = useState(false);
 
     useEffect(() => {
         fetchDestinations();
@@ -58,12 +62,77 @@ export default function HospitalForm({ params }: { params: Promise<{ id: string 
             const res = await fetch(`/api/admin/hospitals/${id}`);
             const data = await res.json();
             if (data.hospital) {
-                setFormData(data.hospital);
+                const h = data.hospital;
+                setFormData({
+                    name: h.name || '',
+                    slug: h.slug || '',
+                    type: h.type || '',
+                    city: h.city || '',
+                    tagline: h.tagline || '',
+                    overview: h.overview || '',
+                    accreditations: h.accreditations || '',
+                    bedCount: h.bedCount || '',
+                    specialties: h.specialties || '',
+                    flagshipTreatments: h.flagshipTreatments || '',
+                    suitableFor: h.suitableFor || '',
+                    airportInfo: h.airportInfo || '',
+                    internalContact: h.internalContact || '',
+                    websiteUrl: h.websiteUrl || '',
+                    isPartner: h.isPartner || false,
+                    destinationId: h.destinationId || '',
+                    heroImage: h.heroImage || '',
+                    logo: h.logo || '',
+                    seoTitle: h.seoTitle || '',
+                    seoDesc: h.seoDesc || '',
+                });
+                setMembers(h.hospitalMembers || []);
             }
         } catch (error) {
             console.error('Error fetching hospital:', error);
         } finally {
             setLoading(false);
+        }
+    };
+
+    const addMember = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!memberEmail) return;
+        setMemberSaving(true);
+        try {
+            const res = await fetch(`/api/admin/hospitals/${id}/members`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: memberEmail, role: memberRole }),
+            });
+            if (res.ok) {
+                setMemberEmail('');
+                setMemberRole('COORDINATOR');
+                fetchHospital();
+            } else {
+                const payload = await res.json().catch(() => ({}));
+                alert(payload.error || 'Unable to add member');
+            }
+        } catch (error) {
+            console.error('Error adding member:', error);
+        } finally {
+            setMemberSaving(false);
+        }
+    };
+
+    const removeMember = async (memberId: string) => {
+        if (!confirm('Remove this hospital member?')) return;
+        try {
+            const res = await fetch(`/api/admin/hospitals/${id}/members?memberId=${memberId}`, {
+                method: 'DELETE',
+            });
+            if (res.ok) {
+                fetchHospital();
+            } else {
+                const payload = await res.json().catch(() => ({}));
+                alert(payload.error || 'Unable to remove member');
+            }
+        } catch (error) {
+            console.error('Error removing member:', error);
         }
     };
 
@@ -301,6 +370,86 @@ export default function HospitalForm({ params }: { params: Promise<{ id: string 
                     </div>
                 </form>
             </div>
+
+            {!isNew && (
+                <div style={{ maxWidth: '800px', margin: '2rem auto', padding: '1.5rem', border: '1px solid #e2e8f0', borderRadius: '12px', background: '#fff' }}>
+                    <h2 style={{ fontSize: '1.25rem', fontWeight: 600, marginBottom: '1rem' }}>Hospital Members</h2>
+                    <form onSubmit={addMember} style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', marginBottom: '1.5rem' }}>
+                        <input
+                            type="email"
+                            placeholder="user@example.com"
+                            value={memberEmail}
+                            onChange={(e) => setMemberEmail(e.target.value)}
+                            required
+                            style={{ flex: 1, minWidth: '220px', padding: '0.65rem', borderRadius: '6px', border: '1px solid #ddd' }}
+                        />
+                        <select
+                            value={memberRole}
+                            onChange={(e) => setMemberRole(e.target.value)}
+                            style={{ width: '160px', padding: '0.65rem', borderRadius: '6px', border: '1px solid #ddd' }}
+                        >
+                            <option value="COORDINATOR">Coordinator</option>
+                            <option value="BILLING">Billing</option>
+                            <option value="LIAISON">Liaison</option>
+                        </select>
+                        <button
+                            type="submit"
+                            disabled={memberSaving}
+                            style={{
+                                padding: '0.65rem 1.25rem',
+                                borderRadius: '6px',
+                                border: 'none',
+                                background: 'var(--color-primary)',
+                                color: '#fff',
+                                fontWeight: 600,
+                                cursor: memberSaving ? 'not-allowed' : 'pointer',
+                            }}
+                        >
+                            {memberSaving ? 'Adding...' : 'Add Member'}
+                        </button>
+                    </form>
+
+                    {members.length === 0 ? (
+                        <p style={{ color: '#64748b' }}>No coordinators yet. Add at least one member to grant hospital portal access.</p>
+                    ) : (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                            {members.map((member: any) => (
+                                <div
+                                    key={member.id}
+                                    style={{
+                                        display: 'flex',
+                                        justifyContent: 'space-between',
+                                        alignItems: 'center',
+                                        padding: '0.75rem 1rem',
+                                        border: '1px solid #e2e8f0',
+                                        borderRadius: '8px',
+                                    }}
+                                >
+                                    <div>
+                                        <p style={{ fontWeight: 600 }}>{member.user?.name || member.user?.email || 'User'}</p>
+                                        <p style={{ fontSize: '0.85rem', color: '#475569' }}>
+                                            {member.user?.email} • {member.role}
+                                        </p>
+                                    </div>
+                                    <button
+                                        onClick={() => removeMember(member.id)}
+                                        style={{
+                                            border: 'none',
+                                            background: '#fee2e2',
+                                            color: '#b91c1c',
+                                            padding: '0.35rem 0.75rem',
+                                            borderRadius: '6px',
+                                            cursor: 'pointer',
+                                        }}
+                                    >
+                                        Remove
+                                    </button>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            )}
         </div>
     );
 }

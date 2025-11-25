@@ -32,16 +32,19 @@ export default function HospitalLayout({ children, navLinks, title, subtitle }: 
                     <p className={styles.brandTagline}>Hospital Workspace</p>
                 </div>
                 <nav className={styles.nav}>
-                    {navLinks.map((link) => (
-                        <Link
-                            key={link.href}
-                            href={link.href}
-                            className={`${styles.navLink} ${pathname === link.href ? styles.active : ''}`}
-                        >
-                            {link.icon && <span className={styles.navIcon}>{link.icon}</span>}
-                            {link.label}
-                        </Link>
-                    ))}
+                    {navLinks.map((link) => {
+                        const isActive = pathname === link.href || pathname.startsWith(`${link.href}/`);
+                        return (
+                            <Link
+                                key={link.href}
+                                href={link.href}
+                                className={`${styles.navLink} ${isActive ? styles.active : ''}`}
+                            >
+                                {link.icon && <span className={styles.navIcon}>{link.icon}</span>}
+                                {link.label}
+                            </Link>
+                        );
+                    })}
                 </nav>
             </aside>
             <div className={styles.contentArea}>

@@ -15,7 +15,7 @@ model User {
   emailVerified DateTime?
   image         String?
   password      String? // For credentials auth
-  role          String    @default("PATIENT") // "SUPER_ADMIN", "STAFF", "PATIENT"
+  role          String    @default("PATIENT") // "SUPER_ADMIN", "STAFF", "PATIENT", "HOSPITAL"
 
   // Patient-specific fields
   phone            String?
@@ -51,6 +51,7 @@ model User {
   referredBy   Referral?  @relation("Referred")
 
   hospitalMembership HospitalUser?
+  createdAssignments CaseHospitalAssignment[]
 
   auditLogs AuditLog[]
 }
@@ -126,6 +127,7 @@ model Case {
   medicalInfo   String? // Case-specific medical info overrides (JSON string)
   documents     String? // Array of document objects { name, url, type, uploadedBy, visibleToPatient } (JSON string)
   internalNotes String?
+  hospitalResponseDueAt DateTime? // SLA for hospital partner responses
 
   // Treatment & Recovery plan
   treatmentTimeline     String? // JSON array of treatment steps
@@ -151,6 +153,7 @@ model Case {
   appointments Appointment[]
   messages     Message[]
   travelPlan   TravelPlan?
+  hospitalAssignments CaseHospitalAssignment[]
   review       CaseReview?
   testimonials PatientTestimonial[]
   closure      CaseClosure?
@@ -454,6 +457,11 @@ model Document {
   // Sharing
   shareToken   String?   @unique // Secure token for public access
   shareExpires DateTime?
+  scope             String  @default("GENERAL") // GENERAL, PATIENT_UPLOAD, HOSPITAL_UPLOAD
+  visibleToAdmin    Boolean @default(true)
+  visibleToPatient  Boolean @default(false)
+  visibleToHospital Boolean @default(true)
+  notes             String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -700,6 +708,27 @@ model HospitalUser {
   @@index([hospitalId])
 }
 
+model CaseHospitalAssignment {
+  id          String   @id @default(cuid())
+  caseId      String
+  hospitalId  String
+  status      String   @default("PENDING") // PENDING, SUBMITTED, APPROVED, REJECTED
+  instructions String?
+  dueDate     DateTime?
+  createdById String?
+
+  case      Case      @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  hospital  Hospital  @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  createdBy User?     @relation(fields: [createdById], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([caseId])
+  @@index([hospitalId])
+  @@index([status])
+}
+
 // CMS Models
 
 model Treatment {
@@ -774,6 +803,7 @@ model Hospital {
   treatments      Treatment[]
   quotes          Quote[]
   hospitalMembers HospitalUser[]
+  caseAssignments CaseHospitalAssignment[]
 
   heroImage String?
   logo      String?
