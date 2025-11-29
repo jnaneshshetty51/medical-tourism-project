@@ -1,0 +1,213 @@
+import { NextResponse } from 'next/server';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth';
+import prisma from '@/lib/prisma';
+
+export async function GET(req: Request) {
+    try {
+        const session = await getServerSession(authOptions);
+        if (!session || !session.user?.id) {
+            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+        }
+
+        // Get hospital user membership
+        const hospitalUser = await prisma.hospitalUser.findUnique({
+            where: { userId: session.user.id },
+            include: { hospital: true },
+        });
+
+        if (!hospitalUser) {
+            return NextResponse.json({ error: 'Hospital membership not found' }, { status: 403 });
+        }
+
+        const { searchParams } = new URL(req.url);
+        const status = searchParams.get('status');
+        const caseId = searchParams.get('caseId');
+
+        const where: any = {
+            hospitalId: hospitalUser.hospitalId,
+        };
+
+        if (status) {
+            where.status = status;
+        }
+
+        if (caseId) {
+            where.caseId = caseId;
+        }
+
+        const quotes = await prisma.quote.findMany({
+            where,
+            include: {
+                case: {
+                    select: {
+                        id: true,
+                        treatmentType: true,
+                        destinationCity: true,
+                        patient: {
+                            select: {
+                                user: {
+                                    select: {
+                                        name: true,
+                                        email: true,
+                                        id: true,
+                                    },
+                                },
+                            },
+                        },
+                    },
+                },
+                hospital: {
+                    select: {
+                        name: true,
+                    },
+                },
+            },
+            orderBy: { createdAt: 'desc' },
+        });
+
+        return NextResponse.json({ quotes });
+    } catch (error) {
+        console.error('Error fetching hospital quotes:', error);
+        return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    }
+}
+
+export async function POST(req: Request) {
+    try {
+        const session = await getServerSession(authOptions);
+        if (!session || !session.user?.id) {
+            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+        }
+
+        // Get hospital user membership
+        const hospitalUser = await prisma.hospitalUser.findUnique({
+            where: { userId: session.user.id },
+            include: { hospital: true },
+        });
+
+        if (!hospitalUser) {
+            return NextResponse.json({ error: 'Hospital membership not found' }, { status: 403 });
+        }
+
+        const body = await req.json();
+        const {
+            caseId,
+            procedureName,
+            costMin,
+            costMax,
+            currency = 'USD',
+            hospitalStayDays,
+            totalStayDays,
+            roomType,
+            inclusions,
+            exclusions,
+            notes,
+            costBreakdown,
+            validUntil,
+            termsAndConditions,
+        } = body;
+
+        // Validate required fields
+        if (!caseId || !procedureName || costMin === undefined || costMax === undefined) {
+            return NextResponse.json(
+                { error: 'Missing required fields: caseId, procedureName, costMin, costMax' },
+                { status: 400 }
+            );
+        }
+
+        // Verify hospital has access to this case
+        const assignment = await prisma.caseHospitalAssignment.findFirst({
+            where: {
+                caseId,
+                hospitalId: hospitalUser.hospitalId,
+            },
+        });
+
+        if (!assignment) {
+            return NextResponse.json({ error: 'Case not found or access denied' }, { status: 404 });
+        }
+
+        // Create quote
+        const quote = await prisma.quote.create({
+            data: {
+                caseId,
+                hospitalId: hospitalUser.hospitalId,
+                procedureName,
+                costMin: parseFloat(costMin),
+                costMax: parseFloat(costMax),
+                currency,
+                hospitalStayDays: hospitalStayDays ? parseInt(hospitalStayDays) : null,
+                totalStayDays: totalStayDays ? parseInt(totalStayDays) : null,
+                roomType,
+                inclusions: inclusions ? (typeof inclusions === 'string' ? inclusions : JSON.stringify(inclusions)) : null,
+                exclusions: exclusions ? (typeof exclusions === 'string' ? exclusions : JSON.stringify(exclusions)) : null,
+                notes,
+                costBreakdown: costBreakdown ? (typeof costBreakdown === 'string' ? costBreakdown : JSON.stringify(costBreakdown)) : null,
+                validUntil: validUntil ? new Date(validUntil) : null,
+                termsAndConditions,
+                status: 'PENDING',
+            },
+            include: {
+                case: {
+                    select: {
+                        patient: {
+                            select: {
+                                user: {
+                                    select: {
+                                        id: true,
+                                        name: true,
+                                        email: true,
+                                    },
+                                },
+                            },
+                        },
+                    },
+                },
+            },
+        });
+
+        // Update assignment status to SUBMITTED
+        await prisma.caseHospitalAssignment.update({
+            where: { id: assignment.id },
+            data: { status: 'SUBMITTED' },
+        });
+
+        // Create case history entry
+        await prisma.caseHistory.create({
+            data: {
+                caseId,
+                action: 'QUOTE_SUBMITTED',
+                details: `Hospital submitted quote for ${procedureName}`,
+                performedBy: session.user.id,
+            },
+        });
+
+        // Send notification to patient
+        try {
+            const { createNotification } = await import('@/lib/notificationService');
+            if (quote.case.patient?.user?.id) {
+                await createNotification({
+                    userId: quote.case.patient.user.id,
+                    type: 'QUOTE',
+                    title: 'New Quote Received',
+                    message: `You have received a new quote for ${procedureName}`,
+                    link: `/patient/cases/${caseId}`,
+                    metadata: {
+                        quoteId: quote.id,
+                        caseId,
+                        hospitalName: hospitalUser.hospital.name,
+                    },
+                });
+            }
+        } catch (notifError) {
+            console.error('Error sending notification:', notifError);
+        }
+
+        return NextResponse.json({ quote }, { status: 201 });
+    } catch (error) {
+        console.error('Error creating hospital quote:', error);
+        return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    }
+}
+

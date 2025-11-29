@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { signOut, useSession } from 'next-auth/react';
 import styles from './DashboardLayout.module.css';
-import { MessageNotificationBell } from '@/components/patient/MessageNotificationBell';
+import { NotificationCenter } from '@/components/notifications/NotificationCenter';
 
 interface NavLink {
     href: string;
@@ -60,7 +60,7 @@ export default function DashboardLayout({ children, navLinks, title }: Dashboard
                     </div>
 
                 <div className={styles.userMenu}>
-                    <MessageNotificationBell />
+                    <NotificationCenter />
                         <span className={styles.userName}>
                             {session?.user?.name || session?.user?.email}
                         </span>

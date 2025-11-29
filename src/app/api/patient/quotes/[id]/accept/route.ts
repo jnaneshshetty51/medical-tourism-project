@@ -89,6 +89,13 @@ export async function POST(
 
         const baseAmount = quote.costMin || quote.costMax || 0;
         const depositAmount = baseAmount > 0 ? Number((baseAmount * 0.2).toFixed(2)) : 0;
+        
+        // Check if installments are enabled for this quote
+        const enableInstallments = baseAmount > 10000; // Enable for amounts > 10000
+        const installmentCount = enableInstallments ? 3 : 1; // 3 installments if enabled
+        const installmentAmount = enableInstallments 
+            ? Number((baseAmount / installmentCount).toFixed(2))
+            : baseAmount;
 
         const { updatedQuote, paymentToCollect } = await prisma.$transaction(async (tx) => {
             const updatedQuote = await tx.quote.update({
@@ -117,18 +124,47 @@ export async function POST(
             });
 
             let paymentRecord = existingPendingDeposit || null;
+            
+            // Check if installments should be enabled (for large amounts > 10000)
+            const enableInstallments = baseAmount > 10000;
+            const installmentCount = enableInstallments ? 3 : 1;
+            const installmentAmount = enableInstallments 
+                ? Number((baseAmount / installmentCount).toFixed(2))
+                : depositAmount;
+
             if (!paymentRecord && depositAmount > 0) {
-                paymentRecord = await tx.payment.create({
-                    data: {
-                        caseId: quote.caseId,
-                        amount: depositAmount,
-                        currency: quote.currency,
-                        status: 'PENDING',
-                        type: 'booking_advance',
-                        label: 'Booking Advance Payment',
-                        description: `Initial booking payment for ${quote.procedureName}`,
-                    },
-                });
+                if (enableInstallments && installmentCount > 1) {
+                    // Create multiple installment payments
+                    for (let i = 1; i <= installmentCount; i++) {
+                        const installment = await tx.payment.create({
+                            data: {
+                                caseId: quote.caseId,
+                                amount: i === installmentCount 
+                                    ? baseAmount - (installmentAmount * (installmentCount - 1)) // Last payment gets remainder
+                                    : installmentAmount,
+                                currency: quote.currency,
+                                label: `Installment ${i} of ${installmentCount}`,
+                                type: i === 1 ? 'booking_advance' : 'installment',
+                                description: `Payment installment ${i}/${installmentCount} for ${quote.procedureName} at ${quote.hospital?.name || 'hospital'}`,
+                                status: 'PENDING',
+                            },
+                        });
+                        if (i === 1) paymentRecord = installment; // Return first installment for immediate payment
+                    }
+                } else {
+                    // Create single payment for booking advance
+                    paymentRecord = await tx.payment.create({
+                        data: {
+                            caseId: quote.caseId,
+                            amount: depositAmount,
+                            currency: quote.currency,
+                            status: 'PENDING',
+                            type: 'booking_advance',
+                            label: 'Booking Advance Payment',
+                            description: `Initial booking payment for ${quote.procedureName}`,
+                        },
+                    });
+                }
             }
 
             await tx.caseHistory.create({

@@ -152,15 +152,13 @@ export async function POST(req: Request) {
             },
         });
 
-        // Send email and push notifications to the other party
+        // Send email, SMS, and in-app notifications to the other party
         try {
             const recipient = caseRecord.patientId === session.user?.id
                 ? caseRecord.assignedTo
                 : caseRecord.patient?.user;
 
-            if (recipient?.email) {
-                const { sendEmail } = await import('@/lib/email');
-                
+            if (recipient?.id) {
                 // Determine message preview
                 let messagePreview = '';
                 if (type === 'VOICE') {
@@ -173,34 +171,40 @@ export async function POST(req: Request) {
                     messagePreview = content.substring(0, 200) + (content.length > 200 ? '...' : '');
                 }
 
-                await sendEmail(
-                    recipient.email,
-                    `New Message - Case ${caseId.slice(0, 8)}`,
-                    `
-                        <h2>New Message Received</h2>
-                        <p>You have received a new message in case ${caseId.slice(0, 8)}.</p>
-                        <p><strong>From:</strong> ${message.sender.name || message.sender.email}</p>
-                        <p><strong>Message:</strong> ${messagePreview}</p>
-                        <p><a href="${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/patient/messages?caseId=${caseId}">View Message</a></p>
-                    `
-                );
-
-                // Send push notification (if implemented)
+                // Create in-app notification
                 try {
-                    const { sendPushNotification } = await import('./notifications/push/route');
-                    await sendPushNotification(
-                        recipient.id || '',
-                        `New Message from ${message.sender.name || 'Someone'}`,
-                        messagePreview,
-                        {
+                    const { createNotification } = await import('@/lib/notificationService');
+                    await createNotification({
+                        userId: recipient.id,
+                        type: 'MESSAGE',
+                        title: `New Message from ${message.sender.name || 'Someone'}`,
+                        message: messagePreview,
+                        link: `${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/patient/messages?caseId=${caseId}`,
+                        metadata: {
                             caseId,
                             messageId: message.id,
-                            type: 'message',
-                        }
+                            senderName: message.sender.name,
+                        },
+                    });
+                } catch (notifError) {
+                    console.error('Error creating in-app notification:', notifError);
+                }
+
+                // Email notification (handled by notificationService if email preference is enabled)
+                // Additional email can be sent directly if needed
+                if (recipient?.email) {
+                    const { sendEmail } = await import('@/lib/email');
+                    await sendEmail(
+                        recipient.email,
+                        `New Message - Case ${caseId.slice(0, 8)}`,
+                        `
+                            <h2>New Message Received</h2>
+                            <p>You have received a new message in case ${caseId.slice(0, 8)}.</p>
+                            <p><strong>From:</strong> ${message.sender.name || message.sender.email}</p>
+                            <p><strong>Message:</strong> ${messagePreview}</p>
+                            <p><a href="${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/patient/messages?caseId=${caseId}">View Message</a></p>
+                        `
                     );
-                } catch (pushError) {
-                    // Push notifications are optional, don't fail if they don't work
-                    console.error('Error sending push notification:', pushError);
                 }
             }
         } catch (emailError) {

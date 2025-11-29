@@ -180,6 +180,26 @@ export async function POST(req: Request) {
             session.user?.email || 'SYSTEM'
         );
 
+        // Create notification for appointment creation
+        if (appointment.case.patient.user?.id) {
+            try {
+                const { createNotification } = await import('@/lib/notificationService');
+                await createNotification({
+                    userId: appointment.case.patient.user.id,
+                    type: 'APPOINTMENT',
+                    title: `Appointment Requested: ${title}`,
+                    message: `Your appointment request has been received and is pending confirmation.`,
+                    link: `${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/patient/appointments`,
+                    metadata: {
+                        appointmentId: appointment.id,
+                        caseId: caseId,
+                    },
+                });
+            } catch (notifError) {
+                console.error('Error creating appointment notification:', notifError);
+            }
+        }
+
         // Send confirmation email if appointment is auto-confirmed
         // Otherwise, admin will confirm and trigger email
         if (finalMeetingLink) {

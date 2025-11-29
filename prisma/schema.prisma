@@ -31,6 +31,7 @@ model User {
   twoFactorEnabled Boolean @default(false)
   twoFactorSecret  String?
   profileCompleted Boolean @default(false)
+  notificationPreferences String? // JSON string for notification preferences
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -54,6 +55,7 @@ model User {
   createdAssignments CaseHospitalAssignment[]
 
   auditLogs AuditLog[]
+  notifications Notification[]
 }
 
 model Account {
@@ -854,4 +856,23 @@ model StaticPage {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  type      String   // MESSAGE, APPOINTMENT, QUOTE, PAYMENT, DOCUMENT, CASE, SYSTEM
+  title     String
+  message   String
+  link      String?  // URL to relevant page
+  metadata  String?  // JSON string for additional data
+  read      Boolean  @default(false)
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([read])
+  @@index([createdAt])
 }

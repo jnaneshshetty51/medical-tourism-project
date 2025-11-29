@@ -165,6 +165,27 @@ export async function POST(
             // Don't fail cancellation if email fails
         }
 
+        // Create notification for appointment cancellation
+        if (patient?.id) {
+            try {
+                const { createNotification } = await import('@/lib/notificationService');
+                await createNotification({
+                    userId: patient.id,
+                    type: 'APPOINTMENT',
+                    title: `Appointment Cancelled: ${appointment.title}`,
+                    message: `Your appointment has been cancelled${reason ? `. Reason: ${reason}` : ''}.`,
+                    link: `${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/patient/appointments`,
+                    metadata: {
+                        appointmentId: cancelledAppointment.id,
+                        caseId: appointment.caseId,
+                        reason,
+                    },
+                });
+            } catch (notifError) {
+                console.error('Error creating cancellation notification:', notifError);
+            }
+        }
+
         return NextResponse.json({ appointment: cancelledAppointment });
     } catch (error) {
         console.error('Error cancelling appointment:', error);

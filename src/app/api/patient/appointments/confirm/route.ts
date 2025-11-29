@@ -147,6 +147,26 @@ export async function POST(req: Request) {
             }
         }
 
+        // Create notification for appointment confirmation
+        if (patient?.id) {
+            try {
+                const { createNotification } = await import('@/lib/notificationService');
+                await createNotification({
+                    userId: patient.id,
+                    type: 'APPOINTMENT',
+                    title: `Appointment Confirmed: ${appointment.title}`,
+                    message: `Your appointment on ${formattedDate} at ${formattedTime} has been confirmed.`,
+                    link: `${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/patient/appointments`,
+                    metadata: {
+                        appointmentId: updatedAppointment.id,
+                        caseId: appointment.caseId,
+                    },
+                });
+            } catch (notifError) {
+                console.error('Error creating appointment confirmation notification:', notifError);
+            }
+        }
+
         return NextResponse.json({
             success: true,
             appointment: updatedAppointment,
