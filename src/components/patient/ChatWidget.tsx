@@ -1,8 +1,9 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { Send, User, Paperclip, Search, Mic, Video, MessageCircle, X, FileText, Image as ImageIcon, File, Play, Download, Reply } from 'lucide-react';
+import { Send, User, Paperclip, Search, Mic, Video, MessageCircle, X, FileText, Image as ImageIcon, File, Play, Download, Reply, Volume2 } from 'lucide-react';
 import { useSession } from 'next-auth/react';
+import { VoiceRecorder } from './VoiceRecorder';
 
 interface Message {
     id: string;
@@ -42,8 +43,11 @@ export function ChatWidget({ caseId, currentUserEmail }: ChatWidgetProps) {
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [replyingTo, setReplyingTo] = useState<Message | null>(null);
     const [showVideoCallModal, setShowVideoCallModal] = useState(false);
+    const [showVoiceRecorder, setShowVoiceRecorder] = useState(false);
+    const [isRecordingVoice, setIsRecordingVoice] = useState(false);
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const audioRefs = useRef<Map<string, HTMLAudioElement>>(new Map());
     const eventSourceRef = useRef<EventSource | null>(null);
 
     const fetchMessages = useCallback(async () => {
@@ -189,6 +193,34 @@ export function ChatWidget({ caseId, currentUserEmail }: ChatWidgetProps) {
         } catch (error) {
             console.error('Error sending message:', error);
             alert('Failed to send message. Please try again.');
+        }
+    };
+
+    const handleVoiceRecordingComplete = async (audioBlob: Blob, duration: number) => {
+        try {
+            setIsRecordingVoice(true);
+            const formData = new FormData();
+            formData.append('audio', audioBlob, `voice-${Date.now()}.webm`);
+            formData.append('caseId', caseId);
+            formData.append('duration', duration.toString());
+
+            const res = await fetch('/api/patient/messages/voice', {
+                method: 'POST',
+                body: formData,
+            });
+
+            if (res.ok) {
+                setShowVoiceRecorder(false);
+                fetchMessages();
+            } else {
+                const data = await res.json();
+                throw new Error(data.error || 'Failed to send voice message');
+            }
+        } catch (error) {
+            console.error('Error sending voice message:', error);
+            alert('Failed to send voice message. Please try again.');
+        } finally {
+            setIsRecordingVoice(false);
         }
     };
 
@@ -482,6 +514,16 @@ export function ChatWidget({ caseId, currentUserEmail }: ChatWidgetProps) {
                 </div>
             )}
 
+            {/* Voice Recorder */}
+            {showVoiceRecorder && (
+                <div className="p-4 border-t bg-gray-50">
+                    <VoiceRecorder
+                        onRecordingComplete={handleVoiceRecordingComplete}
+                        onCancel={() => setShowVoiceRecorder(false)}
+                    />
+                </div>
+            )}
+
             {/* Input Form */}
             <form onSubmit={sendMessage} className="p-4 border-t flex gap-2">
                 <input
@@ -497,6 +539,18 @@ export function ChatWidget({ caseId, currentUserEmail }: ChatWidgetProps) {
                     title="Attach file"
                 >
                     <Paperclip className="w-5 h-5" />
+                </button>
+                <button
+                    type="button"
+                    onClick={() => setShowVoiceRecorder(!showVoiceRecorder)}
+                    className={`p-2 rounded-lg transition-colors ${
+                        showVoiceRecorder
+                            ? 'bg-red-100 text-red-600'
+                            : 'hover:bg-gray-100'
+                    }`}
+                    title="Record voice message"
+                >
+                    <Mic className="w-5 h-5" />
                 </button>
                 <input
                     type="text"
@@ -515,7 +569,7 @@ export function ChatWidget({ caseId, currentUserEmail }: ChatWidgetProps) {
                 </button>
                 <button
                     type="submit"
-                    disabled={!newMessage.trim() && !selectedFile}
+                    disabled={(!newMessage.trim() && !selectedFile) || isRecordingVoice}
                     className="bg-blue-600 text-white p-2 rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors"
                 >
                     <Send className="w-5 h-5" />

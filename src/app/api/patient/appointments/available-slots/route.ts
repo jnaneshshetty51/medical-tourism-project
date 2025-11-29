@@ -40,9 +40,26 @@ export async function GET(request: Request) {
             orderBy: {
                 startTime: 'asc',
             },
+            select: {
+                id: true,
+                startTime: true,
+                endTime: true,
+                duration: true,
+                isAvailable: true,
+                date: true,
+            },
         });
 
-        return NextResponse.json({ slots });
+        // Format slots for frontend
+        const formattedSlots = slots.map(slot => ({
+            id: slot.id,
+            startTime: slot.startTime,
+            endTime: slot.endTime,
+            duration: slot.duration,
+            isAvailable: slot.isAvailable,
+        }));
+
+        return NextResponse.json({ slots: formattedSlots });
     } catch (error) {
         console.error('Error fetching available slots:', error);
         return NextResponse.json(

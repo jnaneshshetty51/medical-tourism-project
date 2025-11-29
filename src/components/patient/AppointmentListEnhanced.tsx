@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { Calendar, Clock, Video, MapPin, Edit, X, FileText, Download, Plus } from 'lucide-react';
+import { AppointmentCancelModal } from './AppointmentCancelModal';
 import styles from './AppointmentListEnhanced.module.css';
 
 interface Appointment {
@@ -39,6 +40,7 @@ export function AppointmentListEnhanced() {
     const [filter, setFilter] = useState<'upcoming' | 'past' | 'all'>('upcoming');
     const [selectedAppointment, setSelectedAppointment] = useState<Appointment | null>(null);
     const [showNotesModal, setShowNotesModal] = useState(false);
+    const [appointmentToCancel, setAppointmentToCancel] = useState<Appointment | null>(null);
 
     useEffect(() => {
         fetchAppointments();
@@ -73,20 +75,30 @@ export function AppointmentListEnhanced() {
         }
     };
 
-    const handleCancel = async (id: string, reason?: string) => {
-        if (!confirm('Are you sure you want to cancel this appointment?')) return;
-        
+    const handleCancelClick = (appointment: Appointment) => {
+        setAppointmentToCancel(appointment);
+    };
+
+    const handleCancelConfirm = async (reason: string) => {
+        if (!appointmentToCancel) return;
+
         try {
-            const res = await fetch(`/api/patient/appointments/${id}/cancel`, {
+            const res = await fetch(`/api/patient/appointments/${appointmentToCancel.id}/cancel`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ reason }),
             });
+
             if (res.ok) {
+                setAppointmentToCancel(null);
                 fetchAppointments();
+            } else {
+                const error = await res.json();
+                throw new Error(error.error || 'Failed to cancel appointment');
             }
         } catch (error) {
             console.error('Error cancelling:', error);
+            throw error;
         }
     };
 
@@ -252,10 +264,7 @@ export function AppointmentListEnhanced() {
                                     )}
                                     {canCancel && (
                                         <button
-                                            onClick={() => {
-                                                const reason = prompt('Cancellation reason (optional):');
-                                                handleCancel(apt.id, reason || undefined);
-                                            }}
+                                            onClick={() => handleCancelClick(apt)}
                                             className={`${styles.actionButton} ${styles.cancelButton}`}
                                         >
                                             <X className={styles.buttonIcon} />
@@ -286,6 +295,14 @@ export function AppointmentListEnhanced() {
                         setSelectedAppointment(null);
                     }}
                     onSave={fetchAppointments}
+                />
+            )}
+
+            {appointmentToCancel && (
+                <AppointmentCancelModal
+                    appointment={appointmentToCancel}
+                    onCancel={() => setAppointmentToCancel(null)}
+                    onConfirm={handleCancelConfirm}
                 />
             )}
         </div>

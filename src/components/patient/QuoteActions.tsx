@@ -93,33 +93,74 @@ export default function QuoteActions({
     };
 
     const handleRequestRevision = async () => {
-        if (!onRequestRevision) return;
         if (!revisionReason.trim()) {
             alert('Please provide a reason for the revision request');
             return;
         }
         setLoading(true);
         try {
-            await onRequestRevision(revisionReason);
-            setShowRevisionModal(false);
-            setRevisionReason('');
+            const res = await fetch(`/api/patient/quotes/${quoteId}/request-revision`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ reason: revisionReason }),
+            });
+
+            const data = await res.json();
+
+            if (res.ok && data.success) {
+                if (onRequestRevision) {
+                    await onRequestRevision(revisionReason);
+                }
+                setShowRevisionModal(false);
+                setRevisionReason('');
+                alert(data.message || 'Revision request submitted successfully!');
+                // Reload the page to reflect changes
+                window.location.reload();
+            } else {
+                alert(data.error || 'Failed to submit revision request');
+            }
+        } catch (error) {
+            console.error('Error requesting revision:', error);
+            alert('Failed to submit revision request. Please try again.');
         } finally {
             setLoading(false);
         }
     };
 
     const handleNegotiate = async () => {
-        if (!onNegotiate) return;
         if (!negotiateReason.trim()) {
             alert('Please provide a reason for the negotiation request');
             return;
         }
         setLoading(true);
         try {
-            await onNegotiate(negotiateReason, negotiateAmount);
-            setShowNegotiateModal(false);
-            setNegotiateReason('');
-            setNegotiateAmount('');
+            const res = await fetch(`/api/patient/quotes/${quoteId}/negotiate`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    reason: negotiateReason,
+                    requestedAmount: negotiateAmount ? parseFloat(negotiateAmount) : undefined,
+                }),
+            });
+
+            const data = await res.json();
+
+            if (res.ok && data.success) {
+                if (onNegotiate) {
+                    await onNegotiate(negotiateReason, negotiateAmount);
+                }
+                setShowNegotiateModal(false);
+                setNegotiateReason('');
+                setNegotiateAmount('');
+                alert(data.message || 'Negotiation request submitted successfully!');
+                // Reload the page to reflect changes
+                window.location.reload();
+            } else {
+                alert(data.error || 'Failed to submit negotiation request');
+            }
+        } catch (error) {
+            console.error('Error requesting negotiation:', error);
+            alert('Failed to submit negotiation request. Please try again.');
         } finally {
             setLoading(false);
         }

@@ -2,7 +2,6 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
-import { razorpay } from '@/lib/razorpay';
 import crypto from 'crypto';
 
 export async function POST(req: Request) {
@@ -67,18 +66,57 @@ export async function POST(req: Request) {
         const amount = partialAmount ? parseFloat(partialAmount) : payment.amount;
         const amountInPaise = Math.round(amount * 100); // Razorpay uses paise (smallest currency unit)
 
+        // Validate Razorpay configuration
+        if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
+            console.error('Razorpay credentials not configured');
+            return NextResponse.json(
+                { error: 'Payment gateway not configured. Please contact support.' },
+                { status: 500 }
+            );
+        }
+
+        // Validate amount
+        if (amountInPaise < 100) { // Minimum amount for Razorpay is 100 paise (1 INR)
+            return NextResponse.json(
+                { error: 'Payment amount is too small. Minimum amount is 1.00' },
+                { status: 400 }
+            );
+        }
+
         // Create Razorpay order
-        const razorpayOrder = await razorpay.orders.create({
-            amount: amountInPaise,
-            currency: payment.currency === 'USD' ? 'USD' : 'INR',
-            receipt: `payment_${paymentId}_${Date.now()}`,
-            notes: {
-                paymentId: payment.id,
-                caseId: payment.caseId,
-                type: payment.type,
-                method: method || 'card',
-            },
-        });
+        const { razorpay } = await import('@/lib/razorpay');
+        let razorpayOrder;
+        try {
+            razorpayOrder = await razorpay.orders.create({
+                amount: amountInPaise,
+                currency: payment.currency === 'USD' ? 'USD' : 'INR',
+                receipt: `payment_${paymentId}_${Date.now()}`,
+                notes: {
+                    paymentId: payment.id,
+                    caseId: payment.caseId,
+                    type: payment.type,
+                    method: method || 'card',
+                },
+            });
+        } catch (razorpayError: any) {
+            console.error('Razorpay order creation failed:', razorpayError);
+            
+            // Update payment status to failed if order creation fails
+            await prisma.payment.update({
+                where: { id: paymentId },
+                data: {
+                    status: 'FAILED',
+                },
+            });
+
+            return NextResponse.json(
+                { 
+                    error: 'Failed to initialize payment gateway',
+                    details: process.env.NODE_ENV === 'development' ? razorpayError.message : undefined,
+                },
+                { status: 500 }
+            );
+        }
 
         // Update payment with gateway order ID
         await prisma.payment.update({

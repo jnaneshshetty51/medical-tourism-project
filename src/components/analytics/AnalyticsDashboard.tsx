@@ -5,6 +5,13 @@ import { RevenueChart } from './RevenueChart';
 import { PatientMetrics } from './PatientMetrics';
 import { TreatmentTrends } from './TreatmentTrends';
 import { ReportBuilder } from './ReportBuilder';
+import { QuoteAnalytics } from './QuoteAnalytics';
+import { PaymentAnalytics } from './PaymentAnalytics';
+import { CaseStatusAnalytics } from './CaseStatusAnalytics';
+import { RevenueReports } from './RevenueReports';
+import { ConversionFunnel } from './ConversionFunnel';
+import { TreatmentPopularity } from './TreatmentPopularity';
+import { DestinationAnalytics } from './DestinationAnalytics';
 import { Calendar } from 'lucide-react';
 
 export function AnalyticsDashboard() {
@@ -87,7 +94,14 @@ export function AnalyticsDashboard() {
                 </div>
             </div>
 
-            <RevenueChart data={data.revenueData} />
+            {/* Detailed Revenue Reports */}
+            <RevenueReports 
+                revenueData={data.revenueData} 
+                paymentStats={data.summary?.paymentStats}
+            />
+
+            {/* Conversion Funnel */}
+            <ConversionFunnel data={data.summary?.funnelData} />
 
             <PatientMetrics
                 acquisitionData={data.acquisitionData}
@@ -95,10 +109,41 @@ export function AnalyticsDashboard() {
                 countryData={data.countryData}
             />
 
+            {/* Treatment Popularity Report */}
+            <TreatmentPopularity 
+                treatmentData={data.treatmentData}
+                revenueByTreatment={data.revenueByTreatment}
+            />
+
+            {/* Destination Analytics */}
+            <DestinationAnalytics 
+                destinationData={data.destinationData}
+                revenueByDestination={data.revenueByDestination}
+            />
+
+            {/* Legacy Treatment Trends (keeping for backward compatibility) */}
             <TreatmentTrends
                 treatmentData={data.treatmentData}
                 destinationData={data.destinationData}
             />
+
+            {/* Quote Analytics */}
+            {data.summary?.quoteStats && (
+                <QuoteAnalytics quoteStats={data.summary.quoteStats} />
+            )}
+
+            {/* Payment Analytics */}
+            {data.summary?.paymentStats && (
+                <PaymentAnalytics paymentStats={data.summary.paymentStats} />
+            )}
+
+            {/* Case Status Analytics */}
+            {data.summary?.caseStatusDistribution && (
+                <CaseStatusAnalytics
+                    statusDistribution={data.summary.caseStatusDistribution}
+                    activityTimeline={data.summary.activityTimeline}
+                />
+            )}
 
             <ReportBuilder />
         </div>

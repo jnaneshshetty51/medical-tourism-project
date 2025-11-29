@@ -15,7 +15,8 @@ import {
   LogOut,
   Megaphone,
   MessageSquare,
-  Plug
+  Plug,
+  Calendar
 } from "lucide-react";
 import { signOut, useSession } from "next-auth/react";
 import styles from "./Sidebar.module.css";
@@ -72,6 +73,12 @@ const Sidebar = () => {
       title: "Communication",
       href: "/admin/communication",
       icon: MessageSquare,
+      roles: ["SUPER_ADMIN", "STAFF"],
+    },
+    {
+      title: "Appointments",
+      href: "/admin/appointments",
+      icon: Calendar,
       roles: ["SUPER_ADMIN", "STAFF"],
     },
     {

@@ -1,0 +1,411 @@
+import { NextResponse } from 'next/server';
+import { razorpay } from '@/lib/razorpay';
+import prisma from '@/lib/prisma';
+import crypto from 'crypto';
+import { sendEmail } from '@/lib/email';
+import { triggerWebhook } from '@/lib/webhooks';
+
+export async function POST(request: Request) {
+    try {
+        const body = await request.text();
+        const signature = request.headers.get('x-razorpay-signature');
+
+        if (!signature) {
+            return NextResponse.json(
+                { error: 'Missing signature' },
+                { status: 400 }
+            );
+        }
+
+        // Verify webhook signature
+        const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET || '';
+        const expectedSignature = crypto
+            .createHmac('sha256', webhookSecret)
+            .update(body)
+            .digest('hex');
+
+        if (signature !== expectedSignature) {
+            console.error('Invalid webhook signature');
+            return NextResponse.json(
+                { error: 'Invalid signature' },
+                { status: 401 }
+            );
+        }
+
+        const event = JSON.parse(body);
+        const { event: eventType, payload } = event;
+
+        console.log('Razorpay webhook received:', eventType);
+
+        // Handle different event types
+        switch (eventType) {
+            case 'payment.captured':
+                await handlePaymentCaptured(payload.payment.entity);
+                break;
+
+            case 'payment.failed':
+                await handlePaymentFailed(payload.payment.entity);
+                break;
+
+            case 'order.paid':
+                await handleOrderPaid(payload.order.entity);
+                break;
+
+            case 'refund.created':
+                await handleRefundCreated(payload.refund.entity);
+                break;
+
+            case 'refund.processed':
+                await handleRefundProcessed(payload.refund.entity);
+                break;
+
+            default:
+                console.log('Unhandled webhook event:', eventType);
+        }
+
+        return NextResponse.json({ received: true });
+    } catch (error: any) {
+        console.error('Error processing Razorpay webhook:', error);
+        return NextResponse.json(
+            { error: 'Internal server error' },
+            { status: 500 }
+        );
+    }
+}
+
+async function handlePaymentCaptured(paymentEntity: any) {
+    try {
+        const razorpayPaymentId = paymentEntity.id;
+        const razorpayOrderId = paymentEntity.order_id;
+
+        // Find payment by gateway order ID
+        const payment = await prisma.payment.findFirst({
+            where: {
+                OR: [
+                    { gatewayId: razorpayOrderId },
+                    { gatewayId: razorpayPaymentId },
+                ],
+            },
+            include: {
+                case: {
+                    include: {
+                        patient: {
+                            include: {
+                                user: {
+                                    select: { name: true, email: true },
+                                },
+                            },
+                        },
+                    },
+                },
+                invoice: true,
+            },
+        });
+
+        if (!payment) {
+            console.error('Payment not found for Razorpay payment:', razorpayPaymentId);
+            return;
+        }
+
+        // Skip if already processed
+        if (payment.status === 'SUCCESS') {
+            return;
+        }
+
+        // Update payment status
+        const updatedPayment = await prisma.payment.update({
+            where: { id: payment.id },
+            data: {
+                status: 'SUCCESS',
+                gatewayId: razorpayPaymentId,
+            },
+            include: {
+                invoice: true,
+            },
+        });
+
+        // Generate invoice if it doesn't exist
+        let invoice = updatedPayment.invoice;
+        if (!invoice) {
+            const invoiceNumber = `INV-${Date.now()}-${payment.id.slice(0, 8).toUpperCase()}`;
+            invoice = await prisma.invoice.create({
+                data: {
+                    paymentId: payment.id,
+                    invoiceNumber,
+                    url: `/api/patient/payments/${payment.id}/invoice`,
+                },
+            });
+        }
+
+        // Send payment confirmation email
+        try {
+            const user = payment.case.patient.user;
+            if (user?.email) {
+                const emailHtml = `
+                    <!DOCTYPE html>
+                    <html>
+                    <head>
+                        <meta charset="utf-8">
+                        <style>
+                            body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+                            .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+                            .header { background: linear-gradient(135deg, #0284C7, #0EA5E9); color: white; padding: 30px; text-align: center; border-radius: 8px 8px 0 0; }
+                            .content { background: #f9fafb; padding: 30px; border-radius: 0 0 8px 8px; }
+                            .button { display: inline-block; padding: 12px 24px; background: #0284C7; color: white; text-decoration: none; border-radius: 6px; margin: 20px 0; }
+                            .info-box { background: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #10b981; }
+                            .footer { text-align: center; margin-top: 30px; color: #6b7280; font-size: 14px; }
+                        </style>
+                    </head>
+                    <body>
+                        <div class="container">
+                            <div class="header">
+                                <h1>Payment Confirmed! ✅</h1>
+                            </div>
+                            <div class="content">
+                                <p>Dear ${user.name},</p>
+                                <p>Your payment has been successfully processed.</p>
+                                <div class="info-box">
+                                    <p><strong>Payment Details:</strong></p>
+                                    <p>Amount: ${payment.currency} ${payment.amount.toFixed(2)}</p>
+                                    <p>Payment ID: ${payment.id.slice(0, 8)}</p>
+                                    <p>Transaction ID: ${razorpayPaymentId}</p>
+                                    <p>Date: ${new Date().toLocaleDateString()}</p>
+                                    <p>Description: ${payment.label || payment.description || 'Treatment Payment'}</p>
+                                </div>
+                                <p style="text-align: center;">
+                                    <a href="${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/api/patient/payments/${payment.id}/invoice" class="button">Download Invoice</a>
+                                </p>
+                                <p>Thank you for your payment. Your case manager will be in touch with next steps.</p>
+                                <p>Best regards,<br>The AstraVeda Team</p>
+                            </div>
+                            <div class="footer">
+                                <p>This is an automated email. Please do not reply directly to this message.</p>
+                            </div>
+                        </div>
+                    </body>
+                    </html>
+                `;
+
+                await sendEmail(
+                    user.email,
+                    `Payment Confirmed - ${payment.currency} ${payment.amount.toFixed(2)}`,
+                    emailHtml
+                );
+            }
+        } catch (emailError) {
+            console.error('Error sending payment confirmation email:', emailError);
+        }
+
+        // Trigger webhook for external integrations
+        await triggerWebhook('payment.success', {
+            paymentId: payment.id,
+            amount: payment.amount,
+            currency: payment.currency,
+            razorpayPaymentId,
+        });
+
+        console.log('Payment captured and processed:', payment.id);
+    } catch (error) {
+        console.error('Error handling payment captured:', error);
+        throw error;
+    }
+}
+
+async function handlePaymentFailed(paymentEntity: any) {
+    try {
+        const razorpayPaymentId = paymentEntity.id;
+        const razorpayOrderId = paymentEntity.order_id;
+
+        // Find payment
+        const payment = await prisma.payment.findFirst({
+            where: {
+                OR: [
+                    { gatewayId: razorpayOrderId },
+                    { gatewayId: razorpayPaymentId },
+                ],
+            },
+            include: {
+                case: {
+                    include: {
+                        patient: {
+                            include: {
+                                user: {
+                                    select: { name: true, email: true },
+                                },
+                            },
+                        },
+                    },
+                },
+            },
+        });
+
+        if (!payment) {
+            console.error('Payment not found for failed Razorpay payment:', razorpayPaymentId);
+            return;
+        }
+
+        // Update payment status
+        await prisma.payment.update({
+            where: { id: payment.id },
+            data: {
+                status: 'FAILED',
+                gatewayId: razorpayPaymentId,
+            },
+        });
+
+        // Send failure notification email
+        try {
+            const user = payment.case.patient.user;
+            if (user?.email) {
+                const emailHtml = `
+                    <!DOCTYPE html>
+                    <html>
+                    <head>
+                        <meta charset="utf-8">
+                        <style>
+                            body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+                            .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+                            .header { background: #ef4444; color: white; padding: 30px; text-align: center; border-radius: 8px 8px 0 0; }
+                            .content { background: #f9fafb; padding: 30px; border-radius: 0 0 8px 8px; }
+                            .button { display: inline-block; padding: 12px 24px; background: #0284C7; color: white; text-decoration: none; border-radius: 6px; margin: 20px 0; }
+                            .info-box { background: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #ef4444; }
+                            .footer { text-align: center; margin-top: 30px; color: #6b7280; font-size: 14px; }
+                        </style>
+                    </head>
+                    <body>
+                        <div class="container">
+                            <div class="header">
+                                <h1>Payment Failed</h1>
+                            </div>
+                            <div class="content">
+                                <p>Dear ${user.name},</p>
+                                <p>We were unable to process your payment. Please review the details below and try again.</p>
+                                <div class="info-box">
+                                    <p><strong>Payment Details:</strong></p>
+                                    <p>Amount: ${payment.currency} ${payment.amount.toFixed(2)}</p>
+                                    <p>Payment ID: ${payment.id.slice(0, 8)}</p>
+                                    <p>Error: ${paymentEntity.error_description || 'Payment processing failed'}</p>
+                                </div>
+                                <p style="text-align: center;">
+                                    <a href="${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/patient/payments" class="button">Try Again</a>
+                                </p>
+                                <p>If you continue to experience issues, please contact our support team.</p>
+                                <p>Best regards,<br>The AstraVeda Team</p>
+                            </div>
+                            <div class="footer">
+                                <p>This is an automated email. Please do not reply directly to this message.</p>
+                            </div>
+                        </div>
+                    </body>
+                    </html>
+                `;
+
+                await sendEmail(
+                    user.email,
+                    `Payment Failed - ${payment.currency} ${payment.amount.toFixed(2)}`,
+                    emailHtml
+                );
+            }
+        } catch (emailError) {
+            console.error('Error sending payment failure email:', emailError);
+        }
+
+        // Trigger webhook
+        await triggerWebhook('payment.failed', {
+            paymentId: payment.id,
+            amount: payment.amount,
+            currency: payment.currency,
+            razorpayPaymentId,
+            error: paymentEntity.error_description,
+        });
+
+        console.log('Payment failed and processed:', payment.id);
+    } catch (error) {
+        console.error('Error handling payment failed:', error);
+        throw error;
+    }
+}
+
+async function handleOrderPaid(orderEntity: any) {
+    // Order paid is typically handled by payment.captured
+    // But we can use this as a backup
+    console.log('Order paid:', orderEntity.id);
+}
+
+async function handleRefundCreated(refundEntity: any) {
+    try {
+        const razorpayPaymentId = refundEntity.payment_id;
+        const refundId = refundEntity.id;
+
+        // Find payment and refund
+        const payment = await prisma.payment.findFirst({
+            where: { gatewayId: razorpayPaymentId },
+            include: {
+                refunds: true,
+            },
+        });
+
+        if (!payment) {
+            console.error('Payment not found for refund:', razorpayPaymentId);
+            return;
+        }
+
+        // Update or create refund record
+        const existingRefund = payment.refunds.find((r: any) => r.gatewayRefundId === refundId);
+
+        if (existingRefund) {
+            await prisma.refund.update({
+                where: { id: existingRefund.id },
+                data: {
+                    status: refundEntity.status === 'processed' ? 'PROCESSED' : 'PENDING',
+                    gatewayRefundId: refundId,
+                },
+            });
+        }
+
+        console.log('Refund created:', refundId);
+    } catch (error) {
+        console.error('Error handling refund created:', error);
+        throw error;
+    }
+}
+
+async function handleRefundProcessed(refundEntity: any) {
+    try {
+        const refundId = refundEntity.id;
+
+        // Find refund by gateway ID
+        const refund = await prisma.refund.findFirst({
+            where: { gatewayRefundId: refundId },
+            include: {
+                payment: true,
+            },
+        });
+
+        if (!refund) {
+            console.error('Refund not found:', refundId);
+            return;
+        }
+
+        // Update refund status
+        await prisma.refund.update({
+            where: { id: refund.id },
+            data: {
+                status: 'PROCESSED',
+            },
+        });
+
+        // Trigger webhook
+        await triggerWebhook('refund.processed', {
+            refundId: refund.id,
+            paymentId: refund.paymentId,
+            amount: refund.amount,
+        });
+
+        console.log('Refund processed:', refundId);
+    } catch (error) {
+        console.error('Error handling refund processed:', error);
+        throw error;
+    }
+}
+

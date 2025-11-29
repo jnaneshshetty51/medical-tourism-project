@@ -20,6 +20,7 @@
     "googleapis": "^166.0.0",
     "jspdf": "^3.0.4",
     "jspdf-autotable": "^5.0.2",
+    "jszip": "^3.10.1",
     "lucide-react": "^0.554.0",
     "minio": "^8.0.6",
     "next": "16.0.3",

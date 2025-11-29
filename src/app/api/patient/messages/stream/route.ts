@@ -36,44 +36,79 @@ export async function GET(req: Request) {
                 // Send initial connection message
                 controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: 'connected' })}\n\n`));
 
-                // Poll for new messages every 2 seconds
-                let lastMessageId: string | null = null;
+                // Get last message timestamp for incremental updates
+                let lastMessageTime = new Date();
                 let pollCount = 0;
+                let isClosed = false;
 
                 const pollInterval = setInterval(async () => {
-                    try {
-                        const where: any = { caseId };
-                        if (lastMessageId) {
-                            // For SQLite, we need to compare by createdAt instead of id
-                            const lastMessage = await prisma.message.findUnique({
-                                where: { id: lastMessageId },
-                                select: { createdAt: true },
-                            });
-                            if (lastMessage) {
-                                where.createdAt = { gt: lastMessage.createdAt };
-                            }
-                        }
+                    if (isClosed) {
+                        clearInterval(pollInterval);
+                        return;
+                    }
 
+                    try {
+                        // Find messages created after last check
                         const newMessages = await prisma.message.findMany({
-                            where,
+                            where: {
+                                caseId,
+                                createdAt: { gt: lastMessageTime },
+                            },
                             include: {
-                                sender: { select: { name: true, role: true } },
+                                sender: {
+                                    select: {
+                                        id: true,
+                                        name: true,
+                                        role: true,
+                                        email: true,
+                                    },
+                                },
+                                parent: {
+                                    select: {
+                                        id: true,
+                                        content: true,
+                                    },
+                                },
                             },
                             orderBy: { createdAt: 'asc' },
                         });
 
                         if (newMessages.length > 0) {
+                            // Update last message time
+                            lastMessageTime = newMessages[newMessages.length - 1].createdAt;
+
                             for (const message of newMessages) {
+                                // Format message for frontend
+                                const formattedMessage = {
+                                    id: message.id,
+                                    content: message.content,
+                                    sender: {
+                                        name: message.sender.name,
+                                        role: message.sender.role,
+                                        email: message.sender.email,
+                                    },
+                                    createdAt: message.createdAt.toISOString(),
+                                    isRead: message.isRead,
+                                    type: message.type,
+                                    attachments: message.attachments,
+                                    voiceUrl: message.voiceUrl,
+                                    voiceDuration: message.voiceDuration,
+                                    videoCallLink: message.videoCallLink,
+                                    videoCallProvider: message.videoCallProvider,
+                                    parentId: message.parentId,
+                                    parent: message.parent,
+                                    sentViaWhatsApp: message.sentViaWhatsApp,
+                                };
+
                                 controller.enqueue(
                                     encoder.encode(
-                                        `data: ${JSON.stringify({ type: 'message', message })}\n\n`
+                                        `data: ${JSON.stringify({ type: 'message', message: formattedMessage })}\n\n`
                                     )
                                 );
-                                lastMessageId = message.id;
                             }
                         }
 
-                        // Send heartbeat every 15 polls (30 seconds)
+                        // Send heartbeat every 15 polls (30 seconds) to keep connection alive
                         pollCount++;
                         if (pollCount % 15 === 0) {
                             controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: 'ping' })}\n\n`));
@@ -88,25 +123,29 @@ export async function GET(req: Request) {
                     }
                 }, 2000);
 
-                // Cleanup on close
+                // Cleanup function
                 const cleanup = () => {
+                    isClosed = true;
                     clearInterval(pollInterval);
                     try {
                         controller.close();
                     } catch (e) {
-                        // Already closed
+                        // Already closed, ignore
                     }
                 };
 
-                // Handle abort signal
-                if (req.signal) {
-                    req.signal.addEventListener('abort', cleanup);
-                }
+                // Handle abort signal (client disconnect)
+                req.signal?.addEventListener('abort', cleanup);
 
-                // Also handle client disconnect
-                setTimeout(() => {
-                    // Keep connection alive for 5 minutes max
-                }, 5 * 60 * 1000);
+                // Timeout after 10 minutes
+                const timeoutId = setTimeout(cleanup, 10 * 60 * 1000);
+
+                // Clear timeout if cleanup is called
+                const originalCleanup = cleanup;
+                cleanup = () => {
+                    clearTimeout(timeoutId);
+                    originalCleanup();
+                };
             },
         });
 

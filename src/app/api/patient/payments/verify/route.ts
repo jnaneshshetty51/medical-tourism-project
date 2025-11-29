@@ -71,6 +71,42 @@ export async function POST(req: Request) {
             );
         }
 
+        // Check if payment is already processed (prevent duplicate processing)
+        if (payment.status === 'SUCCESS') {
+            return NextResponse.json({
+                success: true,
+                payment,
+                invoice: payment.invoice,
+                message: 'Payment already verified',
+            });
+        }
+
+        // Verify payment with Razorpay API (additional server-side verification)
+        try {
+            const { razorpay } = await import('@/lib/razorpay');
+            const razorpayPayment = await razorpay.payments.fetch(razorpay_payment_id);
+            
+            if (razorpayPayment.status !== 'captured') {
+                // Payment exists but not captured - update to failed
+                await prisma.payment.update({
+                    where: { id: paymentId },
+                    data: {
+                        status: 'FAILED',
+                        gatewayId: razorpay_payment_id,
+                    },
+                });
+                
+                return NextResponse.json(
+                    { error: 'Payment not captured by Razorpay', status: razorpayPayment.status },
+                    { status: 400 }
+                );
+            }
+        } catch (verifyError: any) {
+            console.error('Error verifying payment with Razorpay API:', verifyError);
+            // Continue with client-side verification if API verification fails
+            // This is a fallback for network issues
+        }
+
         // Update payment status
         const updatedPayment = await prisma.payment.update({
             where: { id: paymentId },

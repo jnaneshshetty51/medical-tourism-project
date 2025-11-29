@@ -64,6 +64,9 @@ export async function POST(
                 size,
                 category,
                 uploadedBy: session.user.id,
+                visibleToPatient: true, // Patient uploads are always visible to themselves
+                visibleToAdmin: true, // Admin can see all documents
+                scope: 'PATIENT_UPLOAD', // Mark as patient-uploaded document
             },
         });
 

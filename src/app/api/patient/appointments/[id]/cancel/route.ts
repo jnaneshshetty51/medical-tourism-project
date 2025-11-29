@@ -58,6 +58,31 @@ export async function POST(
                 cancellationReason: reason || null,
                 cancelledBy: session.user.id,
             },
+            include: {
+                case: {
+                    include: {
+                        patient: {
+                            include: {
+                                user: {
+                                    select: {
+                                        id: true,
+                                        name: true,
+                                        email: true,
+                                        phone: true,
+                                    },
+                                },
+                            },
+                        },
+                        assignedTo: {
+                            select: {
+                                id: true,
+                                name: true,
+                                email: true,
+                            },
+                        },
+                    },
+                },
+            },
         });
 
         // Log history
@@ -67,6 +92,78 @@ export async function POST(
             `Appointment cancelled${reason ? `. Reason: ${reason}` : ''}`,
             session.user.id
         );
+
+        // Send cancellation notifications
+        try {
+            const { sendEmail } = await import('@/lib/email');
+            const patient = cancelledAppointment.case.patient.user;
+            const staff = cancelledAppointment.case.assignedTo;
+
+            const appointmentDate = new Date(cancelledAppointment.date);
+            const formattedDate = appointmentDate.toLocaleDateString('en-US', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+            });
+            const formattedTime = appointmentDate.toLocaleTimeString('en-US', {
+                hour: '2-digit',
+                minute: '2-digit',
+            });
+
+            // Email to patient
+            if (patient?.email) {
+                await sendEmail(
+                    patient.email,
+                    `Appointment Cancelled - ${cancelledAppointment.title}`,
+                    `
+                        <h2>Appointment Cancelled</h2>
+                        <p>Dear ${patient.name || 'Patient'},</p>
+                        <p>Your appointment has been cancelled.</p>
+                        <div style="background-color: #fee2e2; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #ef4444;">
+                            <h3 style="margin-top: 0; color: #991b1b;">Cancelled Appointment</h3>
+                            <p><strong>Title:</strong> ${cancelledAppointment.title}</p>
+                            <p><strong>Date:</strong> ${formattedDate}</p>
+                            <p><strong>Time:</strong> ${formattedTime}</p>
+                            ${reason ? `<p><strong>Cancellation Reason:</strong> ${reason}</p>` : ''}
+                        </div>
+                        <p>You can schedule a new appointment at your convenience.</p>
+                        <p><a href="${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/patient/appointments">View Appointments</a></p>
+                        <p>If you have any questions, please contact our support team.</p>
+                        <p>— AstraVeda Care Team</p>
+                    `
+                );
+            }
+
+            // Email to staff
+            if (staff?.email) {
+                await sendEmail(
+                    staff.email,
+                    `Appointment Cancelled - ${cancelledAppointment.title}`,
+                    `
+                        <h2>Appointment Cancelled</h2>
+                        <p>The following appointment has been cancelled:</p>
+                        <div style="background-color: #fee2e2; padding: 20px; border-radius: 8px; margin: 20px 0;">
+                            <p><strong>Patient:</strong> ${patient?.name || 'N/A'}</p>
+                            <p><strong>Title:</strong> ${cancelledAppointment.title}</p>
+                            <p><strong>Date:</strong> ${formattedDate}</p>
+                            <p><strong>Time:</strong> ${formattedTime}</p>
+                            ${reason ? `<p><strong>Cancellation Reason:</strong> ${reason}</p>` : ''}
+                            <p><strong>Cancelled By:</strong> Patient</p>
+                        </div>
+                    `
+                );
+            }
+
+            // SMS notification placeholder
+            if (patient?.phone) {
+                console.log(`SMS cancellation notice would be sent to ${patient.phone} for appointment ${id}`);
+                // await sendSMS(patient.phone, `Appointment cancelled: ${cancelledAppointment.title} on ${formattedDate}`);
+            }
+        } catch (emailError) {
+            console.error('Error sending cancellation notifications:', emailError);
+            // Don't fail cancellation if email fails
+        }
 
         return NextResponse.json({ appointment: cancelledAppointment });
     } catch (error) {

@@ -77,7 +77,7 @@ export async function POST(req: Request) {
             },
         });
 
-        // Send email notification with video call link
+        // Send email and push notifications with video call link
         try {
             const recipient = caseRecord.patientId === session.user.id
                 ? caseRecord.assignedTo
@@ -97,8 +97,27 @@ export async function POST(req: Request) {
                         ${startTime ? `<p><strong>Start Time:</strong> ${new Date(startTime).toLocaleString()}</p>` : ''}
                         ${duration ? `<p><strong>Duration:</strong> ${duration} minutes</p>` : ''}
                         <p><a href="${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/patient/messages?caseId=${caseId}">View in Messages</a></p>
+                        <p><a href="${videoCallLink}" style="display: inline-block; margin-top: 10px; padding: 10px 20px; background-color: #2563eb; color: white; text-decoration: none; border-radius: 5px;">Join Video Call</a></p>
                     `
                 );
+
+                // Send push notification
+                try {
+                    const { sendPushNotification } = await import('../notifications/push/route');
+                    await sendPushNotification(
+                        recipient.id || '',
+                        `Video Call: ${provider}`,
+                        `Join video consultation for case ${caseId.slice(0, 8)}`,
+                        {
+                            caseId,
+                            messageId: message.id,
+                            type: 'video_call',
+                            videoCallLink,
+                        }
+                    );
+                } catch (pushError) {
+                    console.error('Error sending push notification:', pushError);
+                }
             }
         } catch (emailError) {
             console.error('Error sending email notification:', emailError);

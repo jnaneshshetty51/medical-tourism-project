@@ -60,6 +60,29 @@ export async function POST(
             return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
         }
 
+        // Validate quote can be accepted
+        if (quote.status === 'ACCEPTED') {
+            return NextResponse.json(
+                { error: 'Quote has already been accepted' },
+                { status: 400 }
+            );
+        }
+
+        if (quote.status === 'REJECTED') {
+            return NextResponse.json(
+                { error: 'Cannot accept a rejected quote. Please request a new quote.' },
+                { status: 400 }
+            );
+        }
+
+        // Check if quote is expired
+        if (quote.validUntil && new Date(quote.validUntil) < new Date()) {
+            return NextResponse.json(
+                { error: 'This quote has expired. Please request a new quote.' },
+                { status: 400 }
+            );
+        }
+
         const existingPendingDeposit = quote.case.payments.find(
             (payment) => payment.type === 'booking_advance' && payment.status === 'PENDING'
         );

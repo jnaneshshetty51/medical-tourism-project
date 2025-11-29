@@ -2,14 +2,19 @@
 
 import DashboardLayout from '@/components/dashboard/DashboardLayout';
 import { useState, useEffect, useCallback } from 'react';
-import { FileText, Download, Eye, UploadCloud } from 'lucide-react';
+import { FileText, Download, Eye, UploadCloud, History, FolderZip } from 'lucide-react';
 import { DocumentUploader } from '@/components/documents/DocumentUploader';
+import { DocumentPreview } from '@/components/documents/DocumentPreview';
+import { DocumentVersioning } from '@/components/documents/DocumentVersioning';
 import { patientNavLinks } from '@/lib/patientNav';
 
 export default function DocumentsPage() {
     const [cases, setCases] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [selectedCaseId, setSelectedCaseId] = useState('');
+    const [previewDoc, setPreviewDoc] = useState<any | null>(null);
+    const [activeTab, setActiveTab] = useState<'documents' | 'versions'>('documents');
+    const [downloadingZip, setDownloadingZip] = useState<string | null>(null);
 
     const refreshCases = useCallback(async () => {
         try {
@@ -31,14 +36,99 @@ export default function DocumentsPage() {
         refreshCases();
     }, [refreshCases]);
 
+    const handleDownloadAll = async () => {
+        if (!selectedCaseId) return;
+
+        setDownloadingZip(selectedCaseId);
+        try {
+            const res = await fetch(`/api/patient/cases/${selectedCaseId}/documents/download-zip`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({}),
+            });
+
+            if (!res.ok) {
+                throw new Error('Failed to create ZIP file');
+            }
+
+            // Get filename from Content-Disposition header or create one
+            const contentDisposition = res.headers.get('Content-Disposition');
+            let filename = 'documents.zip';
+            if (contentDisposition) {
+                const filenameMatch = contentDisposition.match(/filename="(.+)"/);
+                if (filenameMatch) {
+                    filename = filenameMatch[1];
+                }
+            }
+
+            // Download the blob
+            const blob = await res.blob();
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            window.URL.revokeObjectURL(url);
+        } catch (error) {
+            console.error('Error downloading ZIP:', error);
+            alert('Failed to download documents. Please try again.');
+        } finally {
+            setDownloadingZip(null);
+        }
+    };
+
     return (
         <DashboardLayout
             navLinks={patientNavLinks}
             title="Documents"
         >
             <div className="mb-6">
-                <h1 className="text-2xl font-bold text-gray-900">My Documents</h1>
-                <p className="text-gray-500">Access your medical records and travel documents.</p>
+                <div className="flex items-center justify-between">
+                    <div>
+                        <h1 className="text-2xl font-bold text-gray-900">My Documents</h1>
+                        <p className="text-gray-500">Access your medical records and travel documents.</p>
+                    </div>
+                    {selectedCaseId && (
+                        <button
+                            onClick={handleDownloadAll}
+                            disabled={downloadingZip === selectedCaseId}
+                            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                        >
+                            <FolderZip className="w-4 h-4" />
+                            {downloadingZip === selectedCaseId ? 'Downloading...' : 'Download All as ZIP'}
+                        </button>
+                    )}
+                </div>
+            </div>
+
+            {/* Tabs */}
+            <div className="mb-6 border-b border-gray-200">
+                <nav className="-mb-px flex space-x-8">
+                    <button
+                        onClick={() => setActiveTab('documents')}
+                        className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                            activeTab === 'documents'
+                                ? 'border-blue-500 text-blue-600'
+                                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                        }`}
+                    >
+                        <FileText className="w-4 h-4 inline mr-2" />
+                        All Documents
+                    </button>
+                    <button
+                        onClick={() => setActiveTab('versions')}
+                        className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                            activeTab === 'versions'
+                                ? 'border-blue-500 text-blue-600'
+                                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                        }`}
+                    >
+                        <History className="w-4 h-4 inline mr-2" />
+                        Version History
+                    </button>
+                </nav>
             </div>
 
             {loading ? (
@@ -47,47 +137,52 @@ export default function DocumentsPage() {
                 <div className="text-gray-500">No documents found.</div>
             ) : (
                 <div className="space-y-8">
-                    <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-6 space-y-4">
-                        <div className="flex items-start gap-3">
-                            <div className="p-3 rounded-full bg-blue-50 text-blue-600">
-                                <UploadCloud className="w-5 h-5" />
+                    {/* Upload Section */}
+                    {activeTab === 'documents' && (
+                        <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-6 space-y-4">
+                            <div className="flex items-start gap-3">
+                                <div className="p-3 rounded-full bg-blue-50 text-blue-600">
+                                    <UploadCloud className="w-5 h-5" />
+                                </div>
+                                <div>
+                                    <h2 className="text-lg font-semibold text-gray-900">Upload new documents</h2>
+                                    <p className="text-sm text-gray-500">
+                                        Share lab reports, prescriptions, insurance letters or identity proofs securely with your care team.
+                                    </p>
+                                </div>
                             </div>
-                            <div>
-                                <h2 className="text-lg font-semibold text-gray-900">Upload new documents</h2>
-                                <p className="text-sm text-gray-500">
-                                    Share lab reports, prescriptions, insurance letters or identity proofs securely with your care team.
-                                </p>
+
+                            <div className="grid md:grid-cols-2 gap-4 items-center">
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Case</label>
+                                    <select
+                                        value={selectedCaseId}
+                                        onChange={(e) => setSelectedCaseId(e.target.value)}
+                                        className="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                                    >
+                                        {cases.map((c) => (
+                                            <option key={c.id} value={c.id}>
+                                                {c.treatmentType || 'Treatment'} — {c.destinationCity || 'Destination'}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                                <div className="text-sm text-gray-500">
+                                    Patient uploads are versioned automatically and visible to your assigned care coordinator.
+                                </div>
                             </div>
+
+                            <DocumentUploader
+                                caseId={selectedCaseId}
+                                onUploadComplete={refreshCases}
+                                disabled={!selectedCaseId}
+                            />
                         </div>
+                    )}
 
-                        <div className="grid md:grid-cols-2 gap-4 items-center">
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Case</label>
-                                <select
-                                    value={selectedCaseId}
-                                    onChange={(e) => setSelectedCaseId(e.target.value)}
-                                    className="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
-                                >
-                                    {cases.map((c) => (
-                                        <option key={c.id} value={c.id}>
-                                            {c.treatmentType || 'Treatment'} — {c.destinationCity || 'Destination'}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
-                            <div className="text-sm text-gray-500">
-                                Patient uploads are versioned automatically and visible to your assigned care coordinator.
-                            </div>
-                        </div>
-
-                        <DocumentUploader
-                            caseId={selectedCaseId}
-                            onUploadComplete={refreshCases}
-                            disabled={!selectedCaseId}
-                        />
-                    </div>
-
-                    {cases.map((c) => {
+                    {/* Document List or Version History */}
+                    {activeTab === 'documents' ? (
+                        cases.map((c) => {
                         let legacyDocs: any[] = [];
                         if (Array.isArray(c.documents)) {
                             legacyDocs = c.documents;
@@ -123,15 +218,13 @@ export default function DocumentsPage() {
                                                 </div>
                                             </div>
                                             <div className="flex gap-2">
-                                                <a
-                                                    href={doc.url}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
+                                                <button
+                                                    onClick={() => setPreviewDoc(doc)}
                                                     className="p-2 text-gray-400 hover:text-gray-600"
-                                                    title="View"
+                                                    title="Preview"
                                                 >
                                                     <Eye className="w-5 h-5" />
-                                                </a>
+                                                </button>
                                                 <a
                                                     href={doc.url}
                                                     download
@@ -146,8 +239,24 @@ export default function DocumentsPage() {
                                 </ul>
                             </div>
                         );
-                    })}
+                    })) : (
+                        selectedCaseId ? (
+                            <DocumentVersioning caseId={selectedCaseId} />
+                        ) : (
+                            <div className="text-center py-8 text-gray-500">
+                                <p>Please select a case to view document versions.</p>
+                            </div>
+                        )
+                    )}
                 </div>
+            )}
+
+            {/* Document Preview Modal */}
+            {previewDoc && (
+                <DocumentPreview
+                    document={previewDoc}
+                    onClose={() => setPreviewDoc(null)}
+                />
             )}
         </DashboardLayout>
     );

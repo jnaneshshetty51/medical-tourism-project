@@ -84,7 +84,15 @@ export async function POST(
             );
         }
 
-        // Create refund request
+        // Check if payment has a valid Razorpay gateway ID
+        if (!payment.gatewayId) {
+            return NextResponse.json(
+                { error: 'Cannot process refund: Payment gateway ID not found' },
+                { status: 400 }
+            );
+        }
+
+        // Create refund request in database first
         const refund = await prisma.refund.create({
             data: {
                 paymentId,
@@ -94,14 +102,60 @@ export async function POST(
             },
         });
 
-        // TODO: In production, integrate with Razorpay refund API
-        // For now, just create the refund request for admin review
+        try {
+            // Create refund in Razorpay
+            const { razorpay } = await import('@/lib/razorpay');
+            
+            const refundAmountInPaise = Math.round(refundAmount * 100);
+            
+            const razorpayRefund = await razorpay.refunds.create({
+                payment_id: payment.gatewayId,
+                amount: refundAmountInPaise,
+                notes: {
+                    reason: reason,
+                    refundId: refund.id,
+                    paymentId: payment.id,
+                },
+            });
 
-        return NextResponse.json({
-            success: true,
-            refund,
-            message: 'Refund request submitted successfully. Our team will review and process it.',
-        });
+            // Update refund with Razorpay refund ID
+            const updatedRefund = await prisma.refund.update({
+                where: { id: refund.id },
+                data: {
+                    gatewayRefundId: razorpayRefund.id,
+                    status: razorpayRefund.status === 'processed' ? 'PROCESSED' : 'PENDING',
+                },
+            });
+
+            return NextResponse.json({
+                success: true,
+                refund: updatedRefund,
+                message: razorpayRefund.status === 'processed' 
+                    ? 'Refund processed successfully. It will be credited to your account within 5-7 business days.'
+                    : 'Refund request submitted successfully. It will be processed shortly.',
+            });
+        } catch (razorpayError: any) {
+            // If Razorpay refund fails, keep the refund request in PENDING status
+            // Admin can manually process it later
+            console.error('Razorpay refund error:', razorpayError);
+            
+            // Update refund with error information
+            await prisma.refund.update({
+                where: { id: refund.id },
+                data: {
+                    status: 'PENDING',
+                    reason: `${reason} (Razorpay error: ${razorpayError.message})`,
+                },
+            });
+
+            // In production, you might want to notify admins about the failure
+            return NextResponse.json({
+                success: true,
+                refund,
+                message: 'Refund request created. Our team will review and process it manually.',
+                warning: 'Automatic refund processing failed. Please contact support if urgent.',
+            }, { status: 207 }); // 207 Multi-Status
+        }
     } catch (error: any) {
         console.error('Error creating refund request:', error);
         return NextResponse.json(

@@ -103,6 +103,29 @@ export async function POST(req: Request) {
             return NextResponse.json({ error: 'Unable to determine appointment time' }, { status: 400 });
         }
 
+        // Auto-generate video call link for consultation/follow-up types if not provided
+        let finalMeetingLink = meetingLink;
+        let finalVideoCallProvider = meetingLink
+            ? meetingLink.includes('meet.jit.si')
+                ? 'JITSI'
+                : meetingLink.includes('zoom.us')
+                ? 'ZOOM'
+                : meetingLink.includes('meet.google.com')
+                ? 'GOOGLE_MEET'
+                : null
+            : null;
+
+        // Auto-generate if type requires video call and no link provided
+        if (!finalMeetingLink && (type === 'CONSULTATION' || type === 'FOLLOW_UP')) {
+            const { generateVideoCallLink } = await import('@/lib/videoCall');
+            finalMeetingLink = generateVideoCallLink({
+                provider: 'GOOGLE_MEET', // Default to Google Meet
+                title: title,
+                description: description || '',
+            });
+            finalVideoCallProvider = 'GOOGLE_MEET';
+        }
+
         const appointment = await prisma.appointment.create({
             data: {
                 caseId,
@@ -112,17 +135,34 @@ export async function POST(req: Request) {
                 description,
                 status: 'PENDING',
                 attendees: JSON.stringify([session.user?.name]),
-                meetingLink,
-                videoCallProvider: meetingLink
-                    ? meetingLink.includes('meet.jit.si')
-                        ? 'JITSI'
-                        : meetingLink.includes('zoom.us')
-                        ? 'ZOOM'
-                        : meetingLink.includes('meet.google.com')
-                        ? 'GOOGLE_MEET'
-                        : null
-                    : null,
+                meetingLink: finalMeetingLink,
+                videoCallProvider: finalVideoCallProvider,
                 timeSlotId: slotToBook ? slotToBook.id : undefined,
+            },
+            include: {
+                case: {
+                    include: {
+                        patient: {
+                            include: {
+                                user: {
+                                    select: {
+                                        id: true,
+                                        name: true,
+                                        email: true,
+                                        phone: true,
+                                    },
+                                },
+                            },
+                        },
+                        assignedTo: {
+                            select: {
+                                id: true,
+                                name: true,
+                                email: true,
+                            },
+                        },
+                    },
+                },
             },
         });
 
@@ -139,6 +179,51 @@ export async function POST(req: Request) {
             `Appointment requested: ${title} on ${appointmentDate.toISOString()}`,
             session.user?.email || 'SYSTEM'
         );
+
+        // Send confirmation email if appointment is auto-confirmed
+        // Otherwise, admin will confirm and trigger email
+        if (finalMeetingLink) {
+            try {
+                const { sendEmail } = await import('@/lib/email');
+                const patient = appointment.case.patient.user;
+                
+                if (patient?.email) {
+                    const formattedDate = appointmentDate.toLocaleDateString('en-US', {
+                        weekday: 'long',
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric',
+                    });
+                    const formattedTime = appointmentDate.toLocaleTimeString('en-US', {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                    });
+
+                    await sendEmail(
+                        patient.email,
+                        `Appointment Requested - ${title}`,
+                        `
+                            <h2>Appointment Request Received</h2>
+                            <p>Dear ${patient.name || 'Patient'},</p>
+                            <p>Your appointment request has been received and is pending confirmation.</p>
+                            <div style="background-color: #f3f4f6; padding: 20px; border-radius: 8px; margin: 20px 0;">
+                                <h3 style="margin-top: 0;">Appointment Details</h3>
+                                <p><strong>Title:</strong> ${title}</p>
+                                <p><strong>Date:</strong> ${formattedDate}</p>
+                                <p><strong>Time:</strong> ${formattedTime}</p>
+                                ${finalMeetingLink ? `<p><strong>Meeting Link:</strong> <a href="${finalMeetingLink}">${finalMeetingLink}</a></p>` : ''}
+                            </div>
+                            <p>You will receive a confirmation email once the appointment is approved.</p>
+                            <p><a href="${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/patient/appointments">View Appointments</a></p>
+                            <p>— AstraVeda Care Team</p>
+                        `
+                    );
+                }
+            } catch (emailError) {
+                console.error('Error sending appointment request email:', emailError);
+                // Don't fail appointment creation if email fails
+            }
+        }
 
         return NextResponse.json(appointment);
     } catch (error) {

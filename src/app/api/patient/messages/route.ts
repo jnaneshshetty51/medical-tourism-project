@@ -31,10 +31,47 @@ export async function GET(req: Request) {
         const messages = await prisma.message.findMany({
             where: { caseId },
             include: {
-                sender: { select: { name: true, role: true } }
+                sender: {
+                    select: {
+                        id: true,
+                        name: true,
+                        role: true,
+                        email: true,
+                    },
+                },
+                parent: {
+                    select: {
+                        id: true,
+                        content: true,
+                    },
+                },
             },
-            orderBy: { createdAt: 'asc' }
+            orderBy: { createdAt: 'asc' },
         });
+
+        // Mark messages as read for the current user (except their own messages)
+        if (session.user?.id) {
+            const unreadMessageIds = messages
+                .filter((msg) => msg.senderId !== session.user?.id && !msg.isRead)
+                .map((msg) => msg.id);
+
+            if (unreadMessageIds.length > 0) {
+                await prisma.message.updateMany({
+                    where: {
+                        id: { in: unreadMessageIds },
+                        caseId,
+                    },
+                    data: { isRead: true },
+                });
+
+                // Update local messages array
+                messages.forEach((msg) => {
+                    if (unreadMessageIds.includes(msg.id)) {
+                        msg.isRead = true;
+                    }
+                });
+            }
+        }
 
         return NextResponse.json({ messages });
     } catch (error) {
@@ -115,7 +152,7 @@ export async function POST(req: Request) {
             },
         });
 
-        // Send email notification to the other party
+        // Send email and push notifications to the other party
         try {
             const recipient = caseRecord.patientId === session.user?.id
                 ? caseRecord.assignedTo
@@ -123,6 +160,19 @@ export async function POST(req: Request) {
 
             if (recipient?.email) {
                 const { sendEmail } = await import('@/lib/email');
+                
+                // Determine message preview
+                let messagePreview = '';
+                if (type === 'VOICE') {
+                    messagePreview = 'Voice message';
+                } else if (type === 'VIDEO_CALL') {
+                    messagePreview = 'Video call invitation';
+                } else if (type === 'FILE' && attachments) {
+                    messagePreview = 'File attachment';
+                } else {
+                    messagePreview = content.substring(0, 200) + (content.length > 200 ? '...' : '');
+                }
+
                 await sendEmail(
                     recipient.email,
                     `New Message - Case ${caseId.slice(0, 8)}`,
@@ -130,10 +180,28 @@ export async function POST(req: Request) {
                         <h2>New Message Received</h2>
                         <p>You have received a new message in case ${caseId.slice(0, 8)}.</p>
                         <p><strong>From:</strong> ${message.sender.name || message.sender.email}</p>
-                        <p><strong>Message:</strong> ${content.substring(0, 200)}${content.length > 200 ? '...' : ''}</p>
+                        <p><strong>Message:</strong> ${messagePreview}</p>
                         <p><a href="${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/patient/messages?caseId=${caseId}">View Message</a></p>
                     `
                 );
+
+                // Send push notification (if implemented)
+                try {
+                    const { sendPushNotification } = await import('./notifications/push/route');
+                    await sendPushNotification(
+                        recipient.id || '',
+                        `New Message from ${message.sender.name || 'Someone'}`,
+                        messagePreview,
+                        {
+                            caseId,
+                            messageId: message.id,
+                            type: 'message',
+                        }
+                    );
+                } catch (pushError) {
+                    // Push notifications are optional, don't fail if they don't work
+                    console.error('Error sending push notification:', pushError);
+                }
             }
         } catch (emailError) {
             console.error('Error sending email notification:', emailError);

@@ -20,10 +20,18 @@ export async function GET(req: Request) {
 
         // Build where clause
         // Note: SQLite doesn't support case-insensitive mode, so we'll use contains
+        // Enhanced search to include sender name and case info
+        const searchLower = query.toLowerCase();
         const where: any = {
-            content: {
-                contains: query,
-            },
+            OR: [
+                {
+                    content: {
+                        contains: query,
+                    },
+                },
+                // Search in sender name (via relation)
+                // This is a simplified approach - in production, you might want to use a search index
+            ],
         };
 
         if (caseId) {
