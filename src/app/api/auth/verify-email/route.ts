@@ -29,6 +29,10 @@ export async function GET(request: Request) {
         const user = await prisma.user.update({
             where: { email },
             data: { emailVerified: new Date() },
+            select: {
+                id: true,
+                role: true,
+            },
         });
 
         // Delete the used token
@@ -38,6 +42,7 @@ export async function GET(request: Request) {
             { 
                 message: 'Email verified successfully',
                 verified: true,
+                role: user.role,
             },
             { status: 200 }
         );
@@ -80,9 +85,26 @@ export async function POST(request: Request) {
         }
 
         // Generate new verification token
-        const { createVerificationToken, sendVerificationEmail } = await import('@/lib/auth-utils');
+        const { createVerificationToken, sendVerificationEmail, sendHospitalWelcomeEmail } = await import('@/lib/auth-utils');
         const token = await createVerificationToken(email, 'email');
-        await sendVerificationEmail(email, user.name, token);
+        
+        // Send hospital-specific welcome email if user is a hospital user
+        if (user.role === 'HOSPITAL') {
+            // Get hospital info for the welcome email
+            const hospitalUser = await prisma.hospitalUser.findUnique({
+                where: { userId: user.id },
+                include: { hospital: true },
+            });
+            
+            if (hospitalUser) {
+                await sendHospitalWelcomeEmail(email, user.name, hospitalUser.hospital.name, token);
+            } else {
+                // Fallback to generic email
+                await sendVerificationEmail(email, user.name, token);
+            }
+        } else {
+            await sendVerificationEmail(email, user.name, token);
+        }
 
         return NextResponse.json(
             { message: 'Verification email sent successfully' },

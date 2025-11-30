@@ -112,14 +112,15 @@ export async function POST(req: Request) {
                 }
             }
 
-            // Send SMS if phone number available (placeholder for SMS integration)
+            // Send SMS if phone number available
             if (patient?.phone) {
                 try {
-                    // In production, integrate with Twilio or similar SMS service
-                    console.log(`SMS confirmation would be sent to ${patient.phone} for appointment ${appointmentId}`);
-                    // Example: await sendSMS(patient.phone, `Appointment confirmed: ${appointment.title} on ${formattedDate} at ${formattedTime}`);
+                    const { sendSMS } = await import('@/lib/sms');
+                    const smsMessage = `Appointment Confirmed: ${appointment.title} on ${formattedDate} at ${formattedTime}. ${appointment.meetingLink ? `Join: ${appointment.meetingLink}` : ''}`;
+                    await sendSMS(patient.phone, smsMessage);
                 } catch (smsError) {
                     console.error('Error sending SMS:', smsError);
+                    // Don't fail confirmation if SMS fails
                 }
             }
 

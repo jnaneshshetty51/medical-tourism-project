@@ -17,7 +17,7 @@ interface PaymentModalProps {
 
 export default function PaymentModal({ payment, onClose, onSuccess }: PaymentModalProps) {
     const [method, setMethod] = useState('card');
-    const [partialAmount, setPartialAmount] = useState('');
+    const [partialAmount, setPartialAmount] = useState(payment.amount.toFixed(2));
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
 
@@ -37,6 +37,14 @@ export default function PaymentModal({ payment, onClose, onSuccess }: PaymentMod
         setLoading(true);
         setError('');
 
+        // Validate partial amount
+        const amountToPay = partialAmount ? parseFloat(partialAmount) : payment.amount;
+        if (amountToPay <= 0 || amountToPay > payment.amount) {
+            setError('Please enter a valid payment amount');
+            setLoading(false);
+            return;
+        }
+
         try {
             // Initiate payment
             const res = await fetch('/api/patient/payments/initiate', {
@@ -45,7 +53,7 @@ export default function PaymentModal({ payment, onClose, onSuccess }: PaymentMod
                 body: JSON.stringify({
                     paymentId: payment.id,
                     method,
-                    partialAmount: partialAmount ? parseFloat(partialAmount) : null,
+                    partialAmount: amountToPay < payment.amount ? amountToPay : null,
                 }),
             });
 
@@ -55,8 +63,16 @@ export default function PaymentModal({ payment, onClose, onSuccess }: PaymentMod
                 throw new Error(data.error || 'Failed to initiate payment');
             }
 
+            // Map method to Razorpay method codes
+            const methodMap: Record<string, string> = {
+                card: 'card',
+                netbanking: 'netbanking',
+                wallet: 'wallet',
+                upi: 'upi',
+            };
+
             // Open Razorpay checkout
-            const options = {
+            const options: any = {
                 key: data.key,
                 amount: data.amount,
                 currency: data.currency,
@@ -68,6 +84,7 @@ export default function PaymentModal({ payment, onClose, onSuccess }: PaymentMod
                     email: data.email,
                     contact: data.contact,
                 },
+                method: methodMap[method] || undefined, // Set payment method
                 handler: async function (response: any) {
                     // Verify payment
                     const verifyRes = await fetch('/api/patient/payments/verify', {

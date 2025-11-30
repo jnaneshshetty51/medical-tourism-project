@@ -106,8 +106,9 @@ export async function POST(req: Request) {
             // Send SMS reminder
             if (patient?.phone) {
                 try {
-                    console.log(`SMS reminder (24h) would be sent to ${patient.phone} for appointment ${appointment.id}`);
-                    // await sendSMS(patient.phone, `Reminder: ${appointment.title} tomorrow at ${formattedTime}`);
+                    const { sendSMS } = await import('@/lib/sms');
+                    const smsMessage = `Reminder: ${appointment.title} tomorrow at ${formattedTime}. ${appointment.meetingLink ? `Join: ${appointment.meetingLink}` : ''}`;
+                    await sendSMS(patient.phone, smsMessage);
                 } catch (error) {
                     console.error(`Error sending SMS reminder:`, error);
                 }
@@ -194,8 +195,9 @@ export async function POST(req: Request) {
             // Send SMS reminder
             if (patient?.phone) {
                 try {
-                    console.log(`SMS reminder (1h) would be sent to ${patient.phone} for appointment ${appointment.id}`);
-                    // await sendSMS(patient.phone, `Reminder: ${appointment.title} starts in 1 hour at ${formattedTime}`);
+                    const { sendSMS } = await import('@/lib/sms');
+                    const smsMessage = `Reminder: ${appointment.title} starts in 1 hour at ${formattedTime}. ${appointment.meetingLink ? `Join: ${appointment.meetingLink}` : ''}`;
+                    await sendSMS(patient.phone, smsMessage);
                 } catch (error) {
                     console.error(`Error sending SMS reminder:`, error);
                 }

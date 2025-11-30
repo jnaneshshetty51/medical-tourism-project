@@ -28,9 +28,12 @@ export default function VerifyEmailPage() {
                 if (res.ok) {
                     setStatus('success');
                     setMessage('Your email has been verified successfully!');
-                    // Redirect to login after 3 seconds
+                    // Redirect based on user role
+                    const redirectPath = data.role === 'HOSPITAL' 
+                        ? '/login?verified=true&role=hospital' 
+                        : '/login?verified=true';
                     setTimeout(() => {
-                        router.push('/login?verified=true');
+                        router.push(redirectPath);
                     }, 3000);
                 } else {
                     setStatus('error');

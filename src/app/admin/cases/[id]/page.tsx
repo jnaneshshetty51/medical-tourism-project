@@ -277,7 +277,7 @@ export default function CaseDetailPage() {
             </div>
 
             <div className={styles.tabs}>
-                {['overview', 'medical', 'documents', 'notes', 'payments', 'tasks', 'quotes', 'hospitals', 'timeline'].map((tab) => (
+                {['overview', 'medical', 'documents', 'notes', 'payments', 'tasks', 'quotes', 'hospitals', 'travel', 'timeline'].map((tab) => (
                     <button
                         key={tab}
                         className={`${styles.tab} ${activeTab === tab ? styles.activeTab : ''}`}
@@ -572,6 +572,21 @@ export default function CaseDetailPage() {
                             {(!caseData.quotes || caseData.quotes.length === 0) && (
                                 <p>No quotes generated.</p>
                             )}
+                        </div>
+                    </div>
+                )}
+
+                {activeTab === 'travel' && (
+                    <div className={styles.tabContent}>
+                        <div className="mb-4">
+                            <h3 className="text-lg font-semibold mb-2">Travel & Logistics</h3>
+                            <p className="text-gray-600 mb-4">Manage patient travel arrangements, bookings, and logistics.</p>
+                            <a
+                                href={`/admin/travel/${params.id}`}
+                                className="inline-block px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                            >
+                                Open Travel Management →
+                            </a>
                         </div>
                     </div>
                 )}

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { CheckCircle2, Mail, MessageCircle, Calendar, FileText } from 'lucide-react';
+import WhatsAppChatWidget from '@/components/patient/WhatsAppChatWidget';
 
 export default function ThankYou() {
     const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '1234567890';
@@ -184,6 +185,9 @@ export default function ThankYou() {
                     </Link>
                 </div>
             </div>
+
+            {/* WhatsApp Chat Widget */}
+            <WhatsAppChatWidget />
         </div>
     );
 }

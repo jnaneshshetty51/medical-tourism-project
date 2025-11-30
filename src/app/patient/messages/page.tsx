@@ -2,6 +2,7 @@
 
 import DashboardLayout from '@/components/dashboard/DashboardLayout';
 import { ChatWidget } from '@/components/patient/ChatWidget';
+import WhatsAppChatWidget from '@/components/patient/WhatsAppChatWidget';
 import { useState, useEffect } from 'react';
 import { patientNavLinks } from '@/lib/patientNav';
 
@@ -65,6 +66,14 @@ export default function MessagesPage() {
                     )}
                 </div>
             </div>
+
+            {/* WhatsApp Widget with Case Context */}
+            {selectedCaseId && cases.find(c => c.id === selectedCaseId) && (
+                <WhatsAppChatWidget
+                    caseId={selectedCaseId}
+                    caseTitle={cases.find(c => c.id === selectedCaseId)?.treatmentType || 'Your Case'}
+                />
+            )}
         </DashboardLayout>
     );
 }

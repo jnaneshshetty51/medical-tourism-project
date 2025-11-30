@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import bcrypt from 'bcryptjs';
-import { createVerificationToken, sendVerificationEmail } from '@/lib/auth-utils';
+import { createVerificationToken, sendHospitalWelcomeEmail } from '@/lib/auth-utils';
 import { sendEmail } from '@/lib/email';
 
 export async function POST(req: Request) {
@@ -109,11 +109,18 @@ export async function POST(req: Request) {
         // Generate email verification token
         const token = await createVerificationToken(email, 'email');
 
-        // Send email verification to hospital user
+        // Send hospital welcome email with verification link
         try {
-            await sendVerificationEmail(email, name, token);
+            await sendHospitalWelcomeEmail(email, name, hospitalName, token);
         } catch (emailError) {
-            console.error('Error sending verification email:', emailError);
+            console.error('Error sending welcome email:', emailError);
+            // Fallback to generic verification email if hospital-specific one fails
+            try {
+                const { sendVerificationEmail } = await import('@/lib/auth-utils');
+                await sendVerificationEmail(email, name, token);
+            } catch (fallbackError) {
+                console.error('Error sending fallback verification email:', fallbackError);
+            }
         }
 
         // Notify admins about new hospital registration

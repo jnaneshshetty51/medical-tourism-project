@@ -5,6 +5,7 @@ import { isAdmin } from '@/lib/admin-utils';
 import prisma from '@/lib/prisma';
 import { logCaseHistory } from '@/lib/notifications';
 import { sendEmail } from '@/lib/email';
+import { createNotification } from '@/lib/notificationService';
 
 export async function POST(
     request: Request,
@@ -79,28 +80,50 @@ export async function POST(
                         data: { role: 'HOSPITAL' },
                     });
                 }
-                if (member.user.email) {
-                    await sendEmail(
-                        member.user.email,
-                        `New case assignment: ${caseRecord.treatmentType || caseRecord.id}`,
-                        `
-                            <h2>New Case Assignment</h2>
-                            <p>Your hospital has been assigned a new case.</p>
-                            <p><strong>Case ID:</strong> ${caseRecord.id}</p>
-                            <p><strong>Treatment:</strong> ${caseRecord.treatmentType || 'Not specified'}</p>
-                            ${
-                                instructions
-                                    ? `<p><strong>Instructions:</strong> ${instructions}</p>`
-                                    : ''
-                            }
-                            ${
-                                assignment.dueDate
-                                    ? `<p><strong>Due Date:</strong> ${new Date(assignment.dueDate).toLocaleDateString()}</p>`
-                                    : ''
-                            }
-                            <p>Please log in to the hospital portal to respond.</p>
-                        `
-                    );
+                
+                // Create in-app notification
+                try {
+                    await createNotification({
+                        userId: member.userId,
+                        type: 'CASE',
+                        title: 'New Case Assignment',
+                        message: `Your hospital has been assigned a new case: ${caseRecord.treatmentType || caseRecord.id}${assignment.dueDate ? ` (Due ${new Date(assignment.dueDate).toLocaleDateString()})` : ''}`,
+                        link: `/hospital/cases/${caseRecord.id}`,
+                        metadata: {
+                            caseId: caseRecord.id,
+                            hospitalId: hospital.id,
+                            assignmentId: assignment.id,
+                            treatmentType: caseRecord.treatmentType,
+                            dueDate: assignment.dueDate,
+                        },
+                        sendEmail: true, // Email will be sent via notification service
+                    });
+                } catch (notificationError) {
+                    console.error('Error creating notification:', notificationError);
+                    // Fallback to direct email if notification service fails
+                    if (member.user.email) {
+                        await sendEmail(
+                            member.user.email,
+                            `New case assignment: ${caseRecord.treatmentType || caseRecord.id}`,
+                            `
+                                <h2>New Case Assignment</h2>
+                                <p>Your hospital has been assigned a new case.</p>
+                                <p><strong>Case ID:</strong> ${caseRecord.id}</p>
+                                <p><strong>Treatment:</strong> ${caseRecord.treatmentType || 'Not specified'}</p>
+                                ${
+                                    instructions
+                                        ? `<p><strong>Instructions:</strong> ${instructions}</p>`
+                                        : ''
+                                }
+                                ${
+                                    assignment.dueDate
+                                        ? `<p><strong>Due Date:</strong> ${new Date(assignment.dueDate).toLocaleDateString()}</p>`
+                                        : ''
+                                }
+                                <p>Please log in to the hospital portal to respond.</p>
+                            `
+                        );
+                    }
                 }
             })
         );

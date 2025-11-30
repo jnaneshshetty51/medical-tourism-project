@@ -112,17 +112,69 @@ async function handlePaymentCaptured(paymentEntity: any) {
             return;
         }
 
+        // Get actual paid amount from Razorpay
+        const paidAmount = paymentEntity.amount / 100; // Convert from paise to currency unit
+        const originalAmount = payment.amount;
+        
+        // Check if this is a partial payment (with small tolerance for rounding)
+        const isPartialPayment = paidAmount < (originalAmount - 0.01);
+        const remainingAmount = Math.max(0, originalAmount - paidAmount);
+
         // Update payment status
-        const updatedPayment = await prisma.payment.update({
-            where: { id: payment.id },
-            data: {
-                status: 'SUCCESS',
-                gatewayId: razorpayPaymentId,
-            },
-            include: {
-                invoice: true,
-            },
-        });
+        let updatedPayment;
+        if (isPartialPayment && remainingAmount > 0) {
+            // Mark original payment as partially paid and create new payment for remaining balance
+            updatedPayment = await prisma.payment.update({
+                where: { id: payment.id },
+                data: {
+                    status: 'SUCCESS',
+                    gatewayId: razorpayPaymentId,
+                    amount: paidAmount, // Update to actual paid amount
+                    description: `${payment.description || payment.label || 'Payment'} - Partial payment of ${paidAmount.toFixed(2)}`,
+                },
+                include: {
+                    invoice: true,
+                    case: {
+                        select: { id: true },
+                    },
+                },
+            });
+
+            // Create new payment record for remaining balance
+            await prisma.payment.create({
+                data: {
+                    caseId: payment.caseId,
+                    amount: remainingAmount,
+                    currency: payment.currency,
+                    label: `${payment.label || 'Payment'} - Remaining Balance`,
+                    type: payment.type,
+                    description: `Remaining balance from payment ${payment.id.slice(0, 8)}`,
+                    status: 'PENDING',
+                },
+            });
+
+            // Log in case history
+            await prisma.caseHistory.create({
+                data: {
+                    caseId: payment.caseId,
+                    action: 'PARTIAL_PAYMENT_RECEIVED',
+                    details: `Partial payment of ${paidAmount.toFixed(2)} received. Remaining balance: ${remainingAmount.toFixed(2)}`,
+                    performedBy: 'SYSTEM',
+                },
+            });
+        } else {
+            // Full payment
+            updatedPayment = await prisma.payment.update({
+                where: { id: payment.id },
+                data: {
+                    status: 'SUCCESS',
+                    gatewayId: razorpayPaymentId,
+                },
+                include: {
+                    invoice: true,
+                },
+            });
+        }
 
         // Generate invoice if it doesn't exist
         let invoice = updatedPayment.invoice;
@@ -140,6 +192,7 @@ async function handlePaymentCaptured(paymentEntity: any) {
         // Send payment confirmation email
         try {
             const user = payment.case.patient.user;
+            const finalPaidAmount = isPartialPayment ? paidAmount : (updatedPayment.amount || payment.amount);
             if (user?.email) {
                 const emailHtml = `
                     <!DOCTYPE html>
@@ -166,12 +219,14 @@ async function handlePaymentCaptured(paymentEntity: any) {
                                 <p>Your payment has been successfully processed.</p>
                                 <div class="info-box">
                                     <p><strong>Payment Details:</strong></p>
-                                    <p>Amount: ${payment.currency} ${payment.amount.toFixed(2)}</p>
+                                    <p>Amount Paid: ${payment.currency} ${paidAmount.toFixed(2)}</p>
+                                    ${isPartialPayment ? `<p><strong>Remaining Balance: ${payment.currency} ${remainingAmount.toFixed(2)}</strong></p>` : ''}
                                     <p>Payment ID: ${payment.id.slice(0, 8)}</p>
                                     <p>Transaction ID: ${razorpayPaymentId}</p>
                                     <p>Date: ${new Date().toLocaleDateString()}</p>
                                     <p>Description: ${payment.label || payment.description || 'Treatment Payment'}</p>
                                 </div>
+                                ${isPartialPayment ? `<p style="background: #fef3c7; padding: 1rem; border-radius: 8px; margin: 1rem 0; color: #92400e;"><strong>Note:</strong> This was a partial payment. A new payment request for the remaining balance of ${payment.currency} ${remainingAmount.toFixed(2)} has been created in your account.</p>` : ''}
                                 <p style="text-align: center;">
                                     <a href="${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/api/patient/payments/${payment.id}/invoice" class="button">Download Invoice</a>
                                 </p>
@@ -188,7 +243,7 @@ async function handlePaymentCaptured(paymentEntity: any) {
 
                 await sendEmail(
                     user.email,
-                    `Payment Confirmed - ${payment.currency} ${payment.amount.toFixed(2)}`,
+                    `Payment Confirmed - ${payment.currency} ${finalPaidAmount.toFixed(2)}${isPartialPayment ? ` (Partial)` : ''}`,
                     emailHtml
                 );
             }

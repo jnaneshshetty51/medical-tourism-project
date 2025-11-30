@@ -7,6 +7,7 @@ import HospitalLayout from '@/components/hospital/HospitalLayout';
 import { hospitalNavLinks } from '@/lib/hospitalNav';
 import FileUpload from '@/components/FileUpload';
 import { CaseTimeline } from '@/components/dashboard/CaseTimeline';
+import { Paperclip, X, Search, Download, FileText, Image as ImageIcon } from 'lucide-react';
 
 interface CaseMessage {
     id: string;
@@ -17,6 +18,7 @@ interface CaseMessage {
         role: string;
         email: string | null;
     };
+    attachments?: string | null;
 }
 
 interface CaseDocument {
@@ -142,8 +144,15 @@ export default function HospitalCaseDetailPage() {
     const [quotes, setQuotes] = useState<Quote[]>([]);
     const [quoteForm, setQuoteForm] = useState<QuoteFormState>(defaultQuoteForm);
     const [quoteSaving, setQuoteSaving] = useState(false);
+    const [quoteTemplates, setQuoteTemplates] = useState<any[]>([]);
+    const [showTemplateModal, setShowTemplateModal] = useState(false);
+    const [templateName, setTemplateName] = useState('');
+    const [savingTemplate, setSavingTemplate] = useState(false);
     const [messageInput, setMessageInput] = useState('');
     const [messageSending, setMessageSending] = useState(false);
+    const [attachments, setAttachments] = useState<Array<{ name: string; url: string; type: string; size: number }>>([]);
+    const [uploadingAttachment, setUploadingAttachment] = useState(false);
+    const [messageSearchTerm, setMessageSearchTerm] = useState('');
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
@@ -213,8 +222,14 @@ export default function HospitalCaseDetailPage() {
         if (!params?.id) return;
         setQuoteSaving(true);
         try {
-            const res = await fetch(`/api/hospital/cases/${params.id}/quotes`, {
-                method: 'POST',
+            // If quoteId exists, update existing quote; otherwise create new
+            const url = quoteForm.quoteId
+                ? `/api/hospital/quotes/${quoteForm.quoteId}`
+                : `/api/hospital/cases/${params.id}/quotes`;
+            const method = quoteForm.quoteId ? 'PUT' : 'POST';
+            
+            const res = await fetch(url, {
+                method,
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     ...quoteForm,
@@ -228,7 +243,7 @@ export default function HospitalCaseDetailPage() {
                 throw new Error(payload.error || 'Unable to save quote');
             }
             await fetchCase();
-            alert(nextStatus === 'SUBMITTED' ? 'Quote submitted to admin.' : 'Draft saved.');
+            alert(nextStatus === 'SUBMITTED' ? 'Quote submitted successfully.' : 'Draft saved.');
         } catch (err: any) {
             alert(err.message || 'Failed to save quote');
         } finally {
@@ -292,19 +307,23 @@ export default function HospitalCaseDetailPage() {
     };
 
     const handleMessageSend = async () => {
-        if (!messageInput.trim() || !params?.id) return;
+        if ((!messageInput.trim() && attachments.length === 0) || !params?.id) return;
         setMessageSending(true);
         try {
             const res = await fetch(`/api/hospital/cases/${params.id}/messages`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ content: messageInput.trim() }),
+                body: JSON.stringify({ 
+                    content: messageInput.trim() || 'Shared file(s)',
+                    attachments: attachments.length > 0 ? attachments : undefined,
+                }),
             });
             if (!res.ok) {
                 const payload = await res.json().catch(() => ({}));
                 throw new Error(payload.error || 'Unable to send message');
             }
             setMessageInput('');
+            setAttachments([]);
             await fetchMessages();
         } catch (err: any) {
             alert(err.message || 'Failed to send message');
@@ -313,7 +332,27 @@ export default function HospitalCaseDetailPage() {
         }
     };
 
-    const fetchMessages = async () => {
+    const parseAttachments = (attachmentsStr: string | null | undefined) => {
+        if (!attachmentsStr) return [];
+        try {
+            return JSON.parse(attachmentsStr);
+        } catch {
+            return [];
+        }
+    };
+
+    const getFileIcon = (type: string) => {
+        if (type.startsWith('image/')) return <ImageIcon className="w-4 h-4" />;
+        return <FileText className="w-4 h-4" />;
+    };
+
+    const formatFileSize = (bytes: number) => {
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+        return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+    };
+
+    const fetchMessages = useCallback(async () => {
         if (!params?.id) return;
         try {
             const res = await fetch(`/api/hospital/cases/${params.id}/messages`);
@@ -324,7 +363,88 @@ export default function HospitalCaseDetailPage() {
         } catch (error) {
             console.error('Failed to refresh messages', error);
         }
+    }, [params?.id]);
+
+    // Real-time polling for messages
+    useEffect(() => {
+        if (!params?.id) return;
+        
+        fetchMessages();
+        const interval = setInterval(() => {
+            fetchMessages();
+        }, 5000); // Poll every 5 seconds
+
+        return () => clearInterval(interval);
+    }, [params?.id, fetchMessages]);
+
+    const handleFileAttachment = async (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (!file || !params?.id) return;
+
+        setUploadingAttachment(true);
+        try {
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('caseId', params.id);
+
+            const res = await fetch('/api/hospital/messages/attachments', {
+                method: 'POST',
+                body: formData,
+            });
+
+            if (res.ok) {
+                const data = await res.json();
+                setAttachments(prev => [...prev, data.attachment]);
+            } else {
+                const error = await res.json();
+                alert(error.error || 'Failed to upload attachment');
+            }
+        } catch (error) {
+            console.error('Error uploading attachment:', error);
+            alert('Failed to upload attachment');
+        } finally {
+            setUploadingAttachment(false);
+            // Reset file input
+            event.target.value = '';
+        }
     };
+
+    const removeAttachment = (index: number) => {
+        setAttachments(prev => prev.filter((_, i) => i !== index));
+    };
+
+    const handleExportConversation = async (format: 'json' | 'csv') => {
+        if (!params?.id) return;
+        try {
+            const res = await fetch(`/api/hospital/messages/export?caseId=${params.id}&format=${format}`);
+            if (res.ok) {
+                const blob = await res.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `conversation-${params.id.slice(0, 8)}-${Date.now()}.${format}`;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+            } else {
+                alert('Failed to export conversation');
+            }
+        } catch (error) {
+            console.error('Error exporting conversation:', error);
+            alert('Failed to export conversation');
+        }
+    };
+
+    const filteredMessages = useMemo(() => {
+        if (!messageSearchTerm) return messages;
+        const searchLower = messageSearchTerm.toLowerCase();
+        return messages.filter(msg => 
+            msg.content.toLowerCase().includes(searchLower) ||
+            msg.sender.name?.toLowerCase().includes(searchLower) ||
+            msg.sender.email?.toLowerCase().includes(searchLower)
+        );
+    }, [messages, messageSearchTerm]);
 
     const assignmentBadge = useMemo(() => {
         if (!caseDetail) return null;
@@ -418,8 +538,11 @@ export default function HospitalCaseDetailPage() {
                         setForm={setQuoteForm}
                         quotes={quotes}
                         saving={quoteSaving}
+                        templates={quoteTemplates}
                         onSaveDraft={() => handleQuoteSubmit('DRAFT')}
                         onSubmit={() => handleQuoteSubmit('SUBMITTED')}
+                        onApplyTemplate={handleApplyTemplate}
+                        onSaveAsTemplate={() => setShowTemplateModal(true)}
                     />
 
                     <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
@@ -482,19 +605,99 @@ export default function HospitalCaseDetailPage() {
 
                 <section className="space-y-6">
                     <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-                        <h2 className="text-lg font-semibold text-gray-900 mb-4">Secure Messaging</h2>
-                        <div className="space-y-4 max-h-[400px] overflow-y-auto pr-2">
-                            {messages.length === 0 && <p className="text-sm text-gray-500">No messages in this thread yet.</p>}
-                            {messages.map((message) => (
-                                <div key={message.id} className="rounded-xl bg-gray-50 p-3">
-                                    <p className="text-sm text-gray-900">{message.content}</p>
-                                    <p className="mt-2 text-xs text-gray-500">
-                                        {message.sender.name || message.sender.email} •{' '}
-                                        {new Date(message.createdAt).toLocaleString()}
-                                    </p>
-                                </div>
-                            ))}
+                        <div className="flex items-center justify-between mb-4">
+                            <h2 className="text-lg font-semibold text-gray-900">Secure Messaging</h2>
+                            <div className="flex items-center gap-2">
+                                <button
+                                    onClick={() => handleExportConversation('json')}
+                                    className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg"
+                                    title="Export as JSON"
+                                >
+                                    <Download className="w-4 h-4" />
+                                </button>
+                                <button
+                                    onClick={() => handleExportConversation('csv')}
+                                    className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg"
+                                    title="Export as CSV"
+                                >
+                                    <FileText className="w-4 h-4" />
+                                </button>
+                            </div>
                         </div>
+                        
+                        {/* Message Search */}
+                        <div className="mb-4 relative">
+                            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                            <input
+                                type="text"
+                                placeholder="Search messages..."
+                                value={messageSearchTerm}
+                                onChange={(e) => setMessageSearchTerm(e.target.value)}
+                                className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                            />
+                        </div>
+
+                        <div className="space-y-4 max-h-[400px] overflow-y-auto pr-2">
+                            {filteredMessages.length === 0 && (
+                                <p className="text-sm text-gray-500">
+                                    {messageSearchTerm ? 'No messages match your search.' : 'No messages in this thread yet.'}
+                                </p>
+                            )}
+                            {filteredMessages.map((message) => {
+                                const messageAttachments = parseAttachments(message.attachments);
+                                return (
+                                    <div key={message.id} className="rounded-xl bg-gray-50 p-3">
+                                        <p className="text-sm text-gray-900">{message.content}</p>
+                                        
+                                        {/* Display attachments */}
+                                        {messageAttachments.length > 0 && (
+                                            <div className="mt-2 space-y-1">
+                                                {messageAttachments.map((att: any, idx: number) => (
+                                                    <a
+                                                        key={idx}
+                                                        href={att.url}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="flex items-center gap-2 text-xs text-blue-600 hover:text-blue-700 p-2 bg-white rounded border border-gray-200"
+                                                    >
+                                                        {getFileIcon(att.type)}
+                                                        <span className="flex-1 truncate">{att.name}</span>
+                                                        <span className="text-gray-500">{formatFileSize(att.size)}</span>
+                                                    </a>
+                                                ))}
+                                            </div>
+                                        )}
+                                        
+                                        <p className="mt-2 text-xs text-gray-500">
+                                            {message.sender.name || message.sender.email} •{' '}
+                                            {new Date(message.createdAt).toLocaleString()}
+                                        </p>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                        
+                        {/* Attachments Preview */}
+                        {attachments.length > 0 && (
+                            <div className="mt-4 space-y-2">
+                                {attachments.map((att, idx) => (
+                                    <div key={idx} className="flex items-center gap-2 p-2 bg-blue-50 rounded-lg border border-blue-200">
+                                        <div className="flex items-center gap-2 flex-1">
+                                            {getFileIcon(att.type)}
+                                            <span className="text-sm text-gray-700 truncate">{att.name}</span>
+                                            <span className="text-xs text-gray-500">{formatFileSize(att.size)}</span>
+                                        </div>
+                                        <button
+                                            onClick={() => removeAttachment(idx)}
+                                            className="p-1 text-red-600 hover:bg-red-100 rounded"
+                                        >
+                                            <X className="w-4 h-4" />
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                        
                         <div className="mt-4 space-y-2">
                             <textarea
                                 className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
@@ -502,18 +705,109 @@ export default function HospitalCaseDetailPage() {
                                 placeholder="Share updates or ask clarifications..."
                                 value={messageInput}
                                 onChange={(event) => setMessageInput(event.target.value)}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+                                        handleMessageSend();
+                                    }
+                                }}
                             />
-                            <button
-                                onClick={handleMessageSend}
-                                disabled={messageSending || !messageInput.trim()}
-                                className="w-full rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
-                            >
-                                {messageSending ? 'Sending…' : 'Send update'}
-                            </button>
+                            <div className="flex items-center gap-2">
+                                <label className="flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 cursor-pointer text-sm text-gray-700">
+                                    <Paperclip className="w-4 h-4" />
+                                    Attach File
+                                    <input
+                                        type="file"
+                                        className="hidden"
+                                        onChange={handleFileAttachment}
+                                        disabled={uploadingAttachment}
+                                        accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx,.txt"
+                                    />
+                                </label>
+                                <button
+                                    onClick={handleMessageSend}
+                                    disabled={messageSending || (!messageInput.trim() && attachments.length === 0)}
+                                    className="flex-1 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+                                >
+                                    {messageSending ? 'Sending…' : 'Send update'}
+                                </button>
+                            </div>
+                            {uploadingAttachment && (
+                                <p className="text-xs text-gray-500">Uploading attachment...</p>
+                            )}
                         </div>
                     </div>
                 </section>
             </div>
+
+            {/* Save Template Modal */}
+            {showTemplateModal && (
+                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                    <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
+                        <div className="p-6">
+                            <div className="flex items-center justify-between mb-4">
+                                <h2 className="text-xl font-bold text-gray-900">Save as Template</h2>
+                                <button
+                                    onClick={() => {
+                                        setShowTemplateModal(false);
+                                        setTemplateName('');
+                                    }}
+                                    className="text-gray-400 hover:text-gray-600"
+                                >
+                                    <X className="w-6 h-6" />
+                                </button>
+                            </div>
+                            <div className="space-y-4">
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                        Template Name *
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={templateName}
+                                        onChange={(e) => setTemplateName(e.target.value)}
+                                        placeholder="e.g., Heart Surgery - Standard"
+                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+                                        autoFocus
+                                    />
+                                </div>
+                                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                                    <p className="text-sm text-blue-800">
+                                        This will save the current quote form as a reusable template. You can apply it to future quotes to speed up the process.
+                                    </p>
+                                </div>
+                                <div className="flex gap-3 pt-4">
+                                    <button
+                                        onClick={handleSaveAsTemplate}
+                                        disabled={savingTemplate || !templateName.trim()}
+                                        className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                                    >
+                                        {savingTemplate ? (
+                                            <>
+                                                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                                                Saving...
+                                            </>
+                                        ) : (
+                                            <>
+                                                <Save className="w-4 h-4" />
+                                                Save Template
+                                            </>
+                                        )}
+                                    </button>
+                                    <button
+                                        onClick={() => {
+                                            setShowTemplateModal(false);
+                                            setTemplateName('');
+                                        }}
+                                        className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300"
+                                    >
+                                        Cancel
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
         </HospitalLayout>
     );
 }
@@ -532,16 +826,36 @@ function QuoteBuilder({
     setForm,
     quotes,
     saving,
+    templates,
     onSaveDraft,
     onSubmit,
+    onApplyTemplate,
+    onSaveAsTemplate,
 }: {
     form: QuoteFormState;
     setForm: Dispatch<SetStateAction<QuoteFormState>>;
     quotes: Quote[];
     saving: boolean;
+    templates?: any[];
     onSaveDraft: () => void;
     onSubmit: () => void;
+    onApplyTemplate?: (template: any) => void;
+    onSaveAsTemplate?: () => void;
 }) {
+    const [showTemplateDropdown, setShowTemplateDropdown] = useState(false);
+
+    // Close template dropdown when clicking outside
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            const target = event.target as HTMLElement;
+            if (!target.closest('[data-template-dropdown]')) {
+                setShowTemplateDropdown(false);
+            }
+        };
+        document.addEventListener('click', handleClickOutside);
+        return () => document.removeEventListener('click', handleClickOutside);
+    }, []);
+
     const handleChange = (field: keyof QuoteFormState, value: any) => {
         setForm({ ...form, [field]: value });
     };
@@ -558,6 +872,42 @@ function QuoteBuilder({
                     <p className="text-sm text-gray-500">Draft a breakdown and submit to the admin desk.</p>
                 </div>
                 <div className="flex gap-2">
+                    {/* Template Dropdown */}
+                    {templates && templates.length > 0 && (
+                        <div className="relative" data-template-dropdown>
+                            <button
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    setShowTemplateDropdown(!showTemplateDropdown);
+                                }}
+                                className="flex items-center gap-2 rounded-xl border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-700 hover:border-gray-400"
+                            >
+                                <FileTemplate className="w-4 h-4" />
+                                Templates
+                            </button>
+                            {showTemplateDropdown && (
+                                <div className="absolute right-0 mt-2 w-64 bg-white rounded-lg shadow-lg border border-gray-200 z-10 max-h-64 overflow-y-auto">
+                                    <div className="py-1">
+                                        {templates.map((template) => (
+                                            <button
+                                                key={template.id}
+                                                onClick={() => {
+                                                    onApplyTemplate?.(template);
+                                                    setShowTemplateDropdown(false);
+                                                }}
+                                                className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                                            >
+                                                <div className="font-medium">{template.name}</div>
+                                                <div className="text-xs text-gray-500 truncate">
+                                                    {template.template.procedureName || 'No procedure name'}
+                                                </div>
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    )}
                     <button
                         onClick={onSaveDraft}
                         disabled={saving}
@@ -572,6 +922,16 @@ function QuoteBuilder({
                     >
                         {saving ? 'Submitting…' : 'Submit quote'}
                     </button>
+                    {onSaveAsTemplate && (
+                        <button
+                            onClick={onSaveAsTemplate}
+                            className="flex items-center gap-2 rounded-xl border border-blue-200 px-4 py-2 text-sm font-semibold text-blue-600 hover:bg-blue-50"
+                            title="Save current quote as template"
+                        >
+                            <Save className="w-4 h-4" />
+                            Save Template
+                        </button>
+                    )}
                 </div>
             </div>
 

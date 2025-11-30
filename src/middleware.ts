@@ -13,6 +13,7 @@ const PUBLIC_PATHS = [
     '/destinations',
     '/hospitals',
     '/get-treatment-plan',
+    '/hospital/register', // Hospital registration is public
 ];
 
 const isPublicPath = (pathname: string) =>
@@ -42,7 +43,8 @@ export default withAuth(
             }
 
             if (token.role === 'HOSPITAL') {
-                if (!isHospitalRoute(pathname) && !pathname.startsWith('/api')) {
+                // Redirect hospital users to dashboard if not on hospital routes
+                if (!isHospitalRoute(pathname) && !pathname.startsWith('/api') && pathname !== '/login' && pathname !== '/hospital/register') {
                     return NextResponse.redirect(new URL('/hospital/dashboard', req.url));
                 }
             }

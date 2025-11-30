@@ -4,6 +4,7 @@
     padding: 1.5rem;
     border: 1px solid var(--color-gray-200);
     transition: all 0.2s;
+    position: relative;
 }
 
 .statCard:hover {
@@ -81,4 +82,79 @@
 
 .statCardTrend.down {
     color: #dc2626;
+}
+
+.statCard.clickable {
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.statCard.clickable:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
+    border-color: var(--primary-color, #2563eb);
+}
+
+.statCard.clickable:active {
+    transform: translateY(0);
+}
+
+.statCard.clickable:focus {
+    outline: 2px solid var(--primary-color, #2563eb);
+    outline-offset: 2px;
+}
+
+.clickHint {
+    position: absolute;
+    bottom: 0.5rem;
+    right: 1rem;
+    font-size: 0.75rem;
+    color: #6b7280;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.statCard.clickable:hover .clickHint {
+    opacity: 1;
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+    .statCard {
+        padding: 1rem;
+    }
+
+    .statCardValue {
+        font-size: 1.5rem;
+    }
+
+    .statCardTitle {
+        font-size: 0.75rem;
+    }
+
+    .statCardIcon {
+        width: 32px;
+        height: 32px;
+        font-size: 1rem;
+    }
+
+    .clickHint {
+        font-size: 0.625rem;
+        bottom: 0.25rem;
+        right: 0.75rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .statCard {
+        padding: 0.75rem;
+    }
+
+    .statCardValue {
+        font-size: 1.25rem;
+    }
+
+    .statCardHeader {
+        margin-bottom: 0.75rem;
+    }
 }

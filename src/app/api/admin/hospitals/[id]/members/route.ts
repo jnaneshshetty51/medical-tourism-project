@@ -4,6 +4,66 @@ import { authOptions } from '@/lib/auth';
 import { isAdmin } from '@/lib/admin-utils';
 import prisma from '@/lib/prisma';
 
+/**
+ * GET - Fetch all members of a hospital
+ */
+export async function GET(
+    request: Request,
+    { params }: { params: Promise<{ id: string }> }
+) {
+    try {
+        const session = await getServerSession(authOptions);
+        if (!session || !isAdmin(session)) {
+            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+        }
+
+        const { id: hospitalId } = await params;
+
+        const hospital = await prisma.hospital.findUnique({
+            where: { id: hospitalId },
+            select: { id: true, name: true },
+        });
+
+        if (!hospital) {
+            return NextResponse.json({ error: 'Hospital not found' }, { status: 404 });
+        }
+
+        const members = await prisma.hospitalUser.findMany({
+            where: { hospitalId },
+            include: {
+                user: {
+                    select: {
+                        id: true,
+                        name: true,
+                        email: true,
+                        phone: true,
+                        role: true,
+                        emailVerified: true,
+                        createdAt: true,
+                    },
+                },
+            },
+            orderBy: {
+                createdAt: 'desc',
+            },
+        });
+
+        return NextResponse.json({
+            hospital,
+            members: members.map(m => ({
+                id: m.id,
+                userId: m.userId,
+                role: m.role,
+                user: m.user,
+                createdAt: m.createdAt,
+            })),
+        });
+    } catch (error) {
+        console.error('Error fetching hospital members:', error);
+        return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    }
+}
+
 export async function POST(
     request: Request,
     { params }: { params: Promise<{ id: string }> }
@@ -16,7 +76,7 @@ export async function POST(
 
         const { id: hospitalId } = await params;
         const body = await request.json();
-        const { email, role = 'COORDINATOR' } = body;
+        const { email, role = 'COORDINATOR', name, phone } = body;
 
         if (!email) {
             return NextResponse.json({ error: 'Email is required' }, { status: 400 });
@@ -27,9 +87,29 @@ export async function POST(
             return NextResponse.json({ error: 'Hospital not found' }, { status: 404 });
         }
 
-        const user = await prisma.user.findUnique({ where: { email } });
-        if (!user) {
-            return NextResponse.json({ error: 'User not found. Create the user account first.' }, { status: 404 });
+        let user = await prisma.user.findUnique({ where: { email } });
+        
+        // If user doesn't exist and name is provided, create the user
+        if (!user && name) {
+            // Generate a random password (user will need to reset it)
+            const bcrypt = require('bcryptjs');
+            const randomPassword = Math.random().toString(36).slice(-12) + Math.random().toString(36).slice(-12);
+            const hashedPassword = await bcrypt.hash(randomPassword, 10);
+
+            user = await prisma.user.create({
+                data: {
+                    name,
+                    email,
+                    phone: phone || null,
+                    password: hashedPassword,
+                    role: 'HOSPITAL',
+                    emailVerified: null, // Will need email verification
+                },
+            });
+        } else if (!user) {
+            return NextResponse.json({ 
+                error: 'User not found. Please provide name to create a new user account.' 
+            }, { status: 404 });
         }
 
         if (user.role !== 'HOSPITAL') {

@@ -2,10 +2,13 @@
 
 import DashboardLayout from '@/components/dashboard/DashboardLayout';
 import { useState, useEffect, useCallback } from 'react';
-import { FileText, Download, Eye, UploadCloud, History, FolderZip } from 'lucide-react';
+import { FileText, Download, Eye, UploadCloud, History, FolderZip, Share2, Calendar, AlertTriangle, Plus } from 'lucide-react';
 import { DocumentUploader } from '@/components/documents/DocumentUploader';
 import { DocumentPreview } from '@/components/documents/DocumentPreview';
 import { DocumentVersioning } from '@/components/documents/DocumentVersioning';
+import { SecureShareModal } from '@/components/documents/SecureShareModal';
+import { DocumentRequestModal } from '@/components/documents/DocumentRequestModal';
+import { DocumentRequestList } from '@/components/documents/DocumentRequestList';
 import { patientNavLinks } from '@/lib/patientNav';
 
 export default function DocumentsPage() {
@@ -13,8 +16,11 @@ export default function DocumentsPage() {
     const [loading, setLoading] = useState(true);
     const [selectedCaseId, setSelectedCaseId] = useState('');
     const [previewDoc, setPreviewDoc] = useState<any | null>(null);
-    const [activeTab, setActiveTab] = useState<'documents' | 'versions'>('documents');
+    const [activeTab, setActiveTab] = useState<'documents' | 'versions' | 'requests'>('documents');
     const [downloadingZip, setDownloadingZip] = useState<string | null>(null);
+    const [shareModalOpen, setShareModalOpen] = useState(false);
+    const [selectedDocId, setSelectedDocId] = useState<string | null>(null);
+    const [requestModalOpen, setRequestModalOpen] = useState(false);
 
     const refreshCases = useCallback(async () => {
         try {
@@ -128,6 +134,17 @@ export default function DocumentsPage() {
                         <History className="w-4 h-4 inline mr-2" />
                         Version History
                     </button>
+                    <button
+                        onClick={() => setActiveTab('requests')}
+                        className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                            activeTab === 'requests'
+                                ? 'border-blue-500 text-blue-600'
+                                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                        }`}
+                    >
+                        <FileText className="w-4 h-4 inline mr-2" />
+                        Document Requests
+                    </button>
                 </nav>
             </div>
 
@@ -233,13 +250,40 @@ export default function DocumentsPage() {
                                                 >
                                                     <Download className="w-5 h-5" />
                                                 </a>
+                                                {doc.id && (
+                                                    <button
+                                                        onClick={() => {
+                                                            setSelectedDocId(doc.id);
+                                                            setShareModalOpen(true);
+                                                        }}
+                                                        className="p-2 text-gray-400 hover:text-gray-600"
+                                                        title="Share"
+                                                    >
+                                                        <Share2 className="w-5 h-5" />
+                                                    </button>
+                                                )}
+                                                {doc.expiresAt && (
+                                                    <div className="flex items-center gap-1 px-2 py-1 rounded text-xs" title={`Expires: ${new Date(doc.expiresAt).toLocaleDateString()}`}>
+                                                        {new Date(doc.expiresAt) < new Date() ? (
+                                                            <span className="text-red-600 flex items-center gap-1">
+                                                                <AlertTriangle className="w-4 h-4" />
+                                                                Expired
+                                                            </span>
+                                                        ) : (
+                                                            <span className="text-yellow-600 flex items-center gap-1">
+                                                                <Calendar className="w-4 h-4" />
+                                                                Expires {new Date(doc.expiresAt).toLocaleDateString()}
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                )}
                                             </div>
                                         </li>
                                     ))}
                                 </ul>
                             </div>
                         );
-                    })) : (
+                    })                    ) : activeTab === 'versions' ? (
                         selectedCaseId ? (
                             <DocumentVersioning caseId={selectedCaseId} />
                         ) : (
@@ -247,6 +291,22 @@ export default function DocumentsPage() {
                                 <p>Please select a case to view document versions.</p>
                             </div>
                         )
+                    ) : (
+                        <div className="space-y-4">
+                            <div className="flex justify-between items-center">
+                                <h3 className="text-lg font-semibold text-gray-900">Document Requests</h3>
+                                {selectedCaseId && (
+                                    <button
+                                        onClick={() => setRequestModalOpen(true)}
+                                        className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                                    >
+                                        <Plus className="w-4 h-4" />
+                                        Request Document
+                                    </button>
+                                )}
+                            </div>
+                            <DocumentRequestList caseId={selectedCaseId || undefined} />
+                        </div>
                     )}
                 </div>
             )}
@@ -256,6 +316,33 @@ export default function DocumentsPage() {
                 <DocumentPreview
                     document={previewDoc}
                     onClose={() => setPreviewDoc(null)}
+                />
+            )}
+
+            {/* Share Modal */}
+            {selectedDocId && (
+                <SecureShareModal
+                    documentId={selectedDocId}
+                    isOpen={shareModalOpen}
+                    onClose={() => {
+                        setShareModalOpen(false);
+                        setSelectedDocId(null);
+                    }}
+                />
+            )}
+
+            {/* Document Request Modal */}
+            {selectedCaseId && (
+                <DocumentRequestModal
+                    caseId={selectedCaseId}
+                    isOpen={requestModalOpen}
+                    onClose={() => setRequestModalOpen(false)}
+                    onRequestCreated={() => {
+                        if (activeTab === 'requests') {
+                            // Refresh requests list
+                            window.location.reload();
+                        }
+                    }}
                 />
             )}
         </DashboardLayout>

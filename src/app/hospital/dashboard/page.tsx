@@ -4,7 +4,8 @@ import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import DashboardLayout from '@/components/dashboard/DashboardLayout';
-import { Calendar, DollarSign, FileText, MessageSquare, TrendingUp, Clock, CheckCircle, XCircle } from 'lucide-react';
+import { Calendar, DollarSign, FileText, MessageSquare, TrendingUp, Clock, CheckCircle, XCircle, Bell, AlertCircle } from 'lucide-react';
+import Link from 'next/link';
 
 interface HospitalStats {
     totalCases: number;
@@ -20,6 +21,8 @@ export default function HospitalDashboard() {
     const [stats, setStats] = useState<HospitalStats | null>(null);
     const [recentCases, setRecentCases] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
+    const [unreadNotifications, setUnreadNotifications] = useState(0);
+    const [recentNotifications, setRecentNotifications] = useState<any[]>([]);
 
     useEffect(() => {
         if (status === 'unauthenticated') {
@@ -36,9 +39,10 @@ export default function HospitalDashboard() {
 
     const fetchDashboardData = async () => {
         try {
-            const [statsRes, casesRes] = await Promise.all([
+            const [statsRes, casesRes, notificationsRes] = await Promise.all([
                 fetch('/api/hospital/stats'),
                 fetch('/api/hospital/cases?limit=5'),
+                fetch('/api/notifications?limit=5'),
             ]);
 
             if (statsRes.ok) {
@@ -49,6 +53,12 @@ export default function HospitalDashboard() {
             if (casesRes.ok) {
                 const casesData = await casesRes.json();
                 setRecentCases(casesData.cases || []);
+            }
+
+            if (notificationsRes.ok) {
+                const notificationsData = await notificationsRes.json();
+                setUnreadNotifications(notificationsData.unreadCount || 0);
+                setRecentNotifications(notificationsData.notifications || []);
             }
         } catch (error) {
             console.error('Error fetching dashboard data:', error);
@@ -126,6 +136,91 @@ export default function HospitalDashboard() {
                                     </p>
                                 </div>
                                 <DollarSign className="w-10 h-10 text-purple-500" />
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {/* Notifications Alert */}
+                {unreadNotifications > 0 && (
+                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                        <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-3">
+                                <div className="p-2 bg-blue-100 rounded-lg">
+                                    <Bell className="w-6 h-6 text-blue-600" />
+                                </div>
+                                <div>
+                                    <h3 className="text-lg font-semibold text-blue-900">
+                                        {unreadNotifications} New Notification{unreadNotifications !== 1 ? 's' : ''}
+                                    </h3>
+                                    <p className="text-sm text-blue-700">
+                                        You have unread notifications. Check them out to stay updated.
+                                    </p>
+                                </div>
+                            </div>
+                            <Link
+                                href="/notifications"
+                                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium"
+                            >
+                                View Notifications
+                            </Link>
+                        </div>
+                    </div>
+                )}
+
+                {/* Recent Notifications */}
+                {recentNotifications.length > 0 && (
+                    <div className="bg-white rounded-lg shadow">
+                        <div className="p-6 border-b border-gray-200">
+                            <div className="flex items-center justify-between">
+                                <h2 className="text-lg font-semibold text-gray-900">Recent Notifications</h2>
+                                <Link
+                                    href="/notifications"
+                                    className="text-sm text-blue-600 hover:text-blue-700 font-medium"
+                                >
+                                    View All →
+                                </Link>
+                            </div>
+                        </div>
+                        <div className="p-6">
+                            <div className="space-y-3">
+                                {recentNotifications.slice(0, 5).map((notification) => (
+                                    <Link
+                                        key={notification.id}
+                                        href={notification.link || '/notifications'}
+                                        className={`block p-4 border rounded-lg hover:bg-gray-50 transition-colors ${
+                                            !notification.read ? 'border-blue-200 bg-blue-50/50' : 'border-gray-200'
+                                        }`}
+                                    >
+                                        <div className="flex items-start gap-3">
+                                            <div className="flex-shrink-0 mt-0.5">
+                                                {notification.type === 'CASE' ? (
+                                                    <AlertCircle className="w-5 h-5 text-red-600" />
+                                                ) : notification.type === 'MESSAGE' ? (
+                                                    <MessageSquare className="w-5 h-5 text-blue-600" />
+                                                ) : (
+                                                    <Bell className="w-5 h-5 text-gray-600" />
+                                                )}
+                                            </div>
+                                            <div className="flex-1 min-w-0">
+                                                <p className={`text-sm font-medium ${!notification.read ? 'text-blue-900' : 'text-gray-900'}`}>
+                                                    {notification.title}
+                                                </p>
+                                                <p className="text-sm text-gray-600 mt-1 line-clamp-2">
+                                                    {notification.message}
+                                                </p>
+                                                <p className="text-xs text-gray-400 mt-2">
+                                                    {new Date(notification.createdAt).toLocaleString()}
+                                                </p>
+                                            </div>
+                                            {!notification.read && (
+                                                <div className="flex-shrink-0">
+                                                    <div className="w-2 h-2 bg-blue-600 rounded-full"></div>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </Link>
+                                ))}
                             </div>
                         </div>
                     </div>

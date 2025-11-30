@@ -49,9 +49,14 @@ export default async function PatientsPage({
         <div className={styles.container}>
             <div className={styles.header}>
                 <h1>Patients</h1>
-                <Link href="/admin/patients/new" className="btn btn-primary">
-                    + New Patient
-                </Link>
+                <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+                    <Link href="/admin/patients/analytics" className="btn btn-outline">
+                        Analytics
+                    </Link>
+                    <Link href="/admin/patients/new" className="btn btn-primary">
+                        + New Patient
+                    </Link>
+                </div>
             </div>
 
             <div className={styles.filters}>

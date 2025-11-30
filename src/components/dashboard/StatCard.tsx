@@ -10,6 +10,8 @@ interface StatCardProps {
         direction: 'up' | 'down';
     };
     footer?: string;
+    onClick?: () => void;
+    clickable?: boolean;
 }
 
 export default function StatCard({
@@ -18,10 +20,29 @@ export default function StatCard({
     icon,
     iconColor = 'primary',
     trend,
-    footer
+    footer,
+    onClick,
+    clickable = false,
 }: StatCardProps) {
+    const handleClick = () => {
+        if (clickable && onClick) {
+            onClick();
+        }
+    };
+
     return (
-        <div className={styles.statCard}>
+        <div
+            className={`${styles.statCard} ${clickable ? styles.clickable : ''}`}
+            onClick={handleClick}
+            role={clickable ? 'button' : undefined}
+            tabIndex={clickable ? 0 : undefined}
+            onKeyDown={(e) => {
+                if (clickable && (e.key === 'Enter' || e.key === ' ')) {
+                    e.preventDefault();
+                    handleClick();
+                }
+            }}
+        >
             <div className={styles.statCardHeader}>
                 <div className={styles.statCardTitle}>{title}</div>
                 {icon && (
@@ -41,6 +62,11 @@ export default function StatCard({
                         </span>
                     )}
                     {footer && <span>{footer}</span>}
+                </div>
+            )}
+            {clickable && (
+                <div className={styles.clickHint}>
+                    Click to view details →
                 </div>
             )}
         </div>

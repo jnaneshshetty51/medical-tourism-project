@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Calendar, Clock, Video, MapPin, Edit, X, FileText, Download, Plus } from 'lucide-react';
 import { AppointmentCancelModal } from './AppointmentCancelModal';
+import { AppointmentRescheduleModal } from './AppointmentRescheduleModal';
 import styles from './AppointmentListEnhanced.module.css';
 
 interface Appointment {
@@ -41,6 +42,7 @@ export function AppointmentListEnhanced() {
     const [selectedAppointment, setSelectedAppointment] = useState<Appointment | null>(null);
     const [showNotesModal, setShowNotesModal] = useState(false);
     const [appointmentToCancel, setAppointmentToCancel] = useState<Appointment | null>(null);
+    const [appointmentToReschedule, setAppointmentToReschedule] = useState<Appointment | null>(null);
 
     useEffect(() => {
         fetchAppointments();
@@ -60,18 +62,26 @@ export function AppointmentListEnhanced() {
         }
     };
 
-    const handleReschedule = async (id: string, newDate: string) => {
+    const handleReschedule = async (newDate: string, reason?: string) => {
+        if (!appointmentToReschedule) return;
+
         try {
-            const res = await fetch(`/api/patient/appointments/${id}/reschedule`, {
+            const res = await fetch(`/api/patient/appointments/${appointmentToReschedule.id}/reschedule`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ date: newDate }),
+                body: JSON.stringify({ date: newDate, reason }),
             });
+            
             if (res.ok) {
+                setAppointmentToReschedule(null);
                 fetchAppointments();
+            } else {
+                const error = await res.json();
+                throw new Error(error.error || 'Failed to reschedule appointment');
             }
-        } catch (error) {
+        } catch (error: any) {
             console.error('Error rescheduling:', error);
+            throw error;
         }
     };
 
@@ -252,10 +262,7 @@ export function AppointmentListEnhanced() {
                                     </button>
                                     {canReschedule && (
                                         <button
-                                            onClick={() => {
-                                                const newDate = prompt('Enter new date and time (YYYY-MM-DDTHH:mm):');
-                                                if (newDate) handleReschedule(apt.id, newDate);
-                                            }}
+                                            onClick={() => setAppointmentToReschedule(apt)}
                                             className={styles.actionButton}
                                         >
                                             <Edit className={styles.buttonIcon} />
@@ -303,6 +310,14 @@ export function AppointmentListEnhanced() {
                     appointment={appointmentToCancel}
                     onCancel={() => setAppointmentToCancel(null)}
                     onConfirm={handleCancelConfirm}
+                />
+            )}
+
+            {appointmentToReschedule && (
+                <AppointmentRescheduleModal
+                    appointment={appointmentToReschedule}
+                    onClose={() => setAppointmentToReschedule(null)}
+                    onConfirm={handleReschedule}
                 />
             )}
         </div>

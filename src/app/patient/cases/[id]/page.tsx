@@ -22,6 +22,7 @@ import { DischargeSummary } from '@/components/patient/care/DischargeSummary';
 import { TestResults } from '@/components/patient/care/TestResults';
 import { CarePlanData, FollowUpItem, buildDefaultCarePlan } from '@/lib/carePlan';
 import { patientNavLinks } from '@/lib/patientNav';
+import WhatsAppChatWidget from '@/components/patient/WhatsAppChatWidget';
 import { ExternalLink, Calendar, FileText } from 'lucide-react';
 import styles from './caseDetail.module.css';
 
@@ -752,6 +753,12 @@ export default function CaseDetail() {
                     onUploaded={fetchCase}
                 />
             )}
+
+            {/* WhatsApp Widget with Case Context */}
+            <WhatsAppChatWidget
+                caseId={caseData.id}
+                caseTitle={`${caseData.treatmentType || 'Treatment'} - ${caseData.destinationCity || 'Destination'}`}
+            />
         </DashboardLayout>
     );
 }

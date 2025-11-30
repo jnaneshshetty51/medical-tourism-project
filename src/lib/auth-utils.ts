@@ -130,6 +130,86 @@ export async function sendVerificationEmail(email: string, name: string | null, 
 }
 
 /**
+ * Send hospital welcome email with verification link
+ */
+export async function sendHospitalWelcomeEmail(
+    email: string,
+    name: string | null,
+    hospitalName: string,
+    token: string
+) {
+    const verificationUrl = `${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/verify-email?token=${token}&email=${encodeURIComponent(email)}`;
+    
+    const html = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="utf-8">
+            <style>
+                body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+                .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+                .header { background: linear-gradient(135deg, #0284C7, #0EA5E9); color: white; padding: 30px; text-align: center; border-radius: 8px 8px 0 0; }
+                .content { background: #f9fafb; padding: 30px; border-radius: 0 0 8px 8px; }
+                .button { display: inline-block; padding: 12px 24px; background: #0284C7; color: white; text-decoration: none; border-radius: 6px; margin: 20px 0; }
+                .footer { text-align: center; margin-top: 30px; color: #6b7280; font-size: 14px; }
+                .code { background: #e5e7eb; padding: 10px; border-radius: 4px; font-family: monospace; word-break: break-all; }
+                .info-box { background: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #0284C7; }
+                .warning { background: #fef3c7; border-left: 4px solid #f59e0b; padding: 15px; margin: 20px 0; }
+            </style>
+        </head>
+        <body>
+            <div class="container">
+                <div class="header">
+                    <h1>Welcome to AstraVeda Hospital Portal</h1>
+                </div>
+                <div class="content">
+                    <p>Dear ${name || 'Hospital Partner'},</p>
+                    <p>Thank you for registering with AstraVeda! We're excited to have <strong>${hospitalName}</strong> as part of our medical tourism network.</p>
+                    
+                    <div class="info-box">
+                        <p><strong>Next Steps:</strong></p>
+                        <ol style="margin: 10px 0; padding-left: 20px;">
+                            <li>Verify your email address using the link below</li>
+                            <li>Wait for admin approval (you'll receive an email once approved)</li>
+                            <li>Log in to access the hospital portal</li>
+                        </ol>
+                    </div>
+
+                    <p><strong>Please verify your email address to complete your registration:</strong></p>
+                    <p style="text-align: center;">
+                        <a href="${verificationUrl}" class="button">Verify Email Address</a>
+                    </p>
+                    <p>Or copy and paste this link into your browser:</p>
+                    <div class="code">${verificationUrl}</div>
+                    
+                    <div class="warning">
+                        <strong>Important:</strong> This verification link will expire in 24 hours. After verification, your registration will be reviewed by our admin team. You'll receive an email notification once your account is approved.
+                    </div>
+
+                    <p>Once your account is approved, you'll be able to:</p>
+                    <ul style="margin: 10px 0; padding-left: 20px;">
+                        <li>View and manage assigned cases</li>
+                        <li>Submit treatment quotes</li>
+                        <li>Communicate with patients and staff</li>
+                        <li>Upload and manage documents</li>
+                        <li>Track your hospital's analytics</li>
+                    </ul>
+
+                    <p>If you have any questions or need assistance, please don't hesitate to contact our support team.</p>
+                    <p>Best regards,<br>The AstraVeda Team</p>
+                </div>
+                <div class="footer">
+                    <p>This is an automated email. Please do not reply directly to this message.</p>
+                </div>
+            </div>
+        </body>
+        </html>
+    `;
+
+    await sendEmail(email, 'Welcome to AstraVeda Hospital Portal - Verify Your Email', html);
+}
+
+/**
  * Send password reset email
  */
 export async function sendPasswordResetEmail(email: string, name: string | null, token: string) {
@@ -184,13 +264,33 @@ export async function sendPasswordResetEmail(email: string, name: string | null,
  * Generate TOTP secret for 2FA
  */
 export function generateTOTPSecret(): string {
-    // In production, use a proper TOTP library like 'otplib'
-    // For now, generate a random base32 string
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-    let secret = '';
-    for (let i = 0; i < 32; i++) {
-        secret += chars.charAt(Math.floor(Math.random() * chars.length));
+    const { authenticator } = require('otplib');
+    return authenticator.generateSecret();
+}
+
+/**
+ * Generate QR code URL for TOTP setup
+ */
+export async function generateTOTPQRCode(secret: string, accountName: string, serviceName: string): Promise<string> {
+    const { authenticator } = require('otplib');
+    const QRCode = require('qrcode');
+    
+    const otpAuthUrl = authenticator.keyuri(accountName, serviceName, secret);
+    
+    try {
+        const qrCodeDataUrl = await QRCode.toDataURL(otpAuthUrl);
+        return qrCodeDataUrl;
+    } catch (error) {
+        console.error('Error generating QR code:', error);
+        throw new Error('Failed to generate QR code');
     }
-    return secret;
+}
+
+/**
+ * Verify TOTP code
+ */
+export function verifyTOTPCode(token: string, secret: string): boolean {
+    const { authenticator } = require('otplib');
+    return authenticator.check(token, secret);
 }
 

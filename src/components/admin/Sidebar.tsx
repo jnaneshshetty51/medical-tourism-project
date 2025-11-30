@@ -52,6 +52,12 @@ const Sidebar = () => {
       roles: ["SUPER_ADMIN", "STAFF"],
     },
     {
+      title: "Hospital Registrations",
+      href: "/admin/hospitals/registrations",
+      icon: Building2,
+      roles: ["SUPER_ADMIN", "STAFF"],
+    },
+    {
       title: "Documents",
       href: "/admin/documents",
       icon: FileText,

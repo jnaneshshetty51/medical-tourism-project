@@ -155,10 +155,16 @@ export async function POST(
                 );
             }
 
-            // SMS notification placeholder
+            // Send SMS notification
             if (patient?.phone) {
-                console.log(`SMS cancellation notice would be sent to ${patient.phone} for appointment ${id}`);
-                // await sendSMS(patient.phone, `Appointment cancelled: ${cancelledAppointment.title} on ${formattedDate}`);
+                try {
+                    const { sendSMS } = await import('@/lib/sms');
+                    const smsMessage = `Appointment Cancelled: ${cancelledAppointment.title} on ${formattedDate} at ${formattedTime}. ${reason ? `Reason: ${reason}` : ''}`;
+                    await sendSMS(patient.phone, smsMessage);
+                } catch (smsError) {
+                    console.error('Error sending SMS:', smsError);
+                    // Don't fail cancellation if SMS fails
+                }
             }
         } catch (emailError) {
             console.error('Error sending cancellation notifications:', emailError);

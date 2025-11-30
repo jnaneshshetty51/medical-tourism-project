@@ -162,12 +162,22 @@ export default function TravelLogisticsPage() {
         }
         setRateLoading(true);
         try {
+            // Use our API endpoint for better error handling and caching
             const res = await fetch(
-                `https://api.exchangerate.host/latest?base=${fromCurrency}&symbols=${toCurrency}`
+                `/api/travel/currency?from=${fromCurrency}&to=${toCurrency}`
             );
             if (res.ok) {
                 const data = await res.json();
-                setExchangeRate(data.rates?.[toCurrency] || null);
+                setExchangeRate(data.rate || null);
+            } else {
+                // Fallback to direct API call
+                const fallbackRes = await fetch(
+                    `https://api.exchangerate.host/latest?base=${fromCurrency}&symbols=${toCurrency}`
+                );
+                if (fallbackRes.ok) {
+                    const fallbackData = await fallbackRes.json();
+                    setExchangeRate(fallbackData.rates?.[toCurrency] || null);
+                }
             }
         } catch (error) {
             console.error('Error fetching exchange rate:', error);
@@ -251,19 +261,19 @@ export default function TravelLogisticsPage() {
                         status={plan.flightStatus}
                         statusOptions={statusOptions.booking}
                         notes={plan.flightDetails || ''}
-                        placeholder="Add flight preferences or booking references..."
+                        placeholder="Add flight preferences, dates, or booking references..."
                         onStatusChange={(value) => updatePlan({ flightStatus: value })}
                         onNotesSave={(value) => updatePlan({ flightDetails: value })}
                         onRequest={() => handleRequestSupport('FLIGHT', 'Flight booking support')}
                         saving={saving}
                     />
                     <StatusCard
-                        title="Hotel & Stay"
+                        title="Hotel & Accommodation"
                         icon={<MapPin className={styles.cardIcon} />}
                         status={plan.hotelStatus}
                         statusOptions={statusOptions.booking}
                         notes={plan.hotelDetails || ''}
-                        placeholder="Preferred hotel category or special requirements..."
+                        placeholder="Preferred hotel category, location, or special requirements..."
                         onStatusChange={(value) => updatePlan({ hotelStatus: value })}
                         onNotesSave={(value) => updatePlan({ hotelDetails: value })}
                         onRequest={() => handleRequestSupport('HOTEL', 'Hotel booking support')}
@@ -319,6 +329,7 @@ export default function TravelLogisticsPage() {
                             onToChange={setToCurrency}
                             convertedAmount={convertedAmount}
                             loading={rateLoading}
+                            exchangeRate={exchangeRate}
                         />
                         <TravelRequestCard
                             type={requestType}
@@ -509,20 +520,31 @@ function EmergencyContactsCard({ contacts }: { contacts: TravelPlan['emergencyCo
         <div className={styles.card}>
             <div className={styles.cardHeader}>
                 <h3>Emergency Contacts</h3>
+                <p style={{ fontSize: '0.875rem', color: '#6b7280', margin: 0 }}>
+                    Save these numbers for quick access
+                </p>
             </div>
             <div className={styles.contacts}>
-                {contacts.map((contact) => (
-                    <div key={contact.phone} className={styles.contactItem}>
-                        <Phone className={styles.icon} />
-                        <div>
-                            <strong>{contact.name}</strong>
-                            <p>{contact.type}</p>
+                {contacts.length > 0 ? (
+                    contacts.map((contact, idx) => (
+                        <div key={contact.phone || idx} className={styles.contactItem}>
+                            <Phone className={styles.icon} />
+                            <div>
+                                <strong>{contact.name}</strong>
+                                <p style={{ fontSize: '0.875rem', color: '#6b7280', margin: '0.25rem 0 0' }}>
+                                    {contact.type || 'Emergency'}
+                                </p>
+                            </div>
+                            <a href={`tel:${contact.phone}`} className={styles.callButton}>
+                                {contact.phone}
+                            </a>
                         </div>
-                        <a href={`tel:${contact.phone}`} className={styles.callButton}>
-                            {contact.phone}
-                        </a>
-                    </div>
-                ))}
+                    ))
+                ) : (
+                    <p style={{ color: '#6b7280', fontSize: '0.875rem' }}>
+                        Emergency contacts will be provided by your travel coordinator.
+                    </p>
+                )}
             </div>
         </div>
     );
@@ -540,25 +562,33 @@ function InsuranceCard({
             <div className={styles.cardHeader}>
                 <div>
                     <h3>Travel Insurance</h3>
-                    <p>Recommended plans for international medical travel.</p>
+                    <p style={{ fontSize: '0.875rem', color: '#6b7280', margin: '0.25rem 0 0' }}>
+                        Recommended plans for international medical travel
+                    </p>
                 </div>
                 <button onClick={onRequestInsurance} className={styles.secondary}>
                     Request Quote
                 </button>
             </div>
             <div className={styles.insuranceGrid}>
-                {options.map((option) => (
-                    <div key={option.plan} className={styles.insuranceCard}>
-                        <Shield className={styles.icon} />
-                        <h4>{option.provider}</h4>
-                        <p>{option.plan}</p>
-                        <ul>
-                            <li>Coverage: {option.coverage}</li>
-                            <li>Premium: {option.premium}</li>
-                            {option.notes && <li>{option.notes}</li>}
-                        </ul>
-                    </div>
-                ))}
+                {options.length > 0 ? (
+                    options.map((option, idx) => (
+                        <div key={option.plan || idx} className={styles.insuranceCard}>
+                            <Shield className={styles.icon} />
+                            <h4>{option.provider}</h4>
+                            <p style={{ fontWeight: 600, margin: '0.5rem 0' }}>{option.plan}</p>
+                            <ul>
+                                <li><strong>Coverage:</strong> {option.coverage}</li>
+                                <li><strong>Premium:</strong> {option.premium}</li>
+                                {option.notes && <li style={{ fontSize: '0.875rem', color: '#6b7280' }}>{option.notes}</li>}
+                            </ul>
+                        </div>
+                    ))
+                ) : (
+                    <p style={{ color: '#6b7280', fontSize: '0.875rem' }}>
+                        Insurance recommendations will be provided by your travel coordinator.
+                    </p>
+                )}
             </div>
         </div>
     );
@@ -587,6 +617,9 @@ function CurrencyExchangeCard({
         <div className={styles.card}>
             <div className={styles.cardHeader}>
                 <h3>Currency Exchange</h3>
+                <p style={{ fontSize: '0.875rem', color: '#6b7280', margin: '0.25rem 0 0' }}>
+                    Real-time exchange rates
+                </p>
             </div>
             <div className={styles.currencyGrid}>
                 <div className={styles.currencyField}>
@@ -594,8 +627,10 @@ function CurrencyExchangeCard({
                     <input
                         type="number"
                         min={0}
+                        step="0.01"
                         value={amount}
                         onChange={(e) => onAmountChange(parseFloat(e.target.value) || 0)}
+                        placeholder="0.00"
                     />
                 </div>
                 <div className={styles.currencyField}>
@@ -620,8 +655,15 @@ function CurrencyExchangeCard({
                 </div>
             </div>
             <div className={styles.currencyResult}>
-                <p>Converted Amount</p>
-                <strong>{loading ? 'Fetching rate...' : `${convertedAmount} ${toCurrency}`}</strong>
+                <p style={{ fontSize: '0.875rem', color: '#6b7280', margin: '0 0 0.5rem' }}>Converted Amount</p>
+                <strong style={{ fontSize: '1.5rem', color: '#111827' }}>
+                    {loading ? 'Fetching rate...' : `${convertedAmount} ${toCurrency}`}
+                </strong>
+                {!loading && exchangeRate && exchangeRate !== 1 && (
+                    <p style={{ fontSize: '0.75rem', color: '#6b7280', margin: '0.5rem 0 0' }}>
+                        Rate: 1 {fromCurrency} = {exchangeRate.toFixed(4)} {toCurrency}
+                    </p>
+                )}
             </div>
         </div>
     );

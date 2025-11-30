@@ -1,10 +1,13 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { signOut, useSession } from 'next-auth/react';
+import { Menu, X } from 'lucide-react';
 import styles from './DashboardLayout.module.css';
 import { NotificationCenter } from '@/components/notifications/NotificationCenter';
+import WhatsAppChatWidget from '@/components/patient/WhatsAppChatWidget';
 
 interface NavLink {
     href: string;
@@ -21,11 +24,37 @@ interface DashboardLayoutProps {
 export default function DashboardLayout({ children, navLinks, title }: DashboardLayoutProps) {
     const pathname = usePathname();
     const { data: session } = useSession();
+    const [sidebarOpen, setSidebarOpen] = useState(false);
+
+    // Close sidebar when route changes on mobile
+    useEffect(() => {
+        setSidebarOpen(false);
+    }, [pathname]);
+
+    // Close sidebar when clicking overlay
+    const handleOverlayClick = () => {
+        setSidebarOpen(false);
+    };
 
     return (
         <div className={styles.dashboardLayout}>
+            {/* Mobile Menu Toggle */}
+            <button
+                className={styles.mobileMenuToggle}
+                onClick={() => setSidebarOpen(!sidebarOpen)}
+                aria-label="Toggle menu"
+            >
+                {sidebarOpen ? <X /> : <Menu />}
+            </button>
+
+            {/* Mobile Overlay */}
+            <div
+                className={`${styles.mobileOverlay} ${sidebarOpen ? styles.open : ''}`}
+                onClick={handleOverlayClick}
+            />
+
             {/* Sidebar */}
-            <aside className={styles.sidebar}>
+            <aside className={`${styles.sidebar} ${sidebarOpen ? styles.open : ''}`}>
                 <div className={styles.sidebarHeader}>
                     <Link href="/" className={styles.sidebarLogo}>
                         astraveda.io
@@ -78,6 +107,11 @@ export default function DashboardLayout({ children, navLinks, title }: Dashboard
                     {children}
                 </div>
             </div>
+
+            {/* WhatsApp Chat Widget - Only show in patient portal, but not on messages page (handled there with context) */}
+            {pathname?.startsWith('/patient') && !pathname?.startsWith('/patient/messages') && (
+                <WhatsAppChatWidget />
+            )}
         </div>
     );
 }
