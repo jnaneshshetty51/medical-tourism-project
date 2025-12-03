@@ -25,7 +25,7 @@ export function MedicationTracker({ medications, onUpdate }: MedicationTrackerPr
                     className="border border-gray-200 rounded-xl p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3"
                 >
                     <div className="flex items-start gap-3">
-                        <div className="p-2 rounded-lg bg-blue-50 text-blue-600">
+                        <div className="p-2 rounded-lg bg-primary/10 text-primary">
                             <Pill className="w-5 h-5" />
                         </div>
                         <div>

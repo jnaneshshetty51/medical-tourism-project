@@ -23,8 +23,8 @@ function getDefaultTravelDocuments() {
 
 function getDefaultEmergencyContacts() {
     return [
-        { name: 'AstraVeda 24/7 Care Desk', phone: '+91 80 1234 5678', type: 'Support' },
-        { name: 'International Patient Coordinator', phone: '+91 80 9876 5432', type: 'Coordinator' },
+        { name: 'AstraVeda Global Care 24/7 Care Desk', phone: '+91 8660025993', type: 'Support' },
+        { name: 'International Patient Coordinator', phone: '+91 8660025993', type: 'Coordinator' },
         { name: 'Local Emergency (India)', phone: '112', type: 'Emergency' },
     ];
 }
@@ -50,7 +50,7 @@ function getDefaultLocalGuideInfo(city?: string) {
     return {
         city: city || 'Destination City',
         highlights: ['Top-rated hospitals within 5 km', 'International restaurants & dietary support', 'Shopping & leisure zones'],
-        safetyTips: ['Carry copies of passport & visa', 'Use AstraVeda verified transport partners', 'Keep emergency numbers handy'],
+        safetyTips: ['Carry copies of passport & visa', 'Use AstraVeda Global Care verified transport partners', 'Keep emergency numbers handy'],
         culturalTips: ['Hospitals follow strict hygiene protocols', 'English widely spoken in medical centers', 'Respect local customs & dress codes in public areas'],
     };
 }

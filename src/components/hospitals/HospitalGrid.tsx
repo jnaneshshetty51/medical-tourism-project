@@ -30,7 +30,7 @@ const hospitals = [
     {
         name: "Manipal Hospital",
         city: "Bangalore",
-        badges: ["NABH", "Astraveda Partner"],
+        badges: ["NABH", "AstraVeda Global Care Partner"],
         highlights: [
             "Comprehensive multi-speciality care",
             "Robotic surgery available",
@@ -92,7 +92,7 @@ export function HospitalGrid() {
                 </div>
 
                 <div className="mt-12 text-center">
-                    <button className="btn border border-gray-300 text-gray-600 hover:bg-white hover:text-sky-700 px-8 py-3 rounded-xl font-medium transition-colors">
+                    <button className="btn border border-gray-300 text-gray-600 hover:bg-white hover:text-primary-dark px-8 py-3 rounded-xl font-medium transition-colors">
                         Load more hospitals
                     </button>
                 </div>

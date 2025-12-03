@@ -27,7 +27,7 @@ export default function TreatmentsPage() {
                 <SpecialityBlocks />
             </div>
 
-            <div className="bg-sky-50/50">
+            <div className="bg-primary/10">
                 <ConditionShortcuts />
             </div>
 
@@ -43,7 +43,7 @@ export default function TreatmentsPage() {
                 <DestinationMatrix />
             </div>
 
-            <div className="bg-sky-900 text-white">
+            <div className="bg-gradient-to-br from-primary-dark to-primary text-white">
                 <UnsureCta />
             </div>
 

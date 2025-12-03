@@ -10,7 +10,7 @@ interface SeoHeadProps {
 }
 
 export function SeoHead({ title, description, image, url, type = 'website', schema }: SeoHeadProps) {
-    const siteName = 'AstraVeda';
+    const siteName = 'AstraVeda Global Care';
     const fullTitle = `${title} | ${siteName}`;
     const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://astraveda.com';
     const fullUrl = url ? `${baseUrl}${url}` : baseUrl;

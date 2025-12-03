@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useSession } from 'next-auth/react';
 import {
-    Case,
+    Briefcase,
     DollarSign,
     FileText,
     Calendar,
@@ -43,7 +43,7 @@ export default function ActivityStream({ limit = 50, autoRefresh = true }: Activ
     const getActivityIcon = (type: string) => {
         switch (type) {
             case 'CASE_CREATED':
-                return <Case className="w-4 h-4" />;
+                return <Briefcase className="w-4 h-4" />;
             case 'PAYMENT_RECEIVED':
                 return <DollarSign className="w-4 h-4" />;
             case 'QUOTE_SHARED':
@@ -66,7 +66,7 @@ export default function ActivityStream({ limit = 50, autoRefresh = true }: Activ
     const getActivityColor = (type: string) => {
         switch (type) {
             case 'CASE_CREATED':
-                return 'bg-blue-100 text-blue-700';
+                return 'bg-primary/20 text-primary-dark';
             case 'PAYMENT_RECEIVED':
                 return 'bg-green-100 text-green-700';
             case 'QUOTE_SHARED':
@@ -239,7 +239,7 @@ export default function ActivityStream({ limit = 50, autoRefresh = true }: Activ
                                         )}
                                         {activity.caseTitle && (
                                             <span className={styles.metaItem}>
-                                                <Case className="w-3 h-3" />
+                                                <Briefcase className="w-3 h-3" />
                                                 {activity.caseTitle}
                                             </span>
                                         )}

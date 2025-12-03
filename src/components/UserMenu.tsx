@@ -64,7 +64,26 @@ export function UserMenu() {
                     </div>
 
                     <div className="py-1">
-                        {user.role === 'HOSPITAL' ? (
+                        {user.role === 'SUPER_ADMIN' || user.role === 'STAFF' ? (
+                            <>
+                                <Link
+                                    href="/admin"
+                                    className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                                    onClick={() => setIsOpen(false)}
+                                >
+                                    <LayoutDashboard className="w-4 h-4" />
+                                    Admin Dashboard
+                                </Link>
+                                <Link
+                                    href="/admin/settings"
+                                    className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                                    onClick={() => setIsOpen(false)}
+                                >
+                                    <Settings className="w-4 h-4" />
+                                    Settings
+                                </Link>
+                            </>
+                        ) : user.role === 'HOSPITAL' ? (
                             <>
                                 <Link
                                     href="/hospital/dashboard"

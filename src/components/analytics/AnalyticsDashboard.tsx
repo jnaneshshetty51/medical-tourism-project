@@ -53,7 +53,7 @@ export function AnalyticsDashboard() {
     if (loading) {
         return (
             <div className="flex items-center justify-center h-64">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
             </div>
         );
     }
@@ -70,7 +70,7 @@ export function AnalyticsDashboard() {
                     <select
                         value={dateRange}
                         onChange={(e) => setDateRange(e.target.value)}
-                        className="border-none bg-transparent font-semibold text-blue-600 focus:ring-0 cursor-pointer"
+                        className="border-none bg-transparent font-semibold text-primary focus:ring-0 cursor-pointer"
                     >
                         <option value="1m">Last 30 Days</option>
                         <option value="6m">Last 6 Months</option>

@@ -1,0 +1,351 @@
+.container {
+  padding: 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+}
+
+.title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin: 0;
+}
+
+.subtitle {
+  color: #666;
+  margin: 0.5rem 0 0;
+}
+
+.markAllButton {
+  background: #667eea;
+  color: white;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.markAllButton:hover {
+  background: #5568d3;
+}
+
+.tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 2rem;
+  border-bottom: 2px solid #e0e0e0;
+}
+
+.tab {
+  padding: 0.75rem 1.5rem;
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: #666;
+}
+
+.tab:hover {
+  color: #333;
+}
+
+.activeTab {
+  color: #667eea;
+  border-bottom-color: #667eea;
+}
+
+.content {
+  background: white;
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.filters {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  background: #f8f9fa;
+  border-radius: 8px;
+}
+
+.filterCheckbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.filterCheckbox input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+
+.filterSelect {
+  padding: 0.5rem 1rem;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.notificationsList {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.notificationCard {
+  padding: 1.5rem;
+  border-radius: 12px;
+  border-left: 4px solid #e0e0e0;
+  background: #f8f9fa;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+}
+
+.notificationCard:hover {
+  transform: translateX(4px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.notificationCard.unread {
+  background: white;
+  border-left-color: #667eea;
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.1);
+}
+
+.notificationCard.urgent {
+  border-left-color: #dc3545;
+}
+
+.notificationCard.high {
+  border-left-color: #ffc107;
+}
+
+.notificationCard.normal {
+  border-left-color: #667eea;
+}
+
+.notificationCard.low {
+  border-left-color: #6c757d;
+}
+
+.notifHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 0.5rem;
+}
+
+.notifTitle {
+  font-weight: 700;
+  color: #333;
+  font-size: 1.05rem;
+}
+
+.notifTime {
+  color: #999;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.notifMessage {
+  color: #555;
+  line-height: 1.5;
+  margin-bottom: 0.5rem;
+}
+
+.notifCategory {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  background: #e0f0ff;
+  color: #0066cc;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.unreadIndicator {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  padding: 0.25rem 0.75rem;
+  background: #667eea;
+  color: white;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.empty {
+  text-align: center;
+  padding: 3rem;
+  color: #666;
+}
+
+.preferencesSection {
+  margin-bottom: 2rem;
+  padding-bottom: 2rem;
+  border-bottom: 2px solid #e0e0e0;
+}
+
+.preferencesSection:last-child {
+  border-bottom: none;
+}
+
+.preferencesSection h2 {
+  margin: 0 0 1.5rem;
+  color: #333;
+  font-size: 1.3rem;
+}
+
+.channelPrefs,
+.alertPrefs,
+.digestPrefs,
+.quietHours {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.prefItem {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background: #f8f9fa;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.prefItem:hover {
+  background: #e9ecef;
+}
+
+.prefItem input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+}
+
+.prefInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex: 1;
+}
+
+.prefInfo strong {
+  color: #333;
+  font-size: 1rem;
+}
+
+.prefInfo span {
+  color: #666;
+  font-size: 0.85rem;
+}
+
+.pushSetup {
+  margin-left: 3rem;
+  margin-top: 0.5rem;
+}
+
+.pushStatus {
+  color: #28a745;
+  font-weight: 600;
+}
+
+.enablePushButton {
+  padding: 0.75rem 1.5rem;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.enablePushButton:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.digestTime,
+.timeRange {
+  margin-left: 3rem;
+  margin-top: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.digestTime label,
+.timeRange label {
+  font-weight: 600;
+  color: #333;
+}
+
+.digestTime input,
+.timeRange input {
+  padding: 0.5rem;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  font-size: 1rem;
+}
+
+.timeRange {
+  gap: 2rem;
+}
+
+.timeRange > div {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 1rem;
+  }
+
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .filters {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .pushSetup,
+  .digestTime,
+  .timeRange {
+    margin-left: 0;
+  }
+
+  .timeRange {
+    flex-direction: column;
+    gap: 1rem;
+  }
+}
+

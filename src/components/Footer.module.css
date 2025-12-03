@@ -3,6 +3,8 @@
     border-top: 1px solid var(--color-gray-200);
     padding: 4rem 0 2rem;
     margin-top: auto;
+    position: relative;
+    z-index: 10;
 }
 
 .grid {

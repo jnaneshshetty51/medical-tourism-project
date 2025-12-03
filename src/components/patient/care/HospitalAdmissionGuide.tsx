@@ -10,8 +10,8 @@ interface HospitalAdmissionGuideProps {
 export function HospitalAdmissionGuide({ guide }: HospitalAdmissionGuideProps) {
     return (
         <div className="space-y-4">
-            <div className="flex items-start gap-3 rounded-xl border border-blue-100 bg-blue-50/50 p-4">
-                <Building2 className="w-5 h-5 text-blue-600 mt-1" />
+            <div className="flex items-start gap-3 rounded-xl border border-primary/20 bg-primary/10/50 p-4">
+                <Building2 className="w-5 h-5 text-primary mt-1" />
                 <p className="text-sm text-blue-900">{guide.overview}</p>
             </div>
 

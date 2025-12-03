@@ -42,7 +42,7 @@ export function DocumentPreview({ document, onClose }: DocumentPreviewProps) {
     };
 
     const getFileIcon = () => {
-        if (isImage) return <ImageIcon className="w-12 h-12 text-blue-500" />;
+        if (isImage) return <ImageIcon className="w-12 h-12 text-primary-light" />;
         if (isPDF) return <FileText className="w-12 h-12 text-red-500" />;
         return <File className="w-12 h-12 text-gray-500" />;
     };
@@ -94,7 +94,7 @@ export function DocumentPreview({ document, onClose }: DocumentPreviewProps) {
                 <div className="flex-1 overflow-auto p-4 bg-gray-50">
                     {loading ? (
                         <div className="flex items-center justify-center h-full">
-                            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+                            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
                         </div>
                     ) : error ? (
                         <div className="flex flex-col items-center justify-center h-full text-gray-500">
@@ -102,7 +102,7 @@ export function DocumentPreview({ document, onClose }: DocumentPreviewProps) {
                             <p className="text-lg font-medium mb-2">{error}</p>
                             <button
                                 onClick={handleDownload}
-                                className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                                className="mt-4 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors"
                             >
                                 Download File
                             </button>
@@ -136,7 +136,7 @@ export function DocumentPreview({ document, onClose }: DocumentPreviewProps) {
                             <p className="text-sm text-gray-400 mb-4">This file type cannot be previewed in the browser.</p>
                             <button
                                 onClick={handleDownload}
-                                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                                className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors"
                             >
                                 Download File
                             </button>

@@ -11,7 +11,7 @@ export function SafetyEscalation() {
                     <div>
                         <h3 className="text-lg font-bold text-amber-900 mb-2">Your safety is our priority</h3>
                         <p className="text-amber-800 mb-3">
-                            If at any point you feel uncomfortable or need a second opinion, your Astraveda case manager can help you:
+                            If at any point you feel uncomfortable or need a second opinion, your AstraVeda Global Care case manager can help you:
                         </p>
                         <ul className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm font-medium text-amber-700">
                             <li className="flex items-center gap-2">

@@ -235,7 +235,7 @@ export async function POST(req: Request) {
                             </div>
                             <p>You will receive a confirmation email once the appointment is approved.</p>
                             <p><a href="${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/patient/appointments">View Appointments</a></p>
-                            <p>— AstraVeda Care Team</p>
+                            <p>— AstraVeda Global Care Care Team</p>
                         `
                     );
                 }

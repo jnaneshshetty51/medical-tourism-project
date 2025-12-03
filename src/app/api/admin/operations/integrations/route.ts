@@ -70,13 +70,8 @@ async function checkMinIOHealth(): Promise<{ status: 'healthy' | 'degraded' | 'd
         }
 
         // Try to check MinIO connection
-        try {
-            const { minioClient } = await import('@/lib/minio');
-            // If we can import, MinIO is likely configured
-            return { status: 'healthy', message: 'MinIO storage is operational' };
-        } catch (error) {
-            return { status: 'degraded', message: 'MinIO connection issue' };
-        }
+        // MinIO library not currently implemented
+        return { status: 'degraded', message: 'MinIO not configured' };
     } catch (error) {
         return { status: 'down', message: 'MinIO check failed' };
     }

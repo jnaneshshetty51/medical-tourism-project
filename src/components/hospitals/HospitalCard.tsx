@@ -24,7 +24,7 @@ export function HospitalCard({ name, city, badges, highlights, tags, slug, image
                     className="object-cover group-hover:scale-105 transition-transform duration-500"
                 />
                 {isPartner && (
-                    <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm text-sky-700 text-[10px] font-bold px-2 py-1 rounded-full uppercase tracking-wider border border-sky-100 shadow-sm">
+                    <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm text-primary-dark text-[10px] font-bold px-2 py-1 rounded-full uppercase tracking-wider border border-primary/20 shadow-sm">
                         Partner
                     </div>
                 )}
@@ -32,11 +32,11 @@ export function HospitalCard({ name, city, badges, highlights, tags, slug, image
             <div className="p-5 flex flex-col flex-grow">
                 <div className="flex justify-between items-start mb-4">
                     <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-lg bg-gray-50 flex items-center justify-center text-xl font-bold text-sky-800 border border-gray-100 flex-shrink-0">
+                        <div className="w-12 h-12 rounded-lg bg-gray-50 flex items-center justify-center text-xl font-bold text-primary-dark border border-gray-100 flex-shrink-0">
                             {name.charAt(0)}
                         </div>
                         <div>
-                            <h3 className="font-bold text-gray-900 text-lg leading-tight group-hover:text-sky-700 transition-colors">
+                            <h3 className="font-bold text-gray-900 text-lg leading-tight group-hover:text-primary-dark transition-colors">
                                 {name}
                             </h3>
                             <div className="flex items-center gap-1.5 text-sm text-gray-500 mt-1">
@@ -59,7 +59,7 @@ export function HospitalCard({ name, city, badges, highlights, tags, slug, image
                 <ul className="space-y-2 mb-6 flex-grow">
                     {highlights.map((highlight, idx) => (
                         <li key={idx} className="flex items-start gap-2 text-sm text-gray-600">
-                            <CheckCircle2 className="w-4 h-4 text-sky-500 flex-shrink-0 mt-0.5" />
+                            <CheckCircle2 className="w-4 h-4 text-primary-light flex-shrink-0 mt-0.5" />
                             <span className="leading-snug">{highlight}</span>
                         </li>
                     ))}
@@ -82,7 +82,7 @@ export function HospitalCard({ name, city, badges, highlights, tags, slug, image
                     </Link>
                     <Link
                         href={`/get-treatment-plan?hospital=${slug}`}
-                        className="flex items-center justify-center px-4 py-2.5 rounded-xl bg-sky-600 text-white font-semibold text-sm hover:bg-sky-700 transition-colors"
+                        className="flex items-center justify-center px-4 py-2.5 rounded-xl bg-primary text-white font-semibold text-sm hover:bg-primary-dark transition-colors"
                     >
                         Get Plan
                         <ArrowRight className="w-3.5 h-3.5 ml-1.5" />

@@ -34,22 +34,22 @@ export function DestinationMatrix() {
                                 <tr key={row.city} className="hover:bg-gray-50 transition-colors">
                                     <td className="p-4 border-b border-gray-100 font-medium text-gray-900">{row.city}</td>
                                     <td className="p-4 border-b border-gray-100 text-center">
-                                        {row.cardiac && <Check className="w-5 h-5 text-sky-600 mx-auto" />}
+                                        {row.cardiac && <Check className="w-5 h-5 text-primary mx-auto" />}
                                     </td>
                                     <td className="p-4 border-b border-gray-100 text-center">
-                                        {row.oncology && <Check className="w-5 h-5 text-sky-600 mx-auto" />}
+                                        {row.oncology && <Check className="w-5 h-5 text-primary mx-auto" />}
                                     </td>
                                     <td className="p-4 border-b border-gray-100 text-center">
-                                        {row.ivf && <Check className="w-5 h-5 text-sky-600 mx-auto" />}
+                                        {row.ivf && <Check className="w-5 h-5 text-primary mx-auto" />}
                                     </td>
                                     <td className="p-4 border-b border-gray-100 text-center">
-                                        {row.cosmetic && <Check className="w-5 h-5 text-sky-600 mx-auto" />}
+                                        {row.cosmetic && <Check className="w-5 h-5 text-primary mx-auto" />}
                                     </td>
                                     <td className="p-4 border-b border-gray-100 text-center">
-                                        {row.dental && <Check className="w-5 h-5 text-sky-600 mx-auto" />}
+                                        {row.dental && <Check className="w-5 h-5 text-primary mx-auto" />}
                                     </td>
                                     <td className="p-4 border-b border-gray-100 text-center">
-                                        {row.ayurveda && <Check className="w-5 h-5 text-sky-600 mx-auto" />}
+                                        {row.ayurveda && <Check className="w-5 h-5 text-primary mx-auto" />}
                                     </td>
                                 </tr>
                             ))}

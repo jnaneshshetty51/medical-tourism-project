@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { signOut, useSession } from 'next-auth/react';
 import { Menu, X } from 'lucide-react';
@@ -55,11 +56,21 @@ export default function DashboardLayout({ children, navLinks, title }: Dashboard
 
             {/* Sidebar */}
             <aside className={`${styles.sidebar} ${sidebarOpen ? styles.open : ''}`}>
-                <div className={styles.sidebarHeader}>
-                    <Link href="/" className={styles.sidebarLogo}>
-                        astraveda.io
-                    </Link>
-                </div>
+                {!pathname?.startsWith('/hospital') && (
+                    <div className={styles.sidebarHeader}>
+                        <Link href="/" className={styles.sidebarLogo}>
+                            <Image
+                                src="/images/logo.png"
+                                alt="AstraVeda Global Care"
+                                width={160}
+                                height={56}
+                                className="h-14 w-auto"
+                                quality={100}
+                                priority
+                            />
+                        </Link>
+                    </div>
+                )}
 
                 <nav className={styles.sidebarNav}>
                     <div className={styles.navSection}>
@@ -80,27 +91,29 @@ export default function DashboardLayout({ children, navLinks, title }: Dashboard
 
             {/* Main Content */}
             <div className={styles.mainContent}>
-                {/* Top Bar */}
-                <div className={styles.topBar}>
-                    <div className={styles.breadcrumbs}>
-                        <Link href="/" className={styles.breadcrumbLink}>Home</Link>
-                        <span className={styles.breadcrumbSeparator}>/</span>
-                        <span>{title || 'Dashboard'}</span>
-                    </div>
+                {/* Top Bar - Hidden for hospital routes */}
+                {!pathname?.startsWith('/hospital') && (
+                    <div className={styles.topBar}>
+                        <div className={styles.breadcrumbs}>
+                            <Link href="/" className={styles.breadcrumbLink}>Home</Link>
+                            <span className={styles.breadcrumbSeparator}>/</span>
+                            <span>{title || 'Dashboard'}</span>
+                        </div>
 
-                <div className={styles.userMenu}>
-                    <NotificationCenter />
-                        <span className={styles.userName}>
-                            {session?.user?.name || session?.user?.email}
-                        </span>
-                        <button
-                            onClick={() => signOut({ callbackUrl: '/' })}
-                            className={styles.logoutButton}
-                        >
-                            Logout
-                        </button>
+                        <div className={styles.userMenu}>
+                            <NotificationCenter />
+                            <span className={styles.userName}>
+                                {session?.user?.name || session?.user?.email}
+                            </span>
+                            <button
+                                onClick={() => signOut({ callbackUrl: '/' })}
+                                className={styles.logoutButton}
+                            >
+                                Logout
+                            </button>
+                        </div>
                     </div>
-                </div>
+                )}
 
                 {/* Page Content */}
                 <div className={styles.pageContent}>

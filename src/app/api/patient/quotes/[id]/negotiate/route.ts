@@ -149,7 +149,7 @@ export async function POST(
                                 <a href="${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/admin/cases/${quote.caseId}" class="button">View Case</a>
                             </p>
                             <p>Please review the negotiation request and respond accordingly.</p>
-                            <p>Best regards,<br>AstraVeda System</p>
+                            <p>Best regards,<br>AstraVeda Global Care System</p>
                         </div>
                         <div class="footer">
                             <p>This is an automated email. Please do not reply directly to this message.</p>

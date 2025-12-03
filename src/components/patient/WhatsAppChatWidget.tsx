@@ -173,7 +173,7 @@ export default function WhatsAppChatWidget({ caseId, caseTitle }: WhatsAppChatWi
                                         Send us a message and we'll respond as soon as possible.
                                     </p>
                                     {caseTitle && (
-                                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm text-blue-800 w-full">
+                                        <div className="bg-primary/10 border border-blue-200 rounded-lg p-3 text-sm text-blue-800 w-full">
                                             <strong>Case:</strong> {caseTitle}
                                         </div>
                                     )}

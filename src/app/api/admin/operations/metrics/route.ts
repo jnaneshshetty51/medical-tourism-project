@@ -90,7 +90,7 @@ export async function GET(request: Request) {
             const history = caseItem.history
                 .filter((h) => h.action === 'STATUS_CHANGE')
                 .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
-            
+
             let currentStage = caseItem.status;
             let stageStartTime = caseItem.createdAt;
 
@@ -151,6 +151,10 @@ export async function GET(request: Request) {
                 createdAt: { gte: startDate, lte: endDate },
             },
             include: {
+                quotes: {
+                    orderBy: { createdAt: 'asc' },
+                    take: 1,
+                },
                 hospitalAssignments: {
                     include: {
                         hospital: {
@@ -205,14 +209,14 @@ export async function GET(request: Request) {
         slaCompliance.averageResponseTime =
             slaCases.length > 0
                 ? slaCases.reduce((sum, c) => {
-                      const firstQuote = c.quotes?.[0];
-                      return (
-                          sum +
-                          (firstQuote
-                              ? Math.floor((firstQuote.createdAt.getTime() - c.createdAt.getTime()) / (1000 * 60 * 60 * 24))
-                              : Math.floor((now.getTime() - c.createdAt.getTime()) / (1000 * 60 * 60 * 24)))
-                      );
-                  }, 0) / slaCases.length
+                    const firstQuote = c.quotes?.[0];
+                    return (
+                        sum +
+                        (firstQuote
+                            ? Math.floor((firstQuote.createdAt.getTime() - c.createdAt.getTime()) / (1000 * 60 * 60 * 24))
+                            : Math.floor((now.getTime() - c.createdAt.getTime()) / (1000 * 60 * 60 * 24)))
+                    );
+                }, 0) / slaCases.length
                 : 0;
 
         // 4. Document Processing Time
@@ -311,8 +315,8 @@ export async function GET(request: Request) {
                 stages: bottleneckData.sort((a, b) => b.averageDays - a.averageDays),
                 worstBottleneck: bottleneckData.length > 0
                     ? bottleneckData.reduce((worst, current) =>
-                          current.averageDays > worst.averageDays ? current : worst
-                      )
+                        current.averageDays > worst.averageDays ? current : worst
+                    )
                     : null,
             },
             slaCompliance: {

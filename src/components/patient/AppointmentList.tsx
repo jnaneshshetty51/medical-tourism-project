@@ -81,7 +81,7 @@ export function AppointmentList() {
                             href={apt.meetingLink}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700"
+                            className="flex items-center gap-2 bg-primary text-white px-4 py-2 rounded-md hover:bg-primary-dark"
                         >
                             <Video className="w-4 h-4" />
                             Join

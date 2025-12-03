@@ -58,7 +58,7 @@ export async function POST(
                         </div>
                         <div class="content">
                             <p>Dear ${hospitalUser.user.name || 'Hospital Partner'},</p>
-                            <p>Thank you for your interest in partnering with AstraVeda.</p>
+                            <p>Thank you for your interest in partnering with AstraVeda Global Care.</p>
                             <p>Unfortunately, we are unable to approve your hospital registration at this time.</p>
                             ${reason ? `
                                 <div class="info-box">
@@ -68,7 +68,7 @@ export async function POST(
                             ` : ''}
                             <p>If you believe this is an error or have additional information to provide, please contact our support team for further assistance.</p>
                             <p>Thank you for your understanding.</p>
-                            <p>Best regards,<br>The AstraVeda Team</p>
+                            <p>Best regards,<br>The AstraVeda Global Care Team</p>
                         </div>
                         <div class="footer">
                             <p>This is an automated email. Please do not reply directly to this message.</p>
@@ -80,7 +80,7 @@ export async function POST(
 
             await sendEmail(
                 hospitalUser.user.email!,
-                'Hospital Registration Status - AstraVeda',
+                'Hospital Registration Status - AstraVeda Global Care',
                 rejectionEmailHtml
             );
         } catch (emailError) {

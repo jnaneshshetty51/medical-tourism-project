@@ -68,7 +68,7 @@ export function TreatmentPopularity({ treatmentData, revenueByTreatment }: Treat
         <div className="bg-white p-6 rounded-lg shadow">
             <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-semibold text-gray-800 flex items-center gap-2">
-                    <Stethoscope className="w-5 h-5 text-blue-600" />
+                    <Stethoscope className="w-5 h-5 text-primary" />
                     Treatment Popularity Report
                 </h3>
                 <div className="flex gap-2">

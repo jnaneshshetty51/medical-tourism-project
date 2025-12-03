@@ -82,7 +82,7 @@ export default function StaffActivityLog({ staffId, timeRange = '7d', limit = 50
 
     const getActivityColor = (action: string, type: string) => {
         if (type === 'audit') {
-            return '#3b82f6';
+            return '#11766e';
         }
         if (action.includes('STATUS') && action.includes('CLOSED')) {
             return '#10b981';

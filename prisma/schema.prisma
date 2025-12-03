@@ -56,6 +56,9 @@ model User {
 
   auditLogs     AuditLog[]
   notifications Notification[]
+  notificationPreference NotificationPreference? @relation("NotificationPreferences")
+  pushSubscriptions PushSubscription[] @relation("PushSubscriptions")
+  waitlistEntries WaitlistEntry[]
 }
 
 model Account {
@@ -164,6 +167,17 @@ model Case {
   insuranceClaims     InsuranceClaim[]
   taxDocuments        TaxDocument[]
   DocumentRequest     DocumentRequest[]
+  resourceBookings    ResourceBooking[]
+  generatedDocuments  GeneratedDocument[]
+  videoConsultations  VideoConsultation[]
+  followUpTasks       FollowUpTask[]
+  waitlistEntries     WaitlistEntry[]
+  journeyMilestones   PatientJourneyMilestone[]
+  caseInternalNotes   InternalNote[]
+  caseTeamTasks       TeamTask[]
+  caseAssignments     CaseAssignment[]
+  travelCoordination  TravelCoordination?
+  surveys             Survey[]
 
   @@index([patientId])
   @@index([status])
@@ -476,19 +490,538 @@ model Document {
   fulfilledRequests DocumentRequest[] @relation("FulfilledDocument")
 }
 
+model DocumentTemplate {
+  id         String @id @default(cuid())
+  hospitalId String
+  hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+
+  name        String
+  description String?
+  category    String // PRE_ADMISSION, CONSENT_FORM, TREATMENT_PLAN, COST_BREAKDOWN, DISCHARGE_SUMMARY, INSURANCE_CLAIM, MEDICAL_CERTIFICATE, CUSTOM
+  
+  // Template content
+  content     String // HTML/Markdown template with variables
+  language    String @default("en") // en, es, fr, de, ar, etc.
+  
+  // Variables available in template
+  variables   String? // JSON array of available variables: [{key: "patientName", label: "Patient Name", type: "text"}]
+  
+  // Styling and formatting
+  header      String? // Header content (HTML)
+  footer      String? // Footer content (HTML)
+  styles      String? // CSS styles
+  pageSize    String  @default("A4") // A4, Letter, Legal
+  orientation String  @default("portrait") // portrait, landscape
+  
+  // Signature fields
+  requiresSignature      Boolean @default(false)
+  signatureFields        String? // JSON array: [{label: "Patient Signature", required: true}]
+  
+  // Metadata
+  version     String  @default("1.0")
+  isActive    Boolean @default(true)
+  isDefault   Boolean @default(false)
+  
+  // Usage tracking
+  usageCount  Int     @default(0)
+  lastUsedAt  DateTime?
+  
+  createdBy   String // User ID
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  generatedDocuments GeneratedDocument[]
+
+  @@index([hospitalId])
+  @@index([category])
+  @@index([isActive])
+  @@index([language])
+}
+
+model GeneratedDocument {
+  id         String @id @default(cuid())
+  templateId String?
+  template   DocumentTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  
+  hospitalId String
+  hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  
+  caseId     String?
+  case       Case?   @relation(fields: [caseId], references: [id], onDelete: SetNull)
+  
+  name       String
+  category   String
+  language   String  @default("en")
+  
+  // Generated content
+  htmlContent String // Final HTML with replaced variables
+  pdfUrl      String? // URL to generated PDF
+  
+  // Variables used
+  variableData String? // JSON of actual values used: {patientName: "John Doe"}
+  
+  // Status
+  status      String  @default("GENERATED") // GENERATED, SIGNED, SENT, ARCHIVED
+  
+  // Signatures
+  signatures  String? // JSON array of signatures with timestamps
+  
+  generatedBy String // User ID
+  generatedAt DateTime @default(now())
+  
+  @@index([hospitalId])
+  @@index([templateId])
+  @@index([caseId])
+  @@index([category])
+  @@index([status])
+}
+
+// Communication Hub System
+model MessageTemplate {
+  id         String @id @default(cuid())
+  hospitalId String
+  hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+
+  name        String
+  description String?
+  category    String // WELCOME, APPOINTMENT_REMINDER, FOLLOW_UP, GENERAL, EMERGENCY, PAYMENT, DOCUMENT_REQUEST
+  
+  // Content for different channels
+  emailSubject  String?
+  emailBody     String?
+  smsContent    String?
+  whatsappContent String?
+  
+  // Variables available
+  variables   String? // JSON array of available variables
+  
+  // Configuration
+  language    String  @default("en")
+  isActive    Boolean @default(true)
+  isDefault   Boolean @default(false)
+  
+  // Scheduling
+  canSchedule Boolean @default(true)
+  
+  // Usage tracking
+  usageCount  Int     @default(0)
+  lastUsedAt  DateTime?
+  
+  createdBy   String // User ID
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  automationRules CommunicationAutomation[]
+
+  @@index([hospitalId])
+  @@index([category])
+  @@index([isActive])
+  @@index([language])
+}
+
+model CommunicationAutomation {
+  id         String @id @default(cuid())
+  hospitalId String
+  hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+
+  name        String
+  description String?
+  
+  // Trigger configuration
+  triggerType String // PRE_ARRIVAL, APPOINTMENT_REMINDER, POST_PROCEDURE, CASE_STATUS_CHANGE, PAYMENT_DUE, DOCUMENT_PENDING
+  triggerCondition String? // JSON: { status: "IN_PROGRESS", daysAfter: 1 }
+  
+  // Timing
+  triggerOffset   Int? // Minutes/hours/days before/after event
+  triggerOffsetUnit String? // MINUTES, HOURS, DAYS
+  
+  // Template to use
+  templateId String?
+  template   MessageTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  
+  // Channels
+  sendEmail     Boolean @default(true)
+  sendSMS       Boolean @default(false)
+  sendWhatsApp  Boolean @default(false)
+  sendInApp     Boolean @default(true)
+  
+  // Target
+  targetRecipient String // PATIENT, STAFF, BOTH
+  
+  // Configuration
+  isActive    Boolean @default(true)
+  priority    Int     @default(0) // Higher priority runs first
+  
+  // Execution tracking
+  executionCount Int @default(0)
+  lastExecutedAt DateTime?
+  
+  // Retry logic
+  maxRetries     Int @default(3)
+  retryOnFailure Boolean @default(true)
+  
+  createdBy   String // User ID
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  executionLogs AutomationExecutionLog[]
+
+  @@index([hospitalId])
+  @@index([triggerType])
+  @@index([isActive])
+}
+
+model AutomationExecutionLog {
+  id           String @id @default(cuid())
+  automationId String
+  automation   CommunicationAutomation @relation(fields: [automationId], references: [id], onDelete: Cascade)
+
+  caseId       String?
+  recipientId  String? // User ID
+  
+  // Execution details
+  status       String // SUCCESS, FAILED, SKIPPED
+  channels     String? // JSON: {email: true, sms: false, whatsapp: false}
+  
+  // Message details
+  messagesSent String? // JSON array of message IDs sent
+  
+  // Error tracking
+  error        String?
+  retryCount   Int @default(0)
+  
+  executedAt   DateTime @default(now())
+
+  @@index([automationId])
+  @@index([caseId])
+  @@index([status])
+  @@index([executedAt])
+}
+
+model VideoConsultation {
+  id         String @id @default(cuid())
+  hospitalId String
+  hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  
+  caseId     String?
+  case       Case? @relation(fields: [caseId], references: [id], onDelete: SetNull)
+  
+  // Participants
+  patientId  String
+  doctorId   String? // Surgeon ID or User ID
+  
+  // Scheduling
+  scheduledAt DateTime
+  duration    Int @default(30) // Minutes
+  
+  // Meeting details
+  meetingLink String?
+  meetingId   String?
+  provider    String @default("JITSI") // JITSI, ZOOM, GOOGLE_MEET, TEAMS
+  password    String?
+  
+  // Status
+  status      String @default("SCHEDULED") // SCHEDULED, IN_PROGRESS, COMPLETED, CANCELLED, NO_SHOW
+  
+  // Notes
+  preConsultNotes  String?
+  postConsultNotes String?
+  
+  // Reminders
+  reminder24hSent  Boolean @default(false)
+  reminder1hSent   Boolean @default(false)
+  
+  // Recording
+  recordingUrl     String?
+  recordingConsent Boolean @default(false)
+  
+  createdBy   String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([hospitalId])
+  @@index([caseId])
+  @@index([patientId])
+  @@index([scheduledAt])
+  @@index([status])
+}
+
+model AutoReplyRule {
+  id         String @id @default(cuid())
+  hospitalId String
+  hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+
+  name        String
+  description String?
+  
+  // Trigger keywords/patterns
+  keywords    String // JSON array of keywords/phrases to match
+  
+  // Reply content
+  replyMessage String
+  
+  // Configuration
+  isActive     Boolean @default(true)
+  priority     Int @default(0)
+  
+  // Limitations
+  maxUsagePerCase Int? // Limit auto-reply per case
+  cooldownMinutes Int @default(60) // Min time between auto-replies
+  
+  // Tracking
+  usageCount  Int @default(0)
+  lastUsedAt  DateTime?
+  
+  createdBy   String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([hospitalId])
+  @@index([isActive])
+}
+
+// Treatment Capacity Planning System
+model TreatmentCapacity {
+  id         String @id @default(cuid())
+  hospitalId String
+  hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+
+  // Treatment configuration
+  treatmentType    String
+  specialization   String? // Related to surgeon specialization
+  
+  // Capacity limits
+  monthlyCapacity  Int // Max cases per month
+  weeklyCapacity   Int? // Max cases per week
+  dailyCapacity    Int? // Max cases per day
+  
+  // Resource requirements per case
+  bedDays          Int? // Avg bed days needed
+  orHours          Int? // Avg OR hours needed
+  surgeonHours     Int? // Avg surgeon hours needed
+  
+  // Current utilization (calculated)
+  currentMonth     Int @default(0) // Cases this month
+  currentWeek      Int @default(0) // Cases this week
+  
+  // Alerts
+  alertThreshold   Int @default(80) // Alert when capacity reaches this % (e.g., 80%)
+  
+  isActive         Boolean @default(true)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([hospitalId])
+  @@index([treatmentType])
+  @@index([isActive])
+  @@unique([hospitalId, treatmentType])
+}
+
+model WaitlistEntry {
+  id         String @id @default(cuid())
+  hospitalId String
+  hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+
+  // Patient information
+  patientId      String
+  patient        User @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  
+  caseId         String?
+  case           Case? @relation(fields: [caseId], references: [id], onDelete: SetNull)
+  
+  // Waitlist details
+  treatmentType  String
+  preferredDate  DateTime?
+  urgency        String @default("NORMAL") // LOW, NORMAL, HIGH, URGENT
+  
+  // Priority
+  priority       Int @default(0) // Higher number = higher priority
+  
+  // Status
+  status         String @default("WAITING") // WAITING, OFFERED, ACCEPTED, DECLINED, EXPIRED, CANCELLED
+  
+  // Waitlist position
+  position       Int?
+  estimatedWait  Int? // Days
+  
+  // Offer tracking
+  offeredAt      DateTime?
+  offerExpiresAt DateTime?
+  
+  // Resolution
+  resolvedAt     DateTime?
+  resolvedBy     String? // User ID
+  notes          String?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([hospitalId])
+  @@index([patientId])
+  @@index([treatmentType])
+  @@index([status])
+  @@index([position])
+}
+
+// Patient Journey Timeline System
+model PatientJourneyMilestone {
+  id     String @id @default(cuid())
+  caseId String
+  case   Case @relation(fields: [caseId], references: [id], onDelete: Cascade)
+
+  // Milestone details
+  name            String // e.g., "Initial Enquiry", "Quote Sent", "Payment Received", "Treatment Completed"
+  description     String?
+  category        String // ENQUIRY, QUOTE, PAYMENT, DOCUMENT, TRAVEL, TREATMENT, RECOVERY, FOLLOW_UP
+  
+  // Status
+  status          String @default("PENDING") // PENDING, IN_PROGRESS, COMPLETED, DELAYED, SKIPPED, CANCELLED
+  
+  // Timeline
+  expectedDate    DateTime?
+  actualDate      DateTime?
+  completedAt     DateTime?
+  
+  // Delay tracking
+  isDelayed       Boolean @default(false)
+  delayDays       Int? // Days delayed
+  delayReason     String?
+  
+  // Dependencies
+  dependsOn       String? // JSON array of milestone IDs that must complete first
+  isCritical      Boolean @default(false) // Critical path item
+  
+  // Progress
+  progressPercent Int @default(0) // 0-100
+  
+  // Assigned
+  assignedTo      String? // User ID responsible
+  
+  // Next actions
+  nextActions     String? // JSON array of recommended actions
+  
+  // Notifications
+  reminderSent    Boolean @default(false)
+  
+  // Display
+  displayOrder    Int @default(0)
+  color           String? // Hex color for visualization
+  icon            String? // Emoji or icon name
+  
+  // Metadata
+  metadata        String? // JSON for additional data
+  
+  createdBy       String // User ID
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([caseId])
+  @@index([status])
+  @@index([category])
+  @@index([expectedDate])
+  @@index([isCritical])
+}
+
+model JourneyTemplate {
+  id         String @id @default(cuid())
+  hospitalId String
+  hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+
+  name            String
+  description     String?
+  treatmentType   String // CARDIOLOGY, ORTHOPEDIC, etc.
+  
+  // Template milestones (JSON array)
+  milestones      String // Array of milestone configurations
+  
+  // Timeline estimates
+  totalDuration   Int? // Estimated total days
+  
+  isActive        Boolean @default(true)
+  isDefault       Boolean @default(false)
+  
+  usageCount      Int @default(0)
+  
+  createdBy       String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([hospitalId])
+  @@index([treatmentType])
+  @@index([isActive])
+}
+
+model CapacityAlert {
+  id         String @id @default(cuid())
+  hospitalId String
+  hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+
+  alertType      String // CAPACITY_REACHED, BOTTLENECK_DETECTED, PEAK_SEASON, RESOURCE_SHORTAGE
+  severity       String @default("MEDIUM") // LOW, MEDIUM, HIGH, CRITICAL
+  
+  title          String
+  message        String
+  
+  // Related resource
+  resourceType   String? // BED, OR, SURGEON, TREATMENT
+  resourceId     String?
+  
+  // Metrics
+  currentUsage   Float?
+  capacityLimit  Float?
+  utilizationPct Float?
+  
+  // Status
+  status         String @default("ACTIVE") // ACTIVE, ACKNOWLEDGED, RESOLVED, DISMISSED
+  
+  acknowledgedBy String? // User ID
+  acknowledgedAt DateTime?
+  resolvedAt     DateTime?
+  
+  createdAt DateTime @default(now())
+
+  @@index([hospitalId])
+  @@index([alertType])
+  @@index([severity])
+  @@index([status])
+}
+
 model DocumentRequest {
   id     String @id @default(cuid())
   caseId String
   case   Case   @relation(fields: [caseId], references: [id], onDelete: Cascade)
 
-  requestedBy   String // User ID (patient)
-  requestedFrom String? // User ID (admin/staff) - null means any admin
+  requestedBy   String // User ID (hospital/admin)
+  requestedFrom String // User ID (patient who must provide)
 
   documentType String // e.g., LAB_REPORT, PRESCRIPTION, ID_PROOF, MEDICAL_CERTIFICATE
   description  String? // Additional details about what's needed
   priority     String  @default("NORMAL") // LOW, NORMAL, HIGH, URGENT
-  status       String  @default("PENDING") // PENDING, IN_PROGRESS, FULFILLED, CANCELLED
-
+  status       String  @default("PENDING") // PENDING, IN_PROGRESS, FULFILLED, CANCELLED, APPROVED, REJECTED
+  
+  // Approval workflow
+  approvalStatus    String? @default("PENDING") // PENDING, APPROVED, REJECTED, NEEDS_REVISION
+  approvedBy        String? // User ID who approved
+  approvedAt        DateTime?
+  rejectionReason   String?
+  
+  // Verification
+  verificationStatus String? @default("NOT_VERIFIED") // NOT_VERIFIED, VERIFIED, REJECTED
+  verifiedBy         String?
+  verifiedAt         DateTime?
+  
+  // Expiry tracking
+  expiryDate         DateTime? // When document expires (for IDs, passports, etc.)
+  expiryAlertSent    Boolean @default(false)
+  
+  // Reminders
+  reminderCount      Int @default(0)
+  lastReminderSent   DateTime?
+  autoReminderEnabled Boolean @default(true)
+  reminderFrequency  Int @default(3) // Days between reminders
+  
+  // Fulfillment
   fulfilledBy         String? // User ID who fulfilled the request
   fulfilledAt         DateTime?
   fulfilledDocumentId String? // Document ID that fulfilled this request
@@ -501,7 +1034,37 @@ model DocumentRequest {
 
   @@index([caseId])
   @@index([status])
-  @@index([requestedBy])
+  @@index([approvalStatus])
+  @@index([verificationStatus])
+  @@index([requestedFrom])
+  @@index([expiryDate])
+}
+
+model DocumentChecklist {
+  id         String @id @default(cuid())
+  hospitalId String
+  hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+
+  name            String
+  description     String?
+  treatmentType   String? // Specific treatment or ALL
+  
+  // Checklist items (JSON array)
+  items           String // [{documentType, required, priority, description}]
+  
+  // Configuration
+  isActive        Boolean @default(true)
+  isDefault       Boolean @default(false)
+  
+  usageCount      Int @default(0)
+  
+  createdBy       String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([hospitalId])
+  @@index([treatmentType])
+  @@index([isActive])
 }
 
 model CaseNote {
@@ -511,6 +1074,143 @@ model CaseNote {
   content   String
   authorId  String
   createdAt DateTime @default(now())
+}
+
+// Team Collaboration System
+model InternalNote {
+  id     String @id @default(cuid())
+  caseId String?
+  case   Case? @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  
+  hospitalId String
+  hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+
+  // Note content
+  content      String
+  noteType     String @default("GENERAL") // GENERAL, HANDOVER, DISCUSSION, ALERT, TASK
+  
+  // Visibility (not visible to patient)
+  isInternal   Boolean @default(true)
+  visibleToRoles String? // JSON array: ["COORDINATOR", "BILLING"]
+  
+  // @Mentions
+  mentions     String? // JSON array of user IDs mentioned
+  
+  // Attachments
+  attachments  String? // JSON array of file URLs
+  
+  // Threading
+  parentNoteId String?
+  parentNote   InternalNote? @relation("NoteReplies", fields: [parentNoteId], references: [id], onDelete: Cascade)
+  replies      InternalNote[] @relation("NoteReplies")
+  
+  // Reactions/Acknowledgment
+  reactions    String? // JSON: {userId: "👍", userId2: "❤️"}
+  readBy       String? // JSON array of user IDs who read
+  
+  // Priority
+  isPinned     Boolean @default(false)
+  priority     String @default("NORMAL") // LOW, NORMAL, HIGH, URGENT
+  
+  // Handover specific
+  isHandover   Boolean @default(false)
+  handoverFrom String? // User ID
+  handoverTo   String? // User ID
+  
+  authorId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([caseId])
+  @@index([hospitalId])
+  @@index([authorId])
+  @@index([isHandover])
+  @@index([parentNoteId])
+}
+
+model TeamTask {
+  id         String @id @default(cuid())
+  hospitalId String
+  hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  
+  caseId     String?
+  case       Case? @relation(fields: [caseId], references: [id], onDelete: SetNull)
+
+  title       String
+  description String?
+  
+  // Assignment
+  assignedTo  String // User ID
+  assignedBy  String // User ID
+  
+  // Status
+  status      String @default("PENDING") // PENDING, IN_PROGRESS, COMPLETED, CANCELLED
+  
+  // Priority
+  priority    String @default("NORMAL") // LOW, NORMAL, HIGH, URGENT
+  
+  // Timing
+  dueDate     DateTime?
+  startDate   DateTime?
+  completedAt DateTime?
+  
+  // Collaboration
+  watchers    String? // JSON array of user IDs watching this task
+  comments    String? // JSON array of comments
+  
+  // Checklist
+  checklist   String? // JSON array: [{item: "text", completed: boolean}]
+  
+  // Tags
+  tags        String? // JSON array of tags
+  
+  // Attachments
+  attachments String? // JSON array of file URLs
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([hospitalId])
+  @@index([caseId])
+  @@index([assignedTo])
+  @@index([status])
+  @@index([dueDate])
+}
+
+model TeamActivity {
+  id         String @id @default(cuid())
+  hospitalId String
+  hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+
+  // Activity details
+  activityType String // NOTE_CREATED, TASK_ASSIGNED, CASE_UPDATED, FILE_SHARED, MENTION, HANDOVER
+  title        String
+  description  String?
+  
+  // Related entities
+  caseId       String?
+  noteId       String?
+  taskId       String?
+  
+  // Actor
+  performedBy  String // User ID
+  
+  // Target (for mentions, assignments, etc.)
+  targetUser   String? // User ID
+  
+  // Metadata
+  metadata     String? // JSON with additional data
+  
+  // Visibility
+  isPublic     Boolean @default(true) // Visible to all team or specific members
+  
+  createdAt DateTime @default(now())
+
+  @@index([hospitalId])
+  @@index([performedBy])
+  @@index([targetUser])
+  @@index([activityType])
+  @@index([createdAt])
 }
 
 model CaseTask {
@@ -580,6 +1280,24 @@ model Quote {
   selectionOrder Int? // Order of preference (1 = most preferred)
 
   isRecommended Boolean @default(false)
+  
+  // Comparison and display
+  tier          String? // BASIC, STANDARD, PREMIUM, LUXURY
+  packageName   String? // e.g., "Bronze", "Silver", "Gold", "Platinum"
+  badge         String? // e.g., "Most Popular", "Best Value", "Premium Care"
+  badgeColor    String? // Hex color for badge
+  displayOrder  Int     @default(0)
+  
+  // Discount and savings
+  originalPrice    Float?
+  discountPercent  Float?
+  discountAmount   Float?
+  savingsText      String? // e.g., "Save $500"
+  
+  // Feature highlights
+  highlights    String? // JSON array of key features
+  addons        String? // JSON array of optional add-ons
+  comparisonKey String? // Group related quotes for comparison
 
   // Patient actions
   status                String    @default("PENDING") // PENDING, ACCEPTED, REJECTED
@@ -587,6 +1305,9 @@ model Quote {
   revisionRequestReason String?
   acceptedAt            DateTime?
   rejectedAt            DateTime?
+  
+  // AI Recommendations
+  recommendations QuoteRecommendation[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -598,19 +1319,1181 @@ model Payment {
   case   Case   @relation(fields: [caseId], references: [id], onDelete: Cascade)
 
   label     String? // Patient visible label
-  type      String? // booking_advance, service_fee, etc.
+  type      String? // booking_advance, service_fee, medical_fee, accommodation, etc.
   amount    Float
   currency  String  @default("USD")
-  status    String // PENDING, SUCCESS, FAILED
+  status    String // PENDING, PAID, FAILED, REFUNDED, PARTIALLY_REFUNDED
   gatewayId String?
 
   description String?
-
+  
+  // Enhanced payment tracking
+  paymentMethod   String? // CREDIT_CARD, BANK_TRANSFER, PAYPAL, INSURANCE, CASH
+  transactionId   String? // External transaction reference
+  receiptNumber   String? // Auto-generated receipt number
+  receiptUrl      String? // Link to generated receipt PDF
+  
+  // Dates
+  dueDate         DateTime? // When payment is due
+  paidDate        DateTime? // When payment was actually received
+  reminderSentAt  DateTime? // Last payment reminder sent
+  
+  // Refund tracking
+  refundAmount    Float? @default(0)
+  refundReason    String?
+  refundDate      DateTime?
+  refundedBy      String? // User ID who processed refund
+  
+  // Commission tracking
+  hospitalShare   Float? // Hospital's portion
+  platformFee     Float? // Platform commission
+  commissionRate  Float? // Commission percentage
+  commissionPaid  Boolean @default(false)
+  
+  // Payment metadata
+  payerName       String? // Who made the payment
+  payerEmail      String?
+  payerPhone      String?
+  
+  // Accounting
+  invoiceNumber   String?
+  invoiceUrl      String?
+  notes           String? // Internal notes
+  
+  // Reconciliation
+  reconciledAt    DateTime?
+  reconciledBy    String? // User ID
+  
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  
+  @@index([caseId])
+  @@index([status])
+  @@index([dueDate])
+  @@index([paidDate])
+  @@index([receiptNumber])
 
   invoice Invoice?
   refunds Refund[]
+}
+
+// Financial Management System
+model PaymentReminder {
+  id        String @id @default(cuid())
+  paymentId String
+  
+  reminderType String // AUTO, MANUAL
+  sentAt       DateTime @default(now())
+  sentBy       String? // User ID if manual
+  
+  channel      String // EMAIL, SMS, WHATSAPP
+  status       String // SENT, DELIVERED, FAILED
+  
+  @@index([paymentId])
+  @@index([sentAt])
+}
+
+model CommissionRecord {
+  id         String @id @default(cuid())
+  hospitalId String
+  hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  
+  paymentId  String
+  
+  amount           Float // Commission amount
+  commissionRate   Float // Percentage
+  baseAmount       Float // Amount commission calculated on
+  
+  status           String @default("PENDING") // PENDING, PAID, CANCELLED
+  
+  periodStart      DateTime
+  periodEnd        DateTime
+  
+  paidDate         DateTime?
+  paidBy           String? // User ID
+  paymentMethod    String?
+  paymentReference String?
+  
+  notes            String?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@index([hospitalId])
+  @@index([status])
+  @@index([periodStart])
+}
+
+model FinancialSummary {
+  id         String @id @default(cuid())
+  hospitalId String
+  hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  
+  // Period
+  month    Int // 1-12
+  year     Int
+  
+  // Revenue metrics
+  totalRevenue      Float @default(0)
+  paidAmount        Float @default(0)
+  pendingAmount     Float @default(0)
+  refundedAmount    Float @default(0)
+  
+  // Commission metrics
+  totalCommission   Float @default(0)
+  commissionPaid    Float @default(0)
+  commissionPending Float @default(0)
+  
+  // Payment metrics
+  totalPayments     Int @default(0)
+  successfulPayments Int @default(0)
+  failedPayments    Int @default(0)
+  refundCount       Int @default(0)
+  
+  // Average metrics
+  averagePayment    Float @default(0)
+  averageRefund     Float @default(0)
+  
+  // Payment method breakdown (JSON)
+  paymentMethodBreakdown String? // {CREDIT_CARD: 5000, BANK_TRANSFER: 3000}
+  
+  // Status breakdown
+  statusBreakdown   String? // {PAID: 10, PENDING: 5, REFUNDED: 2}
+  
+  generatedAt DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@unique([hospitalId, month, year])
+  @@index([hospitalId])
+  @@index([year, month])
+}
+
+// Quality Metrics & Certifications System
+model Certification {
+  id         String @id @default(cuid())
+  hospitalId String
+  hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+
+  name            String // JCI, ISO 9001, ISO 13485, etc.
+  issuingBody     String // Joint Commission International, ISO, etc.
+  certificateNumber String?
+  
+  dateIssued      DateTime
+  expiryDate      DateTime?
+  
+  // Status
+  status          String @default("ACTIVE") // ACTIVE, EXPIRED, PENDING_RENEWAL, SUSPENDED
+  
+  // Documentation
+  certificateUrl  String? // URL to certificate document
+  verificationUrl String? // URL to verify certificate online
+  
+  description     String?
+  scope           String? // What the certification covers
+  
+  // Display
+  displayOnProfile Boolean @default(true)
+  displayOrder    Int @default(0)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([hospitalId])
+  @@index([status])
+  @@index([expiryDate])
+}
+
+model QualityMetric {
+  id         String @id @default(cuid())
+  hospitalId String
+  hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+
+  // Treatment specific metrics
+  treatmentType    String // CARDIAC_SURGERY, ORTHOPEDIC, etc.
+  
+  // Success metrics
+  totalCases       Int @default(0)
+  successfulCases  Int @default(0)
+  successRate      Float @default(0) // Percentage (0-100)
+  
+  // Patient satisfaction
+  satisfactionScore Float @default(0) // Average score (0-5)
+  reviewCount       Int @default(0)
+  
+  // Recovery metrics
+  averageRecoveryDays Float @default(0)
+  minRecoveryDays     Int?
+  maxRecoveryDays     Int?
+  
+  // Complication tracking
+  complicationCount  Int @default(0)
+  complicationRate   Float @default(0) // Percentage (0-100)
+  minorComplications Int @default(0)
+  majorComplications Int @default(0)
+  
+  // Readmission
+  readmissionCount   Int @default(0)
+  readmissionRate    Float @default(0) // Percentage (0-100)
+  
+  // Period
+  periodStart DateTime
+  periodEnd   DateTime
+  
+  // Display
+  isPublic    Boolean @default(true)
+  
+  notes       String?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([hospitalId])
+  @@index([treatmentType])
+  @@index([periodStart])
+  @@unique([hospitalId, treatmentType, periodStart, periodEnd])
+}
+
+model Testimonial {
+  id         String @id @default(cuid())
+  hospitalId String
+  hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+
+  patientId  String?
+  
+  // Patient info (if anonymous)
+  patientName    String // Can be "Anonymous" or real name
+  patientCountry String?
+  patientAge     Int?
+  
+  // Testimonial content
+  title          String?
+  content        String
+  rating         Float // 1-5 stars
+  
+  // Treatment details
+  treatmentType  String
+  treatmentDate  DateTime?
+  
+  // Media
+  photos         String? // JSON array of photo URLs
+  videoUrl       String?
+  
+  // Verification
+  isVerified     Boolean @default(false)
+  verifiedAt     DateTime?
+  verifiedBy     String? // User ID
+  
+  // Consent
+  hasPhotoConsent Boolean @default(false)
+  hasVideoConsent Boolean @default(false)
+  hasPublishConsent Boolean @default(true)
+  
+  // Status
+  status         String @default("PENDING") // PENDING, APPROVED, REJECTED, PUBLISHED
+  publishedAt    DateTime?
+  
+  // Display
+  isFeatured     Boolean @default(false)
+  displayOrder   Int @default(0)
+  
+  // Engagement
+  helpfulCount   Int @default(0)
+  viewCount      Int @default(0)
+  
+  notes          String? // Internal notes
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([hospitalId])
+  @@index([status])
+  @@index([rating])
+  @@index([treatmentType])
+  @@index([isFeatured])
+}
+
+model BeforeAfterGallery {
+  id         String @id @default(cuid())
+  hospitalId String
+  hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+
+  patientId  String?
+  
+  // Treatment info
+  treatmentType String
+  treatmentDate DateTime?
+  
+  // Images
+  beforePhoto String // URL to before photo
+  afterPhoto  String // URL to after photo
+  
+  // Time gap
+  daysAfter   Int? // How many days after treatment
+  
+  // Description
+  description String?
+  notes       String? // Internal notes
+  
+  // Consent
+  hasConsent  Boolean @default(false)
+  consentDate DateTime?
+  consentForm String? // URL to signed consent form
+  
+  // Status
+  status      String @default("PENDING") // PENDING, APPROVED, REJECTED, PUBLISHED
+  publishedAt DateTime?
+  
+  // Display
+  displayOnProfile Boolean @default(true)
+  displayOrder     Int @default(0)
+  
+  // Engagement
+  viewCount   Int @default(0)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([hospitalId])
+  @@index([status])
+  @@index([treatmentType])
+}
+
+model MedicalStaffCredential {
+  id         String @id @default(cuid())
+  hospitalId String
+  hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+
+  // Staff info
+  staffName     String
+  staffRole     String // SURGEON, DOCTOR, NURSE, ANESTHESIOLOGIST, etc.
+  specialization String
+  
+  // Photo
+  photoUrl      String?
+  
+  // Credentials
+  medicalDegree String // MD, MBBS, etc.
+  university    String?
+  graduationYear Int?
+  
+  // Certifications (JSON array)
+  certifications String? // [{name, issuer, year}]
+  
+  // Experience
+  yearsExperience Int?
+  specializations String? // JSON array
+  
+  // Achievements
+  publications   Int @default(0)
+  awards         String? // JSON array
+  
+  // Languages
+  languages      String? // JSON array
+  
+  // Bio
+  bio            String?
+  
+  // Display
+  displayOnProfile Boolean @default(true)
+  displayOrder     Int @default(0)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([hospitalId])
+  @@index([staffRole])
+  @@index([specialization])
+}
+
+// Doctor Management System
+model Doctor {
+  id         String @id @default(cuid())
+  hospitalId String
+  hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  
+  userId     String? // Link to user account if doctor has portal access
+  
+  // Basic info
+  name           String
+  email          String?
+  phone          String?
+  photoUrl       String?
+  
+  // Professional info
+  title          String? // Dr., Prof., etc.
+  specialization String
+  subSpecialty   String? // More specific area
+  
+  // Qualifications
+  medicalDegree  String // MD, MBBS, DO, etc.
+  university     String?
+  graduationYear Int?
+  licenseNumber  String?
+  
+  // Experience
+  yearsExperience Int?
+  
+  // Certifications and memberships (JSON)
+  certifications String? // [{name, issuer, year, expiryDate}]
+  memberships    String? // [{organization, membershipType, since}]
+  
+  // Specialties and services (JSON)
+  treatmentTypes String? // JSON array of treatments they perform
+  languages      String? // JSON array of languages spoken
+  
+  // Bio and achievements
+  bio            String?
+  publications   Int @default(0)
+  awards         String? // JSON array
+  
+  // Performance metrics
+  totalCases     Int @default(0)
+  successRate    Float @default(0) // Percentage
+  avgSatisfaction Float @default(0) // 0-5 rating
+  
+  // Availability
+  isAvailable    Boolean @default(true)
+  maxCasesPerMonth Int @default(20)
+  
+  // Patient preferences
+  acceptsNewPatients Boolean @default(true)
+  consultationFee    Float?
+  consultationCurrency String @default("USD")
+  
+  // Display
+  isActive       Boolean @default(true)
+  isFeatured     Boolean @default(false)
+  displayOrder   Int @default(0)
+  
+  // Relations
+  availability   DoctorAvailability[]
+  caseAssignments CaseAssignment[]
+  testimonials   DoctorTestimonial[]
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([hospitalId])
+  @@index([specialization])
+  @@index([isAvailable])
+  @@index([isActive])
+}
+
+model DoctorAvailability {
+  id       String @id @default(cuid())
+  doctorId String
+  doctor   Doctor @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  
+  // Date and time
+  date         DateTime
+  startTime    String // HH:MM format
+  endTime      String // HH:MM format
+  
+  // Status
+  isAvailable  Boolean @default(true)
+  isBooked     Boolean @default(false)
+  
+  // Slot details
+  slotType     String @default("CONSULTATION") // CONSULTATION, SURGERY, FOLLOW_UP
+  maxBookings  Int @default(1) // For consultation slots, might allow multiple
+  currentBookings Int @default(0)
+  
+  // Notes
+  notes        String?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([doctorId])
+  @@index([date])
+  @@index([isAvailable])
+}
+
+model CaseAssignment {
+  id       String @id @default(cuid())
+  caseId   String
+  case     Case @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  
+  doctorId String
+  doctor   Doctor @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  
+  // Assignment details
+  role         String @default("PRIMARY") // PRIMARY, ASSISTANT, CONSULTANT
+  assignedAt   DateTime @default(now())
+  assignedBy   String // User ID who assigned
+  
+  // Status
+  status       String @default("ASSIGNED") // ASSIGNED, ACCEPTED, DECLINED, COMPLETED
+  acceptedAt   DateTime?
+  completedAt  DateTime?
+  
+  // Notes
+  notes        String?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([caseId])
+  @@index([doctorId])
+  @@index([status])
+  @@unique([caseId, doctorId, role])
+}
+
+model DoctorTestimonial {
+  id       String @id @default(cuid())
+  doctorId String
+  doctor   Doctor @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  
+  patientId String?
+  
+  // Testimonial
+  patientName String
+  rating      Float // 1-5
+  title       String?
+  content     String
+  
+  // Treatment
+  treatmentType String?
+  treatmentDate DateTime?
+  
+  // Status
+  isVerified Boolean @default(false)
+  isPublished Boolean @default(false)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([doctorId])
+  @@index([rating])
+  @@index([isPublished])
+}
+
+// Smart Quote Recommendations System
+model QuoteRecommendation {
+  id       String @id @default(cuid())
+  quoteId  String
+  quote    Quote @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  
+  hospitalId String
+  hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  
+  // AI-generated recommendations
+  suggestedPrice     Float
+  suggestedCurrency  String @default("USD")
+  confidence         Float // 0-1 confidence score
+  
+  // Win probability
+  winProbability     Float // 0-100 percentage
+  competitiveScore   Float // How competitive this price is
+  
+  // Recommended inclusions
+  recommendedInclusions String? // JSON array
+  upsellSuggestions    String? // JSON array
+  
+  // Competitor intelligence
+  avgCompetitorPrice   Float?
+  pricePosition        String? // LOWER, COMPETITIVE, PREMIUM
+  
+  // Timing
+  optimalSendTime      DateTime?
+  urgencyScore         Float? // 0-1
+  
+  // Historical analysis
+  similarQuotesCount   Int @default(0)
+  similarQuotesWonRate Float? // Success rate of similar quotes
+  
+  // Reasoning (JSON)
+  factors              String? // What factors influenced the recommendation
+  
+  // Status
+  wasAccepted          Boolean @default(false)
+  actualQuoteAmount    Float?
+  wasWon               Boolean?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([quoteId])
+  @@index([hospitalId])
+  @@index([createdAt])
+}
+
+model PriceOptimizationAlert {
+  id         String @id @default(cuid())
+  hospitalId String
+  hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  
+  treatmentType    String
+  currentAvgPrice  Float
+  suggestedPrice   Float
+  priceDifference  Float // Percentage difference
+  
+  // Alert details
+  alertType        String // UNDERPRICED, OVERPRICED, MARKET_SHIFT
+  severity         String @default("MEDIUM") // LOW, MEDIUM, HIGH
+  message          String
+  
+  // Supporting data
+  competitorData   String? // JSON with competitor price info
+  marketTrends     String? // JSON with market trend data
+  
+  // Action taken
+  acknowledged     Boolean @default(false)
+  acknowledgedAt   DateTime?
+  acknowledgedBy   String? // User ID
+  actionTaken      String?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([hospitalId])
+  @@index([acknowledged])
+  @@index([createdAt])
+}
+
+// Travel & Accommodation Coordination System
+model TravelCoordination {
+  id     String @id @default(cuid())
+  caseId String @unique
+  case   Case @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  
+  hospitalId String
+  hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  
+  // Flight details
+  arrivalDate       DateTime?
+  arrivalFlightNo   String?
+  arrivalAirport    String?
+  arrivalTime       String?
+  
+  departureDate     DateTime?
+  departureFlightNo String?
+  departureTime     String?
+  
+  // Airport pickup
+  pickupRequired    Boolean @default(false)
+  pickupArranged    Boolean @default(false)
+  pickupDriver      String? // Driver name/contact
+  pickupVehicle     String? // Vehicle details
+  pickupNotes       String?
+  
+  // Accommodation
+  hotelName         String?
+  hotelAddress      String?
+  hotelPhone        String?
+  hotelCheckIn      DateTime?
+  hotelCheckOut     DateTime?
+  hotelConfirmation String? // Booking confirmation number
+  hotelDistance     Float? // Distance from hospital in km
+  hotelRating       Float? // Star rating
+  hotelPricePerNight Float?
+  
+  // Visa assistance
+  visaRequired      Boolean @default(false)
+  visaType          String?
+  visaStatus        String? // PENDING, IN_PROGRESS, APPROVED, REJECTED
+  visaApplicationDate DateTime?
+  visaApprovalDate  DateTime?
+  visaNotes         String?
+  
+  // Local guide
+  guideRequired     Boolean @default(false)
+  guideArranged     Boolean @default(false)
+  guideName         String?
+  guideContact      String?
+  guideLanguages    String? // JSON array
+  guideServices     String? // What services the guide provides
+  
+  // Transport
+  transportType     String? // TAXI, RENTAL_CAR, HOSPITAL_SHUTTLE, PUBLIC_TRANSPORT
+  transportArranged Boolean @default(false)
+  transportDetails  String?
+  transportCost     Float?
+  
+  // Travel itinerary (JSON)
+  itinerary         String? // Full travel plan
+  
+  // Emergency contacts
+  localEmergency    String? // Local emergency numbers
+  hospitalContact   String? // Hospital emergency contact
+  
+  // Status tracking
+  status            String @default("PLANNING") // PLANNING, CONFIRMED, IN_TRANSIT, ARRIVED, DEPARTED
+  
+  // Notes
+  notes             String?
+  specialRequirements String? // Dietary, accessibility, etc.
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([caseId])
+  @@index([hospitalId])
+  @@index([status])
+  @@index([arrivalDate])
+}
+
+model RecommendedHotel {
+  id         String @id @default(cuid())
+  hospitalId String
+  hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  
+  // Hotel details
+  name           String
+  address        String
+  phone          String?
+  email          String?
+  website        String?
+  
+  // Location
+  distanceFromHospital Float // in km
+  latitude       Float?
+  longitude      Float?
+  
+  // Ratings
+  starRating     Float? // 1-5
+  guestRating    Float? // 1-10
+  reviewCount    Int @default(0)
+  
+  // Pricing
+  priceRangeMin  Float
+  priceRangeMax  Float
+  currency       String @default("USD")
+  
+  // Amenities (JSON array)
+  amenities      String? // [{name, icon, available}]
+  
+  // Services
+  hasAirportPickup Boolean @default(false)
+  hasRestaurant    Boolean @default(false)
+  hasWifi          Boolean @default(false)
+  hasAccessibility Boolean @default(false)
+  
+  // Photos (JSON array)
+  photos         String? // Array of photo URLs
+  
+  // Special features
+  isPartnerHotel Boolean @default(false)
+  discountPercent Float? // Special discount for patients
+  
+  // Description
+  description    String?
+  
+  // Booking
+  bookingUrl     String?
+  bookingPhone   String?
+  
+  // Display
+  isActive       Boolean @default(true)
+  displayOrder   Int @default(0)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([hospitalId])
+  @@index([isPartnerHotel])
+  @@index([distanceFromHospital])
+}
+
+// Competitor Intelligence System
+model CompetitorHospital {
+  id         String @id @default(cuid())
+  hospitalId String // Our hospital tracking this competitor
+  hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  
+  // Competitor info
+  name           String
+  location       String // City, Country
+  website        String?
+  phone          String?
+  email          String?
+  
+  // Classification
+  competitorType String @default("DIRECT") // DIRECT, INDIRECT, EMERGING
+  threatLevel    String @default("MEDIUM") // LOW, MEDIUM, HIGH, CRITICAL
+  
+  // Market position
+  marketShare    Float? // Estimated percentage
+  patientVolume  Int? // Estimated annual patients
+  
+  // Specializations (JSON array)
+  specializations String? // Treatment types they focus on
+  
+  // Strengths (JSON array)
+  strengths      String? // What they do well
+  
+  // Weaknesses (JSON array)
+  weaknesses     String? // Their vulnerabilities
+  
+  // Certifications (JSON array)
+  certifications String? // JCI, ISO, etc.
+  
+  // Ratings
+  overallRating  Float? // 1-5
+  
+  // Status
+  isActive       Boolean @default(true)
+  isMonitored    Boolean @default(true)
+  
+  // Relations
+  pricingData    CompetitorPricing[]
+  winLossData    WinLossRecord[]
+  newsItems      CompetitorNews[]
+  
+  // Notes
+  notes          String?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([hospitalId])
+  @@index([competitorType])
+  @@index([threatLevel])
+}
+
+model CompetitorPricing {
+  id           String @id @default(cuid())
+  competitorId String
+  competitor   CompetitorHospital @relation(fields: [competitorId], references: [id], onDelete: Cascade)
+  
+  // Treatment and pricing
+  treatmentType String
+  priceMin      Float
+  priceMax      Float
+  currency      String @default("USD")
+  
+  // Package details
+  inclusions    String? // What's included
+  exclusions    String? // What's not included
+  
+  // Comparison
+  ourPriceMin   Float? // Our equivalent price
+  ourPriceMax   Float?
+  priceDiff     Float? // Percentage difference
+  
+  // Source
+  source        String? // Where we got this info
+  reliability   String @default("MEDIUM") // LOW, MEDIUM, HIGH
+  
+  // Date
+  effectiveDate DateTime?
+  lastUpdated   DateTime @default(now())
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([competitorId])
+  @@index([treatmentType])
+}
+
+model WinLossRecord {
+  id           String @id @default(cuid())
+  hospitalId   String
+  hospital     Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  
+  competitorId String?
+  competitor   CompetitorHospital? @relation(fields: [competitorId], references: [id], onDelete: SetNull)
+  
+  caseId       String?
+  
+  // Outcome
+  outcome      String // WON, LOST, PENDING
+  
+  // Details
+  treatmentType String
+  quoteAmount   Float?
+  competitorAmount Float?
+  
+  // Patient decision factors
+  decisionFactors String? // JSON array: price, quality, location, etc.
+  
+  // Analysis
+  reason        String? // Why we won/lost
+  feedbackNotes String? // Patient feedback if available
+  
+  // Competition
+  competitorsConsidered String? // JSON array of competitor names
+  
+  // Date
+  decisionDate  DateTime?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([hospitalId])
+  @@index([competitorId])
+  @@index([outcome])
+  @@index([decisionDate])
+}
+
+model CompetitorNews {
+  id           String @id @default(cuid())
+  competitorId String
+  competitor   CompetitorHospital @relation(fields: [competitorId], references: [id], onDelete: Cascade)
+  
+  // News details
+  title        String
+  summary      String?
+  newsType     String // NEW_SERVICE, PRICE_CHANGE, CERTIFICATION, EXPANSION, PARTNERSHIP, OTHER
+  
+  // Content
+  content      String?
+  sourceUrl    String?
+  source       String? // News source name
+  
+  // Impact
+  impactLevel  String @default("MEDIUM") // LOW, MEDIUM, HIGH
+  relevance    String? // How this affects us
+  
+  // Action needed
+  requiresAction Boolean @default(false)
+  actionTaken    String?
+  actionBy       String? // User ID
+  
+  // Date
+  publishDate  DateTime?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([competitorId])
+  @@index([newsType])
+  @@index([publishDate])
+}
+
+model MarketDifferentiator {
+  id         String @id @default(cuid())
+  hospitalId String
+  hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  
+  // Differentiator details
+  title          String
+  description    String
+  category       String // TECHNOLOGY, EXPERTISE, PRICE, SERVICE, LOCATION, CERTIFICATION, OTHER
+  
+  // Strength rating
+  strengthLevel  String @default("MEDIUM") // LOW, MEDIUM, HIGH, EXCEPTIONAL
+  
+  // Comparison
+  isUnique       Boolean @default(false) // No competitor has this
+  competitorCount Int @default(0) // How many competitors also have this
+  
+  // Evidence (JSON)
+  supportingData String? // Stats, certifications, etc.
+  
+  // Marketing
+  isPromoted     Boolean @default(false)
+  marketingMessage String? // How we communicate this
+  
+  // Display
+  isActive       Boolean @default(true)
+  displayOrder   Int @default(0)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([hospitalId])
+  @@index([category])
+  @@index([isUnique])
+}
+
+// Patient Satisfaction Survey System
+model SurveyTemplate {
+  id         String @id @default(cuid())
+  hospitalId String
+  hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  
+  // Template details
+  name          String
+  description   String?
+  surveyType    String @default("SATISFACTION") // SATISFACTION, NPS, POST_TREATMENT, FOLLOW_UP, CUSTOM
+  
+  // Questions (JSON array)
+  questions     String // [{id, question, type, options, required}]
+  
+  // NPS question
+  hasNPS        Boolean @default(true)
+  npsQuestion   String @default("How likely are you to recommend us to a friend or colleague?")
+  
+  // Trigger settings
+  triggerType   String @default("POST_TREATMENT") // POST_TREATMENT, MANUAL, SCHEDULED, MILESTONE
+  triggerDelay  Int @default(7) // Days after trigger event
+  
+  // Distribution
+  deliveryMethod String @default("EMAIL") // EMAIL, SMS, WHATSAPP, IN_APP
+  
+  // Configuration
+  isActive      Boolean @default(true)
+  isDefault     Boolean @default(false)
+  
+  // Usage
+  sentCount     Int @default(0)
+  responseCount Int @default(0)
+  responseRate  Float @default(0) // Percentage
+  
+  createdBy     String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  surveys       Survey[]
+
+  @@index([hospitalId])
+  @@index([isActive])
+  @@index([surveyType])
+}
+
+model Survey {
+  id         String @id @default(cuid())
+  templateId String
+  template   SurveyTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  
+  hospitalId String
+  hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  
+  caseId     String?
+  case       Case? @relation(fields: [caseId], references: [id], onDelete: SetNull)
+  
+  patientId  String
+  
+  // Survey details
+  surveyType String
+  questions  String // JSON array (snapshot from template)
+  
+  // Delivery
+  sentAt     DateTime?
+  sentVia    String? // EMAIL, SMS, WHATSAPP, IN_APP
+  
+  // Response
+  respondedAt DateTime?
+  isAnonymous Boolean @default(false)
+  
+  // Status
+  status     String @default("PENDING") // PENDING, SENT, OPENED, COMPLETED, EXPIRED
+  
+  // Expiry
+  expiresAt  DateTime?
+  
+  // Access
+  surveyToken String @unique // Unique token for anonymous access
+  
+  responses  SurveyResponse[]
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([hospitalId])
+  @@index([caseId])
+  @@index([patientId])
+  @@index([status])
+  @@index([surveyToken])
+}
+
+model SurveyResponse {
+  id       String @id @default(cuid())
+  surveyId String
+  survey   Survey @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  
+  // Question and answer
+  questionId   String // From questions JSON
+  questionText String
+  questionType String // TEXT, RATING, SCALE, MULTIPLE_CHOICE, NPS
+  
+  // Response
+  answer       String // Could be text, number, or JSON for complex answers
+  
+  // NPS specific
+  npsScore     Int? // 0-10 for NPS questions
+  npsCategory  String? // DETRACTOR (0-6), PASSIVE (7-8), PROMOTER (9-10)
+  
+  // Ratings
+  ratingScore  Float? // For rating questions (1-5)
+  
+  // Sentiment analysis (future)
+  sentiment    String? // POSITIVE, NEUTRAL, NEGATIVE
+  
+  createdAt DateTime @default(now())
+
+  @@index([surveyId])
+  @@index([questionType])
+  @@index([npsCategory])
+}
+
+model SurveyActionItem {
+  id         String @id @default(cuid())
+  hospitalId String
+  hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  
+  surveyId   String
+  responseId String?
+  
+  // Issue details
+  title       String
+  description String
+  category    String // SERVICE_QUALITY, COMMUNICATION, FACILITIES, PRICING, STAFF, OTHER
+  
+  // Severity based on feedback
+  severity    String @default("MEDIUM") // LOW, MEDIUM, HIGH, CRITICAL
+  
+  // Source feedback
+  patientFeedback String? // The negative feedback that triggered this
+  npsScore        Int? // If from NPS
+  
+  // Action tracking
+  status          String @default("PENDING") // PENDING, IN_PROGRESS, RESOLVED, CLOSED
+  assignedTo      String? // User ID
+  assignedAt      DateTime?
+  
+  resolvedAt      DateTime?
+  resolvedBy      String? // User ID
+  resolution      String? // What was done to resolve
+  
+  // Impact
+  impactLevel     String? // How many patients might be affected
+  
+  // Notes
+  notes           String?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([hospitalId])
+  @@index([status])
+  @@index([severity])
+  @@index([assignedTo])
+}
+
+model NPSRecord {
+  id         String @id @default(cuid())
+  hospitalId String
+  hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  
+  // Period
+  month      Int // 1-12
+  year       Int
+  
+  // NPS calculation
+  totalResponses   Int @default(0)
+  promoters        Int @default(0) // 9-10
+  passives         Int @default(0) // 7-8
+  detractors       Int @default(0) // 0-6
+  npsScore         Float @default(0) // (Promoters% - Detractors%) = -100 to +100
+  
+  // Average ratings
+  avgRating        Float @default(0)
+  
+  // Treatment specific (optional)
+  treatmentType    String?
+  
+  // Trend
+  previousNPS      Float?
+  npsChange        Float? // Change from previous period
+  
+  generatedAt DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([hospitalId, month, year, treatmentType])
+  @@index([hospitalId])
+  @@index([year, month])
 }
 
 model Invoice {
@@ -686,6 +2569,163 @@ model IntegrationSettings {
   isEnabled   Boolean @default(true)
 
   updatedAt DateTime @updatedAt
+}
+
+// Lead Management System
+model HospitalLead {
+  id         String @id @default(cuid())
+  hospitalId String
+  hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+
+  // Contact information
+  email       String
+  name        String?
+  phone       String?
+  country     String?
+  
+  // Lead details
+  treatmentType    String? // Interest in which treatment
+  budgetRange      String? // LOW, MEDIUM, HIGH
+  urgency          String? // IMMEDIATE, WITHIN_MONTH, WITHIN_3MONTHS, EXPLORING
+  
+  // Lead scoring (0-100)
+  score            Int @default(0)
+  scoreBreakdown   String? // JSON: { engagement: 20, budget: 30, urgency: 20, fit: 30 }
+  temperature      String @default("COLD") // HOT, WARM, COLD
+  
+  // Status tracking
+  status           String @default("NEW") // NEW, CONTACTED, QUALIFIED, QUOTED, NEGOTIATING, CONVERTED, LOST
+  substatus        String? // More detailed status
+  
+  // Source tracking
+  source           String? // WEBSITE, FACEBOOK, GOOGLE, REFERRAL, PARTNER, DIRECT
+  sourceDetails    String? // Campaign ID, referring URL, etc.
+  utm              String? // JSON: {source, medium, campaign}
+  
+  // Assignment
+  assignedTo       String? // User ID
+  assignedAt       DateTime?
+  
+  // Quotes
+  quoteSent        Boolean @default(false)
+  quoteSentAt      DateTime?
+  quoteExpiresAt   DateTime?
+  quoteAmount      Float?
+  quoteCurrency    String?
+  
+  // Competitor information
+  competitorNotes  String? // Which hospitals they're comparing with
+  competitorPricing String? // Their pricing comparison
+  
+  // Loss analysis
+  lostReason       String? // TOO_EXPENSIVE, CHOSE_COMPETITOR, NO_RESPONSE, CHANGED_MIND, OTHER
+  lostDetails      String?
+  lostAt           DateTime?
+  
+  // Conversion
+  convertedAt      DateTime?
+  convertedCaseId  String? // Case ID when converted
+  
+  // Re-engagement
+  reengagementCount Int @default(0)
+  lastReengagedAt   DateTime?
+  
+  // Metadata
+  notes            String?
+  tags             String? // JSON array of tags
+  priority         String @default("MEDIUM") // LOW, MEDIUM, HIGH, URGENT
+  
+  // Tracking
+  lastContactedAt  DateTime?
+  nextFollowUpAt   DateTime?
+  
+  activities       LeadActivity[]
+  followUpTasks    FollowUpTask[]
+  
+  createdBy        String // User ID
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([hospitalId])
+  @@index([status])
+  @@index([temperature])
+  @@index([assignedTo])
+  @@index([score])
+  @@index([nextFollowUpAt])
+  @@index([quoteExpiresAt])
+}
+
+model LeadActivity {
+  id     String @id @default(cuid())
+  leadId String
+  lead   HospitalLead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  type        String // EMAIL_SENT, SMS_SENT, CALL_MADE, QUOTE_SENT, MEETING_SCHEDULED, NOTE_ADDED, STATUS_CHANGED
+  description String
+  
+  // Activity details
+  metadata    String? // JSON: {emailSubject, callDuration, etc.}
+  
+  // Engagement
+  wasSuccessful Boolean @default(true)
+  responseReceived Boolean @default(false)
+  
+  performedBy String // User ID
+  performedAt DateTime @default(now())
+
+  @@index([leadId])
+  @@index([type])
+  @@index([performedAt])
+}
+
+model FollowUpTask {
+  id     String @id @default(cuid())
+  leadId String?
+  lead   HospitalLead? @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  
+  caseId String?
+  case   Case? @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  
+  hospitalId String
+  hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+
+  // Task details
+  title       String
+  description String?
+  type        String // CALL, EMAIL, SMS, MEETING, QUOTE, GENERAL
+  
+  // Assignment
+  assignedTo  String // User ID
+  assignedBy  String // User ID
+  
+  // Timing
+  dueDate     DateTime
+  
+  // Priority
+  priority    String @default("MEDIUM") // LOW, MEDIUM, HIGH, URGENT
+  
+  // Status
+  status      String @default("PENDING") // PENDING, IN_PROGRESS, COMPLETED, CANCELLED, OVERDUE
+  
+  // Completion
+  completedAt DateTime?
+  completedBy String? // User ID
+  notes       String?
+  outcome     String? // SUCCESS, NO_RESPONSE, RESCHEDULED, FAILED
+  
+  // Reminders
+  reminderSent Boolean @default(false)
+  reminderAt   DateTime?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([leadId])
+  @@index([caseId])
+  @@index([hospitalId])
+  @@index([assignedTo])
+  @@index([dueDate])
+  @@index([status])
 }
 
 model Lead {
@@ -841,12 +2881,53 @@ model Hospital {
   quotes          Quote[]
   hospitalMembers HospitalUser[]
   caseAssignments CaseHospitalAssignment[]
+  quoteTemplates  QuoteTemplate[]
+  pricingRules    PricingRule[]
+  surgeons        Surgeon[]
+  availabilities  HospitalAvailability[]
+  bookings        ResourceBooking[]
+  documentTemplates DocumentTemplate[]
+  generatedDocuments GeneratedDocument[]
+  messageTemplates MessageTemplate[]
+  communicationAutomations CommunicationAutomation[]
+  videoConsultations VideoConsultation[]
+  autoReplyRules AutoReplyRule[]
+  hospitalLeads HospitalLead[]
+  followUpTasks FollowUpTask[]
+  treatmentCapacities TreatmentCapacity[]
+  waitlistEntries WaitlistEntry[]
+  capacityAlerts CapacityAlert[]
+  geoPricings GeoPricing[]
+  loyaltyDiscounts LoyaltyDiscount[]
+  journeyTemplates JourneyTemplate[]
+  documentChecklists DocumentChecklist[]
+  internalNotes InternalNote[]
+  teamTasks TeamTask[]
+  teamActivities TeamActivity[]
+  commissionRecords CommissionRecord[]
+  financialSummaries FinancialSummary[]
+  certifications Certification[]
+  qualityMetrics QualityMetric[]
+  testimonials Testimonial[]
+  beforeAfterGalleries BeforeAfterGallery[]
+  medicalStaffCredentials MedicalStaffCredential[]
+  doctors Doctor[]
+  quoteRecommendations QuoteRecommendation[]
+  priceOptimizationAlerts PriceOptimizationAlert[]
+  travelCoordinations TravelCoordination[]
+  recommendedHotels RecommendedHotel[]
+  competitorHospitals CompetitorHospital[]
+  winLossRecords WinLossRecord[]
+  marketDifferentiators MarketDifferentiator[]
+  surveyTemplates SurveyTemplate[]
+  surveys Survey[]
+  surveyActionItems SurveyActionItem[]
+  npsRecords NPSRecord[]
 
   heroImage      String?
   logo           String?
   seoTitle       String?
   seoDesc        String?
-  quoteTemplates String? // JSON array of quote templates
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -899,16 +2980,530 @@ model Notification {
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  type     String // MESSAGE, APPOINTMENT, QUOTE, PAYMENT, DOCUMENT, CASE, SYSTEM
+  type     String // MESSAGE, APPOINTMENT, QUOTE, PAYMENT, DOCUMENT, CASE, SYSTEM, ALERT, REMINDER
   title    String
   message  String
   link     String? // URL to relevant page
   metadata String? // JSON string for additional data
   read     Boolean @default(false)
+  
+  // Priority and categorization
+  priority String @default("NORMAL") // LOW, NORMAL, HIGH, URGENT
+  category String? // CASE_ASSIGNMENT, QUOTE_UPDATE, PAYMENT, DOCUMENT, MESSAGE, SLA_BREACH, SYSTEM
+  
+  // Delivery tracking
+  sentViaEmail     Boolean @default(false)
+  sentViaPush      Boolean @default(false)
+  sentViaSMS       Boolean @default(false)
+  
+  // Interaction tracking
+  clickedAt        DateTime?
+  dismissedAt      DateTime?
+  
+  // Expiry
+  expiresAt        DateTime?
 
   createdAt DateTime @default(now())
 
   @@index([userId])
   @@index([read])
   @@index([createdAt])
+  @@index([priority])
+  @@index([category])
+}
+
+model NotificationPreference {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation("NotificationPreferences", fields: [userId], references: [id], onDelete: Cascade)
+
+  // Channel preferences
+  emailEnabled  Boolean @default(true)
+  pushEnabled   Boolean @default(true)
+  smsEnabled    Boolean @default(false)
+  inAppEnabled  Boolean @default(true)
+  
+  // Event preferences (all default true)
+  caseAssignment       Boolean @default(true)
+  quoteAccepted        Boolean @default(true)
+  quoteRejected        Boolean @default(true)
+  paymentReceived      Boolean @default(true)
+  documentUploaded     Boolean @default(true)
+  urgentMessage        Boolean @default(true)
+  slaBreach            Boolean @default(true)
+  appointmentReminder  Boolean @default(true)
+  leadActivity         Boolean @default(true)
+  taskDue              Boolean @default(true)
+  
+  // Digest preferences
+  dailyDigest          Boolean @default(false)
+  weeklyDigest         Boolean @default(false)
+  digestTime           String? // HH:mm format (e.g., "09:00")
+  
+  // Quiet hours
+  quietHoursEnabled    Boolean @default(false)
+  quietHoursStart      String? // HH:mm format
+  quietHoursEnd        String? // HH:mm format
+  
+  // Sound preferences
+  soundEnabled         Boolean @default(true)
+  
+  updatedAt DateTime @updatedAt
+}
+
+model PushSubscription {
+  id       String @id @default(cuid())
+  userId   String
+  user     User   @relation("PushSubscriptions", fields: [userId], references: [id], onDelete: Cascade)
+
+  // Web Push subscription data
+  endpoint       String  @unique
+  keys           String // JSON: {p256dh, auth}
+  
+  // Device information
+  userAgent      String?
+  deviceName     String?
+  
+  // Status
+  isActive       Boolean @default(true)
+  lastUsedAt     DateTime?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([isActive])
+}
+
+// Quote Templates & Packages System
+model QuoteTemplate {
+  id         String @id @default(cuid())
+  hospitalId String
+  hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+
+  name        String
+  description String?
+  category    String // Treatment type: CARDIOLOGY, ORTHOPEDIC, etc.
+  
+  // Default values for quick quote generation
+  procedureName    String
+  currency         String  @default("USD")
+  hospitalStayDays Int?
+  totalStayDays    Int?
+  roomType         String?
+  inclusions       String? // JSON array of items
+  exclusions       String? // JSON array of items
+  notes            String?
+  termsAndConditions String?
+
+  // Template configuration
+  isActive     Boolean @default(true)
+  isDefault    Boolean @default(false) // Default template for this category
+  approvalStatus String @default("DRAFT") // DRAFT, PENDING_APPROVAL, APPROVED, REJECTED
+  approvedBy   String? // User ID
+  approvedAt   DateTime?
+  
+  // Sharing & Visibility
+  isPublic     Boolean @default(false) // Visible to all team members
+  createdBy    String // User ID
+  
+  // Usage tracking
+  usageCount   Int @default(0)
+  lastUsedAt   DateTime?
+
+  packages QuotePackage[]
+  versions QuoteTemplateVersion[]
+  pricingRules PricingRule[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([hospitalId])
+  @@index([category])
+  @@index([isActive])
+  @@index([approvalStatus])
+}
+
+model QuoteTemplateVersion {
+  id         String @id @default(cuid())
+  templateId String
+  template   QuoteTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+
+  versionNumber Int
+  changeLog     String? // Description of changes
+  templateData  String  // JSON snapshot of template at this version
+  createdBy     String // User ID
+  
+  createdAt DateTime @default(now())
+
+  @@index([templateId])
+  @@index([versionNumber])
+}
+
+model QuotePackage {
+  id         String @id @default(cuid())
+  templateId String
+  template   QuoteTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+
+  name        String // Bronze, Silver, Gold, Platinum, or custom
+  tier        String @default("STANDARD") // BASIC, STANDARD, PREMIUM, LUXURY
+  description String?
+  
+  // Pricing
+  costMin Float
+  costMax Float
+  
+  // Package details
+  inclusions       String? // JSON array of items
+  exclusions       String? // JSON array of items
+  additionalBenefits String? // JSON array of extra benefits
+  
+  // Display
+  isRecommended Boolean @default(false)
+  displayOrder  Int @default(0)
+  badge         String? // "Most Popular", "Best Value", etc.
+  color         String? // Hex color for UI
+  
+  // Discount
+  discountPercent Float? // e.g., 10.5 for 10.5%
+  discountAmount  Float? // Fixed discount amount
+  savingsText     String? // e.g., "Save $500"
+  
+  isActive Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([templateId])
+  @@index([tier])
+  @@index([displayOrder])
+}
+
+model PricingRule {
+  id         String @id @default(cuid())
+  templateId String?
+  template   QuoteTemplate? @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  hospitalId String
+  hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+
+  name        String
+  description String?
+  ruleType    String // SEASONAL, BULK_DISCOUNT, EARLY_BIRD, GROUP, GEO_BASED, LOYALTY
+  
+  // Conditions (JSON)
+  conditions String? // { minQuantity, countries, dateRange, etc. }
+  
+  // Discount
+  discountType    String // PERCENTAGE, FIXED_AMOUNT, CUSTOM_PRICE
+  discountValue   Float // Percentage or amount
+  
+  // Validity
+  validFrom DateTime?
+  validUntil DateTime?
+  
+  // Usage
+  maxUsage Int? // Max times this rule can be applied
+  usageCount Int @default(0)
+  
+  // Priority
+  priority Int @default(0) // Higher priority rules applied first
+  
+  isActive Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([templateId])
+  @@index([hospitalId])
+  @@index([ruleType])
+  @@index([isActive])
+  @@index([validFrom, validUntil])
+}
+
+// Multi-Currency & Dynamic Pricing System
+model CurrencyRate {
+  id String @id @default(cuid())
+
+  // Currency pair
+  fromCurrency String // e.g., "USD"
+  toCurrency   String // e.g., "INR"
+  
+  // Exchange rate
+  rate         Float // e.g., 83.50 (1 USD = 83.50 INR)
+  
+  // Source
+  source       String @default("MANUAL") // MANUAL, API, SYSTEM
+  provider     String? // e.g., "exchangerate-api.com"
+  
+  // Validity
+  validFrom    DateTime @default(now())
+  validUntil   DateTime?
+  
+  // Metadata
+  isActive     Boolean @default(true)
+  lastUpdated  DateTime @default(now())
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([fromCurrency, toCurrency, validFrom])
+  @@index([fromCurrency, toCurrency])
+  @@index([isActive])
+  @@index([validFrom, validUntil])
+}
+
+model CurrencyConversionLog {
+  id String @id @default(cuid())
+
+  // Transaction reference
+  quoteId      String?
+  caseId       String?
+  
+  // Conversion details
+  fromCurrency String
+  toCurrency   String
+  fromAmount   Float
+  toAmount     Float
+  exchangeRate Float
+  
+  // Context
+  convertedFor String? // QUOTE, PAYMENT, DISPLAY
+  userId       String? // Who requested conversion
+  
+  convertedAt  DateTime @default(now())
+
+  @@index([quoteId])
+  @@index([caseId])
+  @@index([fromCurrency, toCurrency])
+  @@index([convertedAt])
+}
+
+model GeoPricing {
+  id         String @id @default(cuid())
+  hospitalId String
+  hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+
+  // Geographic targeting
+  country        String? // Specific country or "ALL"
+  region         String? // e.g., "NORTH_AMERICA", "ASIA", "EUROPE"
+  continents     String? // JSON array of continents
+  
+  // Treatment targeting
+  treatmentType  String? // Specific treatment or "ALL"
+  
+  // Pricing adjustment
+  adjustmentType String // PERCENTAGE, FIXED_AMOUNT, CUSTOM_MULTIPLIER
+  adjustmentValue Float // e.g., -10 for 10% discount, or 0.9 for 0.9x multiplier
+  
+  // Reason
+  reason         String? // e.g., "Lower cost of living", "High competition"
+  
+  // Validity
+  validFrom      DateTime @default(now())
+  validUntil     DateTime?
+  
+  isActive       Boolean @default(true)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([hospitalId])
+  @@index([country])
+  @@index([treatmentType])
+  @@index([isActive])
+}
+
+model LoyaltyDiscount {
+  id         String @id @default(cuid())
+  hospitalId String
+  hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+
+  name        String
+  description String?
+  
+  // Eligibility
+  minCases        Int @default(1) // Min previous cases
+  minRevenue      Float? // Min previous spending
+  patientTypes    String? // JSON: ["RETURNING", "REFERRAL"]
+  
+  // Discount
+  discountType    String // PERCENTAGE, FIXED_AMOUNT
+  discountValue   Float
+  
+  // Limits
+  maxDiscount     Float? // Max discount amount
+  applicableTo    String? // JSON: ["QUOTE", "PAYMENT", "ADDONS"]
+  
+  // Validity
+  validFrom       DateTime @default(now())
+  validUntil      DateTime?
+  
+  isActive        Boolean @default(true)
+  usageCount      Int @default(0)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([hospitalId])
+  @@index([isActive])
+}
+
+// Calendar & Availability Management System
+model Surgeon {
+  id         String @id @default(cuid())
+  hospitalId String
+  hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+
+  name              String
+  specialization    String // CARDIOLOGY, ORTHOPEDIC, NEUROLOGY, etc.
+  qualifications    String? // MD, MBBS, MS, etc.
+  experience        Int? // Years of experience
+  email             String?
+  phone             String?
+  licenseNumber     String?
+  
+  // Profile
+  bio               String?
+  languages         String? // JSON array
+  profileImage      String?
+  
+  // Availability
+  workingDays       String? // JSON array: ["MONDAY", "TUESDAY", ...]
+  workingHours      String? // JSON: { start: "09:00", end: "17:00" }
+  
+  // Statistics
+  casesCompleted    Int @default(0)
+  averageRating     Float @default(0)
+  
+  isActive          Boolean @default(true)
+  
+  availabilities    HospitalAvailability[]
+  bookings          ResourceBooking[] @relation("SurgeonBookings")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([hospitalId])
+  @@index([specialization])
+  @@index([isActive])
+}
+
+model HospitalAvailability {
+  id         String @id @default(cuid())
+  hospitalId String
+  hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+
+  resourceType String // BED, OPERATING_ROOM, SURGEON, EQUIPMENT
+  resourceId   String? // ID of specific resource (e.g., surgeonId)
+  resourceName String // e.g., "ICU Bed 5", "OR 2", "Dr. Smith"
+  
+  // Surgeon relation (if resourceType is SURGEON)
+  surgeonId String?
+  surgeon   Surgeon? @relation(fields: [surgeonId], references: [id], onDelete: Cascade)
+  
+  // Date and time
+  date      DateTime
+  startTime String // HH:mm format
+  endTime   String // HH:mm format
+  
+  // Capacity
+  totalCapacity     Int @default(1)
+  availableCapacity Int @default(1)
+  
+  // Status
+  isAvailable Boolean @default(true)
+  isBlocked   Boolean @default(false)
+  blockReason String? // "Holiday", "Maintenance", "Emergency", etc.
+  
+  // Recurring pattern
+  isRecurring      Boolean @default(false)
+  recurrenceRule   String? // JSON: { frequency: "WEEKLY", daysOfWeek: [1,2,3], endDate: "2024-12-31" }
+  parentPatternId  String? // Link recurring slots
+  
+  // Buffer time
+  bufferBefore Int @default(0) // Minutes before
+  bufferAfter  Int @default(0) // Minutes after
+  
+  // Notes
+  notes String?
+  
+  bookings ResourceBooking[]
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([hospitalId])
+  @@index([resourceType])
+  @@index([surgeonId])
+  @@index([date])
+  @@index([isAvailable])
+  @@index([parentPatternId])
+}
+
+model ResourceBooking {
+  id         String @id @default(cuid())
+  hospitalId String
+  hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+
+  // Availability slot
+  availabilityId String
+  availability   HospitalAvailability @relation(fields: [availabilityId], references: [id], onDelete: Cascade)
+  
+  // Case relation
+  caseId String?
+  case   Case? @relation(fields: [caseId], references: [id], onDelete: SetNull)
+  
+  // Resource details
+  resourceType String // BED, OPERATING_ROOM, SURGEON, EQUIPMENT
+  resourceName String
+  
+  // Surgeon booking
+  surgeonId String?
+  surgeon   Surgeon? @relation("SurgeonBookings", fields: [surgeonId], references: [id], onDelete: SetNull)
+  
+  // Time
+  bookingDate DateTime
+  startTime   String // HH:mm format
+  endTime     String // HH:mm format
+  duration    Int // Minutes
+  
+  // Patient information
+  patientName  String?
+  patientEmail String?
+  patientPhone String?
+  
+  // Procedure
+  procedureType String? // Type of treatment/surgery
+  notes         String?
+  
+  // Status
+  status         String @default("CONFIRMED") // PENDING, CONFIRMED, IN_PROGRESS, COMPLETED, CANCELLED
+  confirmedBy    String? // User ID
+  confirmedAt    DateTime?
+  
+  // Cancellation
+  cancelledAt     DateTime?
+  cancellationReason String?
+  cancelledBy     String? // User ID
+  
+  // Conflicts
+  hasConflict     Boolean @default(false)
+  conflictDetails String? // JSON array of conflicting booking IDs
+  
+  // Reminders
+  reminderSent    Boolean @default(false)
+  reminderSentAt  DateTime?
+  
+  createdBy String // User ID who created the booking
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([hospitalId])
+  @@index([availabilityId])
+  @@index([caseId])
+  @@index([surgeonId])
+  @@index([bookingDate])
+  @@index([status])
+  @@index([resourceType])
 }

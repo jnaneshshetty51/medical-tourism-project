@@ -129,7 +129,7 @@ export function ReportBuilder() {
                     <select
                         value={reportType}
                         onChange={(e) => setReportType(e.target.value)}
-                        className="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                        className="block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-light focus:ring-primary-light"
                     >
                         <option value="revenue">Revenue Report</option>
                         <option value="patients">Patient Acquisition</option>
@@ -144,7 +144,7 @@ export function ReportBuilder() {
                     <select
                         value={exportFormat}
                         onChange={(e) => setExportFormat(e.target.value as 'excel' | 'pdf')}
-                        className="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                        className="block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-light focus:ring-primary-light"
                     >
                         <option value="excel">Excel (XLSX)</option>
                         <option value="pdf">PDF</option>
@@ -156,7 +156,7 @@ export function ReportBuilder() {
                         type="date"
                         value={startDate}
                         onChange={(e) => setStartDate(e.target.value)}
-                        className="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                        className="block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-light focus:ring-primary-light"
                     />
                 </div>
                 <div>
@@ -165,7 +165,7 @@ export function ReportBuilder() {
                         type="date"
                         value={endDate}
                         onChange={(e) => setEndDate(e.target.value)}
-                        className="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                        className="block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-light focus:ring-primary-light"
                     />
                 </div>
                 <button

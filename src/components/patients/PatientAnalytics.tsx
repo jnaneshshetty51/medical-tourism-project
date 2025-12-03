@@ -180,7 +180,7 @@ export default function PatientAnalytics() {
                                             cx="50%"
                                             cy="50%"
                                             outerRadius={100}
-                                            label={({ age, percent }) => `${age}: ${(percent * 100).toFixed(0)}%`}
+                                            label={({ payload, percent }: any) => `${payload.age}: ${(percent * 100).toFixed(0)}%`}
                                         >
                                             {data.demographics.ageDistribution.map((_: any, index: number) => (
                                                 <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
@@ -204,7 +204,7 @@ export default function PatientAnalytics() {
                                             cx="50%"
                                             cy="50%"
                                             outerRadius={100}
-                                            label={({ gender, percent }) => `${gender}: ${(percent * 100).toFixed(0)}%`}
+                                            label={({ payload, percent }: any) => `${payload.gender}: ${(percent * 100).toFixed(0)}%`}
                                         >
                                             {data.demographics.genderDistribution.map((_: any, index: number) => (
                                                 <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
@@ -236,7 +236,7 @@ export default function PatientAnalytics() {
                         <div className={styles.tableSection}>
                             <h4>Country Distribution</h4>
                             <div className={styles.tableContainer}>
-                                <table>
+                                <table className={styles.table}>
                                     <thead>
                                         <tr>
                                             <th>Country</th>
@@ -384,7 +384,7 @@ export default function PatientAnalytics() {
                                         cx="50%"
                                         cy="50%"
                                         outerRadius={100}
-                                        label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                                        label={({ name, percent }: any) => `${name}: ${(percent * 100).toFixed(0)}%`}
                                     >
                                         <Cell fill="#0088FE" />
                                         <Cell fill="#00C49F" />
@@ -440,7 +440,7 @@ export default function PatientAnalytics() {
                             <div className={styles.tableSection}>
                                 <h4>Top Patients by Lifetime Value</h4>
                                 <div className={styles.tableContainer}>
-                                    <table>
+                                    <table className={styles.table}>
                                         <thead>
                                             <tr>
                                                 <th>Patient Name</th>
@@ -499,7 +499,7 @@ export default function PatientAnalytics() {
                             <div className={styles.tableSection}>
                                 <h4>Top Referrers</h4>
                                 <div className={styles.tableContainer}>
-                                    <table>
+                                    <table className={styles.table}>
                                         <thead>
                                             <tr>
                                                 <th>Referrer Name</th>
@@ -528,7 +528,7 @@ export default function PatientAnalytics() {
                             <div className={styles.tableSection}>
                                 <h4>Recent Referrals</h4>
                                 <div className={styles.tableContainer}>
-                                    <table>
+                                    <table className={styles.table}>
                                         <thead>
                                             <tr>
                                                 <th>Referrer</th>
@@ -548,9 +548,8 @@ export default function PatientAnalytics() {
                                                     <td>{new Date(referral.createdAt).toLocaleDateString()}</td>
                                                     <td>
                                                         <span
-                                                            className={`${styles.statusBadge} ${
-                                                                referral.hasConverted ? styles.success : styles.pending
-                                                            }`}
+                                                            className={`${styles.statusBadge} ${referral.hasConverted ? styles.success : styles.pending
+                                                                }`}
                                                         >
                                                             {referral.hasConverted ? 'Converted' : 'Pending'}
                                                         </span>

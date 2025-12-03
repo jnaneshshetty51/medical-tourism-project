@@ -44,9 +44,9 @@ export function HospitalsByCity() {
                                     <Link
                                         key={hospital.name}
                                         href={`/hospitals/${hospital.name.toLowerCase().replace(/\s+/g, '-')}`}
-                                        className="block p-4 rounded-xl bg-gray-50 hover:bg-sky-50 border border-gray-100 hover:border-sky-100 transition-all group"
+                                        className="block p-4 rounded-xl bg-gray-50 hover:bg-primary/10 border border-gray-100 hover:border-primary/20 transition-all group"
                                     >
-                                        <div className="font-medium text-gray-900 group-hover:text-sky-800 mb-2">
+                                        <div className="font-medium text-gray-900 group-hover:text-primary-dark mb-2">
                                             {hospital.name}
                                         </div>
                                         <div className="flex flex-wrap gap-2">

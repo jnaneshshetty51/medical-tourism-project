@@ -16,29 +16,23 @@ export async function GET(request: Request) {
             where: {
                 role: { in: ['STAFF', 'SUPER_ADMIN'] },
             },
-            include: {
-                assignedCases: {
-                    where: {
-                        status: { in: ['NEW', 'QUOTE_SHARED', 'IN_PROGRESS'] },
-                    },
-                },
-                assignedTasks: {
-                    where: {
-                        status: { in: ['PENDING', 'IN_PROGRESS'] },
-                    },
-                },
-            },
             select: {
                 id: true,
                 name: true,
                 email: true,
                 assignedCases: {
+                    where: {
+                        status: { in: ['NEW', 'QUOTE_SHARED', 'IN_PROGRESS'] },
+                    },
                     select: {
                         id: true,
                         status: true,
                     },
                 },
                 assignedTasks: {
+                    where: {
+                        status: { in: ['PENDING', 'IN_PROGRESS'] },
+                    },
                     select: {
                         id: true,
                         status: true,

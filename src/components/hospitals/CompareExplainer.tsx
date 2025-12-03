@@ -6,8 +6,8 @@ export function CompareExplainer() {
         <section className="py-16 bg-gray-50">
             <div className="container mx-auto px-4">
                 <div className="max-w-4xl mx-auto bg-white rounded-2xl p-8 md:p-12 shadow-sm border border-gray-100 flex flex-col md:flex-row items-center gap-8">
-                    <div className="flex-shrink-0 p-6 bg-sky-50 rounded-full">
-                        <Scale className="w-10 h-10 text-sky-600" />
+                    <div className="flex-shrink-0 p-6 bg-primary/10 rounded-full">
+                        <Scale className="w-10 h-10 text-primary" />
                     </div>
 
                     <div className="flex-grow text-center md:text-left">
@@ -27,7 +27,7 @@ export function CompareExplainer() {
                             </li>
                         </ul>
 
-                        <Link href="/get-treatment-plan" className="inline-flex items-center text-sky-700 font-bold hover:text-sky-800 transition-colors">
+                        <Link href="/get-treatment-plan" className="inline-flex items-center text-primary-dark font-bold hover:text-primary-dark transition-colors">
                             Start with a treatment plan, not a hospital <ArrowRight className="w-4 h-4 ml-2" />
                         </Link>
                     </div>

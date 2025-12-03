@@ -181,7 +181,7 @@ export async function POST(req: Request) {
                                 <p>Please review and approve this registration to enable access to the hospital portal.</p>
                             </div>
                             <div class="footer">
-                                <p>This is an automated email from the AstraVeda system.</p>
+                                <p>This is an automated email from the AstraVeda Global Care system.</p>
                             </div>
                         </div>
                     </body>

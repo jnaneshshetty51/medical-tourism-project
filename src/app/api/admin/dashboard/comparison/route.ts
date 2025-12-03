@@ -176,9 +176,9 @@ export async function GET(request: Request) {
                 ),
             },
             payments: {
-                current: currentMetrics[2]._count || 0,
-                previous: previousMetrics[2]._count || 0,
-                change: calculateChange(currentMetrics[2]._count || 0, previousMetrics[2]._count || 0),
+                current: currentMetrics[2]._count.id || 0,
+                previous: previousMetrics[2]._count.id || 0,
+                change: calculateChange(currentMetrics[2]._count.id || 0, previousMetrics[2]._count.id || 0),
             },
             quotes: {
                 current: currentMetrics[3],

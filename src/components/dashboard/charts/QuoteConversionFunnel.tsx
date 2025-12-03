@@ -14,7 +14,7 @@ export default function QuoteConversionFunnel({ data }: QuoteConversionFunnelPro
     }
 
     const maxCount = Math.max(...data.map(d => d.count), 1);
-    const colors = ['#3b82f6', '#10b981', '#ef4444', '#f59e0b'];
+    const colors = ['#11766e', '#10b981', '#ef4444', '#f59e0b'];
 
     return (
         <div className="space-y-4">

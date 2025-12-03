@@ -97,9 +97,9 @@ export function SpecialityBlocks() {
                                     <Link
                                         key={proc.name}
                                         href={`/treatments/${block.slug}`}
-                                        className="flex flex-col p-3 rounded-xl bg-gray-50 hover:bg-sky-50 border border-transparent hover:border-sky-100 transition-all group"
+                                        className="flex flex-col p-3 rounded-xl bg-gray-50 hover:bg-primary/10 border border-transparent hover:border-primary/20 transition-all group"
                                     >
-                                        <span className="font-medium text-gray-900 group-hover:text-sky-800 text-sm mb-1">{proc.name}</span>
+                                        <span className="font-medium text-gray-900 group-hover:text-primary-dark text-sm mb-1">{proc.name}</span>
                                         <span className="text-xs text-gray-500">From: {proc.price} (indicative)</span>
                                     </Link>
                                 ))}

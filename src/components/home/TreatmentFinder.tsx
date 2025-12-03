@@ -22,7 +22,7 @@ export function TreatmentFinder() {
                         <input
                             type="text"
                             placeholder="Search by treatment, condition or hospital..."
-                            className="w-full pl-12 pr-4 py-3 rounded-xl border border-gray-200 focus:border-sky-500 focus:ring-2 focus:ring-sky-100 outline-none transition-all"
+                            className="w-full pl-12 pr-4 py-3 rounded-xl border border-gray-200 focus:border-primary-light focus:ring-2 focus:ring-primary/20 outline-none transition-all"
                         />
                     </div>
                     <button className="btn btn-primary md:w-auto w-full">
@@ -35,9 +35,9 @@ export function TreatmentFinder() {
                         <Link
                             key={spec.slug}
                             href={`/treatments/${spec.slug}`}
-                            className="flex flex-col items-center justify-center p-4 rounded-xl bg-gray-50 hover:bg-sky-50 hover:text-sky-700 transition-all group border border-transparent hover:border-sky-100"
+                            className="flex flex-col items-center justify-center p-4 rounded-xl bg-gray-50 hover:bg-primary/10 hover:text-primary-dark transition-all group border border-transparent hover:border-primary/20"
                         >
-                            <spec.icon className="w-8 h-8 mb-3 text-gray-400 group-hover:text-sky-600 transition-colors" />
+                            <spec.icon className="w-8 h-8 mb-3 text-gray-400 group-hover:text-primary transition-colors" />
                             <span className="text-sm font-medium text-center leading-tight">{spec.name}</span>
                         </Link>
                     ))}

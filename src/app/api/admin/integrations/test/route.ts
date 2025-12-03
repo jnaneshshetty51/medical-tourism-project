@@ -37,7 +37,7 @@ export async function POST(req: Request) {
                 await sendEmail(
                     session.user.email || 'test@example.com',
                     'Integration Test',
-                    '<p>This is a test email from your AstraVeda Admin Panel.</p>'
+                    '<p>This is a test email from your AstraVeda Global Care Admin Panel.</p>'
                 );
                 return NextResponse.json({ success: true, message: `Test email sent to ${session.user.email}!` });
             } catch (error: any) {

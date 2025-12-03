@@ -26,10 +26,10 @@ export default function FAQPage() {
                         <div style={{ display: 'grid', gap: '1.5rem' }}>
                             <details style={{ background: 'white', border: '1px solid var(--color-gray-200)', borderRadius: 'var(--radius)', padding: '1.5rem' }}>
                                 <summary style={{ fontSize: '1.1rem', fontWeight: '500', cursor: 'pointer', listStyle: 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                    What is AstraVeda?
+                                    What is AstraVeda Global Care?
                                 </summary>
                                 <p style={{ marginTop: '1rem', color: 'var(--color-gray-600)', lineHeight: '1.6' }}>
-                                    AstraVeda is a medical tourism facilitator that connects international patients with top-tier, accredited hospitals in India. We manage the entire process, from initial consultation to travel logistics and post-treatment care.
+                                    AstraVeda Global Care is a medical tourism facilitator that connects international patients with top-tier, accredited hospitals in India. We manage the entire process, from initial consultation to travel logistics and post-treatment care.
                                 </p>
                             </details>
 

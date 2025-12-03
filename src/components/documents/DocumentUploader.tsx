@@ -79,7 +79,7 @@ export function DocumentUploader({ caseId, onUploadComplete, disabled = false }:
                 <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
-                    className="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+                    className="block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-light focus:ring-primary-light sm:text-sm"
                     disabled={uploading || disabled}
                 >
                     <option value="MEDICAL_REPORT">Medical Report</option>
@@ -95,7 +95,7 @@ export function DocumentUploader({ caseId, onUploadComplete, disabled = false }:
             <div
                 {...getRootProps()}
                 className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors
-          ${isDragActive ? 'border-blue-500 bg-blue-50' : 'border-gray-300 hover:border-gray-400'}
+          ${isDragActive ? 'border-primary-light bg-primary/10' : 'border-gray-300 hover:border-gray-400'}
           ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
             >
                 <input {...getInputProps()} />

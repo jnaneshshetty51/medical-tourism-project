@@ -58,9 +58,7 @@ export async function GET(request: Request) {
                     },
                     include: {
                         patient: {
-                            include: {
-                                user: { select: { name: true, email: true } },
-                            },
+                            select: { name: true, email: true },
                         },
                     },
                     orderBy: sortBy === 'date' ? { createdAt: 'desc' } : { treatmentType: 'asc' },
@@ -68,8 +66,8 @@ export async function GET(request: Request) {
 
                 data = cases.map((c) => ({
                     'Case ID': c.id,
-                    'Patient Name': c.patient?.user?.name || 'Unknown',
-                    'Patient Email': c.patient?.user?.email || 'N/A',
+                    'Patient Name': c.patient?.name || 'Unknown',
+                    'Patient Email': c.patient?.email || 'N/A',
                     'Treatment Type': c.treatmentType || 'N/A',
                     'Destination': c.destinationCity || 'N/A',
                     'Status': c.status,
@@ -85,9 +83,7 @@ export async function GET(request: Request) {
                     },
                     include: {
                         patient: {
-                            include: {
-                                user: { select: { name: true, email: true } },
-                            },
+                            select: { name: true, email: true },
                         },
                     },
                     orderBy: sortBy === 'date' ? { updatedAt: 'desc' } : { treatmentType: 'asc' },
@@ -95,8 +91,8 @@ export async function GET(request: Request) {
 
                 data = activeCases.map((c) => ({
                     'Case ID': c.id,
-                    'Patient Name': c.patient?.user?.name || 'Unknown',
-                    'Patient Email': c.patient?.user?.email || 'N/A',
+                    'Patient Name': c.patient?.name || 'Unknown',
+                    'Patient Email': c.patient?.email || 'N/A',
                     'Treatment Type': c.treatmentType || 'N/A',
                     'Status': c.status,
                     'Updated At': new Date(c.updatedAt).toLocaleString(),
@@ -130,8 +126,8 @@ export async function GET(request: Request) {
                     kpiId === 'kpi-pending-payments'
                         ? 'PENDING'
                         : kpiId === 'kpi-failed-payments'
-                        ? 'FAILED'
-                        : 'SUCCESS';
+                            ? 'FAILED'
+                            : 'SUCCESS';
 
                 const payments = await prisma.payment.findMany({
                     where: {
@@ -142,9 +138,7 @@ export async function GET(request: Request) {
                         case: {
                             include: {
                                 patient: {
-                                    include: {
-                                        user: { select: { name: true } },
-                                    },
+                                    select: { name: true },
                                 },
                             },
                         },
@@ -153,18 +147,18 @@ export async function GET(request: Request) {
                         sortBy === 'amount'
                             ? { amount: 'desc' }
                             : sortBy === 'date'
-                            ? { createdAt: 'desc' }
-                            : { createdAt: 'desc' },
+                                ? { createdAt: 'desc' }
+                                : { createdAt: 'desc' },
                 });
 
                 data = payments.map((p) => ({
                     'Payment ID': p.id,
-                    'Patient Name': p.case?.patient?.user?.name || 'Unknown',
+                    'Patient Name': p.case?.patient?.name || 'Unknown',
                     'Amount': p.amount,
                     'Currency': p.currency || 'USD',
                     'Status': p.status,
-                    'Method': p.method || 'N/A',
-                    'Due Date': p.dueDate ? new Date(p.dueDate).toLocaleDateString() : 'N/A',
+                    'Method': p.type || 'N/A',
+                    'Due Date': 'N/A',
                     'Created At': new Date(p.createdAt).toLocaleString(),
                 }));
                 break;
@@ -179,9 +173,7 @@ export async function GET(request: Request) {
                         case: {
                             include: {
                                 patient: {
-                                    include: {
-                                        user: { select: { name: true } },
-                                    },
+                                    select: { name: true },
                                 },
                             },
                         },
@@ -191,7 +183,7 @@ export async function GET(request: Request) {
 
                 data = appointments.map((a) => ({
                     'Appointment ID': a.id,
-                    'Patient Name': a.case?.patient?.user?.name || 'Unknown',
+                    'Patient Name': a.case?.patient?.name || 'Unknown',
                     'Title': a.title,
                     'Date': new Date(a.date).toLocaleString(),
                     'Duration': `${a.duration} min`,

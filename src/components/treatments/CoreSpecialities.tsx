@@ -75,7 +75,7 @@ export function CoreSpecialities() {
                                     className="object-cover group-hover:scale-105 transition-transform duration-500"
                                 />
                                 <div className="absolute top-4 right-4 w-10 h-10 bg-white/90 backdrop-blur-sm rounded-xl flex items-center justify-center shadow-sm">
-                                    <spec.icon className="w-5 h-5 text-sky-700" />
+                                    <spec.icon className="w-5 h-5 text-primary-dark" />
                                 </div>
                             </div>
 
@@ -86,14 +86,14 @@ export function CoreSpecialities() {
                                 <ul className="space-y-2 mb-6 flex-grow">
                                     {spec.bullets.map((bullet, idx) => (
                                         <li key={idx} className="flex items-center text-sm text-gray-500">
-                                            <span className="w-1.5 h-1.5 bg-sky-500 rounded-full mr-2 flex-shrink-0"></span>
+                                            <span className="w-1.5 h-1.5 bg-primary-light rounded-full mr-2 flex-shrink-0"></span>
                                             {bullet}
                                         </li>
                                     ))}
                                 </ul>
 
                                 <div className="flex flex-col gap-3 mt-auto pt-4 border-t border-gray-50">
-                                    <Link href={`/treatments/${spec.slug}`} className="text-sky-700 font-bold text-sm flex items-center justify-between hover:text-sky-800 transition-colors group/link">
+                                    <Link href={`/treatments/${spec.slug}`} className="text-primary-dark font-bold text-sm flex items-center justify-between hover:text-primary-dark transition-colors group/link">
                                         View treatments
                                         <ArrowRight className="w-4 h-4 group-hover/link:translate-x-1 transition-transform" />
                                     </Link>

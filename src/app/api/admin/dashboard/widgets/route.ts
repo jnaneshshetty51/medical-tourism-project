@@ -73,7 +73,17 @@ export async function GET(request: Request) {
         const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
         thirtyDaysAgo.setHours(0, 0, 0, 0);
 
-        // Parallelize queries
+        // Helper function to safely execute queries
+        const safeQuery = async <T>(query: () => Promise<T>, defaultValue: T, queryName?: string): Promise<T> => {
+            try {
+                return await query();
+            } catch (error) {
+                console.error(`Query error${queryName ? ` (${queryName})` : ''}:`, error);
+                return defaultValue;
+            }
+        };
+
+        // Parallelize queries with error handling
         const [
             newCases,
             activeCases,
@@ -174,23 +184,23 @@ export async function GET(request: Request) {
                 _count: { id: true }
             }),
             // Refunds (within selected range)
-            prisma.refund.aggregate({
+            safeQuery(() => prisma.refund.aggregate({
                 where: {
                     createdAt: { gte: startDate, lte: endDate },
                     status: 'PROCESSED'
                 },
                 _sum: { amount: true },
                 _count: { id: true }
-            }),
+            }), { _sum: { amount: null }, _count: { id: 0 } }, 'refunds7d'),
             // Refunds (30d)
-            prisma.refund.aggregate({
+            safeQuery(() => prisma.refund.aggregate({
                 where: {
                     createdAt: { gte: thirtyDaysAgo },
                     status: 'PROCESSED'
                 },
                 _sum: { amount: true },
                 _count: { id: true }
-            }),
+            }), { _sum: { amount: null }, _count: { id: 0 } }, 'refunds30d'),
             // Active appointments (upcoming)
             prisma.appointment.count({
                 where: {
@@ -199,13 +209,13 @@ export async function GET(request: Request) {
                 }
             }),
             // Travel requests pending
-            prisma.travelRequest.count({
+            safeQuery(() => prisma.travelRequest.count({
                 where: { status: 'OPEN' }
-            }),
+            }), 0, 'travelRequestsPending'),
             // Document requests pending
-            prisma.documentRequest.count({
+            safeQuery(() => prisma.documentRequest.count({
                 where: { status: 'PENDING' }
-            }),
+            }), 0, 'documentRequestsPending'),
             // Total cases count
             prisma.case.count(),
             // All cases for resolution time
@@ -213,14 +223,11 @@ export async function GET(request: Request) {
                 where: { status: 'CLOSED' },
                 select: { createdAt: true, updatedAt: true }
             }),
-            // Closed cases count
-            prisma.case.count({
-                where: { status: 'CLOSED' }
-            }),
+
             // Messages for response time (within selected range, or last 30d if range is too small)
             prisma.message.findMany({
                 where: {
-                    createdAt: { 
+                    createdAt: {
                         gte: timeRange === 'all' ? startDate : (startDate > thirtyDaysAgo ? thirtyDaysAgo : startDate),
                         lte: endDate
                     }
@@ -231,13 +238,13 @@ export async function GET(request: Request) {
             // Hospitals
             prisma.hospital.count(),
             // Hospital assignments
-            prisma.caseHospitalAssignment.count({
+            safeQuery(() => prisma.caseHospitalAssignment.count({
                 where: { status: { notIn: ['COMPLETED', 'CANCELLED'] } }
-            })
+            }), 0, 'hospitalAssignments')
         ]);
 
         // Calculate derived metrics
-        const conversionRate = allQuotes > 0 
+        const conversionRate = allQuotes > 0
             ? ((acceptedQuotes / allQuotes) * 100).toFixed(1)
             : '0.0';
 
@@ -259,7 +266,7 @@ export async function GET(request: Request) {
         // Group messages by case and find first patient message and first staff response
         const caseFirstMessages = new Map<string, Date>();
         const caseFirstStaffResponse = new Map<string, Date>();
-        
+
         // Get all staff users
         const staffUsers = await prisma.user.findMany({
             where: { role: { in: ['STAFF', 'SUPER_ADMIN'] } },
@@ -290,11 +297,11 @@ export async function GET(request: Request) {
             : '0';
 
         // Staff performance (cases assigned per staff)
-        const staffAssignments = await prisma.case.groupBy({
+        const staffAssignments = await safeQuery(() => prisma.case.groupBy({
             by: ['assignedToId'],
             where: { assignedToId: { not: null } },
             _count: { id: true }
-        });
+        }), [], 'staffAssignments');
 
         const staffPerformance = staffAssignments.map(sa => ({
             staffId: sa.assignedToId,
@@ -311,12 +318,12 @@ export async function GET(request: Request) {
         const cac = newPatients7d > 0 ? (marketingCosts / newPatients7d).toFixed(2) : '0.00';
 
         // 2. Lifetime Value (LTV) - Average revenue per patient
-        const allSuccessfulPayments = await prisma.payment.findMany({
+        const allSuccessfulPayments = await safeQuery(() => prisma.payment.findMany({
             where: { status: 'SUCCESS' },
             select: { amount: true, caseId: true },
-        });
+        }), [], 'allSuccessfulPayments');
         const totalRevenueAllTime = allSuccessfulPayments.reduce((sum, p) => sum + p.amount, 0);
-        const uniquePatientsWithPayments = await prisma.case.findMany({
+        const uniquePatientsWithPayments = await safeQuery(() => prisma.case.findMany({
             where: {
                 payments: {
                     some: { status: 'SUCCESS' },
@@ -324,13 +331,13 @@ export async function GET(request: Request) {
             },
             select: { patientId: true },
             distinct: ['patientId'],
-        });
+        }), [], 'uniquePatientsWithPayments');
         const ltv = uniquePatientsWithPayments.length > 0
             ? (totalRevenueAllTime / uniquePatientsWithPayments.length).toFixed(2)
             : '0.00';
 
         // 3. Quote-to-Payment conversion rate (percentage of quotes that result in successful payments)
-        const quotesWithPayments = await prisma.quote.findMany({
+        const quotesWithPayments = await safeQuery(() => prisma.quote.findMany({
             where: {
                 status: 'ACCEPTED',
                 case: {
@@ -340,7 +347,7 @@ export async function GET(request: Request) {
                 },
             },
             select: { id: true },
-        });
+        }), [], 'quotesWithPayments');
         const quoteToPaymentRate = allQuotes > 0
             ? ((quotesWithPayments.length / allQuotes) * 100).toFixed(2)
             : '0.00';
@@ -349,12 +356,12 @@ export async function GET(request: Request) {
         // 5. Case resolution time (already calculated as avgResolutionTime)
 
         // 6. Patient satisfaction score - Average of hospital and service ratings
-        const reviews = await prisma.caseReview.findMany({
+        const reviews = await safeQuery(() => prisma.caseReview.findMany({
             select: {
                 ratingHospital: true,
                 ratingService: true,
             },
-        });
+        }), [], 'reviews');
         let satisfactionScore = '0.0';
         if (reviews.length > 0) {
             const totalRatings = reviews.reduce((sum, r) => sum + r.ratingHospital + r.ratingService, 0);
@@ -363,11 +370,11 @@ export async function GET(request: Request) {
         }
 
         // 7. Net Promoter Score (NPS) - Based on wouldRecommend field
-        const allReviews = await prisma.caseReview.findMany({
+        const allReviews = await safeQuery(() => prisma.caseReview.findMany({
             select: {
                 wouldRecommend: true,
             },
-        });
+        }), [], 'allReviews');
         let nps = '0';
         if (allReviews.length > 0) {
             const promoters = allReviews.filter((r) => r.wouldRecommend === true).length;
@@ -396,13 +403,13 @@ export async function GET(request: Request) {
                 conversionRate: `${conversionRate}%`,
                 averageCaseValue: `$${averageCaseValue}`,
                 pendingPaymentsAmount: pendingPayments._sum.amount || 0,
-                pendingPaymentsCount: pendingPayments._count || 0,
+                pendingPaymentsCount: pendingPayments._count.id || 0,
                 failedPaymentsAmount: failedPayments._sum.amount || 0,
-                failedPaymentsCount: failedPayments._count || 0,
+                failedPaymentsCount: failedPayments._count.id || 0,
                 refunds7dAmount: refunds7d._sum.amount || 0,
-                refunds7dCount: refunds7d._count || 0,
+                refunds7dCount: refunds7d._count.id || 0,
                 refunds30dAmount: refunds30d._sum.amount || 0,
-                refunds30dCount: refunds30d._count || 0,
+                refunds30dCount: refunds30d._count.id || 0,
                 activeAppointments,
                 travelRequestsPending,
                 documentRequestsPending,
@@ -427,6 +434,10 @@ export async function GET(request: Request) {
 
     } catch (error) {
         console.error('Error fetching dashboard widgets:', error);
-        return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+        const errorMessage = error instanceof Error ? error.message : 'Internal server error';
+        return NextResponse.json({ 
+            error: errorMessage,
+            details: process.env.NODE_ENV === 'development' ? String(error) : undefined
+        }, { status: 500 });
     }
 }

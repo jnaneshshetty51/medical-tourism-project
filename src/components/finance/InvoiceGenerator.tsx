@@ -15,7 +15,7 @@ export function InvoiceGenerator({ payment, caseData }: InvoiceProps) {
 
         // Add Company Logo/Header
         doc.setFontSize(20);
-        doc.text('AstraVeda', 14, 22);
+        doc.text('AstraVeda Global Care', 14, 22);
         doc.setFontSize(10);
         doc.text('Medical Tourism Services', 14, 28);
         doc.text('contact@astraveda.com', 14, 32);
@@ -45,7 +45,7 @@ export function InvoiceGenerator({ payment, caseData }: InvoiceProps) {
         });
 
         // Footer
-        doc.text('Thank you for choosing AstraVeda!', 14, doc.internal.pageSize.height - 20);
+        doc.text('Thank you for choosing AstraVeda Global Care!', 14, doc.internal.pageSize.height - 20);
 
         doc.save(`invoice_${payment.id}.pdf`);
     };

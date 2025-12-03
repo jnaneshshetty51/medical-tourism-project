@@ -115,10 +115,6 @@ const Sidebar = () => {
 
   return (
     <aside className={styles.sidebar}>
-      <div className={styles.logo}>
-        <h2>AstraVeda Admin</h2>
-      </div>
-
       <nav className={styles.nav}>
         {menuItems.map((item) => {
           if (!item.roles.includes(userRole || "")) return null;

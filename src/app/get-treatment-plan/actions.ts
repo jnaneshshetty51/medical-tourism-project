@@ -178,7 +178,7 @@ export async function submitEnquiry(formData: FormData) {
                 <body>
                     <div class="container">
                         <div class="header">
-                            <h1>Welcome to AstraVeda!</h1>
+                            <h1>Welcome to AstraVeda Global Care!</h1>
                         </div>
                         <div class="content">
                             <p>Dear ${rawData.fullName},</p>
@@ -198,7 +198,7 @@ export async function submitEnquiry(formData: FormData) {
                             <p>You can track your case status by logging into your patient portal.</p>
                             <a href="${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/login" class="button">Access Patient Portal</a>
                             <p>If you have any questions, feel free to reach out to us via WhatsApp or email.</p>
-                            <p>Best regards,<br>The AstraVeda Team</p>
+                            <p>Best regards,<br>The AstraVeda Global Care Team</p>
                         </div>
                         <div class="footer">
                             <p>This is an automated email. Please do not reply directly to this message.</p>
@@ -210,7 +210,7 @@ export async function submitEnquiry(formData: FormData) {
 
             await sendEmail(
                 rawData.email,
-                'Welcome to AstraVeda - Your Treatment Plan Request Received',
+                'Welcome to AstraVeda Global Care - Your Treatment Plan Request Received',
                 welcomeEmailHtml
             );
         } catch (emailError) {

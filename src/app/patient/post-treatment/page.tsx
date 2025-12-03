@@ -376,7 +376,7 @@ export default function PostTreatmentPage() {
                                 </div>
 
                                 <div className={styles.formGroup}>
-                                    <label className={styles.label}>AstraVeda Support</label>
+                                    <label className={styles.label}>AstraVeda Global Care Support</label>
                                     <select
                                         className={styles.select}
                                         value={feedbackForm.ratingService}
@@ -432,7 +432,7 @@ export default function PostTreatmentPage() {
                                             }))
                                         }
                                     />
-                                    I allow AstraVeda to use this feedback as a testimonial
+                                    I allow AstraVeda Global Care to use this feedback as a testimonial
                                 </label>
 
                                 <button
@@ -570,7 +570,7 @@ export default function PostTreatmentPage() {
                                             }))
                                         }
                                     />
-                                    I give AstraVeda permission to publish this story
+                                    I give AstraVeda Global Care permission to publish this story
                                 </label>
 
                                 <button
@@ -622,7 +622,7 @@ export default function PostTreatmentPage() {
                                 <div>
                                     <h2 className={styles.sectionTitle}>Referral Rewards</h2>
                                     <p className={styles.sectionDescription}>
-                                        Invite friends to AstraVeda and earn loyalty rewards.
+                                        Invite friends to AstraVeda Global Care and earn loyalty rewards.
                                     </p>
                                 </div>
                             </div>

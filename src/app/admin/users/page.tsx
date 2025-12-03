@@ -3,6 +3,29 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import {
+    Users,
+    Search,
+    Filter,
+    Plus,
+    Edit,
+    Trash2,
+    MoreVertical,
+    CheckCircle2,
+    XCircle,
+    Mail,
+    Phone,
+    Calendar,
+    Shield,
+    UserCheck,
+    UserX,
+    Download,
+    Upload,
+    RefreshCw,
+    ChevronDown,
+    ChevronUp,
+    AlertCircle
+} from 'lucide-react';
 import styles from './users.module.css';
 
 interface User {
@@ -24,7 +47,11 @@ export default function UsersPage() {
     const [loading, setLoading] = useState(true);
     const [search, setSearch] = useState('');
     const [role, setRole] = useState('all');
+    const [sortBy, setSortBy] = useState<'name' | 'email' | 'createdAt'>('createdAt');
+    const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
     const [showModal, setShowModal] = useState(false);
+    const [showFilters, setShowFilters] = useState(false);
+    const [selectedUsers, setSelectedUsers] = useState<Set<string>>(new Set());
     const [editingUser, setEditingUser] = useState<User | null>(null);
     const [formData, setFormData] = useState({
         name: '',
@@ -34,12 +61,14 @@ export default function UsersPage() {
         phone: '',
     });
     const [error, setError] = useState('');
+    const [success, setSuccess] = useState('');
 
     useEffect(() => {
         fetchUsers();
-    }, [search, role]);
+    }, [search, role, sortBy, sortOrder]);
 
     const fetchUsers = async () => {
+        setLoading(true);
         try {
             const params = new URLSearchParams();
             if (search) params.append('search', search);
@@ -47,9 +76,40 @@ export default function UsersPage() {
 
             const res = await fetch(`/api/admin/users?${params}`);
             const data = await res.json();
-            setUsers(data.users || []);
+            let fetchedUsers = data.users || [];
+            
+            // Client-side sorting
+            fetchedUsers.sort((a: User, b: User) => {
+                let aValue: any, bValue: any;
+                
+                switch (sortBy) {
+                    case 'name':
+                        aValue = a.name || '';
+                        bValue = b.name || '';
+                        break;
+                    case 'email':
+                        aValue = a.email || '';
+                        bValue = b.email || '';
+                        break;
+                    case 'createdAt':
+                        aValue = new Date(a.createdAt).getTime();
+                        bValue = new Date(b.createdAt).getTime();
+                        break;
+                    default:
+                        return 0;
+                }
+                
+                if (sortOrder === 'asc') {
+                    return aValue > bValue ? 1 : -1;
+                } else {
+                    return aValue < bValue ? 1 : -1;
+                }
+            });
+            
+            setUsers(fetchedUsers);
         } catch (error) {
             console.error('Error fetching users:', error);
+            setError('Failed to load users');
         } finally {
             setLoading(false);
         }
@@ -64,14 +124,58 @@ export default function UsersPage() {
             });
 
             if (res.ok) {
+                setSuccess(`User ${name || 'deleted'} successfully`);
+                setTimeout(() => setSuccess(''), 3000);
                 fetchUsers();
+                setSelectedUsers(new Set());
             } else {
                 const data = await res.json();
-                alert(data.error || 'Failed to delete user');
+                setError(data.error || 'Failed to delete user');
+                setTimeout(() => setError(''), 5000);
             }
         } catch (error) {
             console.error('Error deleting user:', error);
-            alert('Failed to delete user');
+            setError('Failed to delete user');
+            setTimeout(() => setError(''), 5000);
+        }
+    };
+
+    const handleBulkDelete = async () => {
+        if (selectedUsers.size === 0) return;
+        if (!confirm(`Are you sure you want to delete ${selectedUsers.size} user(s)?`)) return;
+
+        try {
+            const deletePromises = Array.from(selectedUsers).map(id =>
+                fetch(`/api/admin/users/${id}`, { method: 'DELETE' })
+            );
+            
+            await Promise.all(deletePromises);
+            setSuccess(`Successfully deleted ${selectedUsers.size} user(s)`);
+            setTimeout(() => setSuccess(''), 3000);
+            fetchUsers();
+            setSelectedUsers(new Set());
+        } catch (error) {
+            console.error('Error deleting users:', error);
+            setError('Failed to delete users');
+            setTimeout(() => setError(''), 5000);
+        }
+    };
+
+    const toggleUserSelection = (id: string) => {
+        const newSelected = new Set(selectedUsers);
+        if (newSelected.has(id)) {
+            newSelected.delete(id);
+        } else {
+            newSelected.add(id);
+        }
+        setSelectedUsers(newSelected);
+    };
+
+    const toggleSelectAll = () => {
+        if (selectedUsers.size === users.length) {
+            setSelectedUsers(new Set());
+        } else {
+            setSelectedUsers(new Set(users.map(u => u.id)));
         }
     };
 
@@ -140,7 +244,10 @@ export default function UsersPage() {
 
             if (res.ok) {
                 setShowModal(false);
+                setSuccess(editingUser ? 'User updated successfully' : 'User created successfully');
+                setTimeout(() => setSuccess(''), 3000);
                 fetchUsers();
+                setSelectedUsers(new Set());
             } else {
                 const data = await res.json();
                 setError(data.error || 'Failed to save user');
@@ -151,10 +258,15 @@ export default function UsersPage() {
         }
     };
 
+    const sortedUsers = [...users];
+
     if (loading) {
         return (
             <div className={styles.container}>
-                <div className={styles.loading}>Loading users...</div>
+                <div className={styles.loadingState}>
+                    <RefreshCw className={styles.loadingSpinner} />
+                    <p>Loading users...</p>
+                </div>
             </div>
         );
     }
@@ -162,55 +274,166 @@ export default function UsersPage() {
     return (
         <div className={styles.container}>
             <div className={styles.header}>
-                <h1>Users & Roles</h1>
-                <div className={styles.headerActions}>
-                    <span className={styles.count}>{users.length} users</span>
-                    <button onClick={openCreateModal} className={styles.createBtn}>
-                        + Invite User
-                    </button>
+                <div className={styles.headerContent}>
+                    <div className={styles.headerTitle}>
+                        <div className={styles.iconWrapper}>
+                            <Users className={styles.headerIcon} />
+                        </div>
+                        <div>
+                            <h1>Users & Roles</h1>
+                            <p className={styles.subtitle}>Manage admin users and their permissions</p>
+                        </div>
+                    </div>
+                    <div className={styles.headerActions}>
+                        <button onClick={fetchUsers} className={styles.refreshBtn} title="Refresh">
+                            <RefreshCw className={styles.buttonIcon} />
+                        </button>
+                        <button onClick={openCreateModal} className={styles.createBtn}>
+                            <Plus className={styles.buttonIcon} />
+                            Invite User
+                        </button>
+                    </div>
                 </div>
             </div>
 
-            <div className={styles.filters}>
-                <form
-                    onSubmit={(e) => {
-                        e.preventDefault();
-                        fetchUsers();
-                    }}
-                    className={styles.searchForm}
-                >
-                    <input
-                        type="text"
-                        placeholder="Search by name or email..."
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        className={styles.searchInput}
-                    />
-                    <select
-                        value={role}
-                        onChange={(e) => setRole(e.target.value)}
-                        className={styles.filterSelect}
-                    >
-                        <option value="all">All Roles</option>
-                        <option value="SUPER_ADMIN">Super Admin</option>
-                        <option value="STAFF">Staff</option>
-                    </select>
-                    <button type="submit" className={styles.filterBtn}>
-                        Filter
-                    </button>
-                    {(search || role !== 'all') && (
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setSearch('');
-                                setRole('all');
-                            }}
-                            className={styles.clearBtn}
-                        >
-                            Clear
-                        </button>
+            {(error || success) && (
+                <div className={`${styles.message} ${error ? styles.error : styles.success}`}>
+                    {error ? (
+                        <AlertCircle className={styles.messageIcon} />
+                    ) : (
+                        <CheckCircle2 className={styles.messageIcon} />
                     )}
-                </form>
+                    <span>{error || success}</span>
+                </div>
+            )}
+
+            {selectedUsers.size > 0 && (
+                <div className={styles.bulkActions}>
+                    <span className={styles.bulkCount}>
+                        {selectedUsers.size} user{selectedUsers.size > 1 ? 's' : ''} selected
+                    </span>
+                    <button onClick={handleBulkDelete} className={styles.bulkDeleteBtn}>
+                        <Trash2 className={styles.buttonIcon} />
+                        Delete Selected
+                    </button>
+                    <button onClick={() => setSelectedUsers(new Set())} className={styles.bulkCancelBtn}>
+                        Clear Selection
+                    </button>
+                </div>
+            )}
+
+            <div className={styles.filters}>
+                <div className={styles.searchBar}>
+                    <div className={styles.searchWrapper}>
+                        <Search className={styles.searchIcon} />
+                        <input
+                            type="text"
+                            placeholder="Search by name or email..."
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            className={styles.searchInput}
+                        />
+                    </div>
+                    <button
+                        onClick={() => setShowFilters(!showFilters)}
+                        className={`${styles.filterToggle} ${showFilters ? styles.active : ''}`}
+                    >
+                        <Filter className={styles.buttonIcon} />
+                        Filters
+                        {showFilters ? <ChevronUp /> : <ChevronDown />}
+                    </button>
+                </div>
+
+                {showFilters && (
+                    <div className={styles.filterPanel}>
+                        <div className={styles.filterGroup}>
+                            <label>Role</label>
+                            <select
+                                value={role}
+                                onChange={(e) => setRole(e.target.value)}
+                                className={styles.filterSelect}
+                            >
+                                <option value="all">All Roles</option>
+                                <option value="SUPER_ADMIN">Super Admin</option>
+                                <option value="STAFF">Staff</option>
+                            </select>
+                        </div>
+
+                        <div className={styles.filterGroup}>
+                            <label>Sort By</label>
+                            <select
+                                value={sortBy}
+                                onChange={(e) => setSortBy(e.target.value as any)}
+                                className={styles.filterSelect}
+                            >
+                                <option value="createdAt">Date Joined</option>
+                                <option value="name">Name</option>
+                                <option value="email">Email</option>
+                            </select>
+                        </div>
+
+                        <div className={styles.filterGroup}>
+                            <label>Order</label>
+                            <select
+                                value={sortOrder}
+                                onChange={(e) => setSortOrder(e.target.value as any)}
+                                className={styles.filterSelect}
+                            >
+                                <option value="desc">Newest First</option>
+                                <option value="asc">Oldest First</option>
+                            </select>
+                        </div>
+
+                        {(search || role !== 'all') && (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setSearch('');
+                                    setRole('all');
+                                    setSortBy('createdAt');
+                                    setSortOrder('desc');
+                                }}
+                                className={styles.clearBtn}
+                            >
+                                Clear Filters
+                            </button>
+                        )}
+                    </div>
+                )}
+            </div>
+
+            <div className={styles.stats}>
+                <div className={styles.statCard}>
+                    <div className={styles.statIcon}>
+                        <Users />
+                    </div>
+                    <div className={styles.statContent}>
+                        <div className={styles.statValue}>{users.length}</div>
+                        <div className={styles.statLabel}>Total Users</div>
+                    </div>
+                </div>
+                <div className={styles.statCard}>
+                    <div className={styles.statIcon}>
+                        <Shield />
+                    </div>
+                    <div className={styles.statContent}>
+                        <div className={styles.statValue}>
+                            {users.filter(u => u.role === 'SUPER_ADMIN').length}
+                        </div>
+                        <div className={styles.statLabel}>Super Admins</div>
+                    </div>
+                </div>
+                <div className={styles.statCard}>
+                    <div className={styles.statIcon}>
+                        <UserCheck />
+                    </div>
+                    <div className={styles.statContent}>
+                        <div className={styles.statValue}>
+                            {users.filter(u => u.role === 'STAFF').length}
+                        </div>
+                        <div className={styles.statLabel}>Staff Members</div>
+                    </div>
+                </div>
             </div>
 
             {users.length === 0 ? (
@@ -228,18 +451,37 @@ export default function UsersPage() {
                     <table className={styles.table}>
                         <thead>
                             <tr>
+                                <th className={styles.checkboxColumn}>
+                                    <input
+                                        type="checkbox"
+                                        checked={selectedUsers.size === users.length && users.length > 0}
+                                        onChange={toggleSelectAll}
+                                        className={styles.checkbox}
+                                    />
+                                </th>
                                 <th>User</th>
-                                <th>Email</th>
+                                <th>Contact</th>
                                 <th>Role</th>
-                                <th>Assigned Cases</th>
+                                <th>Cases</th>
                                 <th>Status</th>
                                 <th>Joined</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {users.map((user) => (
-                                <tr key={user.id}>
+                            {sortedUsers.map((user) => (
+                                <tr 
+                                    key={user.id}
+                                    className={selectedUsers.has(user.id) ? styles.selectedRow : ''}
+                                >
+                                    <td className={styles.checkboxColumn}>
+                                        <input
+                                            type="checkbox"
+                                            checked={selectedUsers.has(user.id)}
+                                            onChange={() => toggleUserSelection(user.id)}
+                                            className={styles.checkbox}
+                                        />
+                                    </td>
                                     <td>
                                         <div className={styles.userInfo}>
                                             <div className={styles.avatar}>
@@ -251,50 +493,73 @@ export default function UsersPage() {
                                                 <div className={styles.userName}>
                                                     {user.name || 'Unnamed User'}
                                                 </div>
-                                                {user.phone && (
-                                                    <div className={styles.userPhone}>
-                                                        {user.phone}
-                                                    </div>
-                                                )}
+                                                <div className={styles.userEmail}>
+                                                    {user.email || '—'}
+                                                </div>
                                             </div>
                                         </div>
                                     </td>
-                                    <td>{user.email || '—'}</td>
+                                    <td>
+                                        <div className={styles.contactInfo}>
+                                            {user.phone && (
+                                                <div className={styles.contactItem}>
+                                                    <Phone className={styles.contactIcon} />
+                                                    {user.phone}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </td>
                                     <td>
                                         <span
                                             className={`${styles.roleBadge} ${
                                                 styles[`role_${user.role}`]
                                             }`}
                                         >
+                                            <Shield className={styles.badgeIcon} />
                                             {user.role.replace('_', ' ')}
                                         </span>
                                     </td>
                                     <td>
-                                        <span className={styles.caseCount}>
-                                            {user._count.assignedCases}
-                                        </span>
+                                        <div className={styles.caseInfo}>
+                                            <span className={styles.caseCount}>
+                                                {user._count.assignedCases}
+                                            </span>
+                                            <span className={styles.caseLabel}>assigned</span>
+                                        </div>
                                     </td>
                                     <td>
-                                        <span className={styles.statusBadge}>Active</span>
+                                        <span className={styles.statusBadge}>
+                                            <CheckCircle2 className={styles.statusIcon} />
+                                            Active
+                                        </span>
                                     </td>
                                     <td className={styles.date}>
-                                        {new Date(user.createdAt).toLocaleDateString()}
+                                        <div className={styles.dateInfo}>
+                                            <Calendar className={styles.dateIcon} />
+                                            {new Date(user.createdAt).toLocaleDateString('en-US', {
+                                                month: 'short',
+                                                day: 'numeric',
+                                                year: 'numeric'
+                                            })}
+                                        </div>
                                     </td>
                                     <td>
                                         <div className={styles.actions}>
                                             <button
                                                 onClick={() => openEditModal(user)}
                                                 className={styles.editBtn}
+                                                title="Edit user"
                                             >
-                                                Edit
+                                                <Edit className={styles.actionIcon} />
                                             </button>
                                             <button
                                                 onClick={() =>
                                                     handleDelete(user.id, user.name)
                                                 }
                                                 className={styles.deleteBtn}
+                                                title="Delete user"
                                             >
-                                                Delete
+                                                <Trash2 className={styles.actionIcon} />
                                             </button>
                                         </div>
                                     </td>
@@ -313,9 +578,21 @@ export default function UsersPage() {
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className={styles.modalHeader}>
-                            <h2>
-                                {editingUser ? 'Edit User' : 'Invite New User'}
-                            </h2>
+                            <div className={styles.modalHeaderContent}>
+                                <div className={styles.modalIcon}>
+                                    {editingUser ? <Edit /> : <Plus />}
+                                </div>
+                                <div>
+                                    <h2>
+                                        {editingUser ? 'Edit User' : 'Invite New User'}
+                                    </h2>
+                                    <p className={styles.modalSubtitle}>
+                                        {editingUser 
+                                            ? 'Update user information and permissions'
+                                            : 'Create a new admin user account'}
+                                    </p>
+                                </div>
+                            </div>
                             <button
                                 onClick={() => setShowModal(false)}
                                 className={styles.modalClose}

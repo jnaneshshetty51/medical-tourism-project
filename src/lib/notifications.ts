@@ -61,3 +61,26 @@ export async function updateCaseStatus(
         );
     }
 }
+
+// Helper function to send push notification
+export async function sendPushNotification(userId: string, title: string, body: string, data?: any) {
+    try {
+        // This would integrate with a push notification service
+        // Example with Firebase Cloud Messaging:
+        // const user = await prisma.user.findUnique({ where: { id: userId } });
+        // if (user?.pushToken) {
+        //     await admin.messaging().send({
+        //         token: user.pushToken,
+        //         notification: { title, body },
+        //         data,
+        //     });
+        // }
+
+        // For now, we'll just log it
+        console.log(`Push notification for ${userId}: ${title} - ${body}`);
+        return { success: true };
+    } catch (error) {
+        console.error('Error sending push notification:', error);
+        return { success: false, error };
+    }
+}

@@ -8,7 +8,7 @@ export function CaseSnapshot() {
                 <div className="max-w-5xl mx-auto bg-gray-50 rounded-3xl p-8 md:p-12 border border-gray-100">
                     <div className="grid md:grid-cols-2 gap-12 items-center">
                         <div>
-                            <div className="inline-flex items-center gap-2 px-3 py-1 bg-sky-100 text-sky-800 rounded-full text-sm font-medium mb-6">
+                            <div className="inline-flex items-center gap-2 px-3 py-1 bg-primary/20 text-sky-800 rounded-full text-sm font-medium mb-6">
                                 <CheckCircle2 className="w-4 h-4" />
                                 Case Study
                             </div>
@@ -19,22 +19,22 @@ export function CaseSnapshot() {
 
                             <div className="space-y-6 relative pl-8 border-l-2 border-sky-200">
                                 <div className="relative">
-                                    <span className="absolute -left-[39px] top-0 w-5 h-5 rounded-full bg-sky-500 border-4 border-white shadow-sm" />
+                                    <span className="absolute -left-[39px] top-0 w-5 h-5 rounded-full bg-primary-light border-4 border-white shadow-sm" />
                                     <h4 className="font-bold text-gray-900">Day 0</h4>
                                     <p className="text-sm text-gray-600">Reports received from Amsterdam.</p>
                                 </div>
                                 <div className="relative">
-                                    <span className="absolute -left-[39px] top-0 w-5 h-5 rounded-full bg-sky-500 border-4 border-white shadow-sm" />
+                                    <span className="absolute -left-[39px] top-0 w-5 h-5 rounded-full bg-primary-light border-4 border-white shadow-sm" />
                                     <h4 className="font-bold text-gray-900">Day 2</h4>
                                     <p className="text-sm text-gray-600">Video consult with surgeon confirmed plan.</p>
                                 </div>
                                 <div className="relative">
-                                    <span className="absolute -left-[39px] top-0 w-5 h-5 rounded-full bg-sky-500 border-4 border-white shadow-sm" />
+                                    <span className="absolute -left-[39px] top-0 w-5 h-5 rounded-full bg-primary-light border-4 border-white shadow-sm" />
                                     <h4 className="font-bold text-gray-900">Day 10</h4>
                                     <p className="text-sm text-gray-600">Arrival in Bangalore, airport pickup & admission.</p>
                                 </div>
                                 <div className="relative">
-                                    <span className="absolute -left-[39px] top-0 w-5 h-5 rounded-full bg-sky-500 border-4 border-white shadow-sm" />
+                                    <span className="absolute -left-[39px] top-0 w-5 h-5 rounded-full bg-primary-light border-4 border-white shadow-sm" />
                                     <h4 className="font-bold text-gray-900">Day 25</h4>
                                     <p className="text-sm text-gray-600">Discharged and flew back home.</p>
                                 </div>

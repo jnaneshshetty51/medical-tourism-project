@@ -32,7 +32,7 @@ export function BlogPreview() {
                         <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-2">Patient Resources</h2>
                         <p className="text-gray-600">Guides and insights for your medical journey.</p>
                     </div>
-                    <Link href="/blog" className="text-sky-600 font-semibold hover:text-sky-700 hidden md:block">
+                    <Link href="/blog" className="text-primary font-semibold hover:text-primary-dark hidden md:block">
                         View all resources →
                     </Link>
                 </div>
@@ -52,10 +52,10 @@ export function BlogPreview() {
                                     {post.category}
                                 </div>
                             </div>
-                            <h3 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-sky-700 transition-colors">
+                            <h3 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-primary-dark transition-colors">
                                 {post.title}
                             </h3>
-                            <div className="flex items-center text-sky-600 font-medium text-sm mt-4">
+                            <div className="flex items-center text-primary font-medium text-sm mt-4">
                                 Read article <ArrowRight className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" />
                             </div>
                         </Link>

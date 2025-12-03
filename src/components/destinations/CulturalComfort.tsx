@@ -47,7 +47,7 @@ export function CulturalComfort() {
                         </div>
                     </div>
 
-                    <p className="text-center text-sky-800 font-medium mt-10 bg-sky-50 py-3 px-6 rounded-full inline-block mx-auto">
+                    <p className="text-center text-primary-dark font-medium mt-10 bg-primary/10 py-3 px-6 rounded-full inline-block mx-auto">
                         "Your comfort during recovery is part of the planning, not an afterthought."
                     </p>
                 </div>

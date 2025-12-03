@@ -111,7 +111,7 @@ export default function TimeRangeFilter({
                 <div className="relative">
                     <button
                         type="button"
-                        className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-light focus:border-primary-light"
                         onClick={() => setIsOpen(!isOpen)}
                     >
                         <span className="text-sm font-medium text-gray-700">{getRangeLabel()}</span>
@@ -128,7 +128,7 @@ export default function TimeRangeFilter({
                         type="button"
                         onClick={() => handleRangeChange('today')}
                         className={`w-full text-left px-3 py-2 rounded-md text-sm hover:bg-gray-100 ${
-                            value === 'today' ? 'bg-blue-50 text-blue-700 font-medium' : 'text-gray-700'
+                            value === 'today' ? 'bg-primary/10 text-primary-dark font-medium' : 'text-gray-700'
                         }`}
                     >
                         Today
@@ -137,7 +137,7 @@ export default function TimeRangeFilter({
                         type="button"
                         onClick={() => handleRangeChange('7d')}
                         className={`w-full text-left px-3 py-2 rounded-md text-sm hover:bg-gray-100 ${
-                            value === '7d' ? 'bg-blue-50 text-blue-700 font-medium' : 'text-gray-700'
+                            value === '7d' ? 'bg-primary/10 text-primary-dark font-medium' : 'text-gray-700'
                         }`}
                     >
                         Last 7 days
@@ -146,7 +146,7 @@ export default function TimeRangeFilter({
                         type="button"
                         onClick={() => handleRangeChange('30d')}
                         className={`w-full text-left px-3 py-2 rounded-md text-sm hover:bg-gray-100 ${
-                            value === '30d' ? 'bg-blue-50 text-blue-700 font-medium' : 'text-gray-700'
+                            value === '30d' ? 'bg-primary/10 text-primary-dark font-medium' : 'text-gray-700'
                         }`}
                     >
                         Last 30 days
@@ -155,7 +155,7 @@ export default function TimeRangeFilter({
                         type="button"
                         onClick={() => handleRangeChange('90d')}
                         className={`w-full text-left px-3 py-2 rounded-md text-sm hover:bg-gray-100 ${
-                            value === '90d' ? 'bg-blue-50 text-blue-700 font-medium' : 'text-gray-700'
+                            value === '90d' ? 'bg-primary/10 text-primary-dark font-medium' : 'text-gray-700'
                         }`}
                     >
                         Last 90 days
@@ -164,7 +164,7 @@ export default function TimeRangeFilter({
                         type="button"
                         onClick={() => handleRangeChange('mtd')}
                         className={`w-full text-left px-3 py-2 rounded-md text-sm hover:bg-gray-100 ${
-                            value === 'mtd' ? 'bg-blue-50 text-blue-700 font-medium' : 'text-gray-700'
+                            value === 'mtd' ? 'bg-primary/10 text-primary-dark font-medium' : 'text-gray-700'
                         }`}
                     >
                         Month to date
@@ -173,7 +173,7 @@ export default function TimeRangeFilter({
                         type="button"
                         onClick={() => handleRangeChange('ytd')}
                         className={`w-full text-left px-3 py-2 rounded-md text-sm hover:bg-gray-100 ${
-                            value === 'ytd' ? 'bg-blue-50 text-blue-700 font-medium' : 'text-gray-700'
+                            value === 'ytd' ? 'bg-primary/10 text-primary-dark font-medium' : 'text-gray-700'
                         }`}
                     >
                         Year to date
@@ -182,7 +182,7 @@ export default function TimeRangeFilter({
                         type="button"
                         onClick={() => handleRangeChange('all')}
                         className={`w-full text-left px-3 py-2 rounded-md text-sm hover:bg-gray-100 ${
-                            value === 'all' ? 'bg-blue-50 text-blue-700 font-medium' : 'text-gray-700'
+                            value === 'all' ? 'bg-primary/10 text-primary-dark font-medium' : 'text-gray-700'
                         }`}
                     >
                         All time
@@ -192,7 +192,7 @@ export default function TimeRangeFilter({
                         type="button"
                         onClick={() => handleRangeChange('custom')}
                         className={`w-full text-left px-3 py-2 rounded-md text-sm hover:bg-gray-100 ${
-                            value === 'custom' ? 'bg-blue-50 text-blue-700 font-medium' : 'text-gray-700'
+                            value === 'custom' ? 'bg-primary/10 text-primary-dark font-medium' : 'text-gray-700'
                         }`}
                     >
                         Custom range
@@ -216,7 +216,7 @@ export default function TimeRangeFilter({
                                             onChange('custom', e.target.value, customEndDate);
                                         }
                                     }}
-                                    className="w-full px-2 py-1 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                    className="w-full px-2 py-1 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-primary-light focus:border-primary-light"
                                 />
                             </div>
                             <div>
@@ -232,7 +232,7 @@ export default function TimeRangeFilter({
                                             onChange('custom', customStartDate, e.target.value);
                                         }
                                     }}
-                                    className="w-full px-2 py-1 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                    className="w-full px-2 py-1 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-primary-light focus:border-primary-light"
                                 />
                             </div>
                         </div>

@@ -59,8 +59,7 @@ export async function GET(request: Request) {
             include: {
                 case: {
                     include: {
-                        treatmentType: true,
-                        destinationCity: true,
+
                         hospitalAssignments: {
                             include: {
                                 hospital: {
@@ -118,8 +117,8 @@ export async function GET(request: Request) {
         payments.forEach((p) => {
             // Try to get method from payment record (if stored)
             // Otherwise, try to infer from description or gateway metadata
-            let method = (p as any).method;
-            
+            let method = p.type;
+
             if (!method && p.description) {
                 // Try to extract method from description
                 const desc = p.description.toLowerCase();
@@ -135,13 +134,13 @@ export async function GET(request: Request) {
             }
 
             method = method || 'Other';
-            
+
             // Normalize method names
             if (method.toLowerCase().includes('card')) method = 'Card';
             else if (method.toLowerCase().includes('upi')) method = 'UPI';
             else if (method.toLowerCase().includes('net') || method.toLowerCase().includes('banking')) method = 'Net Banking';
             else if (method.toLowerCase().includes('wallet')) method = 'Wallet';
-            
+
             if (paymentMethodDistribution[method] !== undefined) {
                 paymentMethodDistribution[method] += p.amount;
             } else {
@@ -253,13 +252,9 @@ export async function GET(request: Request) {
                         id: true,
                         treatmentType: true,
                         patient: {
-                            include: {
-                                user: {
-                                    select: {
-                                        name: true,
-                                        email: true,
-                                    },
-                                },
+                            select: {
+                                name: true,
+                                email: true,
                             },
                         },
                     },
@@ -390,7 +385,7 @@ export async function GET(request: Request) {
                         caseId: p.caseId,
                         amount: p.amount,
                         daysOld: Math.floor((nowTime - p.createdAt.getTime()) / (1000 * 60 * 60 * 24)),
-                        patientName: p.case.patient?.user?.name || 'Unknown',
+                        patientName: p.case.patient?.name || 'Unknown',
                         treatmentType: p.case.treatmentType || 'N/A',
                     })),
             },

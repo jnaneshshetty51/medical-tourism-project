@@ -1,8 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import AdminLayout from '@/components/admin/AdminLayout';
-import { Calendar, Clock, Plus, Trash2, Edit2, Check, X } from 'lucide-react';
+import { Calendar, Clock, Plus, Trash2, Edit2, Check, X, Filter, Search, CalendarDays, Users, CheckCircle2, AlertCircle, TrendingUp } from 'lucide-react';
+import styles from './appointments.module.css';
 
 interface TimeSlot {
     id: string;
@@ -24,6 +24,8 @@ export default function AdminAppointmentsPage() {
     const [loading, setLoading] = useState(true);
     const [showCreateModal, setShowCreateModal] = useState(false);
     const [editingSlot, setEditingSlot] = useState<TimeSlot | null>(null);
+    const [searchTerm, setSearchTerm] = useState('');
+    const [filterStatus, setFilterStatus] = useState<'all' | 'available' | 'booked'>('all');
     const [dateRange, setDateRange] = useState({
         startDate: new Date().toISOString().split('T')[0],
         endDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
@@ -150,8 +152,22 @@ export default function AdminAppointmentsPage() {
         return `${displayHour}:${minutes} ${ampm}`;
     };
 
+    // Calculate stats
+    const totalSlots = slots.length;
+    const availableSlots = slots.filter(s => s.isAvailable && !s.appointment).length;
+    const bookedSlots = slots.filter(s => s.appointment).length;
+    const unavailableSlots = slots.filter(s => !s.isAvailable && !s.appointment).length;
+
+    // Filter slots
+    let filteredSlots = slots;
+    if (filterStatus === 'available') {
+        filteredSlots = slots.filter(s => s.isAvailable && !s.appointment);
+    } else if (filterStatus === 'booked') {
+        filteredSlots = slots.filter(s => s.appointment);
+    }
+
     // Group slots by date
-    const groupedSlots = slots.reduce((acc, slot) => {
+    const groupedSlots = filteredSlots.reduce((acc, slot) => {
         const date = slot.date.split('T')[0];
         if (!acc[date]) {
             acc[date] = [];
@@ -161,243 +177,322 @@ export default function AdminAppointmentsPage() {
     }, {} as Record<string, TimeSlot[]>);
 
     return (
-        <AdminLayout title="Appointment Time Slots">
-            <div className="p-6">
-                <div className="mb-6 flex items-center justify-between">
-                    <div>
-                        <h1 className="text-2xl font-bold text-gray-900">Time Slot Management</h1>
-                        <p className="text-gray-500">Manage available appointment time slots</p>
+        <div className={styles.container}>
+            {/* Header */}
+            <div className={styles.header}>
+                <div className={styles.headerContent}>
+                    <div className={styles.headerTitle}>
+                        <div className={styles.iconWrapper}>
+                            <Calendar className={styles.headerIcon} />
+                        </div>
+                        <div>
+                            <h1>Appointment Management</h1>
+                            <p className={styles.headerSubtitle}>Manage available appointment time slots and schedules</p>
+                        </div>
                     </div>
                     <button
                         onClick={() => setShowCreateModal(true)}
-                        className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                        className={styles.createBtn}
                     >
-                        <Plus className="w-4 h-4" />
+                        <Plus className={styles.btnIcon} />
                         Create Time Slots
                     </button>
                 </div>
+            </div>
 
-                {/* Date Range Filter */}
-                <div className="mb-6 bg-white p-4 rounded-lg shadow-sm border border-gray-200">
-                    <div className="flex items-center gap-4">
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">
-                                Start Date
-                            </label>
+            {/* Stats Cards */}
+            <div className={styles.statsGrid}>
+                <div className={styles.statCard}>
+                    <div className={styles.statIcon} style={{ background: 'rgba(17, 118, 110, 0.1)' }}>
+                        <CalendarDays className={styles.statIconSvg} style={{ color: 'var(--premium-primary)' }} />
+                    </div>
+                    <div className={styles.statContent}>
+                        <p className={styles.statLabel}>Total Slots</p>
+                        <h3 className={styles.statValue}>{totalSlots}</h3>
+                    </div>
+                </div>
+                <div className={styles.statCard}>
+                    <div className={styles.statIcon} style={{ background: 'rgba(16, 185, 129, 0.1)' }}>
+                        <CheckCircle2 className={styles.statIconSvg} style={{ color: '#10b981' }} />
+                    </div>
+                    <div className={styles.statContent}>
+                        <p className={styles.statLabel}>Available</p>
+                        <h3 className={styles.statValue}>{availableSlots}</h3>
+                    </div>
+                </div>
+                <div className={styles.statCard}>
+                    <div className={styles.statIcon} style={{ background: 'rgba(59, 130, 246, 0.1)' }}>
+                        <Users className={styles.statIconSvg} style={{ color: '#3b82f6' }} />
+                    </div>
+                    <div className={styles.statContent}>
+                        <p className={styles.statLabel}>Booked</p>
+                        <h3 className={styles.statValue}>{bookedSlots}</h3>
+                    </div>
+                </div>
+                <div className={styles.statCard}>
+                    <div className={styles.statIcon} style={{ background: 'rgba(239, 68, 68, 0.1)' }}>
+                        <AlertCircle className={styles.statIconSvg} style={{ color: '#ef4444' }} />
+                    </div>
+                    <div className={styles.statContent}>
+                        <p className={styles.statLabel}>Unavailable</p>
+                        <h3 className={styles.statValue}>{unavailableSlots}</h3>
+                    </div>
+                </div>
+            </div>
+
+            {/* Filters */}
+            <div className={styles.filtersCard}>
+                <div className={styles.filtersRow}>
+                    <div className={styles.dateFilters}>
+                        <div className={styles.dateInputGroup}>
+                            <label className={styles.dateLabel}>Start Date</label>
                             <input
                                 type="date"
                                 value={dateRange.startDate}
                                 onChange={(e) =>
                                     setDateRange({ ...dateRange, startDate: e.target.value })
                                 }
-                                className="rounded-md border-gray-300 shadow-sm"
+                                className={styles.dateInput}
                             />
                         </div>
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">
-                                End Date
-                            </label>
+                        <div className={styles.dateInputGroup}>
+                            <label className={styles.dateLabel}>End Date</label>
                             <input
                                 type="date"
                                 value={dateRange.endDate}
                                 onChange={(e) =>
                                     setDateRange({ ...dateRange, endDate: e.target.value })
                                 }
-                                className="rounded-md border-gray-300 shadow-sm"
+                                className={styles.dateInput}
                             />
                         </div>
                     </div>
-                </div>
-
-                {/* Slots List */}
-                {loading ? (
-                    <div className="text-center py-12 text-gray-500">Loading time slots...</div>
-                ) : Object.keys(groupedSlots).length === 0 ? (
-                    <div className="text-center py-12 text-gray-500">
-                        <Calendar className="w-12 h-12 mx-auto mb-4 text-gray-400" />
-                        <p>No time slots found for the selected date range.</p>
-                        <button
-                            onClick={() => setShowCreateModal(true)}
-                            className="mt-4 text-blue-600 hover:text-blue-700"
-                        >
-                            Create time slots
-                        </button>
+                    <div className={styles.filterControls}>
+                        <div className={styles.searchBox}>
+                            <Search className={styles.searchIcon} />
+                            <input
+                                type="text"
+                                placeholder="Search slots..."
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                                className={styles.searchInput}
+                            />
+                        </div>
+                        <div className={styles.statusFilter}>
+                            <Filter className={styles.filterIcon} />
+                            <select
+                                value={filterStatus}
+                                onChange={(e) => setFilterStatus(e.target.value as any)}
+                                className={styles.statusSelect}
+                            >
+                                <option value="all">All Slots</option>
+                                <option value="available">Available</option>
+                                <option value="booked">Booked</option>
+                            </select>
+                        </div>
                     </div>
-                ) : (
-                    <div className="space-y-6">
-                        {Object.entries(groupedSlots)
-                            .sort((a, b) => a[0].localeCompare(b[0]))
-                            .map(([date, dateSlots]) => (
-                                <div key={date} className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-                                    <div className="px-4 py-3 bg-gray-50 border-b border-gray-200">
-                                        <h3 className="font-semibold text-gray-900">
-                                            {formatDate(date)}
-                                            <span className="ml-2 text-sm font-normal text-gray-500">
-                                                ({dateSlots.length} slot{dateSlots.length !== 1 ? 's' : ''})
-                                            </span>
-                                        </h3>
-                                    </div>
-                                    <div className="p-4">
-                                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                                            {dateSlots.map((slot) => (
-                                                <div
-                                                    key={slot.id}
-                                                    className={`p-3 rounded-lg border ${
-                                                        slot.isAvailable
-                                                            ? 'border-green-200 bg-green-50'
-                                                            : 'border-red-200 bg-red-50'
-                                                    }`}
-                                                >
-                                                    <div className="flex items-center justify-between mb-2">
-                                                        <div className="flex items-center gap-2">
-                                                            <Clock className="w-4 h-4 text-gray-500" />
-                                                            <span className="font-medium text-gray-900">
-                                                                {formatTime(slot.startTime)} - {formatTime(slot.endTime)}
-                                                            </span>
-                                                        </div>
-                                                        <div className="flex items-center gap-1">
-                                                            {slot.isAvailable ? (
-                                                                <span className="px-2 py-0.5 text-xs font-medium bg-green-100 text-green-700 rounded">
-                                                                    Available
-                                                                </span>
-                                                            ) : (
-                                                                <span className="px-2 py-0.5 text-xs font-medium bg-red-100 text-red-700 rounded">
-                                                                    Booked
-                                                                </span>
-                                                            )}
-                                                        </div>
-                                                    </div>
-                                                    {slot.appointment && (
-                                                        <div className="text-xs text-gray-600 mb-2">
-                                                            Appt: {slot.appointment.title} ({slot.appointment.status})
-                                                        </div>
-                                                    )}
-                                                    <div className="flex items-center gap-2 mt-2">
-                                                        <button
-                                                            onClick={() => handleToggleAvailability(slot)}
-                                                            disabled={!!slot.appointment}
-                                                            className={`flex-1 px-2 py-1 text-xs rounded transition-colors ${
-                                                                slot.isAvailable
-                                                                    ? 'bg-yellow-100 text-yellow-700 hover:bg-yellow-200'
-                                                                    : 'bg-green-100 text-green-700 hover:bg-green-200'
-                                                            } disabled:opacity-50 disabled:cursor-not-allowed`}
-                                                        >
-                                                            {slot.isAvailable ? 'Mark Unavailable' : 'Mark Available'}
-                                                        </button>
-                                                        <button
-                                                            onClick={() => handleDelete(slot.id)}
-                                                            disabled={!!slot.appointment}
-                                                            className="p-1 text-red-600 hover:bg-red-50 rounded disabled:opacity-50 disabled:cursor-not-allowed"
-                                                            title="Delete slot"
-                                                        >
-                                                            <Trash2 className="w-4 h-4" />
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            ))}
+                </div>
+            </div>
+
+            {/* Slots List */}
+            {loading ? (
+                <div className={styles.loadingState}>
+                    <div className={styles.loadingSpinner}></div>
+                    <p>Loading time slots...</p>
+                </div>
+            ) : Object.keys(groupedSlots).length === 0 ? (
+                <div className={styles.emptyState}>
+                    <Calendar className={styles.emptyIcon} />
+                    <h3>No time slots found</h3>
+                    <p>No time slots found for the selected date range and filters.</p>
+                    <button
+                        onClick={() => setShowCreateModal(true)}
+                        className={styles.emptyActionBtn}
+                    >
+                        <Plus className={styles.btnIcon} />
+                        Create time slots
+                    </button>
+                </div>
+            ) : (
+                <div className={styles.slotsContainer}>
+                    {Object.entries(groupedSlots)
+                        .sort((a, b) => a[0].localeCompare(b[0]))
+                        .map(([date, dateSlots]) => (
+                            <div key={date} className={styles.dateGroup}>
+                                <div className={styles.dateHeader}>
+                                    <div className={styles.dateHeaderContent}>
+                                        <Calendar className={styles.dateHeaderIcon} />
+                                        <div>
+                                            <h3 className={styles.dateTitle}>{formatDate(date)}</h3>
+                                            <p className={styles.dateSubtitle}>
+                                                {dateSlots.length} slot{dateSlots.length !== 1 ? 's' : ''} • {dateSlots.filter(s => s.appointment).length} booked
+                                            </p>
                                         </div>
                                     </div>
                                 </div>
-                            ))}
-                    </div>
-                )}
+                                <div className={styles.slotsGrid}>
+                                    {dateSlots.map((slot) => (
+                                        <div
+                                            key={slot.id}
+                                            className={`${styles.slotCard} ${
+                                                slot.appointment ? styles.slotCardBooked :
+                                                slot.isAvailable ? styles.slotCardAvailable : styles.slotCardUnavailable
+                                            }`}
+                                        >
+                                            <div className={styles.slotHeader}>
+                                                <div className={styles.slotTime}>
+                                                    <Clock className={styles.slotTimeIcon} />
+                                                    <span className={styles.slotTimeText}>
+                                                        {formatTime(slot.startTime)} - {formatTime(slot.endTime)}
+                                                    </span>
+                                                </div>
+                                                <div className={styles.slotBadge}>
+                                                    {slot.appointment ? (
+                                                        <span className={styles.badgeBooked}>Booked</span>
+                                                    ) : slot.isAvailable ? (
+                                                        <span className={styles.badgeAvailable}>Available</span>
+                                                    ) : (
+                                                        <span className={styles.badgeUnavailable}>Unavailable</span>
+                                                    )}
+                                                </div>
+                                            </div>
+                                            {slot.appointment && (
+                                                <div className={styles.slotAppointment}>
+                                                    <div className={styles.appointmentInfo}>
+                                                        <span className={styles.appointmentLabel}>Appointment:</span>
+                                                        <span className={styles.appointmentTitle}>{slot.appointment.title}</span>
+                                                    </div>
+                                                    <span className={`${styles.appointmentStatus} ${
+                                                        slot.appointment.status === 'CONFIRMED' ? styles.statusConfirmed :
+                                                        slot.appointment.status === 'PENDING' ? styles.statusPending :
+                                                        styles.statusCancelled
+                                                    }`}>
+                                                        {slot.appointment.status}
+                                                    </span>
+                                                </div>
+                                            )}
+                                            <div className={styles.slotDuration}>
+                                                Duration: {slot.duration} minutes
+                                            </div>
+                                            <div className={styles.slotActions}>
+                                                <button
+                                                    onClick={() => handleToggleAvailability(slot)}
+                                                    disabled={!!slot.appointment}
+                                                    className={`${styles.actionBtn} ${styles.toggleBtn} ${
+                                                        slot.isAvailable ? styles.toggleBtnUnavailable : styles.toggleBtnAvailable
+                                                    }`}
+                                                >
+                                                    {slot.isAvailable ? 'Mark Unavailable' : 'Mark Available'}
+                                                </button>
+                                                <button
+                                                    onClick={() => handleDelete(slot.id)}
+                                                    disabled={!!slot.appointment}
+                                                    className={`${styles.actionBtn} ${styles.deleteBtn}`}
+                                                    title="Delete slot"
+                                                >
+                                                    <Trash2 className={styles.actionIcon} />
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        ))}
+                </div>
+            )}
 
-                {/* Create Modal */}
-                {showCreateModal && (
-                    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-                        <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
-                            <h2 className="text-xl font-bold text-gray-900 mb-4">Create Time Slots</h2>
-                            <form onSubmit={handleCreate} className="space-y-4">
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                                        Date
-                                    </label>
-                                    <input
-                                        type="date"
-                                        required
-                                        value={formData.date}
-                                        onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                                        className="w-full rounded-md border-gray-300 shadow-sm"
-                                    />
-                                </div>
-                                <div className="grid grid-cols-2 gap-4">
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                                            Start Time
-                                        </label>
-                                        <input
-                                            type="time"
-                                            required
-                                            value={formData.startTime}
-                                            onChange={(e) =>
-                                                setFormData({ ...formData, startTime: e.target.value })
-                                            }
-                                            className="w-full rounded-md border-gray-300 shadow-sm"
-                                        />
-                                    </div>
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                                            End Time
-                                        </label>
-                                        <input
-                                            type="time"
-                                            value={formData.endTime}
-                                            onChange={(e) =>
-                                                setFormData({ ...formData, endTime: e.target.value })
-                                            }
-                                            className="w-full rounded-md border-gray-300 shadow-sm"
-                                        />
-                                    </div>
-                                </div>
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                                        Duration (minutes)
-                                    </label>
-                                    <input
-                                        type="number"
-                                        required
-                                        min="15"
-                                        step="15"
-                                        value={formData.duration}
-                                        onChange={(e) =>
-                                            setFormData({ ...formData, duration: parseInt(e.target.value) })
-                                        }
-                                        className="w-full rounded-md border-gray-300 shadow-sm"
-                                    />
-                                </div>
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                                        Staff ID (Optional)
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={formData.staffId}
-                                        onChange={(e) => setFormData({ ...formData, staffId: e.target.value })}
-                                        placeholder="Leave empty for general slots"
-                                        className="w-full rounded-md border-gray-300 shadow-sm"
-                                    />
-                                </div>
-                                <div className="flex gap-3 pt-4">
-                                    <button
-                                        type="submit"
-                                        className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-                                    >
-                                        Create Slots
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowCreateModal(false)}
-                                        className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
-                                    >
-                                        Cancel
-                                    </button>
-                                </div>
-                            </form>
+            {/* Create Modal */}
+            {showCreateModal && (
+                <div className={styles.modalOverlay} onClick={() => setShowCreateModal(false)}>
+                    <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
+                        <div className={styles.modalHeader}>
+                            <h2 className={styles.modalTitle}>Create Time Slots</h2>
+                            <button
+                                onClick={() => setShowCreateModal(false)}
+                                className={styles.modalClose}
+                            >
+                                <X className={styles.modalCloseIcon} />
+                            </button>
                         </div>
+                        <form onSubmit={handleCreate} className={styles.modalForm}>
+                            <div className={styles.formGroup}>
+                                <label className={styles.formLabel}>Date</label>
+                                <input
+                                    type="date"
+                                    required
+                                    value={formData.date}
+                                    onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                                    className={styles.formInput}
+                                />
+                            </div>
+                            <div className={styles.formRow}>
+                                <div className={styles.formGroup}>
+                                    <label className={styles.formLabel}>Start Time</label>
+                                    <input
+                                        type="time"
+                                        required
+                                        value={formData.startTime}
+                                        onChange={(e) =>
+                                            setFormData({ ...formData, startTime: e.target.value })
+                                        }
+                                        className={styles.formInput}
+                                    />
+                                </div>
+                                <div className={styles.formGroup}>
+                                    <label className={styles.formLabel}>End Time</label>
+                                    <input
+                                        type="time"
+                                        value={formData.endTime}
+                                        onChange={(e) =>
+                                            setFormData({ ...formData, endTime: e.target.value })
+                                        }
+                                        className={styles.formInput}
+                                    />
+                                </div>
+                            </div>
+                            <div className={styles.formGroup}>
+                                <label className={styles.formLabel}>Duration (minutes)</label>
+                                <input
+                                    type="number"
+                                    required
+                                    min="15"
+                                    step="15"
+                                    value={formData.duration}
+                                    onChange={(e) =>
+                                        setFormData({ ...formData, duration: parseInt(e.target.value) })
+                                    }
+                                    className={styles.formInput}
+                                />
+                            </div>
+                            <div className={styles.formGroup}>
+                                <label className={styles.formLabel}>Staff ID (Optional)</label>
+                                <input
+                                    type="text"
+                                    value={formData.staffId}
+                                    onChange={(e) => setFormData({ ...formData, staffId: e.target.value })}
+                                    placeholder="Leave empty for general slots"
+                                    className={styles.formInput}
+                                />
+                            </div>
+                            <div className={styles.modalActions}>
+                                <button
+                                    type="button"
+                                    onClick={() => setShowCreateModal(false)}
+                                    className={styles.modalCancelBtn}
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="submit"
+                                    className={styles.modalSubmitBtn}
+                                >
+                                    Create Slots
+                                </button>
+                            </div>
+                        </form>
                     </div>
-                )}
-            </div>
-        </AdminLayout>
+                </div>
+            )}
+        </div>
     );
 }
-

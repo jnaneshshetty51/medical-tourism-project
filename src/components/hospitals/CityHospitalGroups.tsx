@@ -30,7 +30,7 @@ export function CityHospitalGroups() {
                         <div key={group.city} id={`city-${group.city.toLowerCase()}`}>
                             <div className="flex items-baseline gap-3 mb-6 border-b border-gray-100 pb-4">
                                 <h2 className="text-2xl font-bold text-gray-900">{group.city}</h2>
-                                <span className="text-sky-600 font-medium text-sm bg-sky-50 px-2 py-1 rounded">
+                                <span className="text-primary font-medium text-sm bg-primary/10 px-2 py-1 rounded">
                                     {group.tagline}
                                 </span>
                             </div>
@@ -48,7 +48,7 @@ export function CityHospitalGroups() {
                                                 ))}
                                             </div>
                                         </div>
-                                        <Link href={`/hospitals/${hospital.slug}`} className="p-2 rounded-full bg-white border border-gray-200 text-gray-400 group-hover:text-sky-600 group-hover:border-sky-200 transition-colors">
+                                        <Link href={`/hospitals/${hospital.slug}`} className="p-2 rounded-full bg-white border border-gray-200 text-gray-400 group-hover:text-primary group-hover:border-sky-200 transition-colors">
                                             <ArrowRight className="w-4 h-4" />
                                         </Link>
                                     </div>

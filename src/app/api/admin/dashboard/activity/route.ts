@@ -35,9 +35,7 @@ export async function GET(request: Request) {
                 orderBy: { createdAt: 'desc' },
                 include: {
                     patient: {
-                        include: {
-                            user: { select: { name: true, email: true } }
-                        }
+                        select: { name: true, email: true }
                     }
                 }
             }),
@@ -50,9 +48,7 @@ export async function GET(request: Request) {
                     case: {
                         include: {
                             patient: {
-                                include: {
-                                    user: { select: { name: true } }
-                                }
+                                select: { name: true }
                             }
                         }
                     }
@@ -67,9 +63,7 @@ export async function GET(request: Request) {
                     case: {
                         include: {
                             patient: {
-                                include: {
-                                    user: { select: { name: true } }
-                                }
+                                select: { name: true }
                             }
                         }
                     }
@@ -84,13 +78,11 @@ export async function GET(request: Request) {
                     case: {
                         include: {
                             patient: {
-                                include: {
-                                    user: { select: { name: true } }
-                                }
-                            }
+                                select: { name: true }
+                            },
+                            assignedTo: { select: { name: true } }
                         }
-                    },
-                    assignedTo: { select: { name: true } }
+                    }
                 }
             }),
             // Documents
@@ -102,13 +94,10 @@ export async function GET(request: Request) {
                     case: {
                         include: {
                             patient: {
-                                include: {
-                                    user: { select: { name: true } }
-                                }
+                                select: { name: true }
                             }
                         }
-                    },
-                    uploadedBy: { select: { name: true } }
+                    }
                 }
             }),
             // Travel requests
@@ -122,9 +111,7 @@ export async function GET(request: Request) {
                             case: {
                                 include: {
                                     patient: {
-                                        include: {
-                                            user: { select: { name: true } }
-                                        }
+                                        select: { name: true }
                                     }
                                 }
                             }
@@ -141,13 +128,10 @@ export async function GET(request: Request) {
                     case: {
                         include: {
                             patient: {
-                                include: {
-                                    user: { select: { name: true } }
-                                }
+                                select: { name: true }
                             }
                         }
-                    },
-                    createdBy: { select: { name: true, role: true } }
+                    }
                 }
             }),
             // Status changes from cases
@@ -157,9 +141,7 @@ export async function GET(request: Request) {
                 orderBy: { updatedAt: 'desc' },
                 include: {
                     patient: {
-                        include: {
-                            user: { select: { name: true } }
-                        }
+                        select: { name: true }
                     }
                 }
             })
@@ -171,11 +153,11 @@ export async function GET(request: Request) {
                 id: `case-${c.id}`,
                 type: 'CASE_CREATED',
                 title: 'New Case Created',
-                description: `${c.patient?.user?.name || 'Patient'} created a new case for ${c.treatmentType || 'treatment'}`,
+                description: `${c.patient?.name || 'Patient'} created a new case for ${c.treatmentType || 'treatment'}`,
                 timestamp: c.createdAt,
                 caseId: c.id,
                 caseTitle: c.treatmentType,
-                patientName: c.patient?.user?.name,
+                patientName: c.patient?.name,
                 metadata: {
                     destination: c.destinationCity,
                     status: c.status
@@ -190,14 +172,14 @@ export async function GET(request: Request) {
                     id: `payment-${p.id}`,
                     type: 'PAYMENT_RECEIVED',
                     title: 'Payment Received',
-                    description: `Payment of $${p.amount.toLocaleString()} received for case ${p.case?.patient?.user?.name || 'N/A'}`,
+                    description: `Payment of $${p.amount.toLocaleString()} received for case ${p.case?.patient?.name || 'N/A'}`,
                     timestamp: p.createdAt,
                     caseId: p.caseId,
                     caseTitle: p.case?.treatmentType,
-                    patientName: p.case?.patient?.user?.name,
+                    patientName: p.case?.patient?.name,
                     metadata: {
                         amount: p.amount,
-                        method: p.method,
+                        method: p.type,
                         status: p.status
                     }
                 });
@@ -210,13 +192,13 @@ export async function GET(request: Request) {
                 id: `quote-${q.id}`,
                 type: q.status === 'ACCEPTED' ? 'QUOTE_ACCEPTED' : 'QUOTE_SHARED',
                 title: q.status === 'ACCEPTED' ? 'Quote Accepted' : 'Quote Shared',
-                description: `Quote ${q.status === 'ACCEPTED' ? 'accepted' : 'shared'} for ${q.case?.patient?.user?.name || 'patient'}`,
+                description: `Quote ${q.status === 'ACCEPTED' ? 'accepted' : 'shared'} for ${q.case?.patient?.name || 'patient'}`,
                 timestamp: q.createdAt,
                 caseId: q.caseId,
                 caseTitle: q.case?.treatmentType,
-                patientName: q.case?.patient?.user?.name,
+                patientName: q.case?.patient?.name,
                 metadata: {
-                    amount: q.totalAmount,
+                    amount: q.costMin,
                     status: q.status
                 }
             });
@@ -228,14 +210,14 @@ export async function GET(request: Request) {
                 id: `appointment-${a.id}`,
                 type: 'APPOINTMENT_SCHEDULED',
                 title: 'Appointment Scheduled',
-                description: `Appointment scheduled for ${a.case?.patient?.user?.name || 'patient'} on ${new Date(a.date).toLocaleDateString()}`,
+                description: `Appointment scheduled for ${a.case?.patient?.name || 'patient'} on ${new Date(a.date).toLocaleDateString()}`,
                 timestamp: a.createdAt,
                 caseId: a.caseId,
                 caseTitle: a.case?.treatmentType,
-                patientName: a.case?.patient?.user?.name,
+                patientName: a.case?.patient?.name,
                 metadata: {
                     date: a.date,
-                    assignedTo: a.assignedTo?.name,
+                    assignedTo: a.case?.assignedTo?.name,
                     status: a.status
                 }
             });
@@ -247,14 +229,14 @@ export async function GET(request: Request) {
                 id: `document-${d.id}`,
                 type: 'DOCUMENT_UPLOADED',
                 title: 'Document Uploaded',
-                description: `Document "${d.name}" uploaded for case ${d.case?.patient?.user?.name || 'N/A'}`,
+                description: `Document "${d.name}" uploaded for case ${d.case?.patient?.name || 'N/A'}`,
                 timestamp: d.createdAt,
                 caseId: d.caseId,
                 caseTitle: d.case?.treatmentType,
-                patientName: d.case?.patient?.user?.name,
+                patientName: d.case?.patient?.name,
                 metadata: {
                     documentName: d.name,
-                    uploadedBy: d.uploadedBy?.name,
+                    uploadedBy: d.uploadedBy,
                     type: d.type
                 }
             });
@@ -266,11 +248,11 @@ export async function GET(request: Request) {
                 id: `travel-${tr.id}`,
                 type: 'TRAVEL_REQUEST_CREATED',
                 title: 'Travel Request Created',
-                description: `Travel assistance requested: ${tr.type} for ${tr.travelPlan?.case?.patient?.user?.name || 'patient'}`,
+                description: `Travel assistance requested: ${tr.type} for ${tr.travelPlan?.case?.patient?.name || 'patient'}`,
                 timestamp: tr.createdAt,
                 caseId: tr.travelPlan?.caseId,
                 caseTitle: tr.travelPlan?.case?.treatmentType,
-                patientName: tr.travelPlan?.case?.patient?.user?.name,
+                patientName: tr.travelPlan?.case?.patient?.name,
                 metadata: {
                     requestType: tr.type,
                     status: tr.status
@@ -281,7 +263,7 @@ export async function GET(request: Request) {
         // Transform case history into activities
         recentCaseHistory.forEach(ch => {
             // Skip if it's a status change (handled separately)
-            if (ch.eventType?.includes('STATUS')) {
+            if (ch.action?.includes('STATUS')) {
                 return;
             }
 
@@ -289,15 +271,15 @@ export async function GET(request: Request) {
                 id: `history-${ch.id}`,
                 type: 'CASE_ACTIVITY',
                 title: 'Case Activity',
-                description: ch.description || ch.eventType || 'Case activity',
+                description: ch.details || ch.action || 'Case activity',
                 timestamp: ch.createdAt,
                 caseId: ch.caseId,
                 caseTitle: ch.case?.treatmentType,
-                patientName: ch.case?.patient?.user?.name,
+                patientName: ch.case?.patient?.name,
                 metadata: {
-                    eventType: ch.eventType,
-                    createdBy: ch.createdBy?.name,
-                    role: ch.createdBy?.role
+                    eventType: ch.action,
+                    createdBy: ch.performedBy,
+                    role: 'N/A'
                 }
             });
         });
@@ -311,11 +293,11 @@ export async function GET(request: Request) {
                     id: `status-${c.id}-${c.updatedAt.getTime()}`,
                     type: 'STATUS_CHANGED',
                     title: 'Case Status Changed',
-                    description: `Case status changed to ${c.status} for ${c.patient?.user?.name || 'patient'}`,
+                    description: `Case status changed to ${c.status} for ${c.patient?.name || 'patient'}`,
                     timestamp: c.updatedAt,
                     caseId: c.id,
                     caseTitle: c.treatmentType,
-                    patientName: c.patient?.user?.name,
+                    patientName: c.patient?.name,
                     metadata: {
                         status: c.status
                     }

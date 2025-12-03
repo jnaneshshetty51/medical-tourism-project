@@ -19,7 +19,7 @@ export function generateVideoCallLink(options: GenerateVideoCallLinkOptions): st
     switch (provider) {
         case 'JITSI':
             // Jitsi Meet - simple room name based approach
-            const roomName = `AstraVeda-${caseId || 'appointment'}-${appointmentId || Date.now()}`;
+            const roomName = `AstraVeda Global Care-${caseId || 'appointment'}-${appointmentId || Date.now()}`;
             return `https://meet.jit.si/${roomName}`;
 
         case 'GOOGLE_MEET':
@@ -36,7 +36,7 @@ export function generateVideoCallLink(options: GenerateVideoCallLinkOptions): st
 
         default:
             // Default to Jitsi
-            const defaultRoomName = `AstraVeda-${caseId || 'appointment'}-${appointmentId || Date.now()}`;
+            const defaultRoomName = `AstraVeda Global Care-${caseId || 'appointment'}-${appointmentId || Date.now()}`;
             return `https://meet.jit.si/${defaultRoomName}`;
     }
 }

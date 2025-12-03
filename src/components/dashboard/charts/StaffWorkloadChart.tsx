@@ -35,7 +35,7 @@ export default function StaffWorkloadChart({ data }: StaffWorkloadChartProps) {
                 />
                 <Tooltip />
                 <Legend />
-                <Bar dataKey="cases" fill="#3b82f6" name="Cases" />
+                <Bar dataKey="cases" fill="#11766e" name="Cases" />
                 <Bar dataKey="appointments" fill="#8b5cf6" name="Appointments" />
             </BarChart>
         </ResponsiveContainer>

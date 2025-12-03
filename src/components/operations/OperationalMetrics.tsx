@@ -183,7 +183,7 @@ export default function OperationalMetrics() {
                         <div className={styles.tableSection}>
                             <h4>Pipeline Breakdown</h4>
                             <div className={styles.tableContainer}>
-                                <table>
+                                <table className={styles.table}>
                                     <thead>
                                         <tr>
                                             <th>Stage</th>
@@ -236,7 +236,7 @@ export default function OperationalMetrics() {
                         <div className={styles.tableSection}>
                             <h4>Stage Performance</h4>
                             <div className={styles.tableContainer}>
-                                <table>
+                                <table className={styles.table}>
                                     <thead>
                                         <tr>
                                             <th>Stage</th>
@@ -298,7 +298,7 @@ export default function OperationalMetrics() {
                                         cx="50%"
                                         cy="50%"
                                         outerRadius={100}
-                                        label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                                        label={({ name, percent }: any) => `${name}: ${(percent * 100).toFixed(0)}%`}
                                     >
                                         <Cell fill="#10b981" />
                                         <Cell fill="#ef4444" />
@@ -312,7 +312,7 @@ export default function OperationalMetrics() {
                             <div className={styles.tableSection}>
                                 <h4>Recent SLA Violations</h4>
                                 <div className={styles.tableContainer}>
-                                    <table>
+                                    <table className={styles.table}>
                                         <thead>
                                             <tr>
                                                 <th>Case ID</th>
@@ -395,7 +395,7 @@ export default function OperationalMetrics() {
                             <div className={styles.tableSection}>
                                 <h4>Pending Travel Requests</h4>
                                 <div className={styles.tableContainer}>
-                                    <table>
+                                    <table className={styles.table}>
                                         <thead>
                                             <tr>
                                                 <th>Request Type</th>
@@ -411,11 +411,10 @@ export default function OperationalMetrics() {
                                                     <td>{req.caseId.substring(0, 8)}...</td>
                                                     <td>
                                                         <span
-                                                            className={`${styles.badge} ${
-                                                                req.status === 'OPEN'
-                                                                    ? styles.badgeWarning
-                                                                    : styles.badgeInfo
-                                                            }`}
+                                                            className={`${styles.badge} ${req.status === 'OPEN'
+                                                                ? styles.badgeWarning
+                                                                : styles.badgeInfo
+                                                                }`}
                                                         >
                                                             {req.status}
                                                         </span>

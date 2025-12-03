@@ -99,7 +99,7 @@ export async function POST(
                                 <a href="${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/login" class="button">Log In to Hospital Portal</a>
                             </p>
                             <p>If you have any questions, please don't hesitate to contact our support team.</p>
-                            <p>Best regards,<br>The AstraVeda Team</p>
+                            <p>Best regards,<br>The AstraVeda Global Care Team</p>
                         </div>
                         <div class="footer">
                             <p>This is an automated email. Please do not reply directly to this message.</p>
@@ -111,7 +111,7 @@ export async function POST(
 
             await sendEmail(
                 hospitalUser.user.email!,
-                'Hospital Registration Approved - AstraVeda',
+                'Hospital Registration Approved - AstraVeda Global Care',
                 approvalEmailHtml
             );
         } catch (emailError) {

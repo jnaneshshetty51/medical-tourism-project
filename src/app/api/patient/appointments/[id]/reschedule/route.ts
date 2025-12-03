@@ -148,7 +148,7 @@ export async function POST(
                             </div>
                             <p>The appointment status has been reset to pending and will need to be confirmed.</p>
                             <p><a href="${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/patient/appointments">View Appointments</a></p>
-                            <p>— AstraVeda Care Team</p>
+                            <p>— AstraVeda Global Care Care Team</p>
                         `
                     );
                 }

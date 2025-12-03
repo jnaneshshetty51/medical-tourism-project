@@ -22,7 +22,7 @@ const faqs = [
         answer: "The duration depends on your procedure. We will provide a tentative timeline including hospital stay and post-discharge recovery time in your treatment plan."
     },
     {
-        question: "Can Astraveda help with rehabilitation and follow-up?",
+        question: "Can AstraVeda Global Care help with rehabilitation and follow-up?",
         answer: "Yes, we coordinate post-operative care, rehabilitation sessions (if needed), and ensure you have a clear follow-up plan with your doctor after you return home."
     }
 ];
@@ -59,7 +59,7 @@ export function TreatmentFaq() {
                 </div>
 
                 <div className="text-center mt-10">
-                    <Link href="/faq" className="text-sky-700 font-semibold hover:text-sky-800 transition-colors">
+                    <Link href="/faq" className="text-primary-dark font-semibold hover:text-primary-dark transition-colors">
                         View full FAQs &rarr;
                     </Link>
                 </div>

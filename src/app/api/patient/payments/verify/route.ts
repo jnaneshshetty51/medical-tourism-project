@@ -242,7 +242,7 @@ export async function POST(req: Request) {
                                 <a href="${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/api/patient/payments/${paymentId}/invoice" class="button">Download Invoice</a>
                             </p>
                             <p>Thank you for your payment. Your case manager will be in touch with next steps.</p>
-                            <p>Best regards,<br>The AstraVeda Team</p>
+                            <p>Best regards,<br>The AstraVeda Global Care Team</p>
                         </div>
                         <div class="footer">
                             <p>This is an automated email. Please do not reply directly to this message.</p>

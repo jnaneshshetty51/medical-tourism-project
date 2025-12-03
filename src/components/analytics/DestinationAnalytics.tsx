@@ -35,7 +35,7 @@ export function DestinationAnalytics({ destinationData, revenueByDestination }: 
             <div className="bg-white p-6 rounded-lg shadow">
                 <div className="flex items-center justify-between mb-4">
                     <h3 className="text-lg font-semibold text-gray-800 flex items-center gap-2">
-                        <MapPin className="w-5 h-5 text-blue-600" />
+                        <MapPin className="w-5 h-5 text-primary" />
                         Destination Analytics
                     </h3>
                     <button

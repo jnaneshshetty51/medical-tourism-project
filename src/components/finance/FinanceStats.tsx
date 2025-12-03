@@ -1,6 +1,7 @@
 'use client';
 
 import { DollarSign, CreditCard, RefreshCw } from 'lucide-react';
+import styles from './FinanceStats.module.css';
 
 interface StatsProps {
     totalRevenue: number;
@@ -9,41 +10,44 @@ interface StatsProps {
 }
 
 export function FinanceStats({ totalRevenue, pendingPayments, totalRefunds }: StatsProps) {
+    const formatCurrency = (amount: number) => {
+        return new Intl.NumberFormat('en-US', {
+            style: 'currency',
+            currency: 'USD',
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 0,
+        }).format(amount);
+    };
+
     return (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-            <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <p className="text-sm text-gray-500">Total Revenue</p>
-                        <h3 className="text-2xl font-bold text-gray-900">${totalRevenue.toLocaleString()}</h3>
-                    </div>
-                    <div className="p-3 bg-green-100 rounded-full">
-                        <DollarSign className="w-6 h-6 text-green-600" />
-                    </div>
+        <div className={styles.statsGrid}>
+            <div className={styles.statCard}>
+                <div className={styles.statIcon} style={{ background: 'rgba(16, 185, 129, 0.1)' }}>
+                    <DollarSign className={styles.statIconSvg} style={{ color: '#10b981' }} />
+                </div>
+                <div className={styles.statContent}>
+                    <p className={styles.statLabel}>Total Revenue</p>
+                    <h3 className={styles.statValue}>{formatCurrency(totalRevenue)}</h3>
                 </div>
             </div>
 
-            <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <p className="text-sm text-gray-500">Pending Payments</p>
-                        <h3 className="text-2xl font-bold text-gray-900">${pendingPayments.toLocaleString()}</h3>
-                    </div>
-                    <div className="p-3 bg-yellow-100 rounded-full">
-                        <CreditCard className="w-6 h-6 text-yellow-600" />
-                    </div>
+            <div className={styles.statCard}>
+                <div className={styles.statIcon} style={{ background: 'rgba(245, 158, 11, 0.1)' }}>
+                    <CreditCard className={styles.statIconSvg} style={{ color: '#f59e0b' }} />
+                </div>
+                <div className={styles.statContent}>
+                    <p className={styles.statLabel}>Pending Payments</p>
+                    <h3 className={styles.statValue}>{formatCurrency(pendingPayments)}</h3>
                 </div>
             </div>
 
-            <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <p className="text-sm text-gray-500">Total Refunds</p>
-                        <h3 className="text-2xl font-bold text-gray-900">${totalRefunds.toLocaleString()}</h3>
-                    </div>
-                    <div className="p-3 bg-red-100 rounded-full">
-                        <RefreshCw className="w-6 h-6 text-red-600" />
-                    </div>
+            <div className={styles.statCard}>
+                <div className={styles.statIcon} style={{ background: 'rgba(239, 68, 68, 0.1)' }}>
+                    <RefreshCw className={styles.statIconSvg} style={{ color: '#ef4444' }} />
+                </div>
+                <div className={styles.statContent}>
+                    <p className={styles.statLabel}>Total Refunds</p>
+                    <h3 className={styles.statValue}>{formatCurrency(totalRefunds)}</h3>
                 </div>
             </div>
         </div>

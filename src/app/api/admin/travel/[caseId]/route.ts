@@ -25,15 +25,11 @@ export async function GET(
                 case: {
                     include: {
                         patient: {
-                            include: {
-                                user: {
-                                    select: {
-                                        id: true,
-                                        name: true,
-                                        email: true,
-                                        phone: true,
-                                    },
-                                },
+                            select: {
+                                id: true,
+                                name: true,
+                                email: true,
+                                phone: true,
                             },
                         },
                     },
@@ -59,21 +55,19 @@ export async function GET(
                     case: {
                         include: {
                             patient: {
-                                include: {
-                                    user: {
-                                        select: {
-                                            id: true,
-                                            name: true,
-                                            email: true,
-                                            phone: true,
-                                        },
-                                    },
+                                select: {
+                                    id: true,
+                                    name: true,
+                                    email: true,
+                                    phone: true,
                                 },
                             },
                         },
                     },
+                    requests: {
+                        orderBy: { createdAt: 'desc' },
+                    },
                 },
-                requests: true,
             });
         }
 
@@ -121,14 +115,10 @@ export async function PUT(
                 case: {
                     include: {
                         patient: {
-                            include: {
-                                user: {
-                                    select: {
-                                        id: true,
-                                        name: true,
-                                        email: true,
-                                    },
-                                },
+                            select: {
+                                id: true,
+                                name: true,
+                                email: true,
                             },
                         },
                     },
@@ -143,14 +133,10 @@ export async function PUT(
                     case: {
                         include: {
                             patient: {
-                                include: {
-                                    user: {
-                                        select: {
-                                            id: true,
-                                            name: true,
-                                            email: true,
-                                        },
-                                    },
+                                select: {
+                                    id: true,
+                                    name: true,
+                                    email: true,
                                 },
                             },
                         },
@@ -186,14 +172,10 @@ export async function PUT(
                 case: {
                     include: {
                         patient: {
-                            include: {
-                                user: {
-                                    select: {
-                                        id: true,
-                                        name: true,
-                                        email: true,
-                                    },
-                                },
+                            select: {
+                                id: true,
+                                name: true,
+                                email: true,
                             },
                         },
                     },
@@ -208,17 +190,17 @@ export async function PUT(
             significantUpdates.includes(key)
         );
 
-        if (hasSignificantUpdate && travelPlan.case.patient.user?.email) {
+        if (hasSignificantUpdate && travelPlan.case.patient?.email) {
             try {
                 await sendEmail(
-                    travelPlan.case.patient.user.email,
+                    travelPlan.case.patient.email,
                     'Travel Plan Updated',
                     `
                         <h2>Travel Plan Update</h2>
-                        <p>Dear ${travelPlan.case.patient.user.name || 'Patient'},</p>
+                        <p>Dear ${travelPlan.case.patient.name || 'Patient'},</p>
                         <p>Your travel plan has been updated. Please review the changes in your patient portal.</p>
                         <p><a href="${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/patient/travel?caseId=${caseId}">View Travel Plan</a></p>
-                        <p>— AstraVeda Care Team</p>
+                        <p>— AstraVeda Global Care Care Team</p>
                     `
                 );
             } catch (emailError) {

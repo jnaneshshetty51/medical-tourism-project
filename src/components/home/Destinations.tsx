@@ -72,7 +72,7 @@ export function Destinations() {
                                 <div className="inline-block px-3 py-1 bg-gray-100 rounded-full text-xs text-gray-500 font-medium">
                                     {dest.specialties}
                                 </div>
-                                <div className="mt-4 text-sky-600 text-sm font-semibold group-hover:translate-x-1 transition-transform inline-flex items-center">
+                                <div className="mt-4 text-primary text-sm font-semibold group-hover:translate-x-1 transition-transform inline-flex items-center">
                                     View city details →
                                 </div>
                             </div>

@@ -16,14 +16,14 @@ export default function TermsPage() {
                     <section style={{ marginBottom: '2.5rem' }}>
                         <h2 style={{ fontSize: '1.5rem', marginBottom: '1rem', color: 'var(--color-gray-900)' }}>1. Agreement to Terms</h2>
                         <p>
-                            These Terms of Service constitute a legally binding agreement made between you, whether personally or on behalf of an entity ("you") and AstraVeda ("we," "us," or "our"), concerning your access to and use of the astraveda.io website as well as any other media form, media channel, mobile website or mobile application related, linked, or otherwise connected thereto (collectively, the "Site").
+                            These Terms of Service constitute a legally binding agreement made between you, whether personally or on behalf of an entity ("you") and AstraVeda Global Care ("we," "us," or "our"), concerning your access to and use of the astraveda.io website as well as any other media form, media channel, mobile website or mobile application related, linked, or otherwise connected thereto (collectively, the "Site").
                         </p>
                     </section>
 
                     <section style={{ marginBottom: '2.5rem' }}>
                         <h2 style={{ fontSize: '1.5rem', marginBottom: '1rem', color: 'var(--color-gray-900)' }}>2. Medical Disclaimer</h2>
                         <p style={{ marginBottom: '1rem', fontWeight: '500', color: 'var(--color-red-600)' }}>
-                            AstraVeda is a medical tourism facilitator, not a medical provider.
+                            AstraVeda Global Care is a medical tourism facilitator, not a medical provider.
                         </p>
                         <p>
                             The content on our Site is for informational purposes only and is not intended to be a substitute for professional medical advice, diagnosis, or treatment. Always seek the advice of your physician or other qualified health provider with any questions you may have regarding a medical condition. We do not provide medical services or render medical advice.
@@ -51,7 +51,7 @@ export default function TermsPage() {
                     <section style={{ marginBottom: '2.5rem' }}>
                         <h2 style={{ fontSize: '1.5rem', marginBottom: '1rem', color: 'var(--color-gray-900)' }}>5. Governing Law</h2>
                         <p>
-                            These Terms shall be governed by and defined following the laws of India. AstraVeda and yourself irrevocably consent that the courts of Bangalore, India shall have exclusive jurisdiction to resolve any dispute which may arise in connection with these terms.
+                            These Terms shall be governed by and defined following the laws of India. AstraVeda Global Care and yourself irrevocably consent that the courts of Bangalore, India shall have exclusive jurisdiction to resolve any dispute which may arise in connection with these terms.
                         </p>
                     </section>
 
@@ -61,7 +61,7 @@ export default function TermsPage() {
                             In order to resolve a complaint regarding the Site or to receive further information regarding use of the Site, please contact us at:
                         </p>
                         <p style={{ marginTop: '1rem', fontWeight: '500' }}>
-                            AstraVeda Medical Tourism<br />
+                            AstraVeda Global Care Medical Tourism<br />
                             Email: <a href="mailto:legal@astraveda.io" style={{ color: 'var(--color-primary)' }}>legal@astraveda.io</a>
                         </p>
                     </section>

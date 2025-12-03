@@ -31,7 +31,7 @@ export default function DestinationsPage() {
                 <CityTreatmentMatrix />
             </div>
 
-            <div className="bg-sky-50/50">
+            <div className="bg-primary/10">
                 <CityTypeExplainer />
             </div>
 
@@ -47,7 +47,7 @@ export default function DestinationsPage() {
                 <TravelConnectivity />
             </div>
 
-            <div className="bg-sky-50/30">
+            <div className="bg-primary/5">
                 <ClimateRecovery />
             </div>
 
@@ -63,7 +63,7 @@ export default function DestinationsPage() {
                 <PatientStories />
             </div>
 
-            <div className="bg-sky-900 text-white">
+            <div className="bg-gradient-to-br from-primary-dark to-primary text-white">
                 <DestinationsUnsure />
             </div>
 

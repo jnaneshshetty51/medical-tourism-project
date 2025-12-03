@@ -29,9 +29,7 @@ export async function POST(request: Request) {
             const cases = await prisma.case.findMany({
                 include: {
                     patient: {
-                        include: {
-                            user: { select: { name: true, email: true } },
-                        },
+                        select: { name: true, email: true },
                     },
                     assignedTo: { select: { name: true } },
                 },
@@ -40,8 +38,8 @@ export async function POST(request: Request) {
 
             const casesData = cases.map((c) => ({
                 'Case ID': c.id,
-                'Patient Name': c.patient?.user?.name || '',
-                'Patient Email': c.patient?.user?.email || '',
+                'Patient Name': c.patient?.name || '',
+                'Patient Email': c.patient?.email || '',
                 'Treatment Type': c.treatmentType || '',
                 'Destination City': c.destinationCity || '',
                 'Status': c.status,
@@ -95,9 +93,7 @@ export async function POST(request: Request) {
                     case: {
                         include: {
                             patient: {
-                                include: {
-                                    user: { select: { name: true, email: true } },
-                                },
+                                select: { name: true, email: true },
                             },
                         },
                     },
@@ -108,12 +104,12 @@ export async function POST(request: Request) {
             const paymentsData = payments.map((p) => ({
                 'Payment ID': p.id,
                 'Case ID': p.caseId,
-                'Patient Name': p.case?.patient?.user?.name || '',
+                'Patient Name': p.case?.patient?.name || '',
                 'Amount': p.amount,
                 'Currency': p.currency || 'USD',
                 'Status': p.status,
-                'Method': p.method || '',
-                'Due Date': p.dueDate ? new Date(p.dueDate).toLocaleDateString() : '',
+                'Method': p.type || '',
+                'Due Date': '',
                 'Created At': new Date(p.createdAt).toLocaleString(),
             }));
 
@@ -128,9 +124,7 @@ export async function POST(request: Request) {
                     case: {
                         include: {
                             patient: {
-                                include: {
-                                    user: { select: { name: true } },
-                                },
+                                select: { name: true },
                             },
                         },
                     },
@@ -142,7 +136,7 @@ export async function POST(request: Request) {
             const quotesData = quotes.map((q) => ({
                 'Quote ID': q.id,
                 'Case ID': q.caseId,
-                'Patient Name': q.case?.patient?.user?.name || '',
+                'Patient Name': q.case?.patient?.name || '',
                 'Procedure': q.procedureName,
                 'Cost Min': q.costMin,
                 'Cost Max': q.costMax,
@@ -163,13 +157,11 @@ export async function POST(request: Request) {
                     case: {
                         include: {
                             patient: {
-                                include: {
-                                    user: { select: { name: true } },
-                                },
+                                select: { name: true },
                             },
+                            assignedTo: { select: { name: true } },
                         },
                     },
-                    assignedTo: { select: { name: true } },
                 },
                 orderBy: { date: 'desc' },
             });
@@ -177,13 +169,13 @@ export async function POST(request: Request) {
             const appointmentsData = appointments.map((a) => ({
                 'Appointment ID': a.id,
                 'Case ID': a.caseId,
-                'Patient Name': a.case?.patient?.user?.name || '',
+                'Patient Name': a.case?.patient?.name || '',
                 'Title': a.title,
                 'Date': new Date(a.date).toLocaleString(),
                 'Duration': `${a.duration} min`,
                 'Type': a.type,
                 'Status': a.status,
-                'Assigned To': a.assignedTo?.name || '',
+                'Assigned To': a.case?.assignedTo?.name || '',
                 'Created At': new Date(a.createdAt).toLocaleString(),
             }));
 
@@ -198,13 +190,10 @@ export async function POST(request: Request) {
                     case: {
                         include: {
                             patient: {
-                                include: {
-                                    user: { select: { name: true } },
-                                },
+                                select: { name: true },
                             },
                         },
                     },
-                    uploadedBy: { select: { name: true } },
                 },
                 orderBy: { createdAt: 'desc' },
             });
@@ -212,10 +201,10 @@ export async function POST(request: Request) {
             const documentsData = documents.map((d) => ({
                 'Document ID': d.id,
                 'Case ID': d.caseId,
-                'Patient Name': d.case?.patient?.user?.name || '',
+                'Patient Name': d.case?.patient?.name || '',
                 'Name': d.name,
                 'Type': d.type || '',
-                'Uploaded By': d.uploadedBy?.name || '',
+                'Uploaded By': d.uploadedBy || '',
                 'Expires At': d.expiresAt ? new Date(d.expiresAt).toLocaleDateString() : '',
                 'Created At': new Date(d.createdAt).toLocaleString(),
             }));

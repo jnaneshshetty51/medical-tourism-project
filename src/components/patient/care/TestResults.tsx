@@ -43,7 +43,7 @@ export function TestResults({ results }: TestResultsProps) {
                             href={result.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700"
+                            className="inline-flex items-center gap-2 text-sm text-primary hover:text-primary-dark"
                         >
                             <Download className="w-4 h-4" />
                             Download Report

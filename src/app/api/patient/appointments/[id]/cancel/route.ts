@@ -130,7 +130,7 @@ export async function POST(
                         <p>You can schedule a new appointment at your convenience.</p>
                         <p><a href="${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/patient/appointments">View Appointments</a></p>
                         <p>If you have any questions, please contact our support team.</p>
-                        <p>— AstraVeda Care Team</p>
+                        <p>— AstraVeda Global Care Care Team</p>
                     `
                 );
             }

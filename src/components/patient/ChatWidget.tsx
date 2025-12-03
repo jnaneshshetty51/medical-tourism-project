@@ -327,7 +327,7 @@ export function ChatWidget({ caseId, currentUserEmail }: ChatWidgetProps) {
                                 handleSearch(e.target.value);
                             }}
                             placeholder="Search messages..."
-                            className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                            className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-light focus:border-primary-light"
                         />
                         <button
                             onClick={() => {
@@ -389,7 +389,7 @@ export function ChatWidget({ caseId, currentUserEmail }: ChatWidgetProps) {
                                     <div
                                         className={`rounded-lg p-3 ${
                                             messageIsMe
-                                                ? 'bg-blue-600 text-white'
+                                                ? 'bg-primary text-white'
                                                 : 'bg-gray-100 text-gray-800'
                                         }`}
                                     >
@@ -557,7 +557,7 @@ export function ChatWidget({ caseId, currentUserEmail }: ChatWidgetProps) {
                     value={newMessage}
                     onChange={(e) => setNewMessage(e.target.value)}
                     placeholder="Type a message..."
-                    className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-light focus:border-primary-light"
                 />
                 <button
                     type="button"
@@ -570,7 +570,7 @@ export function ChatWidget({ caseId, currentUserEmail }: ChatWidgetProps) {
                 <button
                     type="submit"
                     disabled={(!newMessage.trim() && !selectedFile) || isRecordingVoice}
-                    className="bg-blue-600 text-white p-2 rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors"
+                    className="bg-primary text-white p-2 rounded-lg hover:bg-primary-dark disabled:opacity-50 transition-colors"
                 >
                     <Send className="w-5 h-5" />
                 </button>

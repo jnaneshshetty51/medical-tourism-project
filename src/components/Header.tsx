@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { useSession, signOut } from 'next-auth/react';
 import { useState } from 'react';
 import { usePathname } from 'next/navigation';
@@ -26,19 +27,28 @@ export default function Header() {
   };
 
   const getLinkClass = (path: string) => {
-    return `${styles.navLink} ${isActive(path) ? 'text-sky-600 font-semibold' : ''}`;
+    return `${styles.navLink} ${isActive(path) ? 'text-primary font-semibold' : ''}`;
   };
 
   const getMobileLinkClass = (path: string) => {
-    return `${styles.mobileNavLink} ${isActive(path) ? 'text-sky-600' : ''}`;
+    return `${styles.mobileNavLink} ${isActive(path) ? 'text-primary' : ''}`;
   };
 
   return (
     <header className={styles.header}>
       <div className={`container ${styles.navContainer}`}>
         <Link href="/" className={styles.logo}>
-          astraveda.io
+          <Image
+            src="/images/logo.png"
+            alt="AstraVeda Global Care"
+            width={180}
+            height={64}
+            className="h-16 w-auto"
+            quality={100}
+            priority
+          />
         </Link>
+
 
         {/* Desktop Navigation */}
         <nav className={`${styles.navLinks} ${styles.desktopNav}`}>
@@ -59,13 +69,13 @@ export default function Header() {
             <div className="flex items-center gap-3">
               <Link
                 href="/login"
-                className="text-sm font-medium text-gray-700 hover:text-sky-600 transition-colors"
+                className="text-sm font-medium text-gray-700 hover:text-primary transition-colors whitespace-nowrap"
               >
                 Login
               </Link>
               <Link
                 href="/signup"
-                className="px-4 py-2 text-sm font-medium text-white bg-sky-600 rounded-lg hover:bg-sky-700 transition-colors shadow-sm shadow-sky-200"
+                className="px-4 py-2 text-sm font-medium text-white bg-primary rounded-lg hover:bg-primary-dark transition-colors shadow-sm whitespace-nowrap"
               >
                 Sign Up
               </Link>

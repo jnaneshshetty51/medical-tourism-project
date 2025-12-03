@@ -36,7 +36,7 @@ export function PatientStories() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                     {stories.map((story) => (
                         <div key={story.name} className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 relative">
-                            <Quote className="absolute top-6 right-6 w-8 h-8 text-sky-100" />
+                            <Quote className="absolute top-6 right-6 w-8 h-8 text-white/90" />
 
                             <div className="flex items-center gap-3 mb-4">
                                 <span className="text-2xl">{story.flag}</span>
@@ -47,7 +47,7 @@ export function PatientStories() {
                             </div>
 
                             <div className="mb-4">
-                                <span className="text-xs font-semibold text-sky-700 bg-sky-50 px-2 py-1 rounded">
+                                <span className="text-xs font-semibold text-primary-dark bg-primary/10 px-2 py-1 rounded">
                                     {story.city} • {story.treatment}
                                 </span>
                             </div>

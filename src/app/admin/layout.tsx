@@ -1,7 +1,7 @@
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 import { authOptions } from "@/lib/auth";
-import Sidebar from "@/components/admin/Sidebar";
+import StickySidebar from "@/components/admin/StickySidebar";
 import styles from "./admin.module.css";
 
 export default async function AdminLayout({
@@ -21,7 +21,7 @@ export default async function AdminLayout({
 
     return (
         <div className={styles.container}>
-            <Sidebar />
+            <StickySidebar />
             <main className={styles.main}>
                 {children}
             </main>

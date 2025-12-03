@@ -138,7 +138,7 @@ export async function POST(req: Request) {
             amount: razorpayOrder.amount,
             currency: razorpayOrder.currency,
             key: process.env.RAZORPAY_KEY_ID,
-            name: user?.name || 'AstraVeda Patient',
+            name: user?.name || 'AstraVeda Global Care Patient',
             email: user?.email || '',
             contact: user?.phone || '',
             signature,

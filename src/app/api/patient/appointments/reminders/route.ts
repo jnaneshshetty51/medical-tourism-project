@@ -88,7 +88,7 @@ export async function POST(req: Request) {
                             ${appointment.meetingLink ? `<p><a href="${appointment.meetingLink}" style="display: inline-block; padding: 10px 20px; background-color: #2563eb; color: white; text-decoration: none; border-radius: 5px;">Join Video Call</a></p>` : ''}
                             <p>Please make sure you're available at the scheduled time.</p>
                             <p><a href="${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/patient/appointments">View Appointment Details</a></p>
-                            <p>— AstraVeda Care Team</p>
+                            <p>— AstraVeda Global Care Care Team</p>
                         `
                     );
 
@@ -177,7 +177,7 @@ export async function POST(req: Request) {
                             </div>
                             ${appointment.meetingLink ? `<p><a href="${appointment.meetingLink}" style="display: inline-block; padding: 10px 20px; background-color: #2563eb; color: white; text-decoration: none; border-radius: 5px; font-weight: bold;">Join Video Call Now</a></p>` : ''}
                             <p>Please ensure you're ready to join the appointment.</p>
-                            <p>— AstraVeda Care Team</p>
+                            <p>— AstraVeda Global Care Care Team</p>
                         `
                     );
 

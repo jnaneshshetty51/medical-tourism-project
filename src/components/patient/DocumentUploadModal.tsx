@@ -65,7 +65,7 @@ export default function DocumentUploadModal({ caseId, onClose, onUploaded }: Doc
             <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden">
                 <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
                     <div>
-                        <p className="text-xs uppercase tracking-wide text-sky-500 font-semibold">Secure Upload</p>
+                        <p className="text-xs uppercase tracking-wide text-primary-light font-semibold">Secure Upload</p>
                         <h2 className="text-xl font-semibold text-gray-900">Add Documents to Case</h2>
                     </div>
                     <button
@@ -86,7 +86,7 @@ export default function DocumentUploadModal({ caseId, onClose, onUploaded }: Doc
                             <select
                                 value={category}
                                 onChange={(e) => setCategory(e.target.value)}
-                                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 text-sm"
+                                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-light focus:border-primary-light text-sm"
                             >
                                 {DOCUMENT_CATEGORIES.map((item) => (
                                     <option key={item.value} value={item.value}>
@@ -98,7 +98,7 @@ export default function DocumentUploadModal({ caseId, onClose, onUploaded }: Doc
                                 Select the category that best describes the document(s) you are uploading.
                             </p>
                         </div>
-                        <div className="bg-sky-50 rounded-lg p-3 text-sm text-sky-700 flex items-start gap-2">
+                        <div className="bg-primary/10 rounded-lg p-3 text-sm text-primary-dark flex items-start gap-2">
                             <ShieldCheck className="w-5 h-5 flex-shrink-0 mt-1" />
                             <div>
                                 <p className="font-semibold">Privacy First</p>
@@ -142,7 +142,7 @@ export default function DocumentUploadModal({ caseId, onClose, onUploaded }: Doc
                     </div>
                     <button
                         onClick={onClose}
-                        className="text-sky-600 font-medium hover:text-sky-700"
+                        className="text-primary font-medium hover:text-primary-dark"
                         disabled={uploadsInProgress > 0}
                     >
                         Done

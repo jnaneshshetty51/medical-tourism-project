@@ -20,7 +20,7 @@ export function ConditionShortcuts() {
                                 {group.items.map((item) => (
                                     <button
                                         key={item}
-                                        className="px-4 py-2 rounded-full bg-gray-50 hover:bg-sky-50 text-gray-700 hover:text-sky-700 border border-gray-200 hover:border-sky-200 transition-all text-sm font-medium"
+                                        className="px-4 py-2 rounded-full bg-gray-50 hover:bg-primary/10 text-gray-700 hover:text-primary-dark border border-gray-200 hover:border-sky-200 transition-all text-sm font-medium"
                                     >
                                         {item}
                                     </button>

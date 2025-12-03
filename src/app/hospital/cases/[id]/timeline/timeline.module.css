@@ -1,0 +1,574 @@
+.container {
+  padding: 2rem;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin: 0;
+}
+
+.subtitle {
+  color: #666;
+  margin: 0.5rem 0 0;
+}
+
+.headerActions {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.viewToggle {
+  display: flex;
+  gap: 0;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.viewButton {
+  padding: 0.5rem 1rem;
+  background: white;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+.viewButton.active {
+  background: #667eea;
+  color: white;
+}
+
+.backButton {
+  padding: 0.5rem 1rem;
+  background: white;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.backButton:hover {
+  background: #f8f9fa;
+}
+
+.loading {
+  text-align: center;
+  padding: 3rem;
+  color: #666;
+}
+
+.summaryGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.summaryCard {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  text-align: center;
+}
+
+.summaryValue {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #667eea;
+  margin-bottom: 0.5rem;
+}
+
+.summaryValue.delayed {
+  color: #dc3545;
+}
+
+.summaryValue.onTrack {
+  color: #28a745;
+}
+
+.summaryLabel {
+  color: #666;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.summarySubtext {
+  color: #999;
+  font-size: 0.85rem;
+  margin-top: 0.25rem;
+}
+
+.progressBar {
+  height: 8px;
+  background: #e0e0e0;
+  border-radius: 4px;
+  overflow: hidden;
+  margin-top: 0.75rem;
+}
+
+.progressFill {
+  height: 100%;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  transition: width 0.3s;
+}
+
+.nextActionAlert {
+  background: linear-gradient(135deg, #fff3cd, #ffe5a0);
+  border-left: 4px solid #ffc107;
+  padding: 1.5rem;
+  border-radius: 12px;
+  margin-bottom: 2rem;
+}
+
+.nextActionAlert h3 {
+  margin: 0 0 1rem;
+  color: #856404;
+}
+
+.nextMilestone strong {
+  color: #856404;
+  font-size: 1.05rem;
+}
+
+.nextMilestone ul {
+  margin: 0.75rem 0 0;
+  padding-left: 1.5rem;
+  color: #856404;
+}
+
+.timelineView {
+  background: white;
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.timeline {
+  position: relative;
+}
+
+.milestoneCard {
+  position: relative;
+  margin-bottom: 2rem;
+  margin-left: 60px;
+  padding: 1.5rem;
+  background: #f8f9fa;
+  border-radius: 12px;
+  border: 2px solid #e0e0e0;
+  transition: all 0.3s;
+}
+
+.milestoneCard:hover {
+  transform: translateX(4px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.milestoneCard.critical {
+  border-color: #dc3545;
+  background: rgba(220, 53, 69, 0.05);
+}
+
+.milestoneCard.completed {
+  border-color: #28a745;
+}
+
+.milestoneCard.inProgress {
+  border-color: #ffc107;
+}
+
+.milestoneCard.delayed {
+  border-color: #dc3545;
+  background: rgba(220, 53, 69, 0.1);
+}
+
+.milestoneCard.pending {
+  border-color: #6c757d;
+}
+
+.milestoneConnector {
+  position: absolute;
+  left: -60px;
+  top: 0;
+  width: 60px;
+  height: 100%;
+}
+
+.connector {
+  position: absolute;
+  left: 30px;
+  top: 40px;
+  bottom: -50px;
+  width: 3px;
+  background: #e0e0e0;
+}
+
+.milestoneHeader {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.milestoneIcon {
+  font-size: 2rem;
+  width: 60px;
+  height: 60px;
+  background: white;
+  border: 3px solid #e0e0e0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  left: -60px;
+  top: 10px;
+}
+
+.milestoneInfo {
+  flex: 1;
+}
+
+.milestoneName {
+  margin: 0;
+  font-size: 1.2rem;
+  color: #333;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.criticalBadge {
+  padding: 0.25rem 0.75rem;
+  background: #dc3545;
+  color: white;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.milestoneCategory {
+  color: #667eea;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  margin-top: 0.25rem;
+}
+
+.milestoneStatus {
+  margin-left: auto;
+}
+
+.statusBadge {
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.statusBadge.completed {
+  background: #d4edda;
+  color: #155724;
+}
+
+.statusBadge.inProgress {
+  background: #fff3cd;
+  color: #856404;
+}
+
+.statusBadge.delayed {
+  background: #f8d7da;
+  color: #721c24;
+}
+
+.statusBadge.pending {
+  background: #e9ecef;
+  color: #495057;
+}
+
+.milestoneDescription {
+  color: #666;
+  line-height: 1.5;
+  margin-bottom: 1rem;
+}
+
+.milestoneDates {
+  background: white;
+  padding: 1rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+}
+
+.dateRow {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.5rem 0;
+}
+
+.dateLabel {
+  font-weight: 600;
+  color: #555;
+}
+
+.dateValue {
+  color: #333;
+}
+
+.delayedDate {
+  color: #dc3545;
+  font-weight: 700;
+}
+
+.delayIndicator {
+  margin-left: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.delayReason {
+  background: rgba(220, 53, 69, 0.1);
+  padding: 0.75rem;
+  border-radius: 6px;
+  color: #721c24;
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.milestoneProgress {
+  margin-bottom: 1rem;
+}
+
+.progressLabel {
+  font-size: 0.9rem;
+  color: #666;
+  margin-bottom: 0.5rem;
+}
+
+.progressBarContainer {
+  height: 10px;
+  background: #e0e0e0;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.progressBarFill {
+  height: 100%;
+  background: linear-gradient(135deg, #28a745, #20c997);
+  transition: width 0.3s;
+}
+
+.nextActions {
+  background: #e7f3ff;
+  padding: 1rem;
+  border-radius: 8px;
+  border-left: 3px solid #0066cc;
+}
+
+.nextActions strong {
+  color: #0066cc;
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.nextActions ul {
+  margin: 0;
+  padding-left: 1.5rem;
+  color: #333;
+}
+
+.nextActions li {
+  margin-bottom: 0.25rem;
+}
+
+.ganttView {
+  background: white;
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  overflow-x: auto;
+}
+
+.ganttChart {
+  min-width: 800px;
+}
+
+.ganttHeader {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 1rem;
+  padding: 1rem;
+  background: #f8f9fa;
+  border-radius: 8px;
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 1rem;
+}
+
+.ganttRow {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 1rem;
+  padding: 1rem;
+  border-bottom: 1px solid #e0e0e0;
+  align-items: center;
+}
+
+.ganttMilestoneName {
+  font-weight: 600;
+  color: #333;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.criticalStar {
+  color: #dc3545;
+}
+
+.ganttBar {
+  position: relative;
+  height: 30px;
+  background: #f0f0f0;
+  border-radius: 6px;
+}
+
+.ganttBarFill {
+  position: absolute;
+  height: 100%;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 700;
+  font-size: 0.85rem;
+  transition: all 0.3s;
+}
+
+.ganttBarFill.completed {
+  background: linear-gradient(135deg, #28a745, #20c997);
+}
+
+.ganttBarFill.inProgress {
+  background: linear-gradient(135deg, #ffc107, #ff9800);
+}
+
+.ganttBarFill.delayed {
+  background: linear-gradient(135deg, #dc3545, #c82333);
+}
+
+.ganttBarFill.pending {
+  background: linear-gradient(135deg, #6c757d, #5a6268);
+}
+
+.ganttBarFill.criticalBar {
+  box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.3);
+}
+
+.criticalPathSection {
+  background: white;
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  margin-top: 2rem;
+}
+
+.criticalPathSection h2 {
+  margin: 0 0 0.5rem;
+  color: #dc3545;
+}
+
+.criticalPathDesc {
+  color: #666;
+  margin: 0 0 1.5rem;
+}
+
+.criticalPathList {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.criticalPathItem {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background: rgba(220, 53, 69, 0.05);
+  border: 2px solid #dc3545;
+  border-radius: 8px;
+}
+
+.criticalIcon {
+  font-size: 2rem;
+}
+
+.criticalInfo {
+  flex: 1;
+}
+
+.criticalName {
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 0.25rem;
+}
+
+.criticalDate {
+  color: #666;
+  font-size: 0.9rem;
+}
+
+.criticalStatus {
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 1rem;
+  }
+
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .summaryGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .milestoneCard {
+    margin-left: 0;
+  }
+
+  .milestoneIcon {
+    position: static;
+  }
+
+  .ganttChart {
+    min-width: 600px;
+  }
+
+  .ganttHeader,
+  .ganttRow {
+    grid-template-columns: 200px 1fr;
+  }
+}
+

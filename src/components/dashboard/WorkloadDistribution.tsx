@@ -61,7 +61,7 @@ export default function WorkloadDistribution({ onStaffSelect }: WorkloadDistribu
         total: staff.totalWorkload,
     }));
 
-    const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444'];
+    const COLORS = ['#11766e', '#10b981', '#f59e0b', '#ef4444'];
 
     // Calculate workload distribution percentage
     const totalWorkload = data.reduce((sum, s) => sum + s.totalWorkload, 0) + unassignedCases;
@@ -94,7 +94,7 @@ export default function WorkloadDistribution({ onStaffSelect }: WorkloadDistribu
                         <YAxis dataKey="name" type="category" width={100} />
                         <Tooltip />
                         <Legend />
-                        <Bar dataKey="activeCases" stackId="a" fill="#3b82f6" name="Active Cases" />
+                        <Bar dataKey="activeCases" stackId="a" fill="#11766e" name="Active Cases" />
                         <Bar dataKey="pendingTasks" stackId="a" fill="#f59e0b" name="Pending Tasks" />
                         <Bar dataKey="inProgressTasks" stackId="a" fill="#10b981" name="In Progress Tasks" />
                     </BarChart>

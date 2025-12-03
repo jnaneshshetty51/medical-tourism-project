@@ -10,8 +10,8 @@ export function TravelConnectivity() {
 
                         <div className="space-y-8">
                             <div className="flex gap-4">
-                                <div className="w-12 h-12 rounded-full bg-sky-100 flex items-center justify-center flex-shrink-0">
-                                    <Plane className="w-6 h-6 text-sky-600" />
+                                <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0">
+                                    <Plane className="w-6 h-6 text-primary" />
                                 </div>
                                 <div>
                                     <h3 className="text-lg font-bold text-gray-900 mb-2">Bangalore (BLR)</h3>
@@ -22,7 +22,7 @@ export function TravelConnectivity() {
                             </div>
 
                             <div className="flex gap-4">
-                                <div className="w-12 h-12 rounded-full bg-cyan-100 flex items-center justify-center flex-shrink-0">
+                                <div className="w-12 h-12 rounded-full bg-secondary/20 flex items-center justify-center flex-shrink-0">
                                     <Plane className="w-6 h-6 text-cyan-600" />
                                 </div>
                                 <div>
@@ -58,11 +58,11 @@ export function TravelConnectivity() {
 
                     {/* Illustration Placeholder */}
                     <div className="lg:w-1/2">
-                        <div className="aspect-square bg-sky-50 rounded-3xl border border-sky-100 flex items-center justify-center relative overflow-hidden">
+                        <div className="aspect-square bg-primary/10 rounded-3xl border border-primary/20 flex items-center justify-center relative overflow-hidden">
                             <div className="absolute inset-0 bg-[url('https://placehold.co/800x800/ecfdf5/10b981?text=Connectivity+Map')] bg-cover bg-center opacity-50 mix-blend-multiply"></div>
                             <div className="text-center p-8 relative z-10">
-                                <Map className="w-16 h-16 text-sky-300 mx-auto mb-4" />
-                                <p className="text-sky-800 font-medium">Map showing flight paths from GCC/EU to Karnataka</p>
+                                <Map className="w-16 h-16 text-secondary mx-auto mb-4" />
+                                <p className="text-primary-dark font-medium">Map showing flight paths from GCC/EU to Karnataka</p>
                             </div>
                         </div>
                     </div>

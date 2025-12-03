@@ -58,9 +58,7 @@ export async function GET(request: Request) {
                     },
                     include: {
                         patient: {
-                            include: {
-                                user: { select: { name: true, email: true } },
-                            },
+                            select: { name: true, email: true },
                         },
                     },
                     orderBy: { createdAt: 'desc' },
@@ -69,7 +67,7 @@ export async function GET(request: Request) {
 
                 details = newCases.map((c) => ({
                     id: c.id,
-                    label: c.patient?.user?.name || 'Unknown Patient',
+                    label: c.patient?.name || 'Unknown Patient',
                     value: c.treatmentType || 'N/A',
                     link: `/admin/cases/${c.id}`,
                 }));
@@ -95,9 +93,7 @@ export async function GET(request: Request) {
                     },
                     include: {
                         patient: {
-                            include: {
-                                user: { select: { name: true, email: true } },
-                            },
+                            select: { name: true, email: true },
                         },
                     },
                     orderBy: { updatedAt: 'desc' },
@@ -106,7 +102,7 @@ export async function GET(request: Request) {
 
                 details = activeCases.map((c) => ({
                     id: c.id,
-                    label: c.patient?.user?.name || 'Unknown Patient',
+                    label: c.patient?.name || 'Unknown Patient',
                     value: c.status,
                     link: `/admin/cases/${c.id}`,
                 }));
@@ -168,9 +164,7 @@ export async function GET(request: Request) {
                         case: {
                             include: {
                                 patient: {
-                                    include: {
-                                        user: { select: { name: true } },
-                                    },
+                                    select: { name: true },
                                 },
                             },
                         },
@@ -181,23 +175,23 @@ export async function GET(request: Request) {
 
                 details = payments.map((p) => ({
                     id: p.id,
-                    label: p.case?.patient?.user?.name || 'Unknown',
+                    label: p.case?.patient?.name || 'Unknown',
                     value: `$${p.amount.toLocaleString()}`,
                     link: `/admin/finance?paymentId=${p.id}`,
                 }));
 
                 const methodBreakdown = await prisma.payment.groupBy({
-                    by: ['method'],
+                    by: ['type'],
                     where: {
                         status: 'SUCCESS',
                         createdAt: { gte: startDate, lte: endDate },
-                        method: { not: null },
+                        type: { not: null },
                     },
                     _sum: { amount: true },
                 });
 
                 breakdown = methodBreakdown.reduce((acc, item) => {
-                    acc[item.method || 'Unknown'] = `$${item._sum.amount?.toLocaleString() || '0'}`;
+                    acc[item.type || 'Unknown'] = `$${item._sum.amount?.toLocaleString() || '0'}`;
                     return acc;
                 }, {} as Record<string, string>);
                 break;
@@ -211,20 +205,18 @@ export async function GET(request: Request) {
                         case: {
                             include: {
                                 patient: {
-                                    include: {
-                                        user: { select: { name: true } },
-                                    },
+                                    select: { name: true },
                                 },
                             },
                         },
                     },
-                    orderBy: { dueDate: 'asc' },
+                    orderBy: { createdAt: 'asc' },
                     take: 10,
                 });
 
                 details = pendingPayments.map((p) => ({
                     id: p.id,
-                    label: p.case?.patient?.user?.name || 'Unknown',
+                    label: p.case?.patient?.name || 'Unknown',
                     value: `$${p.amount.toLocaleString()}`,
                     link: `/admin/finance?status=pending&paymentId=${p.id}`,
                 }));
@@ -240,9 +232,7 @@ export async function GET(request: Request) {
                         case: {
                             include: {
                                 patient: {
-                                    include: {
-                                        user: { select: { name: true } },
-                                    },
+                                    select: { name: true },
                                 },
                             },
                         },
@@ -253,7 +243,7 @@ export async function GET(request: Request) {
 
                 details = failedPayments.map((p) => ({
                     id: p.id,
-                    label: p.case?.patient?.user?.name || 'Unknown',
+                    label: p.case?.patient?.name || 'Unknown',
                     value: `$${p.amount.toLocaleString()}`,
                     link: `/admin/finance?status=failed&paymentId=${p.id}`,
                 }));
@@ -269,9 +259,7 @@ export async function GET(request: Request) {
                         case: {
                             include: {
                                 patient: {
-                                    include: {
-                                        user: { select: { name: true } },
-                                    },
+                                    select: { name: true },
                                 },
                             },
                         },
@@ -282,7 +270,7 @@ export async function GET(request: Request) {
 
                 details = appointments.map((a) => ({
                     id: a.id,
-                    label: a.case?.patient?.user?.name || 'Unknown',
+                    label: a.case?.patient?.name || 'Unknown',
                     value: new Date(a.date).toLocaleDateString(),
                     link: `/admin/appointments?id=${a.id}`,
                 }));

@@ -78,7 +78,7 @@ export async function POST(req: Request) {
                                     <a href="${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/patient/payments" class="button">Pay Now</a>
                                 </p>
                                 <p>If you have already made this payment, please ignore this reminder. If you have any questions, please contact our support team.</p>
-                                <p>Best regards,<br>The AstraVeda Team</p>
+                                <p>Best regards,<br>The AstraVeda Global Care Team</p>
                             </div>
                             <div class="footer">
                                 <p>This is an automated email. Please do not reply directly to this message.</p>

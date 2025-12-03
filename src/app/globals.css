@@ -2,33 +2,63 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Import Dashboard Design System */
+@import '../styles/dashboard-design-system.css';
+
+/* Import Premium Healthcare Dashboard Theme */
+@import '../styles/premium-dashboard-theme.css';
+
+/* Import Enhanced Dashboard Content Styles */
+@import '../styles/enhanced-dashboard-content.css';
+
 :root {
-  /* Brand Colors - Healthcare & Medical Theme */
-  --color-primary: #0284C7;
-  /* Calming Sky Blue - Trustworthy & Professional */
-  --color-primary-light: #0EA5E9;
-  /* Light Sky Blue - Friendly & Approachable */
-  --color-primary-dark: #0369A1;
-  /* Deep Sky Blue - Stability & Confidence */
+  /* Brand Colors - Premium Medical Theme */
+  --color-primary: #11766e;
+  /* Primary Teal - Stability & Trust */
+  --color-primary-light: #14b8a6;
+  /* Light Teal - Healing & Calm */
+  --color-primary-dark: #0d5d56;
+  /* Dark Teal - Authority */
 
-  --color-secondary: #14B8A6;
-  /* Fresh Teal - Healing & Positive */
-  --color-secondary-light: #5EEAD4;
-  /* Light Teal - Uplifting & Fresh */
+  --color-secondary: #D4AF37;
+  /* Champagne Gold - Premium Accent  */
+  --color-secondary-light: #F3E5AB;
+  /* Soft Gold - Subtle Highlight */
 
-  --color-accent: #0F172A;
-  /* Slate 900 */
-  --color-accent-light: #334155;
+  --color-accent: #1C1917;
+  /* Charcoal - Sophisticated Dark */
+  --color-accent-light: #44403C;
+
+  /* Admin Dashboard Colors - Modern & Vibrant */
+  --admin-primary: #11766e;
+  /* Primary Teal */
+  --admin-primary-light: #14b8a6;
+  --admin-primary-dark: #0d5d56;
+  --admin-secondary: #7c3aed;
+  /* Purple Accent */
+  --admin-secondary-light: #ede9fe;
+  --admin-accent: #06b6d4;
+  /* Cyan */
+  --admin-accent-light: #cffafe;
+
+  /* Dashboard Primary Color */
+  --primary-color: #11766e;
 
   /* Semantic Colors */
   --color-success: #10b981;
+  --color-success-light: #d1fae5;
   --color-warning: #f59e0b;
+  --color-warning-light: #fef3c7;
   --color-error: #ef4444;
-  --color-info: #3b82f6;
+  --color-error-light: #fee2e2;
+  --color-info: #06b6d4;
+  --color-info-light: #cffafe;
 
-  /* Neutral Colors - Expanded */
-  --color-background: #F9FAFB;
-  --color-foreground: #0F172A;
+  /* Neutral Colors - Warm  & Clean */
+  --color-background: #FAFAF9;
+  /* Alabaster */
+  --color-foreground: #1C1917;
+  /* Charcoal */
   --color-gray-50: #f9fafb;
   --color-gray-100: #f3f4f6;
   --color-gray-200: #e5e7eb;
@@ -41,9 +71,9 @@
   --color-gray-900: #111827;
 
   /* Typography */
-  --font-sans: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-serif: Georgia, Cambria, 'Times New Roman', Times, serif;
-  --font-mono: var(--font-geist-mono), 'Courier New', monospace;
+  --font-mono: 'Courier New', monospace;
 
   /* Font Sizes */
   --text-xs: 0.75rem;

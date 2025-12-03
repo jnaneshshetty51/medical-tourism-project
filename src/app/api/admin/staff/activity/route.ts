@@ -51,13 +51,9 @@ export async function GET(request: Request) {
                         id: true,
                         treatmentType: true,
                         patient: {
-                            include: {
-                                user: {
-                                    select: {
-                                        name: true,
-                                        email: true,
-                                    },
-                                },
+                            select: {
+                                name: true,
+                                email: true,
                             },
                         },
                     },
@@ -117,23 +113,23 @@ export async function GET(request: Request) {
                     description: h.details || `${h.action} on case`,
                     staff: staff
                         ? {
-                              id: staff.id,
-                              name: staff.name || 'Unknown',
-                              email: staff.email || '',
-                              image: staff.image,
-                          }
+                            id: staff.id,
+                            name: staff.name || 'Unknown',
+                            email: staff.email || '',
+                            image: staff.image,
+                        }
                         : {
-                              id: h.performedBy || 'system',
-                              name: h.performedBy === 'SYSTEM' ? 'System' : 'Unknown',
-                              email: '',
-                              image: null,
-                          },
+                            id: h.performedBy || 'system',
+                            name: h.performedBy === 'SYSTEM' ? 'System' : 'Unknown',
+                            email: '',
+                            image: null,
+                        },
                     case: h.case
                         ? {
-                              id: h.case.id,
-                              treatmentType: h.case.treatmentType,
-                              patientName: h.case.patient?.user?.name || 'Unknown',
-                          }
+                            id: h.case.id,
+                            treatmentType: h.case.treatmentType,
+                            patientName: h.case.patient?.name || 'Unknown',
+                        }
                         : null,
                     timestamp: h.createdAt,
                 };
@@ -142,12 +138,17 @@ export async function GET(request: Request) {
                 id: a.id,
                 type: 'audit',
                 action: a.action,
-                description: a.description || a.action,
-                staff: {
+                description: a.details || a.action,
+                staff: a.user ? {
                     id: a.user.id,
                     name: a.user.name || 'Unknown',
                     email: a.user.email || '',
                     image: a.user.image,
+                } : {
+                    id: 'system',
+                    name: 'System',
+                    email: '',
+                    image: null,
                 },
                 case: null,
                 timestamp: a.createdAt,

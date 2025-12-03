@@ -15,8 +15,8 @@ const concerns = [
         desc: "Knee / hip replacement, spine, orthopaedics",
         icon: Activity,
         tags: ["Knee Replacement", "Hip Replacement", "Spine Surgery"],
-        color: "text-blue-600",
-        bg: "bg-blue-50"
+        color: "text-primary",
+        bg: "bg-primary/10"
     },
     {
         title: "Motherhood & fertility",

@@ -7,7 +7,7 @@ interface WhatsAppButtonProps {
     message?: string;
 }
 
-export function WhatsAppButton({ phone, message = 'Hello from AstraVeda' }: WhatsAppButtonProps) {
+export function WhatsAppButton({ phone, message = 'Hello from AstraVeda Global Care' }: WhatsAppButtonProps) {
     if (!phone) return null;
 
     const handleClick = () => {

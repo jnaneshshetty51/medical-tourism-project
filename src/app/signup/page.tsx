@@ -77,7 +77,7 @@ export default function SignupPage() {
                     Create Account
                 </h1>
                 <p style={{ textAlign: 'center', color: 'var(--color-gray-500)', marginBottom: '2rem' }}>
-                    Join AstraVeda to manage your medical journey
+                    Join AstraVeda Global Care to manage your medical journey
                 </p>
 
                 {error && (

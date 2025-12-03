@@ -131,7 +131,7 @@ export default function TeamPerformanceDashboard({ timeRange = '30d' }: TeamPerf
                         <YAxis />
                         <Tooltip />
                         <Legend />
-                        <Bar dataKey="activeCases" fill="#3b82f6" name="Active Cases" />
+                        <Bar dataKey="activeCases" fill="#11766e" name="Active Cases" />
                         <Bar dataKey="closedCases" fill="#10b981" name="Closed Cases" />
                     </BarChart>
                 </ResponsiveContainer>

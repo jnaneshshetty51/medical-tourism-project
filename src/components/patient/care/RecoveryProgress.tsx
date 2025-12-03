@@ -38,11 +38,11 @@ export function RecoveryProgress({ data, onUpdate }: RecoveryProgressProps) {
                     <h4 className="text-sm font-semibold text-gray-700 uppercase tracking-wide">
                         Overall Progress
                     </h4>
-                    <span className="text-sm font-medium text-blue-600">{progressValue}%</span>
+                    <span className="text-sm font-medium text-primary">{progressValue}%</span>
                 </div>
                 <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
                     <div
-                        className="h-full bg-blue-500 transition-all"
+                        className="h-full bg-primary-light transition-all"
                         style={{ width: `${progressValue}%` }}
                     />
                 </div>
@@ -70,7 +70,7 @@ export function RecoveryProgress({ data, onUpdate }: RecoveryProgressProps) {
                             {onUpdate && (
                                 <button
                                     onClick={() => toggleMilestone(milestone.id)}
-                                    className="mt-2 text-xs font-medium text-blue-600 hover:text-blue-700"
+                                    className="mt-2 text-xs font-medium text-primary hover:text-primary-dark"
                                 >
                                     {milestone.completed ? 'Mark as pending' : 'Mark as achieved'}
                                 </button>

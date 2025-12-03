@@ -5,6 +5,8 @@ import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import DashboardLayout from '@/components/dashboard/DashboardLayout';
 import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
+import styles from './cases.module.css';
 
 export default function HospitalCasesPage() {
     const { data: session, status } = useSession();
@@ -56,8 +58,9 @@ export default function HospitalCasesPage() {
     if (loading || status === 'loading') {
         return (
             <DashboardLayout navLinks={hospitalNavLinks}>
-                <div className="flex items-center justify-center h-64">
-                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+                <div className={styles.loadingState}>
+                    <div className={styles.loadingSpinner}></div>
+                    <div className={styles.loadingText}>Loading cases...</div>
                 </div>
             </DashboardLayout>
         );
@@ -65,26 +68,23 @@ export default function HospitalCasesPage() {
 
     return (
         <DashboardLayout navLinks={hospitalNavLinks}>
-            <div className="p-6">
-                <div className="mb-6 flex items-center justify-between">
-                    <div>
-                        <h1 className="text-2xl font-bold text-gray-900">Cases</h1>
-                        <p className="text-gray-500">Manage assigned cases and quotes</p>
-                    </div>
+            <div className={styles.container}>
+                {/* Enhanced Page Header */}
+                <div className={styles.pageHeader}>
+                    <h1 className={styles.pageTitle}>Cases</h1>
+                    <p className={styles.pageDescription}>
+                        Manage assigned cases and quotes
+                    </p>
                 </div>
 
-                {/* Filter Tabs */}
-                <div className="mb-6 bg-white p-4 rounded-lg shadow-sm border border-gray-200">
-                    <div className="flex gap-4">
+                {/* Enhanced Filter Tabs */}
+                <div className={styles.filterContainer}>
+                    <div className={styles.filterTabs}>
                         {['all', 'PENDING', 'SUBMITTED', 'APPROVED', 'COMPLETED'].map((status) => (
                             <button
                                 key={status}
                                 onClick={() => setFilter(status)}
-                                className={`px-4 py-2 rounded-lg font-medium transition-colors ${
-                                    filter === status
-                                        ? 'bg-blue-600 text-white'
-                                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                                }`}
+                                className={`${styles.filterTab} ${filter === status ? styles.active : ''}`}
                             >
                                 {status.charAt(0) + status.slice(1).toLowerCase()}
                             </button>
@@ -92,74 +92,65 @@ export default function HospitalCasesPage() {
                     </div>
                 </div>
 
-                {/* Cases List */}
+                {/* Enhanced Cases Table */}
                 {cases.length === 0 ? (
-                    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-12 text-center">
-                        <p className="text-gray-500">No cases found</p>
+                    <div className={styles.emptyState}>
+                        <p className={styles.emptyStateText}>No cases found</p>
                     </div>
                 ) : (
-                    <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-                        <table className="min-w-full divide-y divide-gray-200">
-                            <thead className="bg-gray-50">
+                    <div className={styles.tableContainer}>
+                        <table className={styles.table}>
+                            <thead className={styles.tableHeader}>
                                 <tr>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        Case ID
-                                    </th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        Patient
-                                    </th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        Treatment
-                                    </th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        Status
-                                    </th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        Due Date
-                                    </th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        Actions
-                                    </th>
+                                    <th>Case ID</th>
+                                    <th>Patient</th>
+                                    <th>Treatment</th>
+                                    <th>Status</th>
+                                    <th>Due Date</th>
+                                    <th>Actions</th>
                                 </tr>
                             </thead>
-                            <tbody className="bg-white divide-y divide-gray-200">
+                            <tbody className={styles.tableBody}>
                                 {cases.map((caseItem) => (
-                                    <tr key={caseItem.id} className="hover:bg-gray-50">
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                                    <tr key={caseItem.id} className={styles.tableRow}>
+                                        <td className={`${styles.tableCell} ${styles.tableCellCaseId}`}>
                                             {caseItem.caseId.slice(0, 8)}
                                         </td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                                        <td className={`${styles.tableCell} ${styles.tableCellPatient}`}>
                                             {caseItem.patientName || 'N/A'}
                                         </td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                                        <td className={`${styles.tableCell} ${styles.tableCellTreatment}`}>
                                             {caseItem.treatmentType || 'N/A'}
                                         </td>
-                                        <td className="px-6 py-4 whitespace-nowrap">
+                                        <td className={styles.tableCell}>
                                             <span
-                                                className={`px-3 py-1 rounded-full text-xs font-medium ${
+                                                className={`${styles.statusBadge} ${
                                                     caseItem.status === 'PENDING'
-                                                        ? 'bg-yellow-100 text-yellow-800'
+                                                        ? styles.pending
                                                         : caseItem.status === 'SUBMITTED'
-                                                        ? 'bg-blue-100 text-blue-800'
+                                                        ? styles.submitted
                                                         : caseItem.status === 'APPROVED'
-                                                        ? 'bg-green-100 text-green-800'
-                                                        : 'bg-gray-100 text-gray-800'
+                                                        ? styles.approved
+                                                        : caseItem.status === 'COMPLETED'
+                                                        ? styles.completed
+                                                        : styles.default
                                                 }`}
                                             >
                                                 {caseItem.status}
                                             </span>
                                         </td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                                        <td className={`${styles.tableCell} ${styles.tableCellDate}`}>
                                             {caseItem.dueDate
                                                 ? new Date(caseItem.dueDate).toLocaleDateString()
                                                 : 'N/A'}
                                         </td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                        <td className={styles.tableCell}>
                                             <Link
                                                 href={`/hospital/cases/${caseItem.caseId}`}
-                                                className="text-blue-600 hover:text-blue-900"
+                                                className={styles.actionLink}
                                             >
-                                                View →
+                                                View
+                                                <ArrowRight className="w-4 h-4" />
                                             </Link>
                                         </td>
                                     </tr>

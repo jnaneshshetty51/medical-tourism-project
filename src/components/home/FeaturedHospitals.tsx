@@ -55,8 +55,8 @@ export function FeaturedHospitals() {
                                         className="object-cover"
                                     />
                                 </div>
-                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-sky-100 text-sky-800">
-                                    Astraveda Partner
+                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary/20 text-sky-800">
+                                    AstraVeda Global Care Partner
                                 </span>
                             </div>
                             <h3 className="text-xl font-bold text-gray-900 mb-1">{hospital.name}</h3>

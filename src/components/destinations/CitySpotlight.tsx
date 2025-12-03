@@ -68,17 +68,17 @@ export function CitySpotlight() {
                     </div>
                 </div>
 
-                <div className="bg-sky-900 rounded-3xl p-8 md:p-12 text-white relative overflow-hidden transition-all duration-500">
+                <div className="bg-primary-dark rounded-3xl p-8 md:p-12 text-white relative overflow-hidden transition-all duration-500">
                     {/* Background Pattern */}
-                    <div className="absolute top-0 right-0 w-96 h-96 bg-sky-800 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 opacity-50 pointer-events-none"></div>
+                    <div className="absolute top-0 right-0 w-96 h-96 bg-primary-dark rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 opacity-50 pointer-events-none"></div>
 
                     <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
                         <div>
-                            <div className="inline-block px-3 py-1 rounded-full bg-sky-800 text-sky-200 text-xs font-bold uppercase tracking-wider mb-4">
+                            <div className="inline-block px-3 py-1 rounded-full bg-primary-dark text-sky-200 text-xs font-bold uppercase tracking-wider mb-4">
                                 Featured Destination
                             </div>
                             <h3 className="text-4xl font-bold mb-4">{city.name}</h3>
-                            <p className="text-sky-100 text-lg mb-8 leading-relaxed border-l-4 border-sky-500 pl-4">
+                            <p className="text-white/90 text-lg mb-8 leading-relaxed border-l-4 border-primary-light pl-4">
                                 {city.summary}
                             </p>
 
@@ -100,7 +100,7 @@ export function CitySpotlight() {
                                     <h4 className="font-semibold text-white mb-3">Key Procedures</h4>
                                     <div className="flex flex-wrap gap-2">
                                         {city.procedures.map(proc => (
-                                            <span key={proc} className="text-xs px-2 py-1 bg-sky-800/50 rounded border border-sky-700 text-sky-100">
+                                            <span key={proc} className="text-xs px-2 py-1 bg-primary-dark/50 rounded border border-primary-dark text-white/90">
                                                 {proc}
                                             </span>
                                         ))}
@@ -108,17 +108,17 @@ export function CitySpotlight() {
                                 </div>
                             </div>
 
-                            <Link href={`/destinations/${city.slug}`} className="inline-flex items-center bg-white text-sky-900 px-6 py-3 rounded-xl font-semibold hover:bg-sky-50 transition-colors">
+                            <Link href={`/destinations/${city.slug}`} className="inline-flex items-center bg-white text-primary-dark px-6 py-3 rounded-xl font-semibold hover:bg-primary/10 transition-colors">
                                 View full guide for {city.name} <ArrowRight className="w-4 h-4 ml-2" />
                             </Link>
                         </div>
 
-                        <div className="bg-sky-800/30 rounded-2xl p-8 border border-sky-700/50 backdrop-blur-sm">
-                            <h4 className="font-semibold text-white mb-6 border-b border-sky-700 pb-4">Stay & Experience</h4>
+                        <div className="bg-primary-dark/30 rounded-2xl p-8 border border-primary-dark/50 backdrop-blur-sm">
+                            <h4 className="font-semibold text-white mb-6 border-b border-primary-dark pb-4">Stay & Experience</h4>
 
                             <div className="space-y-6">
                                 <div className="flex items-start gap-4">
-                                    <div className="p-3 bg-sky-900 rounded-xl">
+                                    <div className="p-3 bg-primary-dark rounded-xl">
                                         <Thermometer className="w-6 h-6 text-sky-400" />
                                     </div>
                                     <div>
@@ -128,7 +128,7 @@ export function CitySpotlight() {
                                 </div>
 
                                 <div className="flex items-start gap-4">
-                                    <div className="p-3 bg-sky-900 rounded-xl">
+                                    <div className="p-3 bg-primary-dark rounded-xl">
                                         <Hotel className="w-6 h-6 text-sky-400" />
                                     </div>
                                     <div>
@@ -138,7 +138,7 @@ export function CitySpotlight() {
                                 </div>
 
                                 <div className="flex items-start gap-4">
-                                    <div className="p-3 bg-sky-900 rounded-xl">
+                                    <div className="p-3 bg-primary-dark rounded-xl">
                                         <Plane className="w-6 h-6 text-sky-400" />
                                     </div>
                                     <div>

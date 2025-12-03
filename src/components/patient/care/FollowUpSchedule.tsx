@@ -15,7 +15,7 @@ const statusBadge = (status: FollowUpItem['status']) => {
         case 'MISSED':
             return 'bg-red-100 text-red-700';
         default:
-            return 'bg-blue-100 text-blue-700';
+            return 'bg-primary/20 text-primary-dark';
     }
 };
 
@@ -56,7 +56,7 @@ export function FollowUpSchedule({ items, onUpdate }: FollowUpScheduleProps) {
                                 href={item.videoLink}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700 hover:bg-blue-100"
+                                className="flex items-center gap-1 rounded-lg border border-blue-200 bg-primary/10 px-3 py-2 text-sm text-primary-dark hover:bg-primary/20"
                             >
                                 <Video className="w-4 h-4" />
                                 Join Call

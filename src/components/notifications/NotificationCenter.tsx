@@ -175,7 +175,7 @@ export function NotificationCenter() {
     const getNotificationIcon = (type: Notification['type']) => {
         switch (type) {
             case 'MESSAGE':
-                return <MessageSquare className="w-5 h-5 text-blue-600" />;
+                return <MessageSquare className="w-5 h-5 text-primary" />;
             case 'APPOINTMENT':
                 return <Calendar className="w-5 h-5 text-green-600" />;
             case 'QUOTE':
@@ -235,7 +235,7 @@ export function NotificationCenter() {
                             {unreadCount > 0 && (
                                 <button
                                     onClick={markAllAsRead}
-                                    className="text-xs text-blue-600 hover:text-blue-700 font-medium"
+                                    className="text-xs text-primary hover:text-primary-dark font-medium"
                                 >
                                     Mark all read
                                 </button>
@@ -278,7 +278,7 @@ export function NotificationCenter() {
                                     <div
                                         key={notification.id}
                                         className={`p-4 hover:bg-gray-50 transition-colors ${
-                                            !notification.read ? 'bg-blue-50/50' : ''
+                                            !notification.read ? 'bg-primary/10/50' : ''
                                         }`}
                                     >
                                         <div className="flex items-start gap-3">
@@ -316,7 +316,7 @@ export function NotificationCenter() {
                                             {!notification.read && (
                                                 <button
                                                     onClick={() => markAsRead(notification.id)}
-                                                    className="flex-shrink-0 p-1 text-gray-400 hover:text-blue-600 rounded"
+                                                    className="flex-shrink-0 p-1 text-gray-400 hover:text-primary rounded"
                                                     title="Mark as read"
                                                 >
                                                     <Check className="w-4 h-4" />
@@ -334,7 +334,7 @@ export function NotificationCenter() {
                         <div className="p-3 border-t border-gray-200 text-center">
                             <a
                                 href="/notifications"
-                                className="text-sm text-blue-600 hover:text-blue-700 font-medium"
+                                className="text-sm text-primary hover:text-primary-dark font-medium"
                             >
                                 View all notifications
                             </a>
@@ -421,7 +421,7 @@ function NotificationPreferences({ permission, onRequestPermission, onClose }: N
                     {permission !== 'granted' && permission !== 'unsupported' && (
                         <button
                             onClick={onRequestPermission}
-                            className="px-3 py-1 text-xs bg-blue-600 text-white rounded hover:bg-blue-700"
+                            className="px-3 py-1 text-xs bg-primary text-white rounded hover:bg-primary-dark"
                         >
                             Enable
                         </button>
@@ -435,7 +435,7 @@ function NotificationPreferences({ permission, onRequestPermission, onClose }: N
                         type="checkbox"
                         checked={preferences.email}
                         onChange={(e) => setPreferences({ ...preferences, email: e.target.checked })}
-                        className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                        className="rounded border-gray-300 text-primary focus:ring-primary-light"
                     />
                 </div>
 
@@ -446,7 +446,7 @@ function NotificationPreferences({ permission, onRequestPermission, onClose }: N
                         type="checkbox"
                         checked={preferences.sms}
                         onChange={(e) => setPreferences({ ...preferences, sms: e.target.checked })}
-                        className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                        className="rounded border-gray-300 text-primary focus:ring-primary-light"
                     />
                 </div>
 
@@ -457,7 +457,7 @@ function NotificationPreferences({ permission, onRequestPermission, onClose }: N
                         type="checkbox"
                         checked={preferences.inApp}
                         onChange={(e) => setPreferences({ ...preferences, inApp: e.target.checked })}
-                        className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                        className="rounded border-gray-300 text-primary focus:ring-primary-light"
                     />
                 </div>
 
@@ -473,7 +473,7 @@ function NotificationPreferences({ permission, onRequestPermission, onClose }: N
                                 onChange={(e) =>
                                     setPreferences({ ...preferences, messageNotifications: e.target.checked })
                                 }
-                                className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                                className="rounded border-gray-300 text-primary focus:ring-primary-light"
                             />
                         </div>
                         <div className="flex items-center justify-between">
@@ -484,7 +484,7 @@ function NotificationPreferences({ permission, onRequestPermission, onClose }: N
                                 onChange={(e) =>
                                     setPreferences({ ...preferences, appointmentNotifications: e.target.checked })
                                 }
-                                className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                                className="rounded border-gray-300 text-primary focus:ring-primary-light"
                             />
                         </div>
                         <div className="flex items-center justify-between">
@@ -495,7 +495,7 @@ function NotificationPreferences({ permission, onRequestPermission, onClose }: N
                                 onChange={(e) =>
                                     setPreferences({ ...preferences, quoteNotifications: e.target.checked })
                                 }
-                                className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                                className="rounded border-gray-300 text-primary focus:ring-primary-light"
                             />
                         </div>
                         <div className="flex items-center justify-between">
@@ -506,7 +506,7 @@ function NotificationPreferences({ permission, onRequestPermission, onClose }: N
                                 onChange={(e) =>
                                     setPreferences({ ...preferences, paymentNotifications: e.target.checked })
                                 }
-                                className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                                className="rounded border-gray-300 text-primary focus:ring-primary-light"
                             />
                         </div>
                     </div>
@@ -515,7 +515,7 @@ function NotificationPreferences({ permission, onRequestPermission, onClose }: N
                 <button
                     onClick={savePreferences}
                     disabled={saving}
-                    className="w-full mt-3 px-4 py-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 disabled:opacity-50"
+                    className="w-full mt-3 px-4 py-2 bg-primary text-white text-sm rounded hover:bg-primary-dark disabled:opacity-50"
                 >
                     {saving ? 'Saving...' : 'Save Preferences'}
                 </button>

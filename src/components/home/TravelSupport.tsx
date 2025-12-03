@@ -30,8 +30,8 @@ export function TravelSupport() {
                 <div className="grid md:grid-cols-3 gap-8">
                     {supports.map((item, idx) => (
                         <div key={idx} className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 text-center hover:shadow-md transition-all">
-                            <div className="w-16 h-16 bg-sky-50 rounded-full flex items-center justify-center mx-auto mb-6">
-                                <item.icon className="w-8 h-8 text-sky-600" />
+                            <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6">
+                                <item.icon className="w-8 h-8 text-primary" />
                             </div>
                             <h3 className="text-xl font-semibold text-gray-900 mb-2">{item.title}</h3>
                             <p className="text-gray-600">{item.desc}</p>

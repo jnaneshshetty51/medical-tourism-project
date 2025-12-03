@@ -8,6 +8,11 @@ module.exports = {
     ],
     theme: {
         extend: {
+            fontFamily: {
+                heading: ['var(--font-inter)', 'sans-serif'],
+                body: ['var(--font-inter)', 'sans-serif'],
+                sans: ['var(--font-inter)', 'sans-serif'],
+            },
             colors: {
                 primary: 'var(--color-primary)',
                 'primary-light': 'var(--color-primary-light)',

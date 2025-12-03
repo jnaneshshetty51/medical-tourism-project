@@ -312,7 +312,7 @@ export async function GET(request: Request) {
                         email: true,
                     },
                 },
-                referred: {
+                referredUser: {
                     select: {
                         id: true,
                         name: true,
@@ -333,16 +333,16 @@ export async function GET(request: Request) {
 
         const referralStats = {
             totalReferrals: referrals.length,
-            successfulReferrals: referrals.filter((r) => r.referred.createdCases.length > 0).length,
+            successfulReferrals: referrals.filter((r) => (r.referredUser?.createdCases.length ?? 0) > 0).length,
             referralConversionRate:
                 referrals.length > 0
-                    ? (referrals.filter((r) => r.referred.createdCases.length > 0).length / referrals.length) * 100
+                    ? (referrals.filter((r) => (r.referredUser?.createdCases.length ?? 0) > 0).length / referrals.length) * 100
                     : 0,
             totalRevenueFromReferrals: referrals.reduce((sum, r) => {
                 return (
                     sum +
-                    r.referred.createdCases.reduce(
-                        (caseSum, caseItem) => caseSum + caseItem.payments.reduce((pSum, p) => pSum + p.amount, 0),
+                    (r.referredUser?.createdCases || []).reduce(
+                        (caseSum: number, caseItem: any) => caseSum + caseItem.payments.reduce((pSum: number, p: any) => pSum + p.amount, 0),
                         0
                     )
                 );
@@ -361,8 +361,8 @@ export async function GET(request: Request) {
                     }
                     const stats = referrerMap.get(referrerId)!;
                     stats.count++;
-                    stats.revenue += r.referred.createdCases.reduce(
-                        (caseSum, caseItem) => caseSum + caseItem.payments.reduce((pSum, p) => pSum + p.amount, 0),
+                    stats.revenue += (r.referredUser?.createdCases || []).reduce(
+                        (caseSum: number, caseItem: any) => caseSum + caseItem.payments.reduce((pSum: number, p: any) => pSum + p.amount, 0),
                         0
                     );
                 });
@@ -376,12 +376,12 @@ export async function GET(request: Request) {
                 .map((r) => ({
                     id: r.id,
                     referrerName: r.referrer.name || 'Unknown',
-                    referredName: r.referred.name || 'Unknown',
-                    referredEmail: r.referred.email || 'Unknown',
+                    referredName: r.referredUser?.name || 'Unknown',
+                    referredEmail: r.referredUser?.email || 'Unknown',
                     createdAt: r.createdAt,
-                    hasConverted: r.referred.createdCases.length > 0,
-                    revenue: r.referred.createdCases.reduce(
-                        (caseSum, caseItem) => caseSum + caseItem.payments.reduce((pSum, p) => pSum + p.amount, 0),
+                    hasConverted: (r.referredUser?.createdCases.length ?? 0) > 0,
+                    revenue: (r.referredUser?.createdCases || []).reduce(
+                        (caseSum: number, caseItem: any) => caseSum + caseItem.payments.reduce((pSum: number, p: any) => pSum + p.amount, 0),
                         0
                     ),
                 })),

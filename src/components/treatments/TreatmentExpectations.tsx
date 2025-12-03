@@ -11,7 +11,7 @@ export function TreatmentExpectations() {
                         {/* Typical Stages */}
                         <div>
                             <h3 className="text-xl font-semibold text-gray-900 mb-6">Typical Treatment Journey</h3>
-                            <ul className="space-y-6 relative border-l-2 border-sky-100 pl-8 ml-3">
+                            <ul className="space-y-6 relative border-l-2 border-primary/20 pl-8 ml-3">
                                 {[
                                     { title: "Evaluation", desc: "Initial consultation and review of medical reports." },
                                     { title: "Admission", desc: "Hospital admission 1-2 days prior to procedure." },
@@ -21,7 +21,7 @@ export function TreatmentExpectations() {
                                     { title: "Follow-up", desc: "Final check-up before flying back home." }
                                 ].map((step, idx) => (
                                     <li key={idx} className="relative">
-                                        <span className="absolute -left-[41px] top-1 w-5 h-5 rounded-full bg-sky-500 border-4 border-white shadow-sm"></span>
+                                        <span className="absolute -left-[41px] top-1 w-5 h-5 rounded-full bg-primary-light border-4 border-white shadow-sm"></span>
                                         <h4 className="font-semibold text-gray-900">{step.title}</h4>
                                         <p className="text-sm text-gray-600">{step.desc}</p>
                                     </li>
@@ -31,9 +31,9 @@ export function TreatmentExpectations() {
 
                         {/* Inclusions & Exclusions */}
                         <div className="space-y-8">
-                            <div className="bg-sky-50 rounded-2xl p-6 border border-sky-100">
-                                <h3 className="text-lg font-semibold text-sky-900 mb-4 flex items-center">
-                                    <CheckCircle2 className="w-5 h-5 mr-2 text-sky-600" />
+                            <div className="bg-primary/10 rounded-2xl p-6 border border-primary/20">
+                                <h3 className="text-lg font-semibold text-primary-dark mb-4 flex items-center">
+                                    <CheckCircle2 className="w-5 h-5 mr-2 text-primary" />
                                     Usually Included in Packages
                                 </h3>
                                 <ul className="space-y-3">
@@ -45,8 +45,8 @@ export function TreatmentExpectations() {
                                         "Standard medicines & consumables",
                                         "Airport transfers"
                                     ].map((item, idx) => (
-                                        <li key={idx} className="flex items-start text-sm text-sky-800">
-                                            <span className="w-1.5 h-1.5 bg-sky-500 rounded-full mt-1.5 mr-2 flex-shrink-0"></span>
+                                        <li key={idx} className="flex items-start text-sm text-primary-dark">
+                                            <span className="w-1.5 h-1.5 bg-primary-light rounded-full mt-1.5 mr-2 flex-shrink-0"></span>
                                             {item}
                                         </li>
                                     ))}

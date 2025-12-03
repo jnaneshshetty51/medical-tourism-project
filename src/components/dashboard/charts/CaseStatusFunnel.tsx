@@ -14,7 +14,14 @@ export default function CaseStatusFunnel({ data }: CaseStatusFunnelProps) {
     }
 
     const maxCount = Math.max(...data.map(d => d.count), 1);
-    const colors = ['#3b82f6', '#8b5cf6', '#10b981', '#f59e0b', '#ef4444', '#6b7280'];
+    const colors = [
+        '#11766e', // Primary Teal
+        '#14b8a6', // Lighter Teal
+        '#0d5d56', // Darker Teal
+        '#2dd4bf', // Light Teal
+        '#059669', // Success Green
+        '#64748b'  // Slate Gray
+    ];
 
     return (
         <div className="space-y-3">

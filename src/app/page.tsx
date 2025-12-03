@@ -2,7 +2,7 @@ import { HeroSection } from '@/components/home/HeroSection';
 import { TrustStrip } from '@/components/home/TrustStrip';
 import { TreatmentFinder } from '@/components/home/TreatmentFinder';
 import { WhyIndia } from '@/components/home/WhyIndia';
-import { WhyAstraveda } from '@/components/home/WhyAstraveda';
+import { WhyAstraVeda } from '@/components/home/WhyAstraveda';
 import { Specialties } from '@/components/home/Specialties';
 import { Destinations } from '@/components/home/Destinations';
 import { FeaturedHospitals } from '@/components/home/FeaturedHospitals';
@@ -23,7 +23,7 @@ export default function Home() {
             <TrustStrip />
             <TreatmentFinder />
             <WhyIndia />
-            <WhyAstraveda />
+            <WhyAstraVeda />
             <Specialties />
             <Destinations />
             <FeaturedHospitals />

@@ -19,7 +19,7 @@ export default function ThankYou() {
                     Request Submitted Successfully!
                 </h1>
                 <p style={{ fontSize: '1.2rem', color: 'var(--color-gray-600)', maxWidth: '600px', margin: '0 auto 3rem', lineHeight: '1.8' }}>
-                    Thank you for trusting AstraVeda. Our medical team will review your details and contact you within 24–48 hours with a personalised treatment plan.
+                    Thank you for trusting AstraVeda Global Care. Our medical team will review your details and contact you within 24–48 hours with a personalised treatment plan.
                 </p>
             </div>
 

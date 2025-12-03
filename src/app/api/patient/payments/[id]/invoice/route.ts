@@ -89,7 +89,7 @@ export async function GET(
         doc.setTextColor(255, 255, 255);
         doc.setFontSize(24);
         doc.setFont('helvetica', 'bold');
-        doc.text('AstraVeda', 20, 20);
+        doc.text('AstraVeda Global Care', 20, 20);
         
         doc.setFontSize(10);
         doc.setFont('helvetica', 'normal');
@@ -230,7 +230,7 @@ export async function GET(
         doc.setFontSize(8);
         doc.setTextColor(...grayColor);
         doc.text(
-            'Thank you for choosing AstraVeda for your medical tourism needs.',
+            'Thank you for choosing AstraVeda Global Care for your medical tourism needs.',
             pageWidth / 2,
             footerY + 10,
             { align: 'center' }

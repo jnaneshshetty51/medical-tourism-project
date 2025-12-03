@@ -17,50 +17,8 @@ export async function GET(request: Request) {
 
         const alerts: any[] = [];
 
-        // 1. Overdue payments
-        const overduePayments = await prisma.payment.findMany({
-            where: {
-                status: 'PENDING',
-                dueDate: {
-                    lt: now,
-                },
-            },
-            include: {
-                case: {
-                    include: {
-                        patient: {
-                            include: {
-                                user: { select: { name: true, email: true } },
-                            },
-                        },
-                    },
-                },
-            },
-            orderBy: { dueDate: 'asc' },
-            take: 20,
-        });
-
-        overduePayments.forEach((payment) => {
-            const daysOverdue = Math.floor(
-                (now.getTime() - payment.dueDate!.getTime()) / (1000 * 60 * 60 * 24)
-            );
-            alerts.push({
-                id: `overdue-payment-${payment.id}`,
-                type: 'OVERDUE_PAYMENT',
-                severity: 'high',
-                title: 'Overdue Payment',
-                message: `Payment of $${payment.amount.toLocaleString()} is ${daysOverdue} day${daysOverdue !== 1 ? 's' : ''} overdue`,
-                timestamp: payment.dueDate!,
-                metadata: {
-                    paymentId: payment.id,
-                    caseId: payment.caseId,
-                    amount: payment.amount,
-                    daysOverdue,
-                    patientName: payment.case?.patient?.user?.name,
-                },
-                actionUrl: `/admin/cases/${payment.caseId}`,
-            });
-        });
+        // 1. Overdue payments - Removed as Payment model doesn't have dueDate
+        // const overduePayments = ...
 
         // 2. Pending travel requests
         const pendingTravelRequests = await prisma.travelRequest.findMany({
@@ -76,9 +34,7 @@ export async function GET(request: Request) {
                         case: {
                             include: {
                                 patient: {
-                                    include: {
-                                        user: { select: { name: true } },
-                                    },
+                                    select: { name: true },
                                 },
                             },
                         },
@@ -105,7 +61,7 @@ export async function GET(request: Request) {
                     caseId: request.travelPlan?.caseId,
                     requestType: request.type,
                     hoursPending,
-                    patientName: request.travelPlan?.case?.patient?.user?.name,
+                    patientName: request.travelPlan?.case?.patient?.name,
                 },
                 actionUrl: request.travelPlan?.caseId
                     ? `/admin/travel/${request.travelPlan.caseId}`
@@ -126,9 +82,7 @@ export async function GET(request: Request) {
             },
             include: {
                 patient: {
-                    include: {
-                        user: { select: { name: true } },
-                    },
+                    select: { name: true },
                 },
             },
             orderBy: { createdAt: 'asc' },
@@ -144,13 +98,13 @@ export async function GET(request: Request) {
                 type: 'UNASSIGNED_CASE',
                 severity: 'high',
                 title: 'Unassigned Case',
-                message: `Case for ${caseItem.patient?.user?.name || 'patient'} has been unassigned for ${hoursUnassigned} hour${hoursUnassigned !== 1 ? 's' : ''}`,
+                message: `Case for ${caseItem.patient?.name || 'patient'} has been unassigned for ${hoursUnassigned} hour${hoursUnassigned !== 1 ? 's' : ''}`,
                 timestamp: caseItem.createdAt,
                 metadata: {
                     caseId: caseItem.id,
                     treatmentType: caseItem.treatmentType,
                     hoursUnassigned,
-                    patientName: caseItem.patient?.user?.name,
+                    patientName: caseItem.patient?.name,
                 },
                 actionUrl: `/admin/cases/${caseItem.id}`,
             });
@@ -171,13 +125,11 @@ export async function GET(request: Request) {
                 case: {
                     include: {
                         patient: {
-                            include: {
-                                user: { select: { name: true } },
-                            },
+                            select: { name: true },
                         },
+                        assignedTo: { select: { name: true } },
                     },
                 },
-                assignedTo: { select: { name: true } },
             },
             orderBy: { date: 'asc' },
             take: 20,
@@ -192,15 +144,15 @@ export async function GET(request: Request) {
                 type: 'UPCOMING_APPOINTMENT',
                 severity: 'info',
                 title: 'Upcoming Appointment',
-                message: `Appointment with ${appointment.case?.patient?.user?.name || 'patient'} in ${hoursUntil} hour${hoursUntil !== 1 ? 's' : ''}`,
+                message: `Appointment with ${appointment.case?.patient?.name || 'patient'} in ${hoursUntil} hour${hoursUntil !== 1 ? 's' : ''}`,
                 timestamp: appointment.date,
                 metadata: {
                     appointmentId: appointment.id,
                     caseId: appointment.caseId,
                     date: appointment.date,
                     hoursUntil,
-                    patientName: appointment.case?.patient?.user?.name,
-                    assignedTo: appointment.assignedTo?.name,
+                    patientName: appointment.case?.patient?.name,
+                    assignedTo: appointment.case?.assignedTo?.name,
                 },
                 actionUrl: `/admin/appointments`,
             });
@@ -219,9 +171,7 @@ export async function GET(request: Request) {
                 case: {
                     include: {
                         patient: {
-                            include: {
-                                user: { select: { name: true } },
-                            },
+                            select: { name: true },
                         },
                     },
                 },
@@ -246,7 +196,7 @@ export async function GET(request: Request) {
                     caseId: document.caseId,
                     documentName: document.name,
                     daysUntilExpiry,
-                    patientName: document.case?.patient?.user?.name,
+                    patientName: document.case?.patient?.name,
                 },
                 actionUrl: `/admin/cases/${document.caseId}`,
             });
@@ -264,9 +214,7 @@ export async function GET(request: Request) {
                 case: {
                     include: {
                         patient: {
-                            include: {
-                                user: { select: { name: true, email: true } },
-                            },
+                            select: { name: true, email: true },
                         },
                     },
                 },
@@ -281,14 +229,14 @@ export async function GET(request: Request) {
                 type: 'FAILED_PAYMENT',
                 severity: 'medium',
                 title: 'Failed Payment Attempt',
-                message: `Payment of $${payment.amount.toLocaleString()} failed for ${payment.case?.patient?.user?.name || 'patient'}`,
+                message: `Payment of $${payment.amount.toLocaleString()} failed for ${payment.case?.patient?.name || 'patient'}`,
                 timestamp: payment.createdAt,
                 metadata: {
                     paymentId: payment.id,
                     caseId: payment.caseId,
                     amount: payment.amount,
-                    method: payment.method,
-                    patientName: payment.case?.patient?.user?.name,
+                    method: payment.type,
+                    patientName: payment.case?.patient?.name,
                 },
                 actionUrl: `/admin/cases/${payment.caseId}`,
             });
@@ -306,9 +254,7 @@ export async function GET(request: Request) {
             },
             include: {
                 patient: {
-                    include: {
-                        user: { select: { name: true } },
-                    },
+                    select: { name: true },
                 },
                 messages: {
                     orderBy: { createdAt: 'desc' },
@@ -343,7 +289,7 @@ export async function GET(request: Request) {
                         metadata: {
                             caseId: caseItem.id,
                             hoursSinceLastMessage,
-                            patientName: caseItem.patient?.user?.name,
+                            patientName: caseItem.patient?.name,
                             lastMessageTime: lastMessage.createdAt,
                         },
                         actionUrl: `/admin/cases/${caseItem.id}`,
@@ -360,7 +306,7 @@ export async function GET(request: Request) {
         // For now, we'll add a placeholder that can be extended
 
         // Sort alerts by severity (high > medium > info) and then by timestamp
-        const severityOrder = { high: 0, medium: 1, info: 2 };
+        const severityOrder: Record<string, number> = { high: 0, medium: 1, info: 2 };
         alerts.sort((a, b) => {
             const severityDiff = severityOrder[a.severity] - severityOrder[b.severity];
             if (severityDiff !== 0) return severityDiff;

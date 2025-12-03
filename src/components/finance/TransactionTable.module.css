@@ -1,0 +1,157 @@
+.container {
+    display: flex;
+    flex-direction: column;
+}
+
+.tableActions {
+    padding: var(--premium-space-4) var(--premium-space-5);
+    border-bottom: 1px solid var(--premium-border);
+    display: flex;
+    justify-content: flex-end;
+}
+
+.exportBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--premium-space-2);
+    padding: var(--premium-space-2) var(--premium-space-4);
+    background: linear-gradient(135deg, var(--premium-primary), var(--premium-primary-light));
+    color: white;
+    border: none;
+    border-radius: var(--premium-radius-md);
+    font-weight: var(--premium-weight-medium);
+    font-size: var(--premium-font-body-sm);
+    cursor: pointer;
+    transition: all var(--premium-transition-base);
+    box-shadow: var(--premium-shadow-sm);
+}
+
+.exportBtn:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--premium-shadow-md);
+}
+
+.btnIcon {
+    width: 1rem;
+    height: 1rem;
+}
+
+.tableWrapper {
+    overflow-x: auto;
+}
+
+.emptyState {
+    text-align: center;
+    padding: var(--premium-space-12) var(--premium-space-6);
+}
+
+.emptyIcon {
+    width: 4rem;
+    height: 4rem;
+    color: var(--premium-text-tertiary);
+    margin: 0 auto var(--premium-space-4);
+}
+
+.emptyState h3 {
+    font-size: var(--premium-font-heading-lg);
+    font-weight: var(--premium-weight-semibold);
+    color: var(--premium-text-primary);
+    margin: 0 0 var(--premium-space-2) 0;
+}
+
+.emptyState p {
+    font-size: var(--premium-font-body);
+    color: var(--premium-text-secondary);
+    margin: 0;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.tableHead {
+    background: var(--premium-bg-secondary);
+}
+
+.tableHeaderCell {
+    padding: var(--premium-space-3) var(--premium-space-4);
+    text-align: left;
+    font-size: var(--premium-font-body-sm);
+    font-weight: var(--premium-weight-semibold);
+    color: var(--premium-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--premium-border);
+}
+
+.tableBody {
+    background: var(--premium-bg-primary);
+}
+
+.tableRow {
+    transition: all var(--premium-transition-base);
+    border-bottom: 1px solid var(--premium-border-light);
+}
+
+.tableRow:hover {
+    background: var(--premium-bg-secondary);
+}
+
+.tableCell {
+    padding: var(--premium-space-4);
+    font-size: var(--premium-font-body);
+    color: var(--premium-text-primary);
+}
+
+.cellValue {
+    display: block;
+}
+
+.transactionId {
+    font-family: 'Monaco', 'Menlo', 'Courier New', monospace;
+    font-size: var(--premium-font-body-sm);
+    color: var(--premium-text-secondary);
+    font-weight: var(--premium-weight-medium);
+}
+
+.amountValue {
+    font-weight: var(--premium-weight-semibold);
+    color: var(--premium-text-primary);
+}
+
+.statusBadge {
+    display: inline-block;
+    padding: var(--premium-space-1) var(--premium-space-3);
+    border-radius: var(--premium-radius-sm);
+    font-size: var(--premium-font-caption);
+    font-weight: var(--premium-weight-medium);
+}
+
+.statusSuccess {
+    background: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+}
+
+.statusPending {
+    background: rgba(245, 158, 11, 0.1);
+    color: #f59e0b;
+}
+
+.statusFailed {
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+}
+
+@media (max-width: 768px) {
+    .tableActions {
+        padding: var(--premium-space-3) var(--premium-space-4);
+    }
+
+    .tableHeaderCell,
+    .tableCell {
+        padding: var(--premium-space-2) var(--premium-space-3);
+        font-size: var(--premium-font-body-sm);
+    }
+}
+

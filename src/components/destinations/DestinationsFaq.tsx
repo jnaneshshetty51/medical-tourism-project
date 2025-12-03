@@ -18,7 +18,7 @@ const faqs = [
     },
     {
         question: "What if I need to change cities after arriving?",
-        answer: "If a medical need arises to switch hospitals or cities, Astraveda coordinates the entire transfer, including ambulance services (air/road) and admission at the new facility."
+        answer: "If a medical need arises to switch hospitals or cities, AstraVeda Global Care coordinates the entire transfer, including ambulance services (air/road) and admission at the new facility."
     },
     {
         question: "Can I combine treatment with a short holiday if my doctor approves?",

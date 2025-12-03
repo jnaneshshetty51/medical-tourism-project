@@ -5,15 +5,15 @@ const options = [
         title: "Hospital-adjacent hotels",
         desc: "3★–4★ options within 10–15 minutes of major hospitals.",
         icon: Hotel,
-        color: "text-blue-600",
-        bg: "bg-blue-50"
+        color: "text-primary",
+        bg: "bg-primary/10"
     },
     {
         title: "Serviced apartments",
         desc: "Suitable for longer stays and families in metro cities like Bangalore.",
         icon: Home,
-        color: "text-sky-600",
-        bg: "bg-sky-50"
+        color: "text-primary",
+        bg: "bg-primary/10"
     },
     {
         title: "Coastal stays",

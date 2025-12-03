@@ -105,7 +105,7 @@ export default function PatientDashboard() {
             <div className={styles.pageHeader}>
                 <h1 className={styles.pageTitle}>Welcome back, {session?.user?.name}!</h1>
                 <p className={styles.pageDescription}>
-                    Here's an overview of your medical treatment journey with AstraVeda.
+                    Here's an overview of your medical treatment journey with AstraVeda Global Care.
                 </p>
             </div>
 

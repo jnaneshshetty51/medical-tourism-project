@@ -9,8 +9,8 @@ const matrixData = [
 ];
 
 const StatusIcon = ({ status }: { status: string }) => {
-    if (status === "excellence") return <Check className="w-5 h-5 text-sky-600 mx-auto" />;
-    if (status === "available") return <Circle className="w-4 h-4 text-sky-300 mx-auto" />;
+    if (status === "excellence") return <Check className="w-5 h-5 text-primary mx-auto" />;
+    if (status === "available") return <Circle className="w-4 h-4 text-secondary mx-auto" />;
     return <Minus className="w-4 h-4 text-gray-200 mx-auto" />;
 };
 
@@ -52,10 +52,10 @@ export function CityTreatmentMatrix() {
                         </div>
                         <div className="p-4 bg-gray-50 border-t border-gray-100 flex flex-wrap justify-center gap-6 text-sm text-gray-500">
                             <div className="flex items-center gap-2">
-                                <Check className="w-4 h-4 text-sky-600" /> <span>Centre of Excellence</span>
+                                <Check className="w-4 h-4 text-primary" /> <span>Centre of Excellence</span>
                             </div>
                             <div className="flex items-center gap-2">
-                                <Circle className="w-3 h-3 text-sky-300" /> <span>Available</span>
+                                <Circle className="w-3 h-3 text-secondary" /> <span>Available</span>
                             </div>
                             <div className="flex items-center gap-2">
                                 <Minus className="w-3 h-3 text-gray-300" /> <span>Not a focus</span>

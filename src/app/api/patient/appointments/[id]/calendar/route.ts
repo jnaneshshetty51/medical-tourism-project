@@ -96,7 +96,7 @@ function generateICal(appointment: any, startDate: Date, endDate: Date): string 
     return [
         'BEGIN:VCALENDAR',
         'VERSION:2.0',
-        'PRODID:-//AstraVeda//Medical Tourism//EN',
+        'PRODID:-//AstraVeda Global Care//Medical Tourism//EN',
         'CALSCALE:GREGORIAN',
         'METHOD:PUBLISH',
         'BEGIN:VEVENT',

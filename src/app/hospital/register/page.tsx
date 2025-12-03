@@ -136,7 +136,7 @@ export default function HospitalRegisterPage() {
                         Hospital Partner Registration
                     </h1>
                     <p style={{ color: 'var(--color-gray-500)' }}>
-                        Join AstraVeda as a hospital partner
+                        Join AstraVeda Global Care as a hospital partner
                     </p>
                 </div>
 

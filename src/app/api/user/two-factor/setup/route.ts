@@ -26,7 +26,7 @@ export async function GET() {
 
         // Generate new secret
         const secret = generateTOTPSecret();
-        const serviceName = 'AstraVeda';
+        const serviceName = 'AstraVeda Global Care';
         const accountName = user.email || user.name || 'User';
 
         // Generate QR code

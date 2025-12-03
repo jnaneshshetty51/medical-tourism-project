@@ -36,7 +36,7 @@ export default function HospitalPerformanceChart({ data }: HospitalPerformanceCh
                 <YAxis tick={{ fontSize: 12 }} />
                 <Tooltip />
                 <Legend />
-                <Bar dataKey="cases" fill="#3b82f6" name="Cases" />
+                <Bar dataKey="cases" fill="#11766e" name="Cases" />
                 <Bar dataKey="quotes" fill="#10b981" name="Quotes" />
             </BarChart>
         </ResponsiveContainer>

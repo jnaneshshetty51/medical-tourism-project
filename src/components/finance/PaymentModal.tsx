@@ -54,7 +54,7 @@ export function PaymentModal({ isOpen, onClose, caseId, amount, currency = 'USD'
                 key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
                 amount: order.amount,
                 currency: order.currency,
-                name: 'AstraVeda',
+                name: 'AstraVeda Global Care',
                 description: 'Medical Service Payment',
                 order_id: order.id,
                 handler: async function (response: any) {
@@ -80,7 +80,7 @@ export function PaymentModal({ isOpen, onClose, caseId, amount, currency = 'USD'
                 prefill: {
                     name: 'Patient Name', // TODO: Get from props
                     email: 'patient@example.com',
-                    contact: '9999999999',
+                    contact: '8660025993',
                 },
                 theme: {
                     color: '#3399cc',

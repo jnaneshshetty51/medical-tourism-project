@@ -28,20 +28,20 @@ export function ClimateRecovery() {
                         <p className="text-sm text-gray-600 mb-4 leading-relaxed">
                             Coastal, humid, warm (25-32°C). Many patients find the sea breeze and quieter localities soothing post-surgery, especially for joint recovery.
                         </p>
-                        <div className="text-xs font-medium text-cyan-700 bg-cyan-100 inline-block px-2 py-1 rounded">
+                        <div className="text-xs font-medium text-cyan-700 bg-secondary/20 inline-block px-2 py-1 rounded">
                             Best for: Ortho & Ayurveda
                         </div>
                     </div>
 
-                    <div className="bg-sky-50 rounded-2xl p-6 border border-sky-100">
+                    <div className="bg-primary/10 rounded-2xl p-6 border border-primary/20">
                         <div className="flex items-center gap-3 mb-4">
-                            <CloudRain className="w-6 h-6 text-sky-500" />
+                            <CloudRain className="w-6 h-6 text-primary-light" />
                             <h3 className="font-bold text-gray-900">Mysuru</h3>
                         </div>
                         <p className="text-sm text-gray-600 mb-4 leading-relaxed">
                             Pleasant, greener, and quieter than metros. The air quality is excellent, making it ideal for long-term recovery and respiratory health.
                         </p>
-                        <div className="text-xs font-medium text-sky-700 bg-sky-100 inline-block px-2 py-1 rounded">
+                        <div className="text-xs font-medium text-primary-dark bg-primary/20 inline-block px-2 py-1 rounded">
                             Best for: Wellness & Geriatric
                         </div>
                     </div>

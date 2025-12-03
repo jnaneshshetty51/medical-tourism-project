@@ -1,13 +1,23 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import styles from './Footer.module.css';
 
 export default function Footer() {
     return (
-        <footer className={styles.footer}>
+        <footer id="main-footer" className={styles.footer}>
             <div className="container">
                 <div className={styles.grid}>
                     <div className={styles.brand}>
-                        <h3>astraveda.io</h3>
+                        <Link href="/" className="block mb-4">
+                            <Image
+                                src="/images/logo.png"
+                                alt="AstraVeda Global Care"
+                                width={180}
+                                height={64}
+                                className="h-12 w-auto brightness-0 invert opacity-90"
+                                quality={100}
+                            />
+                        </Link>
                         <p>
                             Connecting you with world-class medical treatment in India.
                             Transparent pricing, accredited hospitals, and end-to-end support.
@@ -46,7 +56,7 @@ export default function Footer() {
                 </div>
 
                 <div className={styles.bottom}>
-                    <p>&copy; {new Date().getFullYear()} AstraVeda. All rights reserved.</p>
+                    <p>&copy; {new Date().getFullYear()} AstraVeda Global Care. All rights reserved.</p>
                     <p>Designed for Medical Excellence.</p>
                 </div>
             </div>

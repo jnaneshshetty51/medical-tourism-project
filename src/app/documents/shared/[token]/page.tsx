@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
+import Image from 'next/image';
 import { FileText, Download, AlertCircle } from 'lucide-react';
 
 export default function SharedDocumentPage() {
@@ -58,7 +59,14 @@ export default function SharedDocumentPage() {
             <header className="bg-white shadow-sm">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
                     <div className="flex items-center">
-                        <img src="/logo.png" alt="AstraVeda" className="h-8 w-auto mr-4" />
+                        <Image
+                            src="/images/logo.png"
+                            alt="AstraVeda Global Care"
+                            width={120}
+                            height={40}
+                            className="h-10 w-auto mr-4"
+                            quality={100}
+                        />
                         <h1 className="text-lg font-semibold text-gray-900">Secure Document View</h1>
                     </div>
                     {document?.patientName && (

@@ -36,8 +36,8 @@ export function PostTreatmentCare({ plan }: PostTreatmentCareProps) {
                     </ul>
                 </div>
 
-                <div className="border border-blue-200 rounded-xl p-4 bg-blue-50">
-                    <div className="flex items-center gap-2 text-blue-700 mb-2">
+                <div className="border border-blue-200 rounded-xl p-4 bg-primary/10">
+                    <div className="flex items-center gap-2 text-primary-dark mb-2">
                         <Activity className="w-4 h-4" />
                         <h4 className="text-sm font-semibold uppercase tracking-wide">Activity</h4>
                     </div>

@@ -95,7 +95,7 @@ export function DocumentRequestModal({ caseId, isOpen, onClose, onRequestCreated
                             value={documentType}
                             onChange={(e) => setDocumentType(e.target.value)}
                             required
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-light focus:border-primary-light"
                         >
                             <option value="">Select document type</option>
                             {documentTypes.map((type) => (
@@ -113,7 +113,7 @@ export function DocumentRequestModal({ caseId, isOpen, onClose, onRequestCreated
                         <select
                             value={priority}
                             onChange={(e) => setPriority(e.target.value)}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-light focus:border-primary-light"
                         >
                             <option value="LOW">Low</option>
                             <option value="NORMAL">Normal</option>
@@ -131,7 +131,7 @@ export function DocumentRequestModal({ caseId, isOpen, onClose, onRequestCreated
                             onChange={(e) => setDescription(e.target.value)}
                             placeholder="Please provide any additional information about the document you need..."
                             rows={4}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-light focus:border-primary-light"
                         />
                     </div>
 
@@ -147,7 +147,7 @@ export function DocumentRequestModal({ caseId, isOpen, onClose, onRequestCreated
                         <button
                             type="submit"
                             disabled={loading || !documentType}
-                            className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="flex-1 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             {loading ? 'Submitting...' : 'Submit Request'}
                         </button>

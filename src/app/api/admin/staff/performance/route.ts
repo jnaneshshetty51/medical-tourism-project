@@ -69,7 +69,7 @@ export async function GET(request: Request) {
                         },
                         messages: {
                             where: {
-                                fromId: staff.id,
+                                senderId: staff.id,
                             },
                         },
                     },

@@ -47,7 +47,7 @@ export default function MonthlyComparisonChart({ data }: MonthlyComparisonChartP
                     }}
                 />
                 <Legend />
-                <Bar yAxisId="left" dataKey="cases" fill="#3b82f6" name="Cases" />
+                <Bar yAxisId="left" dataKey="cases" fill="#11766e" name="Cases" />
                 <Bar yAxisId="left" dataKey="quotes" fill="#8b5cf6" name="Quotes" />
                 <Bar yAxisId="right" dataKey="revenue" fill="#10b981" name="Revenue" />
             </BarChart>

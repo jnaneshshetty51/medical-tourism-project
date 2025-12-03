@@ -4,6 +4,8 @@ import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { google } from 'googleapis';
 
+import { sendPushNotification } from '@/lib/notifications';
+
 export async function POST(req: Request) {
     try {
         const session = await getServerSession(authOptions);
@@ -25,12 +27,12 @@ export async function POST(req: Request) {
                 patient: {
                     include: {
                         user: {
-                            select: { name: true, email: true },
+                            select: { id: true, name: true, email: true },
                         },
                     },
                 },
                 assignedTo: {
-                    select: { name: true, email: true },
+                    select: { id: true, name: true, email: true },
                 },
             },
         });
@@ -103,7 +105,6 @@ export async function POST(req: Request) {
 
                 // Send push notification
                 try {
-                    const { sendPushNotification } = await import('../notifications/push/route');
                     await sendPushNotification(
                         recipient.id || '',
                         `Video Call: ${provider}`,

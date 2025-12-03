@@ -108,15 +108,15 @@ export async function sendVerificationEmail(email: string, name: string | null, 
                 </div>
                 <div class="content">
                     <p>Hi ${name || 'there'},</p>
-                    <p>Thank you for signing up with AstraVeda! Please verify your email address to complete your registration.</p>
+                    <p>Thank you for signing up with AstraVeda Global Care! Please verify your email address to complete your registration.</p>
                     <p style="text-align: center;">
                         <a href="${verificationUrl}" class="button">Verify Email Address</a>
                     </p>
                     <p>Or copy and paste this link into your browser:</p>
                     <div class="code">${verificationUrl}</div>
                     <p>This link will expire in 24 hours.</p>
-                    <p>If you didn't create an account with AstraVeda, you can safely ignore this email.</p>
-                    <p>Best regards,<br>The AstraVeda Team</p>
+                    <p>If you didn't create an account with AstraVeda Global Care, you can safely ignore this email.</p>
+                    <p>Best regards,<br>The AstraVeda Global Care Team</p>
                 </div>
                 <div class="footer">
                     <p>This is an automated email. Please do not reply directly to this message.</p>
@@ -126,7 +126,7 @@ export async function sendVerificationEmail(email: string, name: string | null, 
         </html>
     `;
 
-    await sendEmail(email, 'Verify Your Email Address - AstraVeda', html);
+    await sendEmail(email, 'Verify Your Email Address - AstraVeda Global Care', html);
 }
 
 /**
@@ -160,11 +160,11 @@ export async function sendHospitalWelcomeEmail(
         <body>
             <div class="container">
                 <div class="header">
-                    <h1>Welcome to AstraVeda Hospital Portal</h1>
+                    <h1>Welcome to AstraVeda Global Care Hospital Portal</h1>
                 </div>
                 <div class="content">
                     <p>Dear ${name || 'Hospital Partner'},</p>
-                    <p>Thank you for registering with AstraVeda! We're excited to have <strong>${hospitalName}</strong> as part of our medical tourism network.</p>
+                    <p>Thank you for registering with AstraVeda Global Care! We're excited to have <strong>${hospitalName}</strong> as part of our medical tourism network.</p>
                     
                     <div class="info-box">
                         <p><strong>Next Steps:</strong></p>
@@ -196,7 +196,7 @@ export async function sendHospitalWelcomeEmail(
                     </ul>
 
                     <p>If you have any questions or need assistance, please don't hesitate to contact our support team.</p>
-                    <p>Best regards,<br>The AstraVeda Team</p>
+                    <p>Best regards,<br>The AstraVeda Global Care Team</p>
                 </div>
                 <div class="footer">
                     <p>This is an automated email. Please do not reply directly to this message.</p>
@@ -206,7 +206,7 @@ export async function sendHospitalWelcomeEmail(
         </html>
     `;
 
-    await sendEmail(email, 'Welcome to AstraVeda Hospital Portal - Verify Your Email', html);
+    await sendEmail(email, 'Welcome to AstraVeda Global Care Hospital Portal - Verify Your Email', html);
 }
 
 /**
@@ -238,7 +238,7 @@ export async function sendPasswordResetEmail(email: string, name: string | null,
                 </div>
                 <div class="content">
                     <p>Hi ${name || 'there'},</p>
-                    <p>We received a request to reset your password for your AstraVeda account.</p>
+                    <p>We received a request to reset your password for your AstraVeda Global Care account.</p>
                     <p style="text-align: center;">
                         <a href="${resetUrl}" class="button">Reset Password</a>
                     </p>
@@ -247,7 +247,7 @@ export async function sendPasswordResetEmail(email: string, name: string | null,
                     <div class="warning">
                         <strong>Security Notice:</strong> This link will expire in 24 hours. If you didn't request a password reset, please ignore this email or contact support if you have concerns.
                     </div>
-                    <p>Best regards,<br>The AstraVeda Team</p>
+                    <p>Best regards,<br>The AstraVeda Global Care Team</p>
                 </div>
                 <div class="footer">
                     <p>This is an automated email. Please do not reply directly to this message.</p>
@@ -257,7 +257,7 @@ export async function sendPasswordResetEmail(email: string, name: string | null,
         </html>
     `;
 
-    await sendEmail(email, 'Reset Your Password - AstraVeda', html);
+    await sendEmail(email, 'Reset Your Password - AstraVeda Global Care', html);
 }
 
 /**

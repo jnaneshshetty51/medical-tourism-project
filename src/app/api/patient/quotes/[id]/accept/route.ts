@@ -213,7 +213,7 @@ export async function POST(
                 <p>${paymentMessage}</p>
                 ${paymentCta}
                 <p>If you have any questions, reply to this email or message your care coordinator via the patient portal.</p>
-                <p>— AstraVeda Care Team</p>
+                <p>— AstraVeda Global Care Care Team</p>
             `;
 
             sendEmail(

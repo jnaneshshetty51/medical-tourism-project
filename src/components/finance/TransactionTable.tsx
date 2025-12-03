@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import * as XLSX from 'xlsx';
-import { Download, Search } from 'lucide-react';
+import { Download, AlertCircle } from 'lucide-react';
+import styles from './TransactionTable.module.css';
 
 interface Transaction {
     id: string;
@@ -19,74 +20,90 @@ interface TransactionTableProps {
 }
 
 export function TransactionTable({ transactions }: TransactionTableProps) {
-    const [searchTerm, setSearchTerm] = useState('');
-
-    const filteredTransactions = transactions.filter((t) =>
-        t.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (t.label && t.label.toLowerCase().includes(searchTerm.toLowerCase()))
-    );
-
     const exportToExcel = () => {
-        const ws = XLSX.utils.json_to_sheet(filteredTransactions);
+        const ws = XLSX.utils.json_to_sheet(transactions);
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, 'Transactions');
         XLSX.writeFile(wb, 'transactions.xlsx');
     };
 
+    const formatCurrency = (amount: number, currency: string) => {
+        return new Intl.NumberFormat('en-US', {
+            style: 'currency',
+            currency: currency || 'USD',
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+        }).format(amount);
+    };
+
     return (
-        <div className="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden">
-            <div className="p-4 border-b border-gray-100 flex justify-between items-center">
-                <h3 className="font-semibold text-gray-900">Recent Transactions</h3>
-                <div className="flex gap-2">
-                    <div className="relative">
-                        <Search className="w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
-                        <input
-                            type="text"
-                            placeholder="Search..."
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                            className="pl-9 pr-4 py-2 border border-gray-200 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        />
-                    </div>
+        <div className={styles.container}>
+            {transactions.length > 0 && (
+                <div className={styles.tableActions}>
                     <button
                         onClick={exportToExcel}
-                        className="flex items-center px-3 py-2 bg-green-600 text-white rounded hover:bg-green-700 transition-colors text-sm"
+                        className={styles.exportBtn}
                     >
-                        <Download className="w-4 h-4 mr-2" />
-                        Export
+                        <Download className={styles.btnIcon} />
+                        Export to Excel
                     </button>
                 </div>
-            </div>
-            <div className="overflow-x-auto">
-                <table className="w-full text-sm text-left">
-                    <thead className="bg-gray-50 text-gray-600 font-medium">
-                        <tr>
-                            <th className="px-4 py-3">ID</th>
-                            <th className="px-4 py-3">Description</th>
-                            <th className="px-4 py-3">Amount</th>
-                            <th className="px-4 py-3">Status</th>
-                            <th className="px-4 py-3">Date</th>
-                        </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-100">
-                        {filteredTransactions.map((t) => (
-                            <tr key={t.id} className="hover:bg-gray-50">
-                                <td className="px-4 py-3 font-medium text-gray-900">{t.id.slice(-6).toUpperCase()}</td>
-                                <td className="px-4 py-3">{t.label || 'Payment'}</td>
-                                <td className="px-4 py-3">{t.currency} {t.amount}</td>
-                                <td className="px-4 py-3">
-                                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${t.status === 'SUCCESS' ? 'bg-green-100 text-green-700' :
-                                            t.status === 'PENDING' ? 'bg-yellow-100 text-yellow-700' :
-                                                'bg-red-100 text-red-700'
-                                        }`}>
-                                        {t.status}
-                                    </span>
-                                </td>
-                                <td className="px-4 py-3">{new Date(t.createdAt).toLocaleDateString()}</td>
+            )}
+            <div className={styles.tableWrapper}>
+                {transactions.length === 0 ? (
+                    <div className={styles.emptyState}>
+                        <AlertCircle className={styles.emptyIcon} />
+                        <h3>No transactions found</h3>
+                        <p>There are no transactions to display.</p>
+                    </div>
+                ) : (
+                    <table className={styles.table}>
+                        <thead className={styles.tableHead}>
+                            <tr>
+                                <th className={styles.tableHeaderCell}>ID</th>
+                                <th className={styles.tableHeaderCell}>Description</th>
+                                <th className={styles.tableHeaderCell}>Amount</th>
+                                <th className={styles.tableHeaderCell}>Status</th>
+                                <th className={styles.tableHeaderCell}>Date</th>
                             </tr>
-                        ))}
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody className={styles.tableBody}>
+                            {transactions.map((t) => (
+                                <tr key={t.id} className={styles.tableRow}>
+                                    <td className={styles.tableCell}>
+                                        <span className={styles.transactionId}>{t.id.slice(-8).toUpperCase()}</span>
+                                    </td>
+                                    <td className={styles.tableCell}>
+                                        <span className={styles.cellValue}>{t.label || 'Payment'}</span>
+                                    </td>
+                                    <td className={styles.tableCell}>
+                                        <span className={styles.amountValue}>
+                                            {formatCurrency(t.amount, t.currency)}
+                                        </span>
+                                    </td>
+                                    <td className={styles.tableCell}>
+                                        <span className={`${styles.statusBadge} ${
+                                            t.status === 'SUCCESS' ? styles.statusSuccess :
+                                            t.status === 'PENDING' ? styles.statusPending :
+                                            styles.statusFailed
+                                        }`}>
+                                            {t.status}
+                                        </span>
+                                    </td>
+                                    <td className={styles.tableCell}>
+                                        <span className={styles.cellValue}>
+                                            {new Date(t.createdAt).toLocaleDateString('en-US', {
+                                                year: 'numeric',
+                                                month: 'short',
+                                                day: 'numeric'
+                                            })}
+                                        </span>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                )}
             </div>
         </div>
     );

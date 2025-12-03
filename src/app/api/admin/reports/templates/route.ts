@@ -117,9 +117,7 @@ async function generateFinancialSummary(doc: jsPDF, startDate: Date, endDate: Da
                 case: {
                     include: {
                         patient: {
-                            include: {
-                                user: { select: { name: true } },
-                            },
+                            select: { name: true },
                         },
                     },
                 },
@@ -292,9 +290,9 @@ async function generatePerformanceMetrics(doc: jsPDF, startDate: Date, endDate: 
     const avgSatisfaction =
         reviews.length > 0
             ? (
-                  reviews.reduce((sum, r) => sum + r.ratingHospital + r.ratingService, 0) /
-                  (reviews.length * 2)
-              ).toFixed(1)
+                reviews.reduce((sum, r) => sum + r.ratingHospital + r.ratingService, 0) /
+                (reviews.length * 2)
+            ).toFixed(1)
             : '0.0';
 
     const performanceData = [

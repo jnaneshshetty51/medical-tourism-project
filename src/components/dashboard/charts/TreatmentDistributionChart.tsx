@@ -6,7 +6,7 @@ interface TreatmentDistributionChartProps {
     data: Array<{ name: string; value: number }>;
 }
 
-const COLORS = ['#3b82f6', '#8b5cf6', '#10b981', '#f59e0b', '#ef4444', '#06b6d4', '#f97316', '#84cc16'];
+const COLORS = ['#11766e', '#14b8a6', '#10b981', '#f59e0b', '#ef4444', '#0d5d56', '#f97316', '#84cc16'];
 
 export default function TreatmentDistributionChart({ data }: TreatmentDistributionChartProps) {
     if (!data || data.length === 0) {

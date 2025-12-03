@@ -94,7 +94,7 @@ export async function POST(request: Request) {
                             <p><strong>Case:</strong> ${caseRecord.treatmentType || 'Treatment'} - ${caseRecord.destinationCity || 'Destination'}</p>
                         </div>
                         <p><a href="${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/admin/cases/${caseId}">View Case</a></p>
-                        <p>— AstraVeda Care Platform</p>
+                        <p>— AstraVeda Global Care Care Platform</p>
                     `
                 );
             } catch (emailError) {

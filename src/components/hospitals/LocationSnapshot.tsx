@@ -7,7 +7,7 @@ export function LocationSnapshot() {
             <div className="container mx-auto px-4">
                 <div className="flex flex-col lg:flex-row items-center gap-12">
                     <div className="lg:w-1/2 relative">
-                        <div className="aspect-video bg-sky-50 rounded-3xl border border-sky-100 flex items-center justify-center relative overflow-hidden">
+                        <div className="aspect-video bg-primary/10 rounded-3xl border border-primary/20 flex items-center justify-center relative overflow-hidden">
                             <Image
                                 src="/images/hospitals/karnataka_medical_map.png"
                                 alt="Map of Partner Hospitals in Karnataka"
@@ -15,8 +15,8 @@ export function LocationSnapshot() {
                                 className="object-contain p-4"
                             />
                             <div className="text-center p-8 relative z-10">
-                                <Map className="w-12 h-12 text-sky-400 mx-auto mb-4" />
-                                <p className="text-sky-800 font-medium">Map of Partner Hospitals in Karnataka</p>
+                                <Map className="w-12 h-12 text-secondary mx-auto mb-4" />
+                                <p className="text-primary-dark font-medium">Map of Partner Hospitals in Karnataka</p>
                             </div>
                         </div>
                     </div>
@@ -28,11 +28,11 @@ export function LocationSnapshot() {
                         </p>
                         <div className="grid grid-cols-2 gap-4">
                             <div className="p-4 bg-gray-50 rounded-xl border border-gray-100">
-                                <span className="block text-2xl font-bold text-sky-700 mb-1">6+</span>
+                                <span className="block text-2xl font-bold text-primary-dark mb-1">6+</span>
                                 <span className="text-sm text-gray-600">Hospitals in Bangalore</span>
                             </div>
                             <div className="p-4 bg-gray-50 rounded-xl border border-gray-100">
-                                <span className="block text-2xl font-bold text-sky-700 mb-1">3+</span>
+                                <span className="block text-2xl font-bold text-primary-dark mb-1">3+</span>
                                 <span className="text-sm text-gray-600">Hospitals in Coastal Region</span>
                             </div>
                         </div>

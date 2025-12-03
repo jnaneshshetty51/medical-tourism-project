@@ -119,7 +119,7 @@ export async function POST(
                         <p>Hello ${caseRecord.assignedTo.name || 'Team'},</p>
                         <p>${caseRecord.patient.user?.name || 'Patient'} just uploaded <strong>${name}</strong> to their case (${caseRecord.treatmentType || 'Treatment'}).</p>
                         <p><a href="${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/admin/cases/${caseId}">Review the document in the admin console.</a></p>
-                        <p>— AstraVeda Care Platform</p>
+                        <p>— AstraVeda Global Care Care Platform</p>
                     `
                 );
             } catch (emailError) {

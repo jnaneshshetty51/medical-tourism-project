@@ -27,7 +27,7 @@ export default function HospitalLayout({ children, navLinks, title, subtitle }: 
             <aside className={styles.sidebar}>
                 <div className={styles.brand}>
                     <Link href="/" className={styles.brandLink}>
-                        AstraVeda
+                        AstraVeda Global Care
                     </Link>
                     <p className={styles.brandTagline}>Hospital Workspace</p>
                 </div>

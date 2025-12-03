@@ -6,7 +6,7 @@ import { isSuperAdmin } from '@/lib/admin-utils';
 // In a real app, you'd store settings in a database
 // For now, we'll use a simple in-memory store (you should replace this with a database)
 let settingsStore: Record<string, any> = {
-    platformName: 'AstraVeda Admin',
+    platformName: 'AstraVeda Global Care Admin',
     supportEmail: 'support@astraveda.com',
     supportPhone: '',
     companyAddress: '',
@@ -14,6 +14,18 @@ let settingsStore: Record<string, any> = {
     sessionTimeout: '30',
     emailNotifications: true,
     smsNotifications: false,
+    maintenanceMode: false,
+    allowRegistration: true,
+    requireEmailVerification: true,
+    passwordMinLength: '8',
+    maxLoginAttempts: '5',
+    lockoutDuration: '30',
+    apiRateLimit: '100',
+    enableAuditLog: true,
+    dataRetentionDays: '365',
+    backupFrequency: 'daily',
+    enableAnalytics: true,
+    enableErrorTracking: true,
 };
 
 export async function GET() {
@@ -43,26 +55,13 @@ export async function PUT(request: Request) {
         }
 
         const body = await request.json();
-        const {
-            platformName,
-            supportEmail,
-            supportPhone,
-            companyAddress,
-            enable2FA,
-            sessionTimeout,
-            emailNotifications,
-            smsNotifications,
-        } = body;
-
-        // Update settings
-        if (platformName !== undefined) settingsStore.platformName = platformName;
-        if (supportEmail !== undefined) settingsStore.supportEmail = supportEmail;
-        if (supportPhone !== undefined) settingsStore.supportPhone = supportPhone;
-        if (companyAddress !== undefined) settingsStore.companyAddress = companyAddress;
-        if (enable2FA !== undefined) settingsStore.enable2FA = enable2FA;
-        if (sessionTimeout !== undefined) settingsStore.sessionTimeout = sessionTimeout;
-        if (emailNotifications !== undefined) settingsStore.emailNotifications = emailNotifications;
-        if (smsNotifications !== undefined) settingsStore.smsNotifications = smsNotifications;
+        
+        // Update all provided settings
+        Object.keys(body).forEach((key) => {
+            if (body[key] !== undefined) {
+                settingsStore[key] = body[key];
+            }
+        });
 
         // In a real app, save to database here
         // await prisma.settings.update({ ... });

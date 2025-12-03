@@ -170,7 +170,7 @@ export function AppointmentRequestModal({ caseId, isOpen, onClose, onRequestComp
                                 required
                                 value={title}
                                 onChange={(e) => setTitle(e.target.value)}
-                                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-light focus:ring-primary-light"
                                 placeholder="e.g. Follow-up Consultation"
                             />
                         </div>
@@ -179,7 +179,7 @@ export function AppointmentRequestModal({ caseId, isOpen, onClose, onRequestComp
                             <select
                                 value={type}
                                 onChange={(e) => setType(e.target.value)}
-                                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-light focus:ring-primary-light"
                             >
                                 <option value="CONSULTATION">Consultation</option>
                                 <option value="FOLLOW_UP">Follow-up</option>
@@ -195,7 +195,7 @@ export function AppointmentRequestModal({ caseId, isOpen, onClose, onRequestComp
                             <select
                                 value={videoProvider}
                                 onChange={(e) => setVideoProvider(e.target.value as VideoCallProvider)}
-                                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-light focus:ring-primary-light"
                             >
                                 <option value="JITSI">Jitsi (Default)</option>
                                 <option value="GOOGLE_MEET">Google Meet</option>
@@ -211,14 +211,14 @@ export function AppointmentRequestModal({ caseId, isOpen, onClose, onRequestComp
                                 <button
                                     type="button"
                                     onClick={() => setUseManualScheduling(false)}
-                                    className={`px-3 py-1 rounded-md border ${!useManualScheduling ? 'bg-blue-600 text-white border-blue-600' : 'border-gray-300 text-gray-700'}`}
+                                    className={`px-3 py-1 rounded-md border ${!useManualScheduling ? 'bg-primary text-white border-primary' : 'border-gray-300 text-gray-700'}`}
                                 >
                                     Available Slots
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => setUseManualScheduling(true)}
-                                    className={`px-3 py-1 rounded-md border ${useManualScheduling ? 'bg-blue-600 text-white border-blue-600' : 'border-gray-300 text-gray-700'}`}
+                                    className={`px-3 py-1 rounded-md border ${useManualScheduling ? 'bg-primary text-white border-primary' : 'border-gray-300 text-gray-700'}`}
                                 >
                                     Custom Time
                                 </button>
@@ -234,7 +234,7 @@ export function AppointmentRequestModal({ caseId, isOpen, onClose, onRequestComp
                                         required
                                         value={manualDate}
                                         onChange={(e) => setManualDate(e.target.value)}
-                                        className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                                        className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-light focus:ring-primary-light"
                                     />
                                 </div>
                                 <div>
@@ -244,7 +244,7 @@ export function AppointmentRequestModal({ caseId, isOpen, onClose, onRequestComp
                                         required
                                         value={manualTime}
                                         onChange={(e) => setManualTime(e.target.value)}
-                                        className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                                        className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-light focus:ring-primary-light"
                                     />
                                 </div>
                             </div>
@@ -268,14 +268,14 @@ export function AppointmentRequestModal({ caseId, isOpen, onClose, onRequestComp
                             value={description}
                             onChange={(e) => setDescription(e.target.value)}
                             rows={3}
-                            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-light focus:ring-primary-light"
                         />
                     </div>
 
                     <button
                         type="submit"
                         disabled={loading}
-                        className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 disabled:opacity-50"
+                        className="w-full bg-primary text-white py-2 rounded hover:bg-primary-dark disabled:opacity-50"
                     >
                         {loading ? 'Submitting...' : 'Request Appointment'}
                     </button>

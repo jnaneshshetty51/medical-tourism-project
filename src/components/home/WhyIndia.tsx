@@ -1,4 +1,5 @@
 import { TrendingDown, Award, Languages, Clock } from 'lucide-react';
+import Image from 'next/image';
 
 export function WhyIndia() {
     return (
@@ -17,8 +18,8 @@ export function WhyIndia() {
 
                         <div className="grid sm:grid-cols-2 gap-6">
                             <div className="flex gap-4">
-                                <div className="w-12 h-12 rounded-full bg-sky-100 flex items-center justify-center flex-shrink-0">
-                                    <TrendingDown className="w-6 h-6 text-sky-700" />
+                                <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0">
+                                    <TrendingDown className="w-6 h-6 text-primary-dark" />
                                 </div>
                                 <div>
                                     <h3 className="font-semibold text-gray-900 mb-1">Cost Advantage</h3>
@@ -27,8 +28,8 @@ export function WhyIndia() {
                             </div>
 
                             <div className="flex gap-4">
-                                <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
-                                    <Award className="w-6 h-6 text-blue-700" />
+                                <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0">
+                                    <Award className="w-6 h-6 text-primary-dark" />
                                 </div>
                                 <div>
                                     <h3 className="font-semibold text-gray-900 mb-1">Global Standards</h3>
@@ -37,8 +38,8 @@ export function WhyIndia() {
                             </div>
 
                             <div className="flex gap-4">
-                                <div className="w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center flex-shrink-0">
-                                    <Languages className="w-6 h-6 text-purple-700" />
+                                <div className="w-12 h-12 rounded-full bg-secondary/20 flex items-center justify-center flex-shrink-0">
+                                    <Languages className="w-6 h-6 text-secondary" />
                                 </div>
                                 <div>
                                     <h3 className="font-semibold text-gray-900 mb-1">No Language Barrier</h3>
@@ -47,8 +48,8 @@ export function WhyIndia() {
                             </div>
 
                             <div className="flex gap-4">
-                                <div className="w-12 h-12 rounded-full bg-amber-100 flex items-center justify-center flex-shrink-0">
-                                    <Clock className="w-6 h-6 text-amber-700" />
+                                <div className="w-12 h-12 rounded-full bg-secondary/20 flex items-center justify-center flex-shrink-0">
+                                    <Clock className="w-6 h-6 text-secondary" />
                                 </div>
                                 <div>
                                     <h3 className="font-semibold text-gray-900 mb-1">Zero Wait Time</h3>
@@ -58,24 +59,14 @@ export function WhyIndia() {
                         </div>
                     </div>
 
-                    <div className="relative bg-gray-100 rounded-3xl p-8 min-h-[400px] flex items-center justify-center">
-                        {/* Placeholder for Comparison Graphic */}
-                        <div className="text-center">
-                            <div className="inline-block p-4 bg-white rounded-2xl shadow-lg mb-6">
-                                <p className="text-sm text-gray-500 mb-2">Heart Bypass Cost</p>
-                                <div className="flex items-end gap-4 h-32">
-                                    <div className="w-16 bg-gray-200 rounded-t-lg h-full relative group">
-                                        <span className="absolute -top-6 left-1/2 -translate-x-1/2 text-xs font-bold text-gray-400">$120k</span>
-                                        <span className="absolute bottom-2 left-1/2 -translate-x-1/2 text-xs font-medium text-gray-500">USA</span>
-                                    </div>
-                                    <div className="w-16 bg-sky-500 rounded-t-lg h-1/6 relative group">
-                                        <span className="absolute -top-6 left-1/2 -translate-x-1/2 text-xs font-bold text-sky-700">$7k</span>
-                                        <span className="absolute bottom-2 left-1/2 -translate-x-1/2 text-xs font-medium text-white">India</span>
-                                    </div>
-                                </div>
-                            </div>
-                            <p className="text-sm text-gray-500 italic">Illustrative cost comparison</p>
-                        </div>
+                    <div className="relative rounded-3xl overflow-hidden shadow-xl">
+                        <Image
+                            src="/images/why_india_medical.png"
+                            alt="Why choose India for medical treatment"
+                            width={600}
+                            height={400}
+                            className="object-cover w-full h-full"
+                        />
                     </div>
                 </div>
             </div>

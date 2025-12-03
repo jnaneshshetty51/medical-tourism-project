@@ -18,7 +18,7 @@ export function HospitalFilters() {
                     <div className="flex flex-col lg:flex-row items-center gap-4">
                         {/* Label */}
                         <div className="flex items-center gap-2 text-gray-500 font-medium lg:border-r lg:border-gray-100 lg:pr-6 w-full lg:w-auto">
-                            <Filter className="w-5 h-5 text-sky-600" />
+                            <Filter className="w-5 h-5 text-primary" />
                             <span>Filter hospitals:</span>
                         </div>
 
@@ -26,7 +26,7 @@ export function HospitalFilters() {
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 w-full flex-grow">
                             <div className="relative group">
                                 <select
-                                    className="w-full appearance-none bg-gray-50 border border-gray-200 text-gray-700 py-3 px-4 pr-10 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent cursor-pointer hover:bg-gray-100 transition-colors"
+                                    className="w-full appearance-none bg-gray-50 border border-gray-200 text-gray-700 py-3 px-4 pr-10 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-light focus:border-transparent cursor-pointer hover:bg-gray-100 transition-colors"
                                     value={activeFilters.city}
                                     onChange={(e) => setActiveFilters({ ...activeFilters, city: e.target.value })}
                                 >
@@ -42,7 +42,7 @@ export function HospitalFilters() {
 
                             <div className="relative group">
                                 <select
-                                    className="w-full appearance-none bg-gray-50 border border-gray-200 text-gray-700 py-3 px-4 pr-10 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent cursor-pointer hover:bg-gray-100 transition-colors"
+                                    className="w-full appearance-none bg-gray-50 border border-gray-200 text-gray-700 py-3 px-4 pr-10 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-light focus:border-transparent cursor-pointer hover:bg-gray-100 transition-colors"
                                     value={activeFilters.speciality}
                                     onChange={(e) => setActiveFilters({ ...activeFilters, speciality: e.target.value })}
                                 >
@@ -59,7 +59,7 @@ export function HospitalFilters() {
 
                             <div className="relative group">
                                 <select
-                                    className="w-full appearance-none bg-gray-50 border border-gray-200 text-gray-700 py-3 px-4 pr-10 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent cursor-pointer hover:bg-gray-100 transition-colors"
+                                    className="w-full appearance-none bg-gray-50 border border-gray-200 text-gray-700 py-3 px-4 pr-10 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-light focus:border-transparent cursor-pointer hover:bg-gray-100 transition-colors"
                                     value={activeFilters.accreditation}
                                     onChange={(e) => setActiveFilters({ ...activeFilters, accreditation: e.target.value })}
                                 >
@@ -72,7 +72,7 @@ export function HospitalFilters() {
 
                             <div className="relative group">
                                 <select
-                                    className="w-full appearance-none bg-gray-50 border border-gray-200 text-gray-700 py-3 px-4 pr-10 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent cursor-pointer hover:bg-gray-100 transition-colors"
+                                    className="w-full appearance-none bg-gray-50 border border-gray-200 text-gray-700 py-3 px-4 pr-10 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-light focus:border-transparent cursor-pointer hover:bg-gray-100 transition-colors"
                                     value={activeFilters.sort}
                                     onChange={(e) => setActiveFilters({ ...activeFilters, sort: e.target.value })}
                                 >

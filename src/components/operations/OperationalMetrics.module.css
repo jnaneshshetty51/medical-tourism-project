@@ -173,16 +173,16 @@
     overflow-x: auto;
 }
 
-table {
+.table {
     width: 100%;
     border-collapse: collapse;
 }
 
-table thead {
+.table thead {
     background: #f9fafb;
 }
 
-table th {
+.table th {
     padding: 0.75rem 1rem;
     text-align: left;
     font-size: 0.875rem;
@@ -191,14 +191,14 @@ table th {
     border-bottom: 2px solid #e5e7eb;
 }
 
-table td {
+.table td {
     padding: 1rem;
     border-bottom: 1px solid #e5e7eb;
     font-size: 0.875rem;
     color: #6b7280;
 }
 
-table tbody tr:hover {
+.table tbody tr:hover {
     background: #f9fafb;
 }
 
@@ -265,4 +265,3 @@ table tbody tr:hover {
         font-size: 0.85rem;
     }
 }
-

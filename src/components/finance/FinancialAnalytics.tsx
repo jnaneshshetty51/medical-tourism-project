@@ -193,8 +193,8 @@ export default function FinancialAnalytics() {
                                             cx="50%"
                                             cy="50%"
                                             outerRadius={100}
-                                            label={({ treatment, percent }) =>
-                                                `${treatment} ${(percent * 100).toFixed(0)}%`
+                                            label={({ payload, percent }: any) =>
+                                                `${payload.treatment} ${(percent * 100).toFixed(0)}%`
                                             }
                                         >
                                             {data.revenueBreakdown.byTreatment.map((_: any, index: number) => (
@@ -255,7 +255,7 @@ export default function FinancialAnalytics() {
                                         cx="50%"
                                         cy="50%"
                                         outerRadius={120}
-                                        label={({ method, percentage }) => `${method}: ${percentage.toFixed(1)}%`}
+                                        label={({ payload, percent }: any) => `${payload.method}: ${(percent * 100).toFixed(1)}%`}
                                     >
                                         {data.paymentMethodDistribution.map((_: any, index: number) => (
                                             <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
@@ -267,7 +267,7 @@ export default function FinancialAnalytics() {
                             </ResponsiveContainer>
                         </div>
                         <div className={styles.methodsTable}>
-                            <table>
+                            <table className={styles.table}>
                                 <thead>
                                     <tr>
                                         <th>Payment Method</th>
@@ -316,7 +316,7 @@ export default function FinancialAnalytics() {
                             <div className={styles.tableSection}>
                                 <h4>Recent Partial Payment Cases</h4>
                                 <div className={styles.tableContainer}>
-                                    <table>
+                                    <table className={styles.table}>
                                         <thead>
                                             <tr>
                                                 <th>Case ID</th>
@@ -410,7 +410,7 @@ export default function FinancialAnalytics() {
                                         cx="50%"
                                         cy="50%"
                                         outerRadius={100}
-                                        label={({ status, percent }) => `${status} ${(percent * 100).toFixed(0)}%`}
+                                        label={({ payload, percent }: any) => `${payload.status} ${(percent * 100).toFixed(0)}%`}
                                     >
                                         {Object.keys(data.refundAnalytics.statusBreakdown).map(
                                             (_: any, index: number) => (
@@ -472,7 +472,7 @@ export default function FinancialAnalytics() {
                             <div className={styles.tableSection}>
                                 <h4>Recent Outstanding Payments</h4>
                                 <div className={styles.tableContainer}>
-                                    <table>
+                                    <table className={styles.table}>
                                         <thead>
                                             <tr>
                                                 <th>Patient</th>
@@ -497,13 +497,12 @@ export default function FinancialAnalytics() {
                                                         <td>{item.daysOld} days</td>
                                                         <td>
                                                             <span
-                                                                className={`${styles.agingBadge} ${
-                                                                    bucket === '90+'
-                                                                        ? styles.critical
-                                                                        : bucket === '61-90'
-                                                        ? styles.warning
-                                                        : styles.normal
-                                                                }`}
+                                                                className={`${styles.agingBadge} ${bucket === '90+'
+                                                                    ? styles.critical
+                                                                    : bucket === '61-90'
+                                                                        ? styles.warning
+                                                                        : styles.normal
+                                                                    }`}
                                                             >
                                                                 {bucket} days
                                                             </span>
@@ -591,7 +590,7 @@ export default function FinancialAnalytics() {
                         <div className={styles.tableSection}>
                             <h4>6-Month Revenue Forecast</h4>
                             <div className={styles.tableContainer}>
-                                <table>
+                                <table className={styles.table}>
                                     <thead>
                                         <tr>
                                             <th>Month</th>

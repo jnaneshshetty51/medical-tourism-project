@@ -10,7 +10,7 @@ export const sendEmail = async (to: string, subject: string, html: string) => {
 
     try {
         await resend.emails.send({
-            from: 'AstraVeda <onboarding@resend.dev>', // Use verified domain in prod
+            from: 'AstraVeda Global Care <onboarding@resend.dev>', // Use verified domain in prod
             to: [to],
             subject: subject,
             html: html,

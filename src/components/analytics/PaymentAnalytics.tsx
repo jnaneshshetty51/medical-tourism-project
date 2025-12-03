@@ -48,7 +48,7 @@ export function PaymentAnalytics({ paymentStats }: PaymentAnalyticsProps) {
                 </div>
                 <div className="bg-white p-6 rounded-lg shadow">
                     <p className="text-sm text-gray-500 mb-1">Average Payment</p>
-                    <p className="text-3xl font-bold text-blue-600">${paymentStats.averagePaymentAmount.toLocaleString()}</p>
+                    <p className="text-3xl font-bold text-primary">${paymentStats.averagePaymentAmount.toLocaleString()}</p>
                 </div>
             </div>
 

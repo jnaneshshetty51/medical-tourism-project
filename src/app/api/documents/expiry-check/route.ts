@@ -79,7 +79,7 @@ export async function POST(req: Request) {
                             </div>
                             <p>Please ensure you have an updated version of this document if needed.</p>
                             <p><a href="${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/patient/documents">View Documents</a></p>
-                            <p>— AstraVeda Care Team</p>
+                            <p>— AstraVeda Global Care Care Team</p>
                         `
                     );
                 } catch (emailError) {

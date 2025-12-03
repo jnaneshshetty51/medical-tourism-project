@@ -13,12 +13,12 @@ const faqs = [
         answer: "No, prices vary based on room category, hospital tier, and specific technology used (e.g., robotic vs. laparoscopic). We provide transparent comparisons so you can choose what fits your budget."
     },
     {
-        question: "Can Astraveda arrange a second opinion at another hospital?",
+        question: "Can AstraVeda Global Care arrange a second opinion at another hospital?",
         answer: "Yes. If you are unsatisfied with a diagnosis or treatment plan, we can quickly share your reports with a specialist at another partner hospital for a second opinion."
     },
     {
-        question: "Do I pay the hospital directly or through Astraveda?",
-        answer: "You pay the hospital directly. Astraveda does not collect treatment fees. We only charge a transparent service fee for our coordination and concierge services, which is separate from your medical bill."
+        question: "Do I pay the hospital directly or through AstraVeda Global Care?",
+        answer: "You pay the hospital directly. AstraVeda Global Care does not collect treatment fees. We only charge a transparent service fee for our coordination and concierge services, which is separate from your medical bill."
     },
     {
         question: "Are these hospitals government-approved / accredited?",

@@ -38,11 +38,11 @@ export default function RevenueTrendChart({ data }: RevenueTrendChartProps) {
                 <Line
                     type="monotone"
                     dataKey="value"
-                    stroke="#3b82f6"
-                    strokeWidth={2}
+                    stroke="#11766e"
+                    strokeWidth={3}
                     name="Revenue"
-                    dot={{ r: 4 }}
-                    activeDot={{ r: 6 }}
+                    dot={{ r: 4, fill: '#11766e', strokeWidth: 2, stroke: '#fff' }}
+                    activeDot={{ r: 7, fill: '#14b8a6', stroke: '#fff', strokeWidth: 2 }}
                 />
             </LineChart>
         </ResponsiveContainer>

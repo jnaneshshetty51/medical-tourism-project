@@ -114,7 +114,7 @@ export function RevenueReports({ revenueData, paymentStats }: RevenueReportsProp
                                 ${averageDaily.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                             </p>
                         </div>
-                        <TrendingUp className="w-10 h-10 text-blue-500" />
+                        <TrendingUp className="w-10 h-10 text-primary-light" />
                     </div>
                 </div>
                 {paymentStats && (
@@ -158,7 +158,7 @@ export function RevenueReports({ revenueData, paymentStats }: RevenueReportsProp
                         onClick={() => setView('daily')}
                         className={`px-4 py-2 rounded-md text-sm font-medium ${
                             view === 'daily'
-                                ? 'bg-blue-600 text-white'
+                                ? 'bg-primary text-white'
                                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                         }`}
                     >
@@ -168,7 +168,7 @@ export function RevenueReports({ revenueData, paymentStats }: RevenueReportsProp
                         onClick={() => setView('monthly')}
                         className={`px-4 py-2 rounded-md text-sm font-medium ${
                             view === 'monthly'
-                                ? 'bg-blue-600 text-white'
+                                ? 'bg-primary text-white'
                                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                         }`}
                     >
@@ -178,7 +178,7 @@ export function RevenueReports({ revenueData, paymentStats }: RevenueReportsProp
                         onClick={() => setView('byType')}
                         className={`px-4 py-2 rounded-md text-sm font-medium ${
                             view === 'byType'
-                                ? 'bg-blue-600 text-white'
+                                ? 'bg-primary text-white'
                                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                         }`}
                     >

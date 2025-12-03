@@ -73,7 +73,7 @@ export function DocumentRequestList({ caseId }: DocumentRequestListProps) {
             case 'HIGH':
                 return 'bg-orange-100 text-orange-800';
             case 'NORMAL':
-                return 'bg-blue-100 text-blue-800';
+                return 'bg-primary/20 text-blue-800';
             default:
                 return 'bg-gray-100 text-gray-800';
         }
@@ -99,7 +99,7 @@ export function DocumentRequestList({ caseId }: DocumentRequestListProps) {
                     onClick={() => setFilter('all')}
                     className={`px-4 py-2 font-medium text-sm ${
                         filter === 'all'
-                            ? 'border-b-2 border-blue-500 text-blue-600'
+                            ? 'border-b-2 border-primary-light text-primary'
                             : 'text-gray-500 hover:text-gray-700'
                     }`}
                 >
@@ -109,7 +109,7 @@ export function DocumentRequestList({ caseId }: DocumentRequestListProps) {
                     onClick={() => setFilter('pending')}
                     className={`px-4 py-2 font-medium text-sm ${
                         filter === 'pending'
-                            ? 'border-b-2 border-blue-500 text-blue-600'
+                            ? 'border-b-2 border-primary-light text-primary'
                             : 'text-gray-500 hover:text-gray-700'
                     }`}
                 >
@@ -119,7 +119,7 @@ export function DocumentRequestList({ caseId }: DocumentRequestListProps) {
                     onClick={() => setFilter('fulfilled')}
                     className={`px-4 py-2 font-medium text-sm ${
                         filter === 'fulfilled'
-                            ? 'border-b-2 border-blue-500 text-blue-600'
+                            ? 'border-b-2 border-primary-light text-primary'
                             : 'text-gray-500 hover:text-gray-700'
                     }`}
                 >
@@ -175,7 +175,7 @@ export function DocumentRequestList({ caseId }: DocumentRequestListProps) {
                                                 href={request.fulfilledDocument.url}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className="text-blue-600 hover:underline"
+                                                className="text-primary hover:underline"
                                             >
                                                 {request.fulfilledDocument.name}
                                             </a>

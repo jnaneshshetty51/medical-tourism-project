@@ -104,7 +104,7 @@ export function AppointmentRescheduleModal({ appointment, onClose, onConfirm }: 
                             onChange={(e) => setNewDate(e.target.value)}
                             min={new Date().toISOString().split('T')[0]}
                             required
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-light focus:border-primary-light"
                         />
                     </div>
 
@@ -118,7 +118,7 @@ export function AppointmentRescheduleModal({ appointment, onClose, onConfirm }: 
                             value={newTime || defaultTime}
                             onChange={(e) => setNewTime(e.target.value)}
                             required
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-light focus:border-primary-light"
                         />
                     </div>
 
@@ -131,7 +131,7 @@ export function AppointmentRescheduleModal({ appointment, onClose, onConfirm }: 
                             onChange={(e) => setReason(e.target.value)}
                             placeholder="Please provide a reason for rescheduling..."
                             rows={3}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-light focus:border-primary-light"
                         />
                     </div>
 
@@ -147,7 +147,7 @@ export function AppointmentRescheduleModal({ appointment, onClose, onConfirm }: 
                         <button
                             type="submit"
                             disabled={loading}
-                            className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="flex-1 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             {loading ? 'Rescheduling...' : 'Reschedule Appointment'}
                         </button>

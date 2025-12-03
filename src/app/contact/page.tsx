@@ -27,7 +27,7 @@ export default function ContactPage() {
                             <div style={{ color: 'var(--color-primary)' }}><Phone /></div>
                             <div>
                                 <div style={{ fontWeight: 600, marginBottom: '0.25rem' }}>Phone / WhatsApp</div>
-                                <div style={{ color: 'var(--color-gray-500)' }}>+91 98765 43210</div>
+                                <div style={{ color: 'var(--color-gray-500)' }}>+91 8660025993</div>
                             </div>
                         </div>
 

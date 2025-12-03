@@ -76,17 +76,44 @@ export default function PatientAnalytics() {
 
     return (
         <DashboardLayout navLinks={patientNavLinks} title="Analytics">
-            <div className="space-y-6">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
                 {/* Header */}
-                <div className="flex justify-between items-center">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
                     <div>
-                        <h1 className="text-2xl font-bold text-gray-900">Analytics Dashboard</h1>
-                        <p className="text-gray-500">Insights into your medical journey with AstraVeda</p>
+                        <h1 style={{
+                            fontSize: '2rem',
+                            fontWeight: '700',
+                            color: 'var(--premium-text-primary)',
+                            marginBottom: '0.5rem',
+                            lineHeight: '1.2',
+                            letterSpacing: '-0.02em'
+                        }}>Analytics Dashboard</h1>
+                        <p style={{
+                            color: 'var(--premium-text-secondary)',
+                            fontSize: '0.9375rem',
+                            lineHeight: '1.6'
+                        }}>Insights into your medical journey with AstraVeda Global Care</p>
                     </div>
                     <select
                         value={timeRange}
                         onChange={(e) => setTimeRange(e.target.value as any)}
-                        className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        style={{
+                            padding: '0.625rem 1rem',
+                            border: '1px solid var(--premium-primary-border)',
+                            borderRadius: '6px',
+                            fontSize: '0.875rem',
+                            background: 'var(--premium-bg-primary)',
+                            color: 'var(--premium-text-primary)',
+                            transition: 'all 200ms cubic-bezier(0.4, 0, 0.2, 1)'
+                        }}
+                        onFocus={(e) => {
+                            e.target.style.borderColor = 'var(--premium-primary)';
+                            e.target.style.boxShadow = '0 0 0 3px var(--premium-primary-subtle)';
+                        }}
+                        onBlur={(e) => {
+                            e.target.style.borderColor = 'var(--premium-primary-border)';
+                            e.target.style.boxShadow = 'none';
+                        }}
                     >
                         <option value="7d">Last 7 days</option>
                         <option value="30d">Last 30 days</option>
@@ -96,7 +123,7 @@ export default function PatientAnalytics() {
                 </div>
 
                 {/* Overview Cards */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3" style={{ gap: '1.5rem' }}>
                     <MetricCard
                         title="Total Cases"
                         value={data.overview.totalCases}
@@ -142,7 +169,7 @@ export default function PatientAnalytics() {
                 </div>
 
                 {/* Charts Grid */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 lg:grid-cols-2" style={{ gap: '1.5rem' }}>
                     {/* Case Status Distribution */}
                     <ChartCard title="Case Status Distribution" icon={<PieChart className="w-5 h-5" />}>
                         <div className="space-y-3">
@@ -292,16 +319,51 @@ function MetricCard({
     };
 
     return (
-        <div className="bg-white rounded-lg shadow border border-gray-200 p-6">
-            <div className="flex items-center justify-between mb-4">
+        <div style={{
+            background: 'var(--premium-bg-primary)',
+            borderRadius: '8px',
+            boxShadow: '0 1px 3px rgba(0, 0, 0, 0.05)',
+            border: '1px solid var(--premium-primary-border)',
+            padding: '1rem 1.25rem',
+            transition: 'all 200ms cubic-bezier(0.4, 0, 0.2, 1)'
+        }}
+        onMouseEnter={(e) => {
+            e.currentTarget.style.boxShadow = '0 2px 6px rgba(0, 0, 0, 0.08)';
+            e.currentTarget.style.borderColor = 'var(--premium-primary-border-hover)';
+            e.currentTarget.style.transform = 'translateY(-1px)';
+        }}
+        onMouseLeave={(e) => {
+            e.currentTarget.style.boxShadow = '0 1px 3px rgba(0, 0, 0, 0.05)';
+            e.currentTarget.style.borderColor = 'var(--premium-primary-border)';
+            e.currentTarget.style.transform = 'translateY(0)';
+        }}
+        >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
                 <div className={`p-3 rounded-lg ${colorClasses[color as keyof typeof colorClasses]}`}>
                     {icon}
                 </div>
             </div>
             <div>
-                <h3 className="text-sm font-medium text-gray-500 mb-1">{title}</h3>
-                <p className="text-2xl font-bold text-gray-900">{value}</p>
-                {subtitle && <p className="text-xs text-gray-500 mt-1">{subtitle}</p>}
+                <h3 style={{
+                    fontSize: '0.75rem',
+                    fontWeight: '500',
+                    color: 'var(--premium-text-tertiary)',
+                    marginBottom: '0.25rem',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.05em'
+                }}>{title}</h3>
+                <p style={{
+                    fontSize: '1.75rem',
+                    fontWeight: '700',
+                    color: 'var(--premium-text-primary)',
+                    lineHeight: '1.2',
+                    letterSpacing: '-0.02em'
+                }}>{value}</p>
+                {subtitle && <p style={{
+                    fontSize: '0.6875rem',
+                    color: 'var(--premium-text-muted)',
+                    marginTop: '0.25rem'
+                }}>{subtitle}</p>}
             </div>
         </div>
     );
@@ -317,10 +379,31 @@ function ChartCard({
     children: React.ReactNode;
 }) {
     return (
-        <div className="bg-white rounded-lg shadow border border-gray-200 p-6">
-            <div className="flex items-center gap-2 mb-6">
+        <div style={{
+            background: 'var(--premium-bg-primary)',
+            borderRadius: '8px',
+            boxShadow: '0 1px 3px rgba(0, 0, 0, 0.05)',
+            border: '1px solid var(--premium-primary-border)',
+            padding: '1rem 1.25rem',
+            transition: 'all 200ms cubic-bezier(0.4, 0, 0.2, 1)'
+        }}
+        onMouseEnter={(e) => {
+            e.currentTarget.style.boxShadow = '0 2px 6px rgba(0, 0, 0, 0.08)';
+            e.currentTarget.style.borderColor = 'var(--premium-primary-border-hover)';
+        }}
+        onMouseLeave={(e) => {
+            e.currentTarget.style.boxShadow = '0 1px 3px rgba(0, 0, 0, 0.05)';
+            e.currentTarget.style.borderColor = 'var(--premium-primary-border)';
+        }}
+        >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1.5rem' }}>
                 {icon}
-                <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
+                <h3 style={{
+                    fontSize: '1.25rem',
+                    fontWeight: '600',
+                    color: 'var(--premium-text-primary)',
+                    lineHeight: '1.3'
+                }}>{title}</h3>
             </div>
             {children}
         </div>

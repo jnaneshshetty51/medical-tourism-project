@@ -1,0 +1,473 @@
+.container {
+  padding: 2rem;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 3rem;
+}
+
+.title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin: 0 0 0.5rem;
+}
+
+.subtitle {
+  color: #666;
+  font-size: 1.1rem;
+  margin: 0 0 1rem;
+}
+
+.hospitalInfo {
+  margin-top: 1rem;
+  font-size: 0.95rem;
+}
+
+.hospitalInfo p {
+  margin: 0.25rem 0;
+  color: #555;
+}
+
+.location {
+  color: #667eea !important;
+  font-weight: 600;
+}
+
+.loading {
+  text-align: center;
+  padding: 3rem;
+  color: #666;
+}
+
+.empty {
+  text-align: center;
+  padding: 3rem;
+  color: #666;
+}
+
+.comparisonGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 2rem;
+  margin-bottom: 3rem;
+}
+
+.packageCard {
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  transition: all 0.3s ease;
+  position: relative;
+  border: 3px solid transparent;
+}
+
+.packageCard:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+}
+
+.packageCard.recommended {
+  border-color: #ffc107;
+}
+
+.packageCard.selected {
+  border-color: #28a745;
+  background: linear-gradient(to bottom, rgba(40, 167, 69, 0.05), white);
+}
+
+.badge {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  color: white;
+  font-weight: 700;
+  font-size: 0.85rem;
+  z-index: 10;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.cardHeader {
+  padding: 2rem 1.5rem 1rem;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  text-align: center;
+}
+
+.packageName {
+  font-size: 2rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem;
+}
+
+.tier {
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  opacity: 0.9;
+  margin: 0;
+}
+
+.pricing {
+  padding: 2rem 1.5rem;
+  text-align: center;
+  background: #f8f9fa;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.originalPrice {
+  text-decoration: line-through;
+  color: #999;
+  font-size: 1.1rem;
+  margin-bottom: 0.5rem;
+}
+
+.price {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.currency {
+  font-size: 1.2rem;
+  color: #666;
+  font-weight: 600;
+}
+
+.amount {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #333;
+}
+
+.savings {
+  background: linear-gradient(135deg, #28a745, #20c997);
+  color: white;
+  padding: 0.5rem 1.5rem;
+  border-radius: 20px;
+  font-weight: 700;
+  display: inline-block;
+  box-shadow: 0 2px 8px rgba(40, 167, 69, 0.3);
+}
+
+.highlights {
+  padding: 1.5rem;
+  background: rgba(102, 126, 234, 0.05);
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.highlight {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  font-weight: 600;
+  color: #333;
+  font-size: 0.95rem;
+}
+
+.highlightIcon {
+  font-size: 1.2rem;
+}
+
+.details {
+  padding: 1.5rem;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.detailItem {
+  padding: 0.5rem 0;
+  color: #555;
+  font-size: 0.9rem;
+}
+
+.detailItem strong {
+  color: #333;
+}
+
+.inclusions {
+  padding: 1.5rem;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.inclusions h3 {
+  margin: 0 0 1rem;
+  font-size: 1.1rem;
+  color: #333;
+}
+
+.inclusions ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.inclusions li {
+  padding: 0.5rem 0;
+  color: #555;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+}
+
+.checkIcon {
+  color: #28a745;
+  font-weight: 700;
+  font-size: 1.2rem;
+}
+
+.addons {
+  padding: 1.5rem;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.addons h3 {
+  margin: 0 0 1rem;
+  font-size: 1.1rem;
+  color: #333;
+}
+
+.addonItem {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  background: #f8f9fa;
+  border-radius: 6px;
+  margin-bottom: 0.5rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.addonItem:hover {
+  background: #e9ecef;
+}
+
+.addonItem input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+
+.addonItem span {
+  color: #333;
+  font-size: 0.9rem;
+}
+
+.actions {
+  padding: 1.5rem;
+}
+
+.selectButton {
+  width: 100%;
+  padding: 1rem;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.selectButton:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.selectButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.selectButton.recommendedButton {
+  background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+  box-shadow: 0 4px 12px rgba(255, 193, 7, 0.4);
+}
+
+.selectedButton {
+  width: 100%;
+  padding: 1rem;
+  background: #28a745;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 1.1rem;
+  cursor: not-allowed;
+}
+
+.comparisonMatrix {
+  background: white;
+  border-radius: 16px;
+  padding: 2rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  margin-bottom: 3rem;
+}
+
+.comparisonMatrix h2 {
+  margin: 0 0 1.5rem;
+  font-size: 1.8rem;
+  color: #333;
+  text-align: center;
+}
+
+.matrixTable {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.matrixHeader,
+.matrixRow {
+  display: grid;
+  grid-template-columns: 2fr repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1rem;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.matrixHeader {
+  background: #f8f9fa;
+  font-weight: 700;
+  padding: 1rem;
+  border-radius: 8px 8px 0 0;
+}
+
+.matrixRow {
+  padding: 1rem;
+}
+
+.matrixRow:last-child {
+  border-bottom: none;
+}
+
+.matrixRow:nth-child(even) {
+  background: #f8f9fa;
+}
+
+.featureColumn,
+.packageColumn,
+.featureCell,
+.valueCell {
+  padding: 0.5rem;
+}
+
+.featureColumn,
+.featureCell {
+  font-weight: 600;
+  color: #333;
+}
+
+.packageColumn {
+  text-align: center;
+  color: #667eea;
+}
+
+.valueCell {
+  text-align: center;
+  color: #555;
+}
+
+.included {
+  color: #28a745;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.notIncluded {
+  color: #ccc;
+  font-size: 1.2rem;
+}
+
+.helpSection {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 3rem;
+  border-radius: 16px;
+  text-align: center;
+}
+
+.helpSection h3 {
+  margin: 0 0 1rem;
+  font-size: 1.8rem;
+}
+
+.helpSection p {
+  margin: 0 0 1.5rem;
+  font-size: 1.1rem;
+  opacity: 0.9;
+}
+
+.contactButton {
+  padding: 1rem 2rem;
+  background: white;
+  color: #667eea;
+  border: none;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.contactButton:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+@media (max-width: 1024px) {
+  .comparisonGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .matrixHeader,
+  .matrixRow {
+    grid-template-columns: 1.5fr repeat(auto-fit, minmax(120px, 1fr));
+    gap: 0.5rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 1rem;
+  }
+
+  .title {
+    font-size: 1.8rem;
+  }
+
+  .packageName {
+    font-size: 1.5rem;
+  }
+
+  .amount {
+    font-size: 1.5rem;
+  }
+
+  .matrixHeader,
+  .matrixRow {
+    grid-template-columns: 1fr;
+    text-align: left;
+  }
+
+  .packageColumn,
+  .valueCell {
+    text-align: left;
+  }
+
+  .packageColumn::before {
+    content: "Package: ";
+    font-weight: normal;
+    color: #666;
+  }
+}
+

@@ -47,7 +47,6 @@ export default function AdminDashboard() {
     const [settingsWidgetId, setSettingsWidgetId] = useState<string | null>(null);
     const [refreshingWidgets, setRefreshingWidgets] = useState<Set<string>>(new Set());
     const [selectedKPI, setSelectedKPI] = useState<{ id: string; title: string; value: string | number } | null>(null);
-    const [selectedKPI, setSelectedKPI] = useState<{ id: string; title: string; value: string | number } | null>(null);
 
     const sensors = useSensors(
         useSensor(PointerSensor),
@@ -75,13 +74,17 @@ export default function AdminDashboard() {
 
             const res = await fetch(`/api/admin/dashboard/widgets?${params.toString()}`);
             if (!res.ok) {
-                throw new Error(`Failed to fetch dashboard data: ${res.status}`);
+                const errorData = await res.json().catch(() => ({}));
+                throw new Error(errorData.error || `Failed to fetch dashboard data: ${res.status}`);
             }
             const json = await res.json();
+            if (json.error) {
+                throw new Error(json.error);
+            }
             setData(json);
         } catch (error) {
             console.error('Error fetching dashboard data:', error);
-            setData(null);
+            setData({ error: error instanceof Error ? error.message : 'Failed to load dashboard data' });
         } finally {
             setLoading(false);
         }
@@ -275,6 +278,261 @@ export default function AdminDashboard() {
                         />
                     </WidgetWrapper>
                 );
+            case 'kpi-pending-payments':
+                return (
+                    <WidgetWrapper
+                        id={widgetId}
+                        title="Pending Payments"
+                        onRefresh={() => handleWidgetRefresh(widgetId)}
+                        onSettings={() => setSettingsWidgetId(widgetId)}
+                        refreshing={isRefreshing}
+                    >
+                        <StatCard
+                            title="Pending Payments"
+                            value={`$${data?.kpi?.pendingPaymentsAmount?.toLocaleString() || '0'}`}
+                            icon="⏳"
+                            iconColor="warning"
+                        />
+                    </WidgetWrapper>
+                );
+            case 'kpi-failed-payments':
+                return (
+                    <WidgetWrapper
+                        id={widgetId}
+                        title="Failed Payments"
+                        onRefresh={() => handleWidgetRefresh(widgetId)}
+                        onSettings={() => setSettingsWidgetId(widgetId)}
+                        refreshing={isRefreshing}
+                    >
+                        <StatCard
+                            title="Failed Payments"
+                            value={data?.kpi?.failedPaymentsCount || 0}
+                            icon="❌"
+                            iconColor="danger"
+                        />
+                    </WidgetWrapper>
+                );
+            case 'kpi-refunds':
+                return (
+                    <WidgetWrapper
+                        id={widgetId}
+                        title="Refunds"
+                        onRefresh={() => handleWidgetRefresh(widgetId)}
+                        onSettings={() => setSettingsWidgetId(widgetId)}
+                        refreshing={isRefreshing}
+                    >
+                        <StatCard
+                            title={`Refunds${timeRange !== 'all' ? ` (${timeRange === '7d' ? '7d' : timeRange === '30d' ? '30d' : ''})` : ''}`}
+                            value={`$${data?.kpi?.refunds7dAmount?.toLocaleString() || '0'}`}
+                            icon="↩️"
+                            iconColor="warning"
+                        />
+                    </WidgetWrapper>
+                );
+            case 'kpi-active-appointments':
+                return (
+                    <WidgetWrapper
+                        id={widgetId}
+                        title="Active Appointments"
+                        onRefresh={() => handleWidgetRefresh(widgetId)}
+                        onSettings={() => setSettingsWidgetId(widgetId)}
+                        refreshing={isRefreshing}
+                    >
+                        <StatCard
+                            title="Active Appointments"
+                            value={data?.kpi?.activeAppointments || 0}
+                            icon="📅"
+                            iconColor="info"
+                        />
+                    </WidgetWrapper>
+                );
+            case 'kpi-travel-requests':
+                return (
+                    <WidgetWrapper
+                        id={widgetId}
+                        title="Travel Requests"
+                        onRefresh={() => handleWidgetRefresh(widgetId)}
+                        onSettings={() => setSettingsWidgetId(widgetId)}
+                        refreshing={isRefreshing}
+                    >
+                        <StatCard
+                            title="Pending Travel Requests"
+                            value={data?.kpi?.travelRequestsPending || 0}
+                            icon="✈️"
+                            iconColor="warning"
+                        />
+                    </WidgetWrapper>
+                );
+            case 'kpi-document-requests':
+                return (
+                    <WidgetWrapper
+                        id={widgetId}
+                        title="Document Requests"
+                        onRefresh={() => handleWidgetRefresh(widgetId)}
+                        onSettings={() => setSettingsWidgetId(widgetId)}
+                        refreshing={isRefreshing}
+                    >
+                        <StatCard
+                            title="Pending Document Requests"
+                            value={data?.kpi?.documentRequestsPending || 0}
+                            icon="📄"
+                            iconColor="warning"
+                        />
+                    </WidgetWrapper>
+                );
+            case 'kpi-hospital-partners':
+                return (
+                    <WidgetWrapper
+                        id={widgetId}
+                        title="Hospital Partners"
+                        onRefresh={() => handleWidgetRefresh(widgetId)}
+                        onSettings={() => setSettingsWidgetId(widgetId)}
+                        refreshing={isRefreshing}
+                    >
+                        <StatCard
+                            title="Active Hospitals"
+                            value={data?.kpi?.totalHospitals || 0}
+                            icon="🏥"
+                            iconColor="primary"
+                        />
+                    </WidgetWrapper>
+                );
+            case 'kpi-staff-performance':
+                return (
+                    <WidgetWrapper
+                        id={widgetId}
+                        title="Staff Performance"
+                        onRefresh={() => handleWidgetRefresh(widgetId)}
+                        onSettings={() => setSettingsWidgetId(widgetId)}
+                        refreshing={isRefreshing}
+                    >
+                        <StatCard
+                            title="Active Assignments"
+                            value={data?.kpi?.activeHospitalAssignments || 0}
+                            icon="👨‍💼"
+                            iconColor="info"
+                        />
+                    </WidgetWrapper>
+                );
+            case 'kpi-response-time':
+                return (
+                    <WidgetWrapper
+                        id={widgetId}
+                        title="Response Time"
+                        onRefresh={() => handleWidgetRefresh(widgetId)}
+                        onSettings={() => setSettingsWidgetId(widgetId)}
+                        refreshing={isRefreshing}
+                    >
+                        <StatCard
+                            title="Avg Response Time"
+                            value={`${data?.kpi?.avgResponseTimeMinutes || 0} min`}
+                            icon="⏱️"
+                            iconColor="info"
+                        />
+                    </WidgetWrapper>
+                );
+            case 'kpi-resolution-time':
+                return (
+                    <WidgetWrapper
+                        id={widgetId}
+                        title="Resolution Time"
+                        onRefresh={() => handleWidgetRefresh(widgetId)}
+                        onSettings={() => setSettingsWidgetId(widgetId)}
+                        refreshing={isRefreshing}
+                    >
+                        <StatCard
+                            title="Avg Resolution Time"
+                            value={`${data?.kpi?.avgCaseResolutionDays || 0} days`}
+                            icon="✅"
+                            iconColor="success"
+                        />
+                    </WidgetWrapper>
+                );
+            case 'kpi-cac':
+                return (
+                    <WidgetWrapper
+                        id={widgetId}
+                        title="Customer Acquisition Cost"
+                        onRefresh={() => handleWidgetRefresh(widgetId)}
+                        onSettings={() => setSettingsWidgetId(widgetId)}
+                        refreshing={isRefreshing}
+                    >
+                        <StatCard
+                            title="CAC"
+                            value={data?.kpi?.customerAcquisitionCost || '$0'}
+                            icon="💸"
+                            iconColor="info"
+                        />
+                    </WidgetWrapper>
+                );
+            case 'kpi-ltv':
+                return (
+                    <WidgetWrapper
+                        id={widgetId}
+                        title="Lifetime Value"
+                        onRefresh={() => handleWidgetRefresh(widgetId)}
+                        onSettings={() => setSettingsWidgetId(widgetId)}
+                        refreshing={isRefreshing}
+                    >
+                        <StatCard
+                            title="LTV"
+                            value={data?.kpi?.lifetimeValue || '$0'}
+                            icon="💎"
+                            iconColor="success"
+                        />
+                    </WidgetWrapper>
+                );
+            case 'kpi-quote-conversion':
+                return (
+                    <WidgetWrapper
+                        id={widgetId}
+                        title="Quote to Payment"
+                        onRefresh={() => handleWidgetRefresh(widgetId)}
+                        onSettings={() => setSettingsWidgetId(widgetId)}
+                        refreshing={isRefreshing}
+                    >
+                        <StatCard
+                            title="Quote→Payment Rate"
+                            value={data?.kpi?.quoteToPaymentConversionRate || '0%'}
+                            icon="📊"
+                            iconColor="success"
+                        />
+                    </WidgetWrapper>
+                );
+            case 'kpi-satisfaction':
+                return (
+                    <WidgetWrapper
+                        id={widgetId}
+                        title="Patient Satisfaction"
+                        onRefresh={() => handleWidgetRefresh(widgetId)}
+                        onSettings={() => setSettingsWidgetId(widgetId)}
+                        refreshing={isRefreshing}
+                    >
+                        <StatCard
+                            title="Satisfaction Score"
+                            value={`${data?.kpi?.patientSatisfactionScore || '0.0'}/5.0`}
+                            icon="⭐"
+                            iconColor="success"
+                        />
+                    </WidgetWrapper>
+                );
+            case 'kpi-nps':
+                return (
+                    <WidgetWrapper
+                        id={widgetId}
+                        title="Net Promoter Score"
+                        onRefresh={() => handleWidgetRefresh(widgetId)}
+                        onSettings={() => setSettingsWidgetId(widgetId)}
+                        refreshing={isRefreshing}
+                    >
+                        <StatCard
+                            title="NPS"
+                            value={data?.kpi?.netPromoterScore || '0'}
+                            icon="📈"
+                            iconColor="info"
+                        />
+                    </WidgetWrapper>
+                );
             case 'chart-revenue-trend':
                 return (
                     <WidgetWrapper
@@ -309,6 +567,158 @@ export default function AdminDashboard() {
                                 <div className="flex items-center justify-center h-64 text-gray-500">Loading...</div>
                             ) : (
                                 <CaseStatusFunnel data={chartData?.caseStatusFunnel || []} />
+                            )}
+                        </div>
+                    </WidgetWrapper>
+                );
+            case 'chart-treatment-distribution':
+                return (
+                    <WidgetWrapper
+                        id={widgetId}
+                        title="Treatment Distribution"
+                        onRefresh={() => handleWidgetRefresh(widgetId)}
+                        onSettings={() => setSettingsWidgetId(widgetId)}
+                        refreshing={isRefreshing}
+                    >
+                        <div className={styles.chartCard}>
+                            <div className={styles.chartTitle}>Treatment Distribution</div>
+                            {chartsLoading ? (
+                                <div className="flex items-center justify-center h-64 text-gray-500">Loading...</div>
+                            ) : (
+                                <TreatmentDistributionChart data={chartData?.treatmentDistribution || []} />
+                            )}
+                        </div>
+                    </WidgetWrapper>
+                );
+            case 'chart-destination-distribution':
+                return (
+                    <WidgetWrapper
+                        id={widgetId}
+                        title="Destination Distribution"
+                        onRefresh={() => handleWidgetRefresh(widgetId)}
+                        onSettings={() => setSettingsWidgetId(widgetId)}
+                        refreshing={isRefreshing}
+                    >
+                        <div className={styles.chartCard}>
+                            <div className={styles.chartTitle}>Destination Distribution</div>
+                            {chartsLoading ? (
+                                <div className="flex items-center justify-center h-64 text-gray-500">Loading...</div>
+                            ) : (
+                                <DestinationDistributionChart data={chartData?.destinationDistribution || []} />
+                            )}
+                        </div>
+                    </WidgetWrapper>
+                );
+            case 'chart-payment-status':
+                return (
+                    <WidgetWrapper
+                        id={widgetId}
+                        title="Payment Status"
+                        onRefresh={() => handleWidgetRefresh(widgetId)}
+                        onSettings={() => setSettingsWidgetId(widgetId)}
+                        refreshing={isRefreshing}
+                    >
+                        <div className={styles.chartCard}>
+                            <div className={styles.chartTitle}>Payment Status Breakdown</div>
+                            {chartsLoading ? (
+                                <div className="flex items-center justify-center h-64 text-gray-500">Loading...</div>
+                            ) : (
+                                <PaymentStatusChart data={chartData?.paymentStatus || []} />
+                            )}
+                        </div>
+                    </WidgetWrapper>
+                );
+            case 'chart-quote-conversion':
+                return (
+                    <WidgetWrapper
+                        id={widgetId}
+                        title="Quote Conversion"
+                        onRefresh={() => handleWidgetRefresh(widgetId)}
+                        onSettings={() => setSettingsWidgetId(widgetId)}
+                        refreshing={isRefreshing}
+                    >
+                        <div className={styles.chartCard}>
+                            <div className={styles.chartTitle}>Quote Conversion Funnel</div>
+                            {chartsLoading ? (
+                                <div className="flex items-center justify-center h-64 text-gray-500">Loading...</div>
+                            ) : (
+                                <QuoteConversionFunnel data={chartData?.quoteConversion || []} />
+                            )}
+                        </div>
+                    </WidgetWrapper>
+                );
+            case 'chart-monthly-comparison':
+                return (
+                    <WidgetWrapper
+                        id={widgetId}
+                        title="Monthly Comparison"
+                        onRefresh={() => handleWidgetRefresh(widgetId)}
+                        onSettings={() => setSettingsWidgetId(widgetId)}
+                        refreshing={isRefreshing}
+                    >
+                        <div className={styles.chartCard}>
+                            <div className={styles.chartTitle}>Monthly Comparison</div>
+                            {chartsLoading ? (
+                                <div className="flex items-center justify-center h-64 text-gray-500">Loading...</div>
+                            ) : (
+                                <MonthlyComparisonChart data={chartData?.monthlyComparison || []} />
+                            )}
+                        </div>
+                    </WidgetWrapper>
+                );
+            case 'chart-staff-workload':
+                return (
+                    <WidgetWrapper
+                        id={widgetId}
+                        title="Staff Workload"
+                        onRefresh={() => handleWidgetRefresh(widgetId)}
+                        onSettings={() => setSettingsWidgetId(widgetId)}
+                        refreshing={isRefreshing}
+                    >
+                        <div className={styles.chartCard}>
+                            <div className={styles.chartTitle}>Staff Workload Distribution</div>
+                            {chartsLoading ? (
+                                <div className="flex items-center justify-center h-64 text-gray-500">Loading...</div>
+                            ) : (
+                                <StaffWorkloadChart data={chartData?.staffWorkload || []} />
+                            )}
+                        </div>
+                    </WidgetWrapper>
+                );
+            case 'chart-hospital-performance':
+                return (
+                    <WidgetWrapper
+                        id={widgetId}
+                        title="Hospital Performance"
+                        onRefresh={() => handleWidgetRefresh(widgetId)}
+                        onSettings={() => setSettingsWidgetId(widgetId)}
+                        refreshing={isRefreshing}
+                    >
+                        <div className={styles.chartCard}>
+                            <div className={styles.chartTitle}>Hospital Performance</div>
+                            {chartsLoading ? (
+                                <div className="flex items-center justify-center h-64 text-gray-500">Loading...</div>
+                            ) : (
+                                <HospitalPerformanceChart data={chartData?.hospitalPerformance || []} />
+                            )}
+                        </div>
+                    </WidgetWrapper>
+                );
+            case 'chart-patient-acquisition':
+                return (
+                    <WidgetWrapper
+                        id={widgetId}
+                        title="Patient Acquisition"
+                        onRefresh={() => handleWidgetRefresh(widgetId)}
+                        onSettings={() => setSettingsWidgetId(widgetId)}
+                        refreshing={isRefreshing}
+                    >
+                        <div className={styles.chartCard}>
+                            <div className={styles.chartTitle}>Patient Acquisition Source</div>
+                            {chartsLoading ? (
+                                <div className="flex items-center justify-center h-64 text-gray-500">Loading...</div>
+                            ) : (
+                                <PatientAcquisitionChart data={chartData?.patientAcquisition || []} />
                             )}
                         </div>
                     </WidgetWrapper>

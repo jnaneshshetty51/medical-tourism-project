@@ -6,7 +6,7 @@ const cities = [
     {
         name: "Bangalore",
         status: "Primary Hub",
-        statusColor: "bg-sky-100 text-sky-800",
+        statusColor: "bg-primary/20 text-primary-dark",
         desc: [
             "Superspeciality tertiary care hospitals",
             "Cardiac, oncology, IVF, neurosurgery",
@@ -19,7 +19,7 @@ const cities = [
     {
         name: "Udupi",
         status: "Emerging Hub",
-        statusColor: "bg-blue-100 text-blue-800",
+        statusColor: "bg-primary/20 text-blue-800",
         desc: [
             "Multi-speciality hospitals in a calm coastal setting",
             "Good for recovery and Ayurveda add-ons",
@@ -32,7 +32,7 @@ const cities = [
     {
         name: "Mangalore",
         status: "Coastal Hub",
-        statusColor: "bg-cyan-100 text-cyan-800",
+        statusColor: "bg-secondary/20 text-primary-dark",
         desc: [
             "Major educational & healthcare centre",
             "Direct flights to Gulf countries",
@@ -45,7 +45,7 @@ const cities = [
     {
         name: "Mysuru",
         status: "Heritage Hub",
-        statusColor: "bg-amber-100 text-amber-800",
+        statusColor: "bg-secondary/20 text-primary-dark",
         desc: [
             "Cleanest city with rich heritage",
             "Calm environment for long-term recovery",
@@ -58,7 +58,7 @@ const cities = [
     {
         name: "Hubli-Dharwad",
         status: "Regional Hub",
-        statusColor: "bg-purple-100 text-purple-800",
+        statusColor: "bg-secondary/20 text-primary-dark",
         desc: [
             "Key medical centre for North Karnataka",
             "Growing superspeciality infrastructure",
@@ -108,7 +108,7 @@ export function FeaturedCities() {
                                 <ul className="space-y-3 mb-6 flex-grow">
                                     {city.desc.map((item, idx) => (
                                         <li key={idx} className="flex items-start text-sm text-gray-600">
-                                            <span className="w-1.5 h-1.5 bg-sky-500 rounded-full mt-1.5 mr-2 flex-shrink-0"></span>
+                                            <span className="w-1.5 h-1.5 bg-primary-light rounded-full mt-1.5 mr-2 flex-shrink-0"></span>
                                             {item}
                                         </li>
                                     ))}
@@ -123,7 +123,7 @@ export function FeaturedCities() {
                                 </div>
 
                                 <div className="pt-4 border-t border-gray-50">
-                                    <Link href={`/destinations/${city.slug}`} className="flex items-center justify-between text-sky-700 font-bold text-sm group/link hover:text-sky-800 transition-colors">
+                                    <Link href={`/destinations/${city.slug}`} className="flex items-center justify-between text-primary-dark font-bold text-sm group/link hover:text-primary-dark transition-colors">
                                         View city details
                                         <ArrowRight className="w-4 h-4 group-hover/link:translate-x-1 transition-transform" />
                                     </Link>

@@ -5,8 +5,8 @@ const types = [
         title: "Major Metro",
         example: "e.g., Bangalore",
         icon: Building2,
-        color: "text-blue-600",
-        bg: "bg-blue-50",
+        color: "text-primary",
+        bg: "bg-primary/10",
         desc: [
             "Largest choice of hospitals and specialists",
             "Ideal for complex cardiac, oncology and neurosurgery",
@@ -57,7 +57,7 @@ export function CityTypeExplainer() {
                             <ul className="space-y-3">
                                 {type.desc.map((item, idx) => (
                                     <li key={idx} className="flex items-start text-sm text-gray-600">
-                                        <span className={`w-1.5 h-1.5 ${type.bg.replace('bg-', 'bg-') === 'bg-blue-50' ? 'bg-blue-400' : type.bg.replace('bg-', 'bg-') === 'bg-cyan-50' ? 'bg-cyan-400' : 'bg-amber-400'} rounded-full mt-1.5 mr-2 flex-shrink-0`}></span>
+                                        <span className={`w-1.5 h-1.5 ${type.bg.replace('bg-', 'bg-') === 'bg-primary/10' ? 'bg-blue-400' : type.bg.replace('bg-', 'bg-') === 'bg-cyan-50' ? 'bg-cyan-400' : 'bg-amber-400'} rounded-full mt-1.5 mr-2 flex-shrink-0`}></span>
                                         {item}
                                     </li>
                                 ))}

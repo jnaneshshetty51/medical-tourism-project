@@ -1,164 +1,234 @@
-import prisma from '@/lib/prisma';
-import { sendEmail } from './email';
-import { sendSMS } from './sms';
+// Notification Service - Helper functions for creating notifications
 
-export interface CreateNotificationOptions {
-    userId: string;
-    type: 'MESSAGE' | 'APPOINTMENT' | 'QUOTE' | 'PAYMENT' | 'DOCUMENT' | 'CASE' | 'SYSTEM';
-    title: string;
-    message: string;
-    link?: string;
-    metadata?: any;
-    sendEmail?: boolean;
-    sendSMS?: boolean;
+import { prisma } from '@/lib/prisma';
+
+interface NotificationData {
+  userId: string;
+  type: string;
+  title: string;
+  message: string;
+  link?: string;
+  priority?: string;
+  category?: string;
+  metadata?: any;
 }
 
 /**
- * Create a notification and optionally send email/SMS based on user preferences
+ * Create a notification for a user
  */
-export async function createNotification(options: CreateNotificationOptions) {
-    try {
-        // Get user preferences
-        const user = await prisma.user.findUnique({
-            where: { id: options.userId },
-            select: {
-                notificationPreferences: true,
-                email: true,
-                phone: true,
-            },
-        });
+export async function createNotification(data: NotificationData) {
+  try {
+    const notification = await prisma.notification.create({
+      data: {
+        userId: data.userId,
+        type: data.type,
+        title: data.title,
+        message: data.message,
+        link: data.link,
+        priority: data.priority || 'NORMAL',
+        category: data.category,
+        metadata: data.metadata ? JSON.stringify(data.metadata) : null,
+      },
+    });
 
-        const defaultPreferences = {
-            email: true,
-            sms: false,
-            inApp: true,
-            messageNotifications: true,
-            appointmentNotifications: true,
-            quoteNotifications: true,
-            paymentNotifications: true,
-            documentNotifications: true,
-            caseNotifications: true,
-        };
+    // TODO: Send push notification if user has push enabled
+    // TODO: Send email if user has email enabled
+    // TODO: Send SMS if urgent and SMS enabled
 
-        let preferences = defaultPreferences;
-        if (user?.notificationPreferences) {
-            try {
-                preferences = JSON.parse(user.notificationPreferences);
-            } catch {
-                preferences = defaultPreferences;
-            }
-        }
-
-        // Check if user wants this type of notification
-        const shouldNotify = checkNotificationTypePreference(options.type, preferences);
-
-        // Create in-app notification
-        if (preferences.inApp && shouldNotify) {
-            const notification = await prisma.notification.create({
-                data: {
-                    userId: options.userId,
-                    type: options.type,
-                    title: options.title,
-                    message: options.message,
-                    link: options.link || null,
-                    metadata: options.metadata ? JSON.stringify(options.metadata) : null,
-                    read: false,
-                },
-            });
-        }
-
-        // Send email notification if enabled
-        if (preferences.email && shouldNotify && (options.sendEmail !== false) && user?.email) {
-            try {
-                // Enhanced email template for case assignments
-                const emailHtml = options.type === 'CASE' && options.metadata?.caseId
-                    ? `
-                        <!DOCTYPE html>
-                        <html>
-                        <head>
-                            <meta charset="utf-8">
-                            <style>
-                                body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
-                                .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-                                .header { background: linear-gradient(135deg, #0284C7, #0EA5E9); color: white; padding: 30px; text-align: center; border-radius: 8px 8px 0 0; }
-                                .content { background: #f9fafb; padding: 30px; border-radius: 0 0 8px 8px; }
-                                .button { display: inline-block; padding: 12px 24px; background: #0284C7; color: white; text-decoration: none; border-radius: 6px; margin: 20px 0; }
-                                .info-box { background: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #0284C7; }
-                                .footer { text-align: center; margin-top: 30px; color: #6b7280; font-size: 14px; }
-                            </style>
-                        </head>
-                        <body>
-                            <div class="container">
-                                <div class="header">
-                                    <h1>${options.title}</h1>
-                                </div>
-                                <div class="content">
-                                    <p>${options.message}</p>
-                                    ${options.metadata?.treatmentType ? `<div class="info-box"><p><strong>Treatment:</strong> ${options.metadata.treatmentType}</p></div>` : ''}
-                                    ${options.metadata?.dueDate ? `<div class="info-box"><p><strong>Due Date:</strong> ${new Date(options.metadata.dueDate).toLocaleDateString()}</p></div>` : ''}
-                                    ${options.link ? `<p style="text-align: center;"><a href="${process.env.NEXTAUTH_URL || 'http://localhost:3000'}${options.link}" class="button">View Case Details</a></p>` : ''}
-                                    <p>Best regards,<br>The AstraVeda Team</p>
-                                </div>
-                                <div class="footer">
-                                    <p>This is an automated notification. Please do not reply directly to this message.</p>
-                                </div>
-                            </div>
-                        </body>
-                        </html>
-                    `
-                    : `
-                        <h2>${options.title}</h2>
-                        <p>${options.message}</p>
-                        ${options.link ? `<p><a href="${process.env.NEXTAUTH_URL || 'http://localhost:3000'}${options.link}">View Details</a></p>` : ''}
-                        <p>— AstraVeda Care Team</p>
-                    `;
-                
-                await sendEmail(
-                    user.email,
-                    options.title,
-                    emailHtml
-                );
-            } catch (error) {
-                console.error('Error sending notification email:', error);
-            }
-        }
-
-        // Send SMS notification if enabled
-        if (preferences.sms && shouldNotify && (options.sendSMS !== false) && user?.phone) {
-            try {
-                const smsMessage = `${options.title}: ${options.message}`;
-                await sendSMS(user.phone, smsMessage);
-            } catch (error) {
-                console.error('Error sending notification SMS:', error);
-            }
-        }
-
-        return { success: true };
-    } catch (error) {
-        console.error('Error creating notification:', error);
-        throw error;
-    }
+    return notification;
+  } catch (error) {
+    console.error('Error creating notification:', error);
+    throw error;
+  }
 }
 
-function checkNotificationTypePreference(
-    type: CreateNotificationOptions['type'],
-    preferences: any
-): boolean {
-    switch (type) {
-        case 'MESSAGE':
-            return preferences.messageNotifications !== false;
-        case 'APPOINTMENT':
-            return preferences.appointmentNotifications !== false;
-        case 'QUOTE':
-            return preferences.quoteNotifications !== false;
-        case 'PAYMENT':
-            return preferences.paymentNotifications !== false;
-        case 'DOCUMENT':
-            return preferences.documentNotifications !== false;
-        case 'CASE':
-            return preferences.caseNotifications !== false;
-        default:
-            return true;
-    }
+/**
+ * Trigger notifications for case assignment
+ */
+export async function notifyCaseAssignment(caseId: string, hospitalUserId: string) {
+  await createNotification({
+    userId: hospitalUserId,
+    type: 'CASE',
+    title: 'New Case Assigned',
+    message: 'A new case has been assigned to your hospital',
+    link: `/hospital/cases/${caseId}`,
+    priority: 'HIGH',
+    category: 'CASE_ASSIGNMENT',
+    metadata: { caseId },
+  });
 }
 
+/**
+ * Trigger notifications for quote acceptance
+ */
+export async function notifyQuoteAccepted(quoteId: string, hospitalUserId: string) {
+  await createNotification({
+    userId: hospitalUserId,
+    type: 'QUOTE',
+    title: '✅ Quote Accepted!',
+    message: 'Patient has accepted your quote',
+    link: `/hospital/quotes`,
+    priority: 'HIGH',
+    category: 'QUOTE_UPDATE',
+    metadata: { quoteId, action: 'accepted' },
+  });
+}
+
+/**
+ * Trigger notifications for quote rejection
+ */
+export async function notifyQuoteRejected(quoteId: string, hospitalUserId: string, reason?: string) {
+  await createNotification({
+    userId: hospitalUserId,
+    type: 'QUOTE',
+    title: '❌ Quote Rejected',
+    message: reason || 'Patient has rejected your quote',
+    link: `/hospital/quotes`,
+    priority: 'NORMAL',
+    category: 'QUOTE_UPDATE',
+    metadata: { quoteId, action: 'rejected', reason },
+  });
+}
+
+/**
+ * Trigger notifications for payment received
+ */
+export async function notifyPaymentReceived(
+  paymentId: string,
+  hospitalUserId: string,
+  amount: number,
+  currency: string
+) {
+  await createNotification({
+    userId: hospitalUserId,
+    type: 'PAYMENT',
+    title: '💰 Payment Received',
+    message: `Payment of ${currency} ${amount.toLocaleString()} received`,
+    link: `/hospital/finance`,
+    priority: 'HIGH',
+    category: 'PAYMENT',
+    metadata: { paymentId, amount, currency },
+  });
+}
+
+/**
+ * Trigger notifications for document upload
+ */
+export async function notifyDocumentUploaded(
+  documentId: string,
+  hospitalUserId: string,
+  documentName: string,
+  caseId: string
+) {
+  await createNotification({
+    userId: hospitalUserId,
+    type: 'DOCUMENT',
+    title: '📄 New Document Uploaded',
+    message: `Patient uploaded: ${documentName}`,
+    link: `/hospital/cases/${caseId}`,
+    priority: 'NORMAL',
+    category: 'DOCUMENT',
+    metadata: { documentId, documentName, caseId },
+  });
+}
+
+/**
+ * Trigger notifications for urgent messages
+ */
+export async function notifyUrgentMessage(
+  messageId: string,
+  hospitalUserId: string,
+  senderName: string,
+  caseId: string
+) {
+  await createNotification({
+    userId: hospitalUserId,
+    type: 'MESSAGE',
+    title: '🚨 Urgent Message',
+    message: `${senderName} sent you an urgent message`,
+    link: `/hospital/cases/${caseId}`,
+    priority: 'URGENT',
+    category: 'MESSAGE',
+    metadata: { messageId, senderName, caseId },
+  });
+}
+
+/**
+ * Trigger notifications for SLA breach
+ */
+export async function notifySLABreach(
+  caseId: string,
+  hospitalUserId: string,
+  breachType: string
+) {
+  await createNotification({
+    userId: hospitalUserId,
+    type: 'ALERT',
+    title: '⚠️ SLA Breach Warning',
+    message: `${breachType} SLA has been breached`,
+    link: `/hospital/cases/${caseId}`,
+    priority: 'URGENT',
+    category: 'SLA_BREACH',
+    metadata: { caseId, breachType },
+  });
+}
+
+/**
+ * Trigger notifications for quote expiry
+ */
+export async function notifyQuoteExpiring(
+  quoteId: string,
+  hospitalUserId: string,
+  daysUntilExpiry: number
+) {
+  await createNotification({
+    userId: hospitalUserId,
+    type: 'REMINDER',
+    title: '⏰ Quote Expiring Soon',
+    message: `A quote will expire in ${daysUntilExpiry} day${daysUntilExpiry !== 1 ? 's' : ''}`,
+    link: `/hospital/quotes`,
+    priority: 'HIGH',
+    category: 'QUOTE_UPDATE',
+    metadata: { quoteId, daysUntilExpiry },
+  });
+}
+
+/**
+ * Trigger notifications for lead activity
+ */
+export async function notifyLeadActivity(
+  leadId: string,
+  hospitalUserId: string,
+  activity: string
+) {
+  await createNotification({
+    userId: hospitalUserId,
+    type: 'ALERT',
+    title: '🎯 Lead Activity',
+    message: activity,
+    link: `/hospital/leads/${leadId}`,
+    priority: 'NORMAL',
+    category: 'LEAD_ACTIVITY',
+    metadata: { leadId },
+  });
+}
+
+/**
+ * Trigger notifications for task due
+ */
+export async function notifyTaskDue(
+  taskId: string,
+  hospitalUserId: string,
+  taskTitle: string
+) {
+  await createNotification({
+    userId: hospitalUserId,
+    type: 'REMINDER',
+    title: '✔️ Task Due',
+    message: `Task due: ${taskTitle}`,
+    link: `/hospital/tasks`,
+    priority: 'HIGH',
+    category: 'TASK_DUE',
+    metadata: { taskId },
+  });
+}

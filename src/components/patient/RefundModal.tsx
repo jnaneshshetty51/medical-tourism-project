@@ -60,9 +60,9 @@ export default function RefundModal({ payment, onClose, onSuccess }: RefundModal
 
                 <form onSubmit={handleSubmit} className="p-6">
                     <div className="mb-4">
-                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
+                        <div className="bg-primary/10 border border-blue-200 rounded-lg p-4 mb-4">
                             <div className="flex items-start gap-3">
-                                <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+                                <AlertCircle className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
                                 <div className="text-sm text-blue-800">
                                     <p className="font-medium mb-1">Payment Details</p>
                                     <p>Amount: {payment.currency} {payment.amount.toFixed(2)}</p>
@@ -84,7 +84,7 @@ export default function RefundModal({ payment, onClose, onSuccess }: RefundModal
                             min={0}
                             step="0.01"
                             required
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-light focus:border-primary-light"
                         />
                         <p className="text-xs text-gray-500 mt-1">
                             Maximum refundable: {payment.currency} {payment.amount.toFixed(2)}
@@ -101,7 +101,7 @@ export default function RefundModal({ payment, onClose, onSuccess }: RefundModal
                             required
                             rows={4}
                             placeholder="Please provide a reason for the refund request..."
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-light focus:border-primary-light"
                         />
                     </div>
 

@@ -6,7 +6,7 @@ export default function AboutPage() {
         <>
             <div className="section" style={{ background: 'var(--color-gray-50)', textAlign: 'center', padding: '6rem 0' }}>
                 <div className="container">
-                    <h1 style={{ fontSize: '3rem', marginBottom: '1.5rem', color: 'var(--color-primary)' }}>About AstraVeda</h1>
+                    <h1 style={{ fontSize: '3rem', marginBottom: '1.5rem', color: 'var(--color-primary)' }}>About AstraVeda Global Care</h1>
                     <p style={{ fontSize: '1.25rem', maxWidth: '800px', margin: '0 auto', color: 'var(--color-gray-500)', lineHeight: '1.6' }}>
                         We are a dedicated team of medical facilitators connecting international patients with India's finest healthcare providers.
                         Our mission is to make world-class medical treatment accessible, affordable, and transparent.
@@ -19,7 +19,7 @@ export default function AboutPage() {
                     <div>
                         <h2 style={{ fontSize: '2rem', marginBottom: '1.5rem', color: 'var(--color-primary)' }}>Our Story</h2>
                         <p style={{ marginBottom: '1.5rem', lineHeight: '1.8', color: 'var(--color-gray-800)' }}>
-                            Founded in 2023, AstraVeda emerged from a simple observation: while India offers some of the world's best medical care,
+                            Founded in 2023, AstraVeda Global Care emerged from a simple observation: while India offers some of the world's best medical care,
                             navigating the system from abroad can be overwhelming.
                         </p>
                         <p style={{ marginBottom: '1.5rem', lineHeight: '1.8', color: 'var(--color-gray-800)' }}>

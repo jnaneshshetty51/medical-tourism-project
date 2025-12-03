@@ -72,7 +72,7 @@ export default function QuickActions() {
             label: 'Create New Case',
             icon: <Plus className="w-5 h-5" />,
             href: '/admin/cases/new',
-            color: 'bg-blue-500 hover:bg-blue-600',
+            color: 'bg-primary-light hover:bg-primary',
         },
         {
             id: 'add-patient',
@@ -107,7 +107,7 @@ export default function QuickActions() {
             label: 'Export Data',
             icon: exporting ? <Loader2 className="w-5 h-5 animate-spin" /> : <Download className="w-5 h-5" />,
             onClick: handleExportData,
-            color: 'bg-teal-500 hover:bg-teal-600',
+            color: 'bg-primary-light hover:bg-primary',
         },
     ];
 

@@ -6,7 +6,7 @@ import Link from 'next/link';
 
 const faqs = [
     {
-        q: 'How does Astraveda choose hospitals to work with?',
+        q: 'How does AstraVeda Global Care choose hospitals to work with?',
         a: 'We only partner with JCI or NABH accredited hospitals that meet our strict quality standards for international patient care.'
     },
     {
@@ -14,7 +14,7 @@ const faqs = [
         a: 'Yes, absolutely. We encourage it. We can facilitate a second opinion from another specialist within our network.'
     },
     {
-        q: 'Is Astraveda involved in my medical decisions?',
+        q: 'Is AstraVeda Global Care involved in my medical decisions?',
         a: 'No. We are facilitators. All medical decisions are made strictly between you and the treating doctor.'
     },
     {
@@ -43,7 +43,7 @@ export function FaqTeaser() {
                             >
                                 <span className="font-semibold text-gray-900 pr-8">{faq.q}</span>
                                 {openIndex === idx ? (
-                                    <Minus className="w-5 h-5 text-sky-600 flex-shrink-0" />
+                                    <Minus className="w-5 h-5 text-primary flex-shrink-0" />
                                 ) : (
                                     <Plus className="w-5 h-5 text-gray-400 flex-shrink-0" />
                                 )}
@@ -58,7 +58,7 @@ export function FaqTeaser() {
                 </div>
 
                 <div className="mt-8 text-center">
-                    <Link href="/faq" className="text-sky-600 font-medium hover:underline">
+                    <Link href="/faq" className="text-primary font-medium hover:underline">
                         See all FAQs →
                     </Link>
                 </div>

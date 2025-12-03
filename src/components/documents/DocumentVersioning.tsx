@@ -72,7 +72,7 @@ export function DocumentVersioning({ caseId }: DocumentVersioningProps) {
     if (loading) {
         return (
             <div className="text-center py-8">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
                 <p className="text-gray-500 mt-2">Loading document versions...</p>
             </div>
         );
@@ -104,7 +104,7 @@ export function DocumentVersioning({ caseId }: DocumentVersioningProps) {
                                         <div className="flex items-center gap-2">
                                             <h4 className="font-medium text-gray-900 truncate">{group.name}</h4>
                                             {hasMultipleVersions && (
-                                                <span className="px-2 py-0.5 text-xs font-medium bg-blue-100 text-blue-700 rounded-full">
+                                                <span className="px-2 py-0.5 text-xs font-medium bg-primary/20 text-primary-dark rounded-full">
                                                     {group.totalVersions} versions
                                                 </span>
                                             )}
@@ -135,7 +135,7 @@ export function DocumentVersioning({ caseId }: DocumentVersioningProps) {
                                                 createdAt: group.latestVersion.createdAt,
                                             })
                                         }
-                                        className="p-2 text-gray-400 hover:text-blue-600 transition-colors"
+                                        className="p-2 text-gray-400 hover:text-primary transition-colors"
                                         title="Preview"
                                     >
                                         <Eye className="w-4 h-4" />
@@ -171,7 +171,7 @@ export function DocumentVersioning({ caseId }: DocumentVersioningProps) {
                                     <div
                                         key={version.id}
                                         className={`px-4 py-3 flex items-center justify-between ${
-                                            version.isLatest ? 'bg-blue-50' : 'hover:bg-gray-50'
+                                            version.isLatest ? 'bg-primary/10' : 'hover:bg-gray-50'
                                         }`}
                                     >
                                         <div className="flex items-center gap-3 flex-1">
@@ -179,14 +179,14 @@ export function DocumentVersioning({ caseId }: DocumentVersioningProps) {
                                                 <span
                                                     className={`text-xs font-medium ${
                                                         version.isLatest
-                                                            ? 'text-blue-700 bg-blue-100'
+                                                            ? 'text-primary-dark bg-primary/20'
                                                             : 'text-gray-500 bg-gray-100'
                                                     } px-2 py-1 rounded`}
                                                 >
                                                     v{version.version}
                                                 </span>
                                                 {version.isLatest && (
-                                                    <span className="text-xs text-blue-600 mt-1">Latest</span>
+                                                    <span className="text-xs text-primary mt-1">Latest</span>
                                                 )}
                                             </div>
                                             <div className="flex-1 min-w-0">
@@ -218,7 +218,7 @@ export function DocumentVersioning({ caseId }: DocumentVersioningProps) {
                                                         createdAt: version.createdAt,
                                                     })
                                                 }
-                                                className="p-1.5 text-gray-400 hover:text-blue-600 transition-colors"
+                                                className="p-1.5 text-gray-400 hover:text-primary transition-colors"
                                                 title="Preview"
                                             >
                                                 <Eye className="w-4 h-4" />

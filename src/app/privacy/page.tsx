@@ -16,7 +16,7 @@ export default function PrivacyPage() {
                     <section style={{ marginBottom: '2.5rem' }}>
                         <h2 style={{ fontSize: '1.5rem', marginBottom: '1rem', color: 'var(--color-gray-900)' }}>1. Introduction</h2>
                         <p>
-                            Welcome to AstraVeda ("we," "our," or "us"). We are committed to protecting your privacy and ensuring the security of your personal information.
+                            Welcome to AstraVeda Global Care ("we," "our," or "us"). We are committed to protecting your privacy and ensuring the security of your personal information.
                             This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you visit our website [astraveda.io] and use our services.
                         </p>
                     </section>
@@ -66,7 +66,7 @@ export default function PrivacyPage() {
                             If you have questions or comments about this Privacy Policy, please contact us at:
                         </p>
                         <p style={{ marginTop: '1rem', fontWeight: '500' }}>
-                            AstraVeda Medical Tourism<br />
+                            AstraVeda Global Care Medical Tourism<br />
                             Email: <a href="mailto:privacy@astraveda.io" style={{ color: 'var(--color-primary)' }}>privacy@astraveda.io</a>
                         </p>
                     </section>

@@ -313,7 +313,7 @@ export default function KPIDetailModal({
                                                 <YAxis />
                                                 <Tooltip />
                                                 <Legend />
-                                                <Bar dataKey="value" fill="#2563eb" />
+                                                <Bar dataKey="value" fill="#11766e" />
                                             </BarChart>
                                         ) : (
                                             <PieChart>

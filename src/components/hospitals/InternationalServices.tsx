@@ -17,11 +17,11 @@ export function InternationalServices() {
 
                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
                         {services.map((service, idx) => (
-                            <div key={idx} className="flex flex-col items-center text-center p-4 rounded-xl bg-gray-50 border border-gray-100 hover:bg-sky-50 hover:border-sky-100 transition-colors group">
+                            <div key={idx} className="flex flex-col items-center text-center p-4 rounded-xl bg-gray-50 border border-gray-100 hover:bg-primary/10 hover:border-primary/20 transition-colors group">
                                 <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center mb-4 shadow-sm group-hover:scale-110 transition-transform">
-                                    <service.icon className="w-6 h-6 text-sky-600" />
+                                    <service.icon className="w-6 h-6 text-primary" />
                                 </div>
-                                <p className="text-sm font-medium text-gray-700 group-hover:text-sky-800">
+                                <p className="text-sm font-medium text-gray-700 group-hover:text-primary-dark">
                                     {service.text}
                                 </p>
                             </div>
@@ -29,7 +29,7 @@ export function InternationalServices() {
                     </div>
 
                     <p className="text-center text-gray-500 text-sm mt-8">
-                        Availability varies by hospital; your Astraveda case manager will advise which centres match your needs.
+                        Availability varies by hospital; your AstraVeda Global Care case manager will advise which centres match your needs.
                     </p>
                 </div>
             </div>

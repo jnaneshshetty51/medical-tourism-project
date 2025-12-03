@@ -55,7 +55,7 @@ export function Specialties() {
                         <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-2">Core Specialties</h2>
                         <p className="text-gray-600">Expert care in complex medical fields.</p>
                     </div>
-                    <Link href="/treatments" className="text-sky-600 font-semibold hover:text-sky-700 hidden md:block">
+                    <Link href="/treatments" className="text-primary font-semibold hover:text-primary-dark hidden md:block">
                         View all treatments →
                     </Link>
                 </div>
@@ -64,8 +64,8 @@ export function Specialties() {
                     {specialties.map((spec) => (
                         <div key={spec.slug} className="bg-white border border-gray-100 rounded-2xl p-6 hover:shadow-lg transition-shadow group">
                             <div className="flex items-start justify-between mb-4">
-                                <div className="w-12 h-12 bg-sky-50 rounded-xl flex items-center justify-center group-hover:bg-sky-600 transition-colors">
-                                    <spec.icon className="w-6 h-6 text-sky-600 group-hover:text-white transition-colors" />
+                                <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center group-hover:bg-primary transition-colors">
+                                    <spec.icon className="w-6 h-6 text-primary group-hover:text-white transition-colors" />
                                 </div>
                             </div>
                             <h3 className="text-xl font-bold text-gray-900 mb-2">{spec.title}</h3>
@@ -78,7 +78,7 @@ export function Specialties() {
                                     </li>
                                 ))}
                             </ul>
-                            <Link href={`/treatments/${spec.slug}`} className="text-sky-600 font-medium text-sm hover:underline">
+                            <Link href={`/treatments/${spec.slug}`} className="text-primary font-medium text-sm hover:underline">
                                 View details →
                             </Link>
                         </div>

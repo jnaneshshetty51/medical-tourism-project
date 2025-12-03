@@ -169,11 +169,11 @@ export default function PaymentModal({ payment, onClose, onSuccess }: PaymentMod
                                 max={payment.amount}
                                 min={0}
                                 step="0.01"
-                                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-light focus:border-primary-light"
                             />
                             <button
                                 onClick={() => setPartialAmount(payment.amount.toString())}
-                                className="px-4 py-2 text-sm text-blue-600 hover:bg-blue-50 rounded-lg"
+                                className="px-4 py-2 text-sm text-primary hover:bg-primary/10 rounded-lg"
                             >
                                 Full
                             </button>
@@ -193,7 +193,7 @@ export default function PaymentModal({ payment, onClose, onSuccess }: PaymentMod
                                 onClick={() => setMethod('card')}
                                 className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-colors ${
                                     method === 'card'
-                                        ? 'border-blue-500 bg-blue-50'
+                                        ? 'border-primary-light bg-primary/10'
                                         : 'border-gray-200 hover:border-gray-300'
                                 }`}
                             >
@@ -204,7 +204,7 @@ export default function PaymentModal({ payment, onClose, onSuccess }: PaymentMod
                                 onClick={() => setMethod('netbanking')}
                                 className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-colors ${
                                     method === 'netbanking'
-                                        ? 'border-blue-500 bg-blue-50'
+                                        ? 'border-primary-light bg-primary/10'
                                         : 'border-gray-200 hover:border-gray-300'
                                 }`}
                             >
@@ -215,7 +215,7 @@ export default function PaymentModal({ payment, onClose, onSuccess }: PaymentMod
                                 onClick={() => setMethod('wallet')}
                                 className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-colors ${
                                     method === 'wallet'
-                                        ? 'border-blue-500 bg-blue-50'
+                                        ? 'border-primary-light bg-primary/10'
                                         : 'border-gray-200 hover:border-gray-300'
                                 }`}
                             >
@@ -226,7 +226,7 @@ export default function PaymentModal({ payment, onClose, onSuccess }: PaymentMod
                                 onClick={() => setMethod('upi')}
                                 className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-colors ${
                                     method === 'upi'
-                                        ? 'border-blue-500 bg-blue-50'
+                                        ? 'border-primary-light bg-primary/10'
                                         : 'border-gray-200 hover:border-gray-300'
                                 }`}
                             >
@@ -252,7 +252,7 @@ export default function PaymentModal({ payment, onClose, onSuccess }: PaymentMod
                         <button
                             onClick={handlePayment}
                             disabled={loading}
-                            className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="flex-1 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             {loading ? 'Processing...' : 'Pay Now'}
                         </button>

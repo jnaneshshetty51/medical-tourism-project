@@ -2,7 +2,7 @@
 
 import DashboardLayout from '@/components/dashboard/DashboardLayout';
 import { useState, useEffect, useCallback } from 'react';
-import { FileText, Download, Eye, UploadCloud, History, FolderZip, Share2, Calendar, AlertTriangle, Plus } from 'lucide-react';
+import { FileText, Download, Eye, UploadCloud, History, Archive, Share2, Calendar, AlertTriangle, Plus } from 'lucide-react';
 import { DocumentUploader } from '@/components/documents/DocumentUploader';
 import { DocumentPreview } from '@/components/documents/DocumentPreview';
 import { DocumentVersioning } from '@/components/documents/DocumentVersioning';
@@ -102,7 +102,7 @@ export default function DocumentsPage() {
                             disabled={downloadingZip === selectedCaseId}
                             className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                         >
-                            <FolderZip className="w-4 h-4" />
+                            <Archive className="w-4 h-4" />
                             {downloadingZip === selectedCaseId ? 'Downloading...' : 'Download All as ZIP'}
                         </button>
                     )}

@@ -95,7 +95,7 @@ export async function PUT(
                             ${resolutionNotes ? `<p><strong>Notes:</strong> ${resolutionNotes}</p>` : ''}
                         </div>
                         <p><a href="${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/patient/travel?caseId=${request.travelPlan.caseId}">View Travel Plan</a></p>
-                        <p>— AstraVeda Care Team</p>
+                        <p>— AstraVeda Global Care Care Team</p>
                     `
                 );
             } catch (emailError) {

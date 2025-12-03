@@ -31,13 +31,13 @@ export function BulkActions({ selectedIds, onActionComplete }: BulkActionsProps)
     if (selectedIds.length === 0) return null;
 
     return (
-        <div className="flex items-center gap-2 bg-blue-50 p-2 rounded-lg mb-4">
-            <span className="text-sm font-medium text-blue-700">{selectedIds.length} selected</span>
+        <div className="flex items-center gap-2 bg-primary/10 p-2 rounded-lg mb-4">
+            <span className="text-sm font-medium text-primary-dark">{selectedIds.length} selected</span>
             <div className="h-4 w-px bg-blue-200 mx-2" />
 
             <select
                 onChange={(e) => handleAction('UPDATE_STATUS', e.target.value)}
-                className="text-sm border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                className="text-sm border-gray-300 rounded-md shadow-sm focus:border-primary-light focus:ring-primary-light"
                 disabled={loading}
                 defaultValue=""
             >
@@ -49,7 +49,7 @@ export function BulkActions({ selectedIds, onActionComplete }: BulkActionsProps)
 
             <select
                 onChange={(e) => handleAction('ASSIGN_AGENT', e.target.value)}
-                className="text-sm border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                className="text-sm border-gray-300 rounded-md shadow-sm focus:border-primary-light focus:ring-primary-light"
                 disabled={loading}
                 defaultValue=""
             >

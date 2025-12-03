@@ -227,7 +227,7 @@ export const buildDefaultCarePlan = (caseData: CaseCarePlanSource): CarePlanData
     const defaultAdmissionGuide: AdmissionGuide = {
         overview: `Our patient relations desk at ${destination} will guide you through admission in less than 20 minutes.`,
         contact: [
-            { title: 'Admission Helpdesk', value: '+91 9988776655' },
+            { title: 'Admission Helpdesk', value: '+91 8660025993' },
             { title: 'Patient Relations Lead', value: 'care@astraveda.io' },
         ],
         arrivalSteps: [

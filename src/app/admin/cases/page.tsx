@@ -79,64 +79,159 @@ export default async function CasesPage({
 
     const totalPages = Math.ceil(totalCases / limit);
 
+    // Calculate stats
+    const stats = {
+        total: totalCases,
+        new: cases.filter(c => c.status === 'NEW').length,
+        inProgress: cases.filter(c => c.status === 'IN_PROGRESS').length,
+        closed: cases.filter(c => c.status === 'CLOSED').length,
+    };
+
     // Build export URL
     const exportUrl = `/api/admin/cases/export?search=${search}&status=${status}&assignedTo=${assignedTo}`;
 
     return (
         <div className={styles.container}>
+            {/* Header Section */}
             <div className={styles.header}>
-                <h1>Case Management</h1>
-                <div style={{ display: 'flex', gap: '1rem' }}>
-                    <a href={exportUrl} className={styles.exportBtn} target="_blank" rel="noopener noreferrer">
-                        Export CSV
-                    </a>
-                    <Link href="/admin/cases/new" className={styles.createBtn}>
-                        + New Case
-                    </Link>
+                <div className={styles.headerContent}>
+                    <div className={styles.headerTitle}>
+                        <div className={styles.iconWrapper}>
+                            <span className={styles.headerIcon}>📋</span>
+                        </div>
+                        <div>
+                            <h1>Case Management</h1>
+                            <p className={styles.headerSubtitle}>Manage and track all patient cases</p>
+                        </div>
+                    </div>
+                    <div className={styles.headerActions}>
+                        <a href={exportUrl} className={styles.exportBtn} target="_blank" rel="noopener noreferrer">
+                            <span className={styles.btnIcon}>⬇</span>
+                            Export CSV
+                        </a>
+                        <Link href="/admin/cases/new" className={styles.createBtn}>
+                            <span className={styles.btnIcon}>+</span>
+                            New Case
+                        </Link>
+                    </div>
                 </div>
             </div>
 
+            {/* Stats Cards */}
+            <div className={styles.statsGrid}>
+                <div className={styles.statCard}>
+                    <div className={styles.statIcon} style={{ backgroundColor: '#dbeafe' }}>
+                        <span style={{ color: '#2563eb', fontSize: '1.5rem' }}>📋</span>
+                    </div>
+                    <div className={styles.statContent}>
+                        <p className={styles.statLabel}>Total Cases</p>
+                        <p className={styles.statValue}>{stats.total}</p>
+                    </div>
+                </div>
+                <div className={styles.statCard}>
+                    <div className={styles.statIcon} style={{ backgroundColor: '#fef3c7' }}>
+                        <span style={{ color: '#d97706', fontSize: '1.5rem' }}>🆕</span>
+                    </div>
+                    <div className={styles.statContent}>
+                        <p className={styles.statLabel}>New Cases</p>
+                        <p className={styles.statValue}>{stats.new}</p>
+                    </div>
+                </div>
+                <div className={styles.statCard}>
+                    <div className={styles.statIcon} style={{ backgroundColor: '#d1fae5' }}>
+                        <span style={{ color: '#059669', fontSize: '1.5rem' }}>⚡</span>
+                    </div>
+                    <div className={styles.statContent}>
+                        <p className={styles.statLabel}>In Progress</p>
+                        <p className={styles.statValue}>{stats.inProgress}</p>
+                    </div>
+                </div>
+                <div className={styles.statCard}>
+                    <div className={styles.statIcon} style={{ backgroundColor: '#f3f4f6' }}>
+                        <span style={{ color: '#6b7280', fontSize: '1.5rem' }}>✅</span>
+                    </div>
+                    <div className={styles.statContent}>
+                        <p className={styles.statLabel}>Closed</p>
+                        <p className={styles.statValue}>{stats.closed}</p>
+                    </div>
+                </div>
+            </div>
+
+            {/* Filters Section */}
             <div className={styles.filters}>
                 <form className={styles.searchForm}>
-                    <input
-                        type="text"
-                        name="search"
-                        placeholder="Search by ID, treatment, or city..."
-                        defaultValue={search}
-                        className={styles.searchInput}
-                    />
-                    <select
-                        name="status"
-                        defaultValue={status}
-                        className={styles.filterSelect}
-                    >
-                        <option value="all">All Statuses</option>
-                        <option value="NEW">New</option>
-                        <option value="QUOTE_SHARED">Quote Shared</option>
-                        <option value="IN_PROGRESS">In Progress</option>
-                        <option value="CLOSED">Closed</option>
-                    </select>
-                    <select
-                        name="assignedTo"
-                        defaultValue={assignedTo}
-                        className={styles.filterSelect}
-                    >
-                        <option value="all">All Staff</option>
-                        {staffUsers.map((user) => (
-                            <option key={user.id} value={user.id}>
-                                {user.name || "Unknown"}
-                            </option>
-                        ))}
-                    </select>
-                    <button type="submit" className={styles.filterBtn}>Filter</button>
+                    <div className={styles.searchWrapper}>
+                        <span className={styles.searchIcon}>🔍</span>
+                        <input
+                            type="text"
+                            name="search"
+                            placeholder="Search by ID, treatment, patient, or city..."
+                            defaultValue={search}
+                            className={styles.searchInput}
+                        />
+                    </div>
+                    <div className={styles.filterWrapper}>
+                        <span className={styles.filterIcon}>📊</span>
+                        <select
+                            name="status"
+                            defaultValue={status}
+                            className={styles.filterSelect}
+                        >
+                            <option value="all">All Statuses</option>
+                            <option value="NEW">New</option>
+                            <option value="QUOTE_SHARED">Quote Shared</option>
+                            <option value="IN_PROGRESS">In Progress</option>
+                            <option value="CLOSED">Closed</option>
+                        </select>
+                    </div>
+                    <div className={styles.filterWrapper}>
+                        <span className={styles.filterIcon}>👥</span>
+                        <select
+                            name="assignedTo"
+                            defaultValue={assignedTo}
+                            className={styles.filterSelect}
+                        >
+                            <option value="all">All Staff</option>
+                            {staffUsers.map((user) => (
+                                <option key={user.id} value={user.id}>
+                                    {user.name || "Unknown"}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                    <button type="submit" className={styles.filterBtn}>
+                        <span className={styles.btnIcon}>🔽</span>
+                        Apply Filters
+                    </button>
                 </form>
             </div>
 
             {cases.length === 0 ? (
-                <div className={styles.empty}>No cases found matching your criteria.</div>
+                <div className={styles.empty}>
+                    <div className={styles.emptyIcon}>
+                        <span style={{ fontSize: '3rem' }}>📋</span>
+                    </div>
+                    <h3 className={styles.emptyTitle}>No cases found</h3>
+                    <p className={styles.emptyText}>
+                        {search || status !== "all" || assignedTo !== "all"
+                            ? "Try adjusting your filters to find cases."
+                            : "Get started by creating a new case."}
+                    </p>
+                    {(!search && status === "all" && assignedTo === "all") && (
+                        <Link href="/admin/cases/new" className={styles.emptyAction}>
+                            <span className={styles.btnIcon}>+</span>
+                            Create First Case
+                        </Link>
+                    )}
+                </div>
             ) : (
                 <>
                     <div className={styles.tableContainer}>
+                        <div className={styles.tableHeader}>
+                            <p className={styles.tableInfo}>
+                                Showing <strong>{skip + 1}</strong> to <strong>{Math.min(skip + limit, totalCases)}</strong> of <strong>{totalCases}</strong> cases
+                            </p>
+                        </div>
                         <table className={styles.table}>
                             <thead>
                                 <tr>
@@ -153,23 +248,55 @@ export default async function CasesPage({
                             <tbody>
                                 {cases.map((c) => (
                                     <tr key={c.id}>
-                                        <td>#{c.id.slice(0, 8)}</td>
                                         <td>
-                                            <div className={styles.patientName}>{c.patient?.name || "Unknown"}</div>
-                                            <div className={styles.patientEmail}>{c.patient?.email}</div>
+                                            <div className={styles.caseId}>
+                                                <span className={styles.caseIdIcon}>📄</span>
+                                                #{c.id.slice(0, 8)}
+                                            </div>
                                         </td>
-                                        <td>{c.treatmentType || "-"}</td>
-                                        <td>{c.destinationCity || "-"}</td>
+                                        <td>
+                                            <div className={styles.patientInfo}>
+                                                <div className={styles.patientName}>{c.patient?.name || "Unknown"}</div>
+                                                <div className={styles.patientEmail}>{c.patient?.email}</div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div className={styles.treatmentInfo}>
+                                                {c.treatmentType || "-"}
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div className={styles.destinationInfo}>
+                                                <span className={styles.destinationIcon}>📍</span>
+                                                {c.destinationCity || "-"}
+                                            </div>
+                                        </td>
                                         <td>
                                             <span className={`${styles.statusBadge} ${styles[`status_${c.status}`]}`}>
-                                                {c.status}
+                                                {c.status.replace('_', ' ')}
                                             </span>
                                         </td>
-                                        <td>{c.assignedTo?.name || "Unassigned"}</td>
-                                        <td>{new Date(c.createdAt).toLocaleDateString()}</td>
+                                        <td>
+                                            <div className={styles.assignedInfo}>
+                                                {c.assignedTo?.name || (
+                                                    <span className={styles.unassigned}>Unassigned</span>
+                                                )}
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div className={styles.dateInfo}>
+                                                <span className={styles.dateIcon}>📅</span>
+                                                {new Date(c.createdAt).toLocaleDateString('en-US', { 
+                                                    year: 'numeric', 
+                                                    month: 'short', 
+                                                    day: 'numeric' 
+                                                })}
+                                            </div>
+                                        </td>
                                         <td>
                                             <Link href={`/admin/cases/${c.id}`} className={styles.actionBtn}>
                                                 View
+                                                <span className={styles.actionIcon}>→</span>
                                             </Link>
                                         </td>
                                     </tr>
@@ -180,7 +307,7 @@ export default async function CasesPage({
 
                     <div className={styles.pagination}>
                         <div className={styles.pageInfo}>
-                            Showing {skip + 1} to {Math.min(skip + limit, totalCases)} of {totalCases} results
+                            Page <strong>{page}</strong> of <strong>{totalPages}</strong>
                         </div>
                         <div className={styles.pageControls}>
                             <Link
@@ -188,14 +315,39 @@ export default async function CasesPage({
                                 className={`${styles.pageBtn} ${page <= 1 ? styles.disabled : ''}`}
                                 aria-disabled={page <= 1}
                             >
+                                <span className={styles.pageIcon}>←</span>
                                 Previous
                             </Link>
+                            <span className={styles.pageNumbers}>
+                                {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                                    let pageNum;
+                                    if (totalPages <= 5) {
+                                        pageNum = i + 1;
+                                    } else if (page <= 3) {
+                                        pageNum = i + 1;
+                                    } else if (page >= totalPages - 2) {
+                                        pageNum = totalPages - 4 + i;
+                                    } else {
+                                        pageNum = page - 2 + i;
+                                    }
+                                    return (
+                                        <Link
+                                            key={pageNum}
+                                            href={`/admin/cases?page=${pageNum}&search=${search}&status=${status}&assignedTo=${assignedTo}`}
+                                            className={`${styles.pageNumber} ${page === pageNum ? styles.active : ''}`}
+                                        >
+                                            {pageNum}
+                                        </Link>
+                                    );
+                                })}
+                            </span>
                             <Link
                                 href={`/admin/cases?page=${page + 1}&search=${search}&status=${status}&assignedTo=${assignedTo}`}
                                 className={`${styles.pageBtn} ${page >= totalPages ? styles.disabled : ''}`}
                                 aria-disabled={page >= totalPages}
                             >
                                 Next
+                                <span className={styles.pageIcon}>→</span>
                             </Link>
                         </div>
                     </div>

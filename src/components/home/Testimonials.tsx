@@ -5,7 +5,7 @@ const testimonials = [
         name: 'Sarah J.',
         country: 'UK',
         treatment: 'Cardiac Surgery',
-        quote: 'My cardiac bypass was scheduled within 10 days of my reports being reviewed. The hospital team and Astraveda were in sync throughout.',
+        quote: 'My cardiac bypass was scheduled within 10 days of my reports being reviewed. The hospital team and AstraVeda Global Care were in sync throughout.',
         initials: 'SJ'
     },
     {
@@ -19,7 +19,7 @@ const testimonials = [
         name: 'Maria G.',
         country: 'Kenya',
         treatment: 'Oncology',
-        quote: 'Finding the right cancer specialist was overwhelming until I found Astraveda. They gave me 3 clear options with costs upfront.',
+        quote: 'Finding the right cancer specialist was overwhelming until I found AstraVeda Global Care. They gave me 3 clear options with costs upfront.',
         initials: 'MG'
     }
 ];
@@ -35,8 +35,8 @@ export function Testimonials() {
 
                 <div className="grid md:grid-cols-3 gap-8">
                     {testimonials.map((t, i) => (
-                        <div key={i} className="bg-sky-800/50 p-8 rounded-2xl border border-sky-700 relative">
-                            <Quote className="absolute top-6 right-6 w-8 h-8 text-sky-600 opacity-50" />
+                        <div key={i} className="bg-sky-800/50 p-8 rounded-2xl border border-primary-dark relative">
+                            <Quote className="absolute top-6 right-6 w-8 h-8 text-primary opacity-50" />
                             <div className="flex items-center gap-4 mb-6">
                                 <div className="w-12 h-12 bg-sky-200 text-sky-900 rounded-full flex items-center justify-center font-bold text-lg">
                                     {t.initials}
@@ -46,7 +46,7 @@ export function Testimonials() {
                                     <p className="text-sky-300 text-sm">{t.country} • {t.treatment}</p>
                                 </div>
                             </div>
-                            <p className="text-sky-100 italic leading-relaxed">"{t.quote}"</p>
+                            <p className="text-primary/20 italic leading-relaxed">"{t.quote}"</p>
                         </div>
                     ))}
                 </div>
