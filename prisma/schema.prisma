@@ -59,6 +59,16 @@ model User {
   notificationPreference NotificationPreference? @relation("NotificationPreferences")
   pushSubscriptions PushSubscription[] @relation("PushSubscriptions")
   waitlistEntries WaitlistEntry[]
+  
+  // Video Testimonials
+  videoTestimonials VideoTestimonial[] @relation("VideoTestimonials")
+  verifiedTestimonials VideoTestimonial[] @relation("VerifiedTestimonials")
+  
+  // Chat
+  chatMessages      ChatMessage[]
+  chatParticipants  ChatParticipant[]
+  quickReplies      QuickReply[]
+  chatConversations ChatConversation[]
 }
 
 model Account {
@@ -2923,6 +2933,7 @@ model Hospital {
   surveys Survey[]
   surveyActionItems SurveyActionItem[]
   npsRecords NPSRecord[]
+  videoTestimonials VideoTestimonial[]
 
   heroImage      String?
   logo           String?
@@ -3507,3 +3518,307 @@ model ResourceBooking {
   @@index([status])
   @@index([resourceType])
 }
+
+// Social Proof & Analytics System
+model PageView {
+  id          String @id @default(cuid())
+  
+  // Page information
+  pageType    String // TREATMENT, HOSPITAL, HOME, DESTINATION
+  resourceId  String? // Treatment ID, Hospital ID, etc.
+  resourceSlug String?
+  
+  // Visitor information
+  sessionId   String? // Anonymous session tracking
+  userId      String? // If logged in
+  ipAddress   String?
+  userAgent   String?
+  country     String?
+  
+  // View details
+  viewedAt    DateTime @default(now())
+  duration    Int? // Seconds spent on page
+  
+  // Referrer
+  referrer    String?
+  utmSource   String?
+  utmMedium   String?
+  utmCampaign String?
+  
+  @@index([pageType])
+  @@index([resourceId])
+  @@index([resourceSlug])
+  @@index([viewedAt])
+  @@index([sessionId])
+}
+
+model ActivityEvent {
+  id          String @id @default(cuid())
+  
+  // Event type
+  eventType   String // BOOKING, QUOTE_REQUEST, ENQUIRY, CONSULTATION_BOOKED
+  
+  // Resource information
+  resourceType String? // TREATMENT, HOSPITAL
+  resourceId   String?
+  resourceName String?
+  
+  // User information (anonymized for display)
+  displayName  String // "John from USA", "Sarah from UK"
+  userCountry  String?
+  
+  // Event details
+  description  String? // "just booked a consultation"
+  metadata     String? // JSON with additional data
+  
+  // Display settings
+  isPublic     Boolean @default(true)
+  priority     Int @default(0) // Higher priority shows first
+  
+  createdAt    DateTime @default(now())
+  expiresAt    DateTime? // When to stop showing this event
+  
+  @@index([eventType])
+  @@index([resourceType])
+  @@index([resourceId])
+  @@index([createdAt])
+  @@index([isPublic])
+  @@index([priority])
+}
+
+model SocialProofMetric {
+  id          String @id @default(cuid())
+  
+  // Metric type
+  metricType  String @unique // TOTAL_BOOKINGS_24H, TOTAL_QUOTES_24H, SUCCESS_RATE, etc.
+  
+  // Resource (optional, for treatment/hospital specific metrics)
+  resourceType String? // TREATMENT, HOSPITAL, GLOBAL
+  resourceId   String?
+  
+  // Metric value
+  value        Float // The actual metric value
+  displayValue String // Formatted value for display ("156 people", "95%")
+  
+  // Last updated
+  lastUpdated  DateTime @default(now())
+  
+  // Cache duration
+  cacheDuration Int @default(300) // Seconds (default 5 minutes)
+  
+  @@index([metricType])
+  @@index([resourceType])
+  @@index([resourceId])
+  @@index([lastUpdated])
+  @@unique([metricType, resourceType, resourceId])
+}
+
+model TrustBadge {
+  id          String @id @default(cuid())
+  
+  // Badge information
+  name        String
+  type        String // CERTIFICATION, VERIFICATION, AWARD, PARTNERSHIP
+  description String?
+  
+  // Display
+  icon        String? // Icon name or emoji
+  badgeUrl    String? // URL to badge image
+  color       String? // Hex color
+  
+  // Resource association (optional)
+  resourceType String? // HOSPITAL, TREATMENT, GLOBAL
+  resourceId   String?
+  
+  // Verification
+  isVerified   Boolean @default(false)
+  verifiedBy   String? // Organization name
+  verifiedAt   DateTime?
+  
+  // Status
+  isActive     Boolean @default(true)
+  displayOrder Int @default(0)
+  
+  // Additional data
+  metadata     String? // JSON with cert numbers, expiry, etc.
+  
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  
+  @@index([type])
+  @@index([resourceType])
+  @@index([resourceId])
+  @@index([isActive])
+  @@index([displayOrder])
+}
+// Video Testimonials Models - Add these to your main schema.prisma file
+
+model VideoTestimonial {
+  id                String         @id @default(cuid())
+  patientId         String?
+  patientName       String
+  patientCountry    String
+  patientCity       String?
+  patientAge        Int?
+  
+  // Video Details
+  videoUrl          String         // URL to video file
+  videoThumbnail    String?        // Thumbnail image URL
+  videoDuration     Int            // Duration in seconds
+  videoTitle        String
+  videoDescription  String         
+  
+  // Treatment Details
+  treatmentType     String
+  treatmentCategory String?
+  hospitalId        String?
+  hospitalName      String
+  hospitalCity      String
+  doctorName        String?
+  
+  // Timeline
+  treatmentDate     DateTime
+  recoveryDuration  String?        // e.g., "2 weeks"
+  
+  // Before/After Photos
+  beforePhotos      String?         // JSON array of URLs
+  afterPhotos       String?         // JSON array of URLs
+  photosConsent     Boolean        @default(false)
+  
+  // Ratings & Reviews
+  overallRating     Int            // 1-5 stars
+  treatmentRating   Int?           // 1-5 stars
+  hospitalRating    Int?           // 1-5 stars
+  supportRating     Int?           // 1-5 stars
+  reviewText        String?        
+  
+  // Verification & Status
+  isVerified        Boolean        @default(false)
+  verifiedAt        DateTime?
+  verifiedById      String?
+  status            String         @default("PENDING") // PENDING, APPROVED, REJECTED
+  featured          Boolean        @default(false)
+  displayOrder      Int            @default(0)
+  
+  // Engagement Metrics
+  views             Int            @default(0)
+  likes             Int            @default(0)
+  shares            Int            @default(0)
+  
+  // Consent & Privacy
+  consentGiven      Boolean        @default(false)
+  consentDate       DateTime?
+  allowContact      Boolean        @default(false)
+  
+  // Metadata
+  tags              String?         // JSON array
+  language          String         @default("en")
+  publishedAt       DateTime?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  
+  // Relations
+  patient           User?          @relation("VideoTestimonials", fields: [patientId], references: [id])
+  hospital          Hospital?      @relation(fields: [hospitalId], references: [id])
+  verifiedBy        User?          @relation("VerifiedTestimonials", fields: [verifiedById], references: [id])
+  
+  @@index([status])
+  @@index([treatmentType])
+  @@index([hospitalId])
+  @@index([patientCountry])
+  @@index([featured])
+  @@index([publishedAt])
+}
+
+// Add these relations to existing models:
+// User model:
+//   videoTestimonials VideoTestimonial[] @relation("VideoTestimonials")
+//   verifiedTestimonials VideoTestimonial[] @relation("VerifiedTestimonials")
+//
+// Hospital model:
+//   videoTestimonials VideoTestimonial[]
+
+// Chat Models - Add these to your main schema.prisma file
+
+model ChatConversation {
+  id              String         @id @default(cuid())
+  patientId       String?
+  guestEmail      String?        // For non-logged-in users
+  guestName       String?
+  status          String         @default("ACTIVE") // ACTIVE, CLOSED, ARCHIVED
+  subject         String?
+  lastMessageAt   DateTime       @default(now())
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  
+  patient         User?          @relation(fields: [patientId], references: [id])
+  messages        ChatMessage[]
+  participants    ChatParticipant[]
+  
+  @@index([patientId])
+  @@index([status])
+  @@index([lastMessageAt])
+}
+
+model ChatMessage {
+  id              String         @id @default(cuid())
+  conversationId  String
+  senderId        String?        // null for guest users
+  senderName      String         // Name to display
+  senderType      String         // PATIENT, STAFF, ADMIN, GUEST
+  message         String         
+  messageType     String         @default("TEXT") // TEXT, FILE, IMAGE, SYSTEM
+  fileUrl         String?
+  fileName        String?
+  fileSize        Int?
+  isRead          Boolean        @default(false)
+  readAt          DateTime?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  
+  conversation    ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender          User?          @relation(fields: [senderId], references: [id])
+  
+  @@index([conversationId])
+  @@index([senderId])
+  @@index([createdAt])
+}
+
+model ChatParticipant {
+  id              String         @id @default(cuid())
+  conversationId  String
+  userId          String
+  role            String         @default("MEMBER") // MEMBER, ADMIN
+  joinedAt        DateTime       @default(now())
+  lastReadAt      DateTime       @default(now())
+  
+  conversation    ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user            User           @relation(fields: [userId], references: [id])
+  
+  @@unique([conversationId, userId])
+  @@index([userId])
+}
+
+model QuickReply {
+  id              String         @id @default(cuid())
+  title           String
+  message         String         
+  category        String?        // GREETING, PRICING, SCHEDULING, etc.
+  sortOrder       Int            @default(0)
+  isActive        Boolean        @default(true)
+  createdById     String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  
+  createdBy       User?          @relation(fields: [createdById], references: [id])
+  
+  @@index([category])
+  @@index([isActive])
+}
+
+// Also add these relations to the User model:
+// chatMessages      ChatMessage[]
+// chatParticipants  ChatParticipant[]
+// quickReplies      QuickReply[]
+// chatConversations ChatConversation[]
+

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { Check, Clock, DollarSign, MapPin, ArrowRight, Heart, Star } from 'lucide-react';
+import { SocialProofWidget, ActivityFeed, TrustBadges } from '@/components/social-proof';
 
 export default async function TreatmentDetailPage({ params }: { params: Promise<{ slug: string }> }) {
     const { slug } = await params;
@@ -35,6 +36,14 @@ export default async function TreatmentDetailPage({ params }: { params: Promise<
                 </div>
             </section>
 
+            {/* Social Proof Widget */}
+            <div className="container mx-auto px-4 -mt-8 md:-mt-12 relative z-20">
+                <SocialProofWidget 
+                    resourceType="TREATMENT" 
+                    resourceId={slug}
+                />
+            </div>
+
             {/* Main Content */}
             <div className="container mx-auto px-4 py-16 md:py-20">
                 <div className="grid lg:grid-cols-3 gap-8 lg:gap-12">
@@ -63,6 +72,14 @@ export default async function TreatmentDetailPage({ params }: { params: Promise<
                                 ))}
                             </div>
                         </div>
+
+                        {/* Trust Badges */}
+                        <TrustBadges 
+                            resourceType="TREATMENT" 
+                            resourceId={slug}
+                            layout="horizontal"
+                            showDescription={false}
+                        />
 
                         {/* Cost Savings */}
                         <div className="bg-gradient-to-br from-primary/10 to-primary/5 rounded-2xl p-6 md:p-8 border border-primary/20">
@@ -127,6 +144,13 @@ export default async function TreatmentDetailPage({ params }: { params: Promise<
                     {/* Sidebar */}
                     <div className="lg:col-span-1">
                         <div className="sticky top-24 space-y-4 md:space-y-6">
+                            {/* Activity Feed */}
+                            <ActivityFeed 
+                                resourceType="TREATMENT" 
+                                resourceId={slug}
+                                limit={5}
+                            />
+
                             {/* Quick Info Card */}
                             <div className="bg-gradient-to-br from-primary to-primary-dark text-white rounded-2xl p-6 md:p-8 shadow-xl">
                                 <h3 className="text-lg md:text-xl font-heading font-bold mb-4 md:mb-6">Treatment Quick Info</h3>

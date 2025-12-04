@@ -1,0 +1,176 @@
+.badges {
+    background: white;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.headerIcon {
+    width: 24px;
+    height: 24px;
+    color: #667eea;
+}
+
+.title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #1f2937;
+    margin: 0;
+}
+
+.loading {
+    padding: 40px 0;
+    text-align: center;
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.badgeList {
+    display: flex;
+    gap: 16px;
+}
+
+/* Horizontal Layout */
+.horizontal .badgeList {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.horizontal .badge {
+    flex: 1;
+    min-width: 200px;
+}
+
+/* Vertical Layout */
+.vertical .badgeList {
+    flex-direction: column;
+}
+
+/* Grid Layout */
+.grid .badgeList {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+}
+
+.badge {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    background: linear-gradient(135deg, #f6f8fb 0%, #ffffff 100%);
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.badge:hover {
+    border-color: #667eea;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+    transform: translateY(-2px);
+}
+
+.badgeImage {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.badgeIcon {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.icon {
+    width: 24px;
+    height: 24px;
+    color: white;
+}
+
+.emoji {
+    font-size: 24px;
+}
+
+.badgeContent {
+    flex: 1;
+    min-width: 0;
+}
+
+.badgeName {
+    font-size: 15px;
+    font-weight: 600;
+    color: #111827;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    line-height: 1.4;
+}
+
+.verified {
+    width: 16px;
+    height: 16px;
+    color: #10b981;
+    flex-shrink: 0;
+}
+
+.badgeDescription {
+    font-size: 13px;
+    color: #6b7280;
+    margin-top: 4px;
+    line-height: 1.4;
+}
+
+.verifiedBy {
+    font-size: 11px;
+    color: #9ca3af;
+    margin-top: 4px;
+    font-style: italic;
+}
+
+@media (max-width: 768px) {
+    .badges {
+        padding: 16px;
+    }
+
+    .title {
+        font-size: 18px;
+    }
+
+    .horizontal .badge,
+    .grid .badgeList {
+        min-width: unset;
+    }
+
+    .badgeList {
+        flex-direction: column;
+    }
+
+    .badge {
+        padding: 12px;
+    }
+
+    .badgeIcon,
+    .badgeImage {
+        width: 40px;
+        height: 40px;
+    }
+
+    .badgeName {
+        font-size: 14px;
+    }
+}
+

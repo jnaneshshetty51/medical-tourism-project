@@ -28,17 +28,7 @@ export async function PUT(
                     include: {
                         case: {
                             include: {
-                                patient: {
-                                    include: {
-                                        user: {
-                                            select: {
-                                                id: true,
-                                                name: true,
-                                                email: true,
-                                            },
-                                        },
-                                    },
-                                },
+                                patient: true,
                             },
                         },
                     },
@@ -61,17 +51,7 @@ export async function PUT(
                     include: {
                         case: {
                             include: {
-                                patient: {
-                                    include: {
-                                        user: {
-                                            select: {
-                                                id: true,
-                                                name: true,
-                                                email: true,
-                                            },
-                                        },
-                                    },
-                                },
+                                patient: true,
                             },
                         },
                     },

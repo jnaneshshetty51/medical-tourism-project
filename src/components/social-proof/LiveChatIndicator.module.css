@@ -1,0 +1,262 @@
+.indicator {
+    position: fixed;
+    z-index: 1000;
+}
+
+.indicator.bottom-right {
+    bottom: 24px;
+    right: 24px;
+}
+
+.indicator.bottom-left {
+    bottom: 24px;
+    left: 24px;
+}
+
+.indicator.top-right {
+    top: 24px;
+    right: 24px;
+}
+
+.indicator.top-left {
+    top: 24px;
+    left: 24px;
+}
+
+.bubble {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    box-shadow: 0 4px 16px rgba(102, 126, 234, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.bubble:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+}
+
+.bubble:active {
+    transform: scale(0.95);
+}
+
+.bubble.offline {
+    background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+}
+
+.bubbleIcon {
+    width: 28px;
+    height: 28px;
+    color: white;
+}
+
+.statusDot {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #10b981;
+    border: 2px solid white;
+    animation: pulse-dot 2s ease-in-out infinite;
+}
+
+.offline .statusDot {
+    background: #ef4444;
+    animation: none;
+}
+
+@keyframes pulse-dot {
+    0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.7;
+        transform: scale(1.1);
+    }
+}
+
+.badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    background: #ef4444;
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 10px;
+    border: 2px solid white;
+    min-width: 20px;
+    text-align: center;
+}
+
+.tooltip {
+    position: absolute;
+    bottom: 75px;
+    right: 0;
+    width: 280px;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+    padding: 20px;
+    animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.tooltip::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    right: 20px;
+    width: 16px;
+    height: 16px;
+    background: white;
+    transform: rotate(45deg);
+}
+
+.tooltipHeader {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.tooltipIcon {
+    width: 24px;
+    height: 24px;
+    color: #667eea;
+}
+
+.tooltipTitle {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1f2937;
+    margin: 0;
+}
+
+.tooltipContent {
+    margin-bottom: 16px;
+}
+
+.statusOnline,
+.statusOffline {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.statusOnline {
+    color: #059669;
+}
+
+.onlineDot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #10b981;
+    margin-right: 8px;
+    animation: pulse-dot 2s ease-in-out infinite;
+}
+
+.statusText {
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+}
+
+.responseTime {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    background: #f3f4f6;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.responseLabel {
+    color: #6b7280;
+}
+
+.responseValue {
+    color: #111827;
+    font-weight: 600;
+}
+
+.offlineText {
+    font-size: 14px;
+    font-weight: 600;
+    color: #6b7280;
+}
+
+.offlineHours {
+    font-size: 12px;
+    color: #9ca3af;
+}
+
+.chatButton {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.chatButton:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+.chatButton:active {
+    transform: translateY(0);
+}
+
+@media (max-width: 768px) {
+    .indicator {
+        bottom: 16px;
+        right: 16px;
+    }
+
+    .bubble {
+        width: 56px;
+        height: 56px;
+    }
+
+    .bubbleIcon {
+        width: 24px;
+        height: 24px;
+    }
+
+    .tooltip {
+        width: 260px;
+        right: -8px;
+    }
+}
+

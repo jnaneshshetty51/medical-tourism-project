@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { MapPin, Award, Check, Star, Building2, Clock, DollarSign, Phone, ArrowRight, Users, Stethoscope } from 'lucide-react';
+import { SocialProofWidget, ActivityFeed, TrustBadges } from '@/components/social-proof';
 
 const hospitalData: Record<string, any> = {
     'manipal-hospital': {
@@ -84,6 +85,14 @@ export default async function HospitalDetailPage({ params }: { params: Promise<{
                 </div>
             </section>
 
+            {/* Social Proof Widget */}
+            <div className="container mx-auto px-4 -mt-8 md:-mt-12 relative z-20">
+                <SocialProofWidget 
+                    resourceType="HOSPITAL" 
+                    resourceId={slug}
+                />
+            </div>
+
             {/* Main Content */}
             <div className="container mx-auto px-4 py-16 md:py-20">
                 <div className="grid lg:grid-cols-3 gap-8 lg:gap-12">
@@ -123,6 +132,14 @@ export default async function HospitalDetailPage({ params }: { params: Promise<{
                                 ))}
                             </div>
                         </div>
+
+                        {/* Trust Badges & Certifications */}
+                        <TrustBadges 
+                            resourceType="HOSPITAL" 
+                            resourceId={slug}
+                            layout="grid"
+                            showDescription={true}
+                        />
 
                         {/* Medical Specialties */}
                         <div>
@@ -168,6 +185,13 @@ export default async function HospitalDetailPage({ params }: { params: Promise<{
                     {/* Sidebar */}
                     <div className="lg:col-span-1">
                         <div className="sticky top-24 space-y-4 md:space-y-6">
+                            {/* Activity Feed */}
+                            <ActivityFeed 
+                                resourceType="HOSPITAL" 
+                                resourceId={slug}
+                                limit={5}
+                            />
+
                             {/* CTA Card */}
                             <div className="bg-gradient-to-br from-primary to-primary-dark text-white rounded-2xl p-6 md:p-8 shadow-xl">
                                 <h3 className="text-lg md:text-xl font-heading font-bold mb-3 md:mb-4">Get Treatment Quote</h3>

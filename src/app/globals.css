@@ -115,3 +115,21 @@
     opacity: 1;
   }
 }
+
+/* Onboarding Highlight Global Style */
+.onboarding-highlight {
+  position: relative;
+  z-index: 9997 !important;
+  box-shadow: 0 0 0 4px rgba(17, 118, 110, 0.3), 0 0 0 8px rgba(17, 118, 110, 0.1) !important;
+  border-radius: 8px !important;
+  animation: highlightPulse 2s infinite;
+}
+
+@keyframes highlightPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 4px rgba(17, 118, 110, 0.3), 0 0 0 8px rgba(17, 118, 110, 0.1);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(17, 118, 110, 0.4), 0 0 0 12px rgba(17, 118, 110, 0.15);
+  }
+}
