@@ -1,0 +1,66 @@
+{
+  "header": {
+    "home": "الرئيسية",
+    "treatments": "العلاجات",
+    "compare": "قارن",
+    "calculator": "حاسبة",
+    "destinations": "الوجهات",
+    "hospitals": "المستشفيات",
+    "login": "تسجيل الدخول",
+    "signup": "التسجيل",
+    "search_placeholder": "ابحث عن العلاجات والمستشفيات والوجهات..."
+  },
+  "hero": {
+    "title": "علاج طبي عالمي المستوى في الهند",
+    "subtitle": "وفر 60-80٪ مع مستشفيات معتمدة ورعاية متخصصة",
+    "cta_primary": "احصل على خطة علاج مجانية",
+    "cta_secondary": "استكشف العلاجات"
+  },
+  "common": {
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "submit": "إرسال",
+    "back": "رجوع",
+    "next": "التالي",
+    "loading": "جاري التحميل...",
+    "search": "بحث",
+    "filter": "تصفية",
+    "sort": "فرز",
+    "download": "تحميل",
+    "share": "مشاركة",
+    "view_details": "عرض التفاصيل",
+    "get_quote": "احصل على عرض سعر",
+    "contact_us": "اتصل بنا",
+    "learn_more": "اعرف المزيد"
+  },
+  "footer": {
+    "about": "حول أسترافيدا",
+    "services": "خدماتنا",
+    "support": "الدعم",
+    "legal": "قانوني",
+    "copyright": "© 2025 أسترافيدا للرعاية العالمية. جميع الحقوق محفوظة."
+  },
+  "chat": {
+    "welcome": "مرحباً! كيف يمكننا مساعدتك اليوم؟",
+    "type_message": "اكتب رسالتك...",
+    "send": "إرسال",
+    "online": "متصل",
+    "offline": "غير متصل",
+    "attach_file": "إرفاق ملف"
+  },
+  "calculator": {
+    "title": "حاسبة تكلفة العلاج",
+    "select_treatment": "اختر العلاج",
+    "select_destination": "مدينة الوجهة",
+    "hospital_grade": "درجة المستشفى",
+    "stay_duration": "مدة الإقامة",
+    "accommodation": "مستوى الإقامة",
+    "include_flights": "تضمين تذاكر الطيران",
+    "companions": "عدد المرافقين",
+    "calculate": "احسب التكلفة الإجمالية",
+    "total_cost": "التكلفة الإجمالية المقدرة",
+    "you_save": "توفر",
+    "cost_breakdown": "تفاصيل التكلفة"
+  }
+}
+

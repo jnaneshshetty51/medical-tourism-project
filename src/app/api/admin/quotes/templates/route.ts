@@ -33,9 +33,6 @@ export async function GET(request: Request) {
           where: { isActive: true },
           orderBy: { displayOrder: 'asc' },
         },
-        _count: {
-          select: { quotes: true },
-        },
       },
       orderBy: [
         { isDefault: 'desc' },

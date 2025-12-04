@@ -1,0 +1,292 @@
+/* Premium Skeleton Loading Components */
+
+/* Base Skeleton */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    #f0f0f0 0%,
+    #f0f0f0 40%,
+    #e8e8e8 50%,
+    #f0f0f0 60%,
+    #f0f0f0 100%
+  );
+  background-size: 200% 100%;
+  display: inline-block;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Variants */
+.skeleton.text {
+  border-radius: 4px;
+  transform: scale(1, 0.8);
+}
+
+.skeleton.circular {
+  border-radius: 50%;
+}
+
+.skeleton.rectangular {
+  border-radius: 0;
+}
+
+.skeleton.rounded {
+  border-radius: var(--premium-radius-md);
+}
+
+/* Animations */
+.skeleton.wave {
+  animation: skeletonWave 1.5s ease-in-out infinite;
+}
+
+.skeleton.pulse {
+  animation: skeletonPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes skeletonWave {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes skeletonPulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+/* Brand color variant */
+.skeleton::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(17, 118, 110, 0.05) 50%,
+    transparent 100%
+  );
+  animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    left: -100%;
+  }
+  100% {
+    left: 100%;
+  }
+}
+
+/* Skeleton Card */
+.skeletonCard {
+  background: white;
+  border-radius: var(--premium-radius-lg);
+  overflow: hidden;
+  box-shadow: var(--premium-shadow-sm);
+  border: 1px solid var(--premium-border);
+}
+
+.cardImage {
+  width: 100%;
+}
+
+.cardContent {
+  padding: var(--premium-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--premium-space-3);
+}
+
+.cardFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: var(--premium-space-2);
+}
+
+/* Skeleton List */
+.skeletonList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--premium-space-3);
+}
+
+.listItem {
+  display: flex;
+  align-items: center;
+  gap: var(--premium-space-3);
+  padding: var(--premium-space-4);
+  background: white;
+  border-radius: var(--premium-radius-md);
+  border: 1px solid var(--premium-border);
+}
+
+.listContent {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--premium-space-2);
+}
+
+/* Skeleton Table */
+.skeletonTable {
+  background: white;
+  border-radius: var(--premium-radius-md);
+  overflow: hidden;
+  border: 1px solid var(--premium-border);
+}
+
+.tableHeader {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: var(--premium-space-3);
+  padding: var(--premium-space-4);
+  background: var(--premium-bg-secondary);
+  border-bottom: 1px solid var(--premium-border);
+}
+
+.tableRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: var(--premium-space-3);
+  padding: var(--premium-space-4);
+  border-bottom: 1px solid var(--premium-border);
+}
+
+.tableRow:last-child {
+  border-bottom: none;
+}
+
+/* Skeleton Profile */
+.skeletonProfile {
+  display: flex;
+  align-items: center;
+  gap: var(--premium-space-4);
+  padding: var(--premium-space-5);
+  background: white;
+  border-radius: var(--premium-radius-lg);
+  border: 1px solid var(--premium-border);
+}
+
+.profileAvatar {
+  flex-shrink: 0;
+}
+
+.profileInfo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--premium-space-2);
+}
+
+/* Skeleton Form */
+.skeletonForm {
+  background: white;
+  padding: var(--premium-space-6);
+  border-radius: var(--premium-radius-lg);
+  border: 1px solid var(--premium-border);
+}
+
+.formField {
+  margin-bottom: var(--premium-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--premium-space-2);
+}
+
+.formButton {
+  margin-top: var(--premium-space-4);
+}
+
+/* Skeleton Stats */
+.skeletonStats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--premium-space-4);
+}
+
+.statCard {
+  display: flex;
+  align-items: center;
+  gap: var(--premium-space-3);
+  padding: var(--premium-space-5);
+  background: white;
+  border-radius: var(--premium-radius-md);
+  border: 1px solid var(--premium-border);
+}
+
+.statContent {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--premium-space-2);
+}
+
+/* Skeleton Treatment */
+.skeletonTreatment {
+  background: white;
+  border-radius: var(--premium-radius-xl);
+  overflow: hidden;
+  box-shadow: var(--premium-shadow-lg);
+}
+
+.treatmentHeader {
+  width: 100%;
+  aspect-ratio: 16/9;
+}
+
+.treatmentBody {
+  padding: var(--premium-space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--premium-space-3);
+}
+
+.treatmentMeta {
+  display: flex;
+  gap: var(--premium-space-2);
+  margin: var(--premium-space-2) 0;
+}
+
+.treatmentButton {
+  margin-top: var(--premium-space-4);
+}
+
+/* Content Reveal Animation */
+.contentReveal {
+  animation: fadeIn 0.5s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  .skeletonStats {
+    grid-template-columns: 1fr;
+  }
+
+  .statCard {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+

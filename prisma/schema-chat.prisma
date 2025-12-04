@@ -1,0 +1,84 @@
+// Chat Models - Add these to your main schema.prisma file
+
+model ChatConversation {
+  id              String         @id @default(cuid())
+  patientId       String?
+  guestEmail      String?        // For non-logged-in users
+  guestName       String?
+  status          String         @default("ACTIVE") // ACTIVE, CLOSED, ARCHIVED
+  subject         String?
+  lastMessageAt   DateTime       @default(now())
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  
+  patient         User?          @relation(fields: [patientId], references: [id])
+  messages        ChatMessage[]
+  participants    ChatParticipant[]
+  
+  @@index([patientId])
+  @@index([status])
+  @@index([lastMessageAt])
+}
+
+model ChatMessage {
+  id              String         @id @default(cuid())
+  conversationId  String
+  senderId        String?        // null for guest users
+  senderName      String         // Name to display
+  senderType      String         // PATIENT, STAFF, ADMIN, GUEST
+  message         String         @db.Text
+  messageType     String         @default("TEXT") // TEXT, FILE, IMAGE, SYSTEM
+  fileUrl         String?
+  fileName        String?
+  fileSize        Int?
+  isRead          Boolean        @default(false)
+  readAt          DateTime?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  
+  conversation    ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender          User?          @relation(fields: [senderId], references: [id])
+  
+  @@index([conversationId])
+  @@index([senderId])
+  @@index([createdAt])
+}
+
+model ChatParticipant {
+  id              String         @id @default(cuid())
+  conversationId  String
+  userId          String
+  role            String         @default("MEMBER") // MEMBER, ADMIN
+  joinedAt        DateTime       @default(now())
+  lastReadAt      DateTime       @default(now())
+  
+  conversation    ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user            User           @relation(fields: [userId], references: [id])
+  
+  @@unique([conversationId, userId])
+  @@index([userId])
+}
+
+model QuickReply {
+  id              String         @id @default(cuid())
+  title           String
+  message         String         @db.Text
+  category        String?        // GREETING, PRICING, SCHEDULING, etc.
+  sortOrder       Int            @default(0)
+  isActive        Boolean        @default(true)
+  createdById     String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  
+  createdBy       User?          @relation(fields: [createdById], references: [id])
+  
+  @@index([category])
+  @@index([isActive])
+}
+
+// Also add these relations to the User model:
+// chatMessages      ChatMessage[]
+// chatParticipants  ChatParticipant[]
+// quickReplies      QuickReply[]
+// chatConversations ChatConversation[]
+

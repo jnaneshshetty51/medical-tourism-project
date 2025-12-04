@@ -1,0 +1,249 @@
+/* Premium Onboarding Tooltip */
+
+.spotlight {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 9998;
+  pointer-events: none;
+  animation: fadeIn 0.3s ease-out;
+}
+
+.tooltip {
+  position: fixed;
+  width: 380px;
+  max-width: calc(100vw - 32px);
+  background: white;
+  border-radius: var(--premium-radius-lg);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  z-index: 9999;
+  animation: tooltipAppear 0.3s ease-out;
+}
+
+@keyframes tooltipAppear {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.tooltipHeader {
+  padding: var(--premium-space-4);
+  border-bottom: 1px solid var(--premium-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.stepInfo {
+  flex: 1;
+}
+
+.stepNumber {
+  font-size: var(--premium-font-caption);
+  font-weight: var(--premium-weight-semibold);
+  color: var(--premium-primary);
+  display: block;
+  margin-bottom: var(--premium-space-2);
+}
+
+.progressBar {
+  width: 100%;
+  height: 4px;
+  background: var(--premium-bg-secondary);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: linear-gradient(90deg, #11766e 0%, #14b8a6 100%);
+  border-radius: 2px;
+  transition: width 0.3s ease;
+}
+
+.tooltipClose {
+  background: none;
+  border: none;
+  color: var(--premium-text-tertiary);
+  cursor: pointer;
+  padding: var(--premium-space-1);
+  border-radius: var(--premium-radius-sm);
+  display: flex;
+  align-items: center;
+  transition: all var(--premium-transition-base);
+}
+
+.tooltipClose:hover {
+  background: var(--premium-bg-secondary);
+  color: var(--premium-text-primary);
+}
+
+.tooltipBody {
+  padding: var(--premium-space-5);
+}
+
+.tooltipTitle {
+  font-size: var(--premium-font-heading-sm);
+  font-weight: var(--premium-weight-bold);
+  color: var(--premium-text-primary);
+  margin-bottom: var(--premium-space-2);
+}
+
+.tooltipDescription {
+  font-size: var(--premium-font-body);
+  color: var(--premium-text-secondary);
+  line-height: 1.6;
+  margin-bottom: var(--premium-space-3);
+}
+
+.actionHint {
+  padding: var(--premium-space-3);
+  background: linear-gradient(135deg, #f0fdfa 0%, #e0f2fe 100%);
+  color: var(--premium-primary);
+  border-radius: var(--premium-radius-md);
+  font-size: var(--premium-font-caption);
+  font-weight: var(--premium-weight-medium);
+}
+
+.tooltipFooter {
+  padding: var(--premium-space-4);
+  border-top: 1px solid var(--premium-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--premium-space-2);
+}
+
+.navButton,
+.nextButton {
+  padding: var(--premium-space-2) var(--premium-space-4);
+  border-radius: var(--premium-radius-md);
+  font-size: var(--premium-font-caption);
+  font-weight: var(--premium-weight-medium);
+  cursor: pointer;
+  transition: all var(--premium-transition-base);
+  display: flex;
+  align-items: center;
+  gap: var(--premium-space-1);
+}
+
+.navButton {
+  background: var(--premium-bg-secondary);
+  border: 1px solid var(--premium-border);
+  color: var(--premium-text-primary);
+}
+
+.navButton:hover:not(:disabled) {
+  border-color: var(--premium-primary);
+  color: var(--premium-primary);
+}
+
+.navButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.nextButton {
+  background: linear-gradient(135deg, #11766e 0%, #14b8a6 100%);
+  color: white;
+  border: none;
+}
+
+.nextButton:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--premium-shadow-sm);
+}
+
+.skipLink {
+  background: none;
+  border: none;
+  color: var(--premium-text-tertiary);
+  font-size: var(--premium-font-caption);
+  cursor: pointer;
+  text-decoration: underline;
+  transition: color var(--premium-transition-base);
+}
+
+.skipLink:hover {
+  color: var(--premium-primary);
+}
+
+/* Arrow Pointer */
+.arrow {
+  position: absolute;
+  width: 0;
+  height: 0;
+  border: 10px solid transparent;
+}
+
+.tooltip.bottom .arrow {
+  top: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-bottom-color: white;
+  border-top: none;
+}
+
+.tooltip.top .arrow {
+  bottom: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-top-color: white;
+  border-bottom: none;
+}
+
+.tooltip.left .arrow {
+  right: -20px;
+  top: 50%;
+  transform: translateY(-50%);
+  border-left-color: white;
+  border-right: none;
+}
+
+.tooltip.right .arrow {
+  left: -20px;
+  top: 50%;
+  transform: translateY(-50%);
+  border-right-color: white;
+  border-left: none;
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  .tooltip {
+    width: calc(100vw - 32px);
+    left: 16px !important;
+    transform: none !important;
+  }
+
+  .arrow {
+    display: none;
+  }
+}
+
+/* Global highlight style */
+:global(.onboarding-highlight) {
+  position: relative;
+  z-index: 9997 !important;
+  box-shadow: 0 0 0 4px rgba(17, 118, 110, 0.3), 0 0 0 8px rgba(17, 118, 110, 0.1) !important;
+  border-radius: 8px !important;
+  animation: highlightPulse 2s infinite;
+}
+
+@keyframes highlightPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 4px rgba(17, 118, 110, 0.3), 0 0 0 8px rgba(17, 118, 110, 0.1);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(17, 118, 110, 0.4), 0 0 0 12px rgba(17, 118, 110, 0.15);
+  }
+}
+

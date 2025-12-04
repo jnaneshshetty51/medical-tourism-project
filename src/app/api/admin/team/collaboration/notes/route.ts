@@ -33,9 +33,6 @@ export async function GET(request: Request) {
             },
           },
         },
-        author: {
-          select: { id: true, name: true, email: true },
-        },
         replies: {
           take: 3,
           orderBy: { createdAt: 'desc' },

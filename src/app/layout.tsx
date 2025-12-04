@@ -4,6 +4,13 @@ import "./globals.css";
 import Header from "@/components/Header";
 import ConditionalFooter from "@/components/ConditionalFooter";
 import AuthProvider from "@/components/AuthProvider";
+import LiveChatWidget from "@/components/chat/LiveChatWidget";
+import { OnboardingProvider } from "@/contexts/OnboardingContext";
+import { LanguageProvider } from "@/contexts/LanguageContext";
+import WelcomeModal from "@/components/onboarding/WelcomeModal";
+import OnboardingTooltip from "@/components/onboarding/OnboardingTooltip";
+import OnboardingProgress from "@/components/onboarding/OnboardingProgress";
+import ToastProvider from "@/components/notifications/ToastProvider";
 
 
 const inter = Inter({
@@ -26,11 +33,20 @@ export default function RootLayout({
         <html lang="en" suppressHydrationWarning>
             <body className={`${inter.variable} font-sans antialiased`}>
                 <AuthProvider>
-                    <Header />
-                    <main style={{ minHeight: 'calc(100vh - var(--header-height))' }}>
-                        {children}
-                    </main>
-                    <ConditionalFooter />
+                    <LanguageProvider>
+                        <OnboardingProvider>
+                            <Header />
+                            <main style={{ minHeight: 'calc(100vh - var(--header-height))' }}>
+                                {children}
+                            </main>
+                            <ConditionalFooter />
+                            <LiveChatWidget />
+                            <WelcomeModal />
+                            <OnboardingTooltip />
+                            <OnboardingProgress />
+                            <ToastProvider />
+                        </OnboardingProvider>
+                    </LanguageProvider>
                 </AuthProvider>
             </body>
         </html>

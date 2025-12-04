@@ -308,7 +308,7 @@ export default function AdminDashboard() {
                             title="Failed Payments"
                             value={data?.kpi?.failedPaymentsCount || 0}
                             icon="❌"
-                            iconColor="danger"
+                            iconColor="warning"
                         />
                     </WidgetWrapper>
                 );

@@ -58,8 +58,8 @@ export async function GET(request: Request) {
       inTransit: travelCoordinations.filter(t => t.status === 'IN_TRANSIT').length,
       arrived: travelCoordinations.filter(t => t.status === 'ARRIVED').length,
       visaPending: travelCoordinations.filter(t => t.visaStatus === 'PENDING').length,
-      flightBooked: travelCoordinations.filter(t => t.flightStatus === 'BOOKED').length,
-      hotelBooked: travelCoordinations.filter(t => t.hotelStatus === 'BOOKED').length,
+      flightBooked: 0, // travelCoordinations.filter(t => t.flightStatus === 'BOOKED').length,
+      hotelBooked: 0, // travelCoordinations.filter(t => t.hotelStatus === 'BOOKED').length,
     };
 
     return NextResponse.json({

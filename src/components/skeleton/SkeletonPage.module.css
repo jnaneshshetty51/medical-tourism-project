@@ -1,0 +1,82 @@
+/* Skeleton Page Layouts */
+
+.dashboard,
+.listPage,
+.detailPage,
+.formPage,
+.tablePage,
+.profilePage {
+  padding: var(--premium-space-6);
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.pageHeader {
+  margin-bottom: var(--premium-space-6);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--premium-space-4);
+}
+
+.headerActions {
+  display: flex;
+  gap: var(--premium-space-2);
+}
+
+.contentGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--premium-space-5);
+  margin-top: var(--premium-space-6);
+}
+
+.heroImage {
+  margin-bottom: var(--premium-space-6);
+  border-radius: var(--premium-radius-lg);
+}
+
+.detailContent {
+  max-width: 800px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--premium-space-3);
+}
+
+.detailMeta {
+  display: flex;
+  gap: var(--premium-space-3);
+  margin: var(--premium-space-4) 0;
+}
+
+.profileSections {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  gap: var(--premium-space-6);
+  margin-top: var(--premium-space-6);
+}
+
+.profileSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--premium-space-4);
+}
+
+/* Mobile */
+@media (max-width: 968px) {
+  .contentGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .profileSections {
+    grid-template-columns: 1fr;
+  }
+
+  .pageHeader {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+

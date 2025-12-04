@@ -39,7 +39,7 @@ export async function GET(request: Request) {
               hospitalAssignments: {
                 include: {
                   hospital: {
-                    select: { name: true }
+                    select: { name: true, id: true }
                   }
                 }
               }
@@ -59,6 +59,11 @@ export async function GET(request: Request) {
             include: {
               hospital: {
                 select: { name: true, id: true }
+              },
+              case: {
+                include: {
+                  quotes: true
+                }
               }
             }
           }

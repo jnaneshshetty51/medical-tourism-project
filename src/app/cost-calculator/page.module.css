@@ -1,0 +1,329 @@
+/* Dedicated Cost Calculator Page */
+
+.container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f0fdfa 0%, #ffffff 50%, #f0fdfa 100%);
+}
+
+/* Hero */
+.hero {
+  background: linear-gradient(135deg, #11766e 0%, #14b8a6 100%);
+  padding: var(--premium-space-8) var(--premium-space-5);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -30%;
+  right: -10%;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+  border-radius: 50%;
+}
+
+.heroContent {
+  max-width: 1000px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+.backButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--premium-space-2);
+  color: white;
+  text-decoration: none;
+  font-size: var(--premium-font-body);
+  font-weight: var(--premium-weight-medium);
+  margin-bottom: var(--premium-space-5);
+  opacity: 0.9;
+  transition: opacity var(--premium-transition-base);
+}
+
+.backButton:hover {
+  opacity: 1;
+}
+
+.heroMain {
+  text-align: center;
+}
+
+.heroIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 96px;
+  height: 96px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  margin-bottom: var(--premium-space-4);
+  color: white;
+}
+
+.heroTitle {
+  font-size: 3rem;
+  font-weight: var(--premium-weight-bold);
+  color: white;
+  margin-bottom: var(--premium-space-3);
+  line-height: 1.2;
+}
+
+.heroSubtitle {
+  font-size: var(--premium-font-body-lg);
+  color: rgba(255, 255, 255, 0.95);
+  max-width: 700px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+/* Trust Section */
+.trustSection {
+  background: white;
+  padding: var(--premium-space-6) var(--premium-space-5);
+  box-shadow: var(--premium-shadow-sm);
+}
+
+.trustGrid {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: var(--premium-space-4);
+}
+
+.trustBadge {
+  display: flex;
+  align-items: center;
+  gap: var(--premium-space-3);
+  padding: var(--premium-space-3);
+}
+
+.trustIcon {
+  width: 48px;
+  height: 48px;
+  padding: var(--premium-space-2);
+  background: linear-gradient(135deg, #f0fdfa 0%, #e0f2fe 100%);
+  color: var(--premium-primary);
+  border-radius: var(--premium-radius-md);
+  flex-shrink: 0;
+}
+
+.trustText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.trustText strong {
+  font-size: var(--premium-font-body);
+  font-weight: var(--premium-weight-semibold);
+  color: var(--premium-text-primary);
+}
+
+.trustText span {
+  font-size: var(--premium-font-caption);
+  color: var(--premium-text-secondary);
+}
+
+/* Calculator Section */
+.calculatorSection {
+  padding: var(--premium-space-8) var(--premium-space-5);
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+/* Info Section */
+.infoSection {
+  padding: var(--premium-space-8) var(--premium-space-5);
+  background: white;
+}
+
+.infoContent {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.infoTitle {
+  font-size: var(--premium-font-heading-lg);
+  font-weight: var(--premium-weight-bold);
+  text-align: center;
+  color: var(--premium-text-primary);
+  margin-bottom: var(--premium-space-6);
+}
+
+.infoGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--premium-space-5);
+}
+
+.infoCard {
+  text-align: center;
+  padding: var(--premium-space-5);
+}
+
+.infoIcon {
+  font-size: 3rem;
+  margin-bottom: var(--premium-space-3);
+}
+
+.infoCard h3 {
+  font-size: var(--premium-font-body-lg);
+  font-weight: var(--premium-weight-semibold);
+  color: var(--premium-text-primary);
+  margin-bottom: var(--premium-space-2);
+}
+
+.infoCard p {
+  font-size: var(--premium-font-caption);
+  color: var(--premium-text-secondary);
+  line-height: 1.6;
+}
+
+/* FAQ Section */
+.faqSection {
+  padding: var(--premium-space-8) var(--premium-space-5);
+  background: var(--premium-bg-secondary);
+}
+
+.faqTitle {
+  font-size: var(--premium-font-heading-lg);
+  font-weight: var(--premium-weight-bold);
+  text-align: center;
+  color: var(--premium-text-primary);
+  margin-bottom: var(--premium-space-6);
+}
+
+.faqGrid {
+  max-width: 1000px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+  gap: var(--premium-space-5);
+}
+
+.faqItem {
+  background: white;
+  padding: var(--premium-space-5);
+  border-radius: var(--premium-radius-md);
+  border: 1px solid var(--premium-border);
+}
+
+.faqItem h3 {
+  font-size: var(--premium-font-body-lg);
+  font-weight: var(--premium-weight-semibold);
+  color: var(--premium-text-primary);
+  margin-bottom: var(--premium-space-2);
+}
+
+.faqItem p {
+  font-size: var(--premium-font-caption);
+  color: var(--premium-text-secondary);
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* CTA Section */
+.ctaSection {
+  padding: var(--premium-space-8) var(--premium-space-5);
+  background: linear-gradient(135deg, #11766e 0%, #14b8a6 100%);
+  color: white;
+  text-align: center;
+}
+
+.ctaSection h2 {
+  font-size: var(--premium-font-heading-lg);
+  font-weight: var(--premium-weight-bold);
+  margin-bottom: var(--premium-space-3);
+}
+
+.ctaSection p {
+  font-size: var(--premium-font-body-lg);
+  opacity: 0.95;
+  margin-bottom: var(--premium-space-6);
+}
+
+.ctaButtons {
+  display: flex;
+  gap: var(--premium-space-4);
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.ctaPrimary,
+.ctaSecondary {
+  padding: var(--premium-space-4) var(--premium-space-6);
+  border-radius: var(--premium-radius-md);
+  font-size: var(--premium-font-body);
+  font-weight: var(--premium-weight-semibold);
+  text-decoration: none;
+  transition: all var(--premium-transition-base);
+}
+
+.ctaPrimary {
+  background: white;
+  color: var(--premium-primary);
+}
+
+.ctaPrimary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+}
+
+.ctaSecondary {
+  background: transparent;
+  border: 2px solid white;
+  color: white;
+}
+
+.ctaSecondary:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* Mobile */
+@media (max-width: 968px) {
+  .heroTitle {
+    font-size: 2rem;
+  }
+
+  .trustGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .infoGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .faqGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero {
+    padding: var(--premium-space-6) var(--premium-space-4);
+  }
+
+  .heroTitle {
+    font-size: 1.75rem;
+  }
+
+  .trustGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .ctaButtons {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .ctaPrimary,
+  .ctaSecondary {
+    width: 100%;
+  }
+}
+

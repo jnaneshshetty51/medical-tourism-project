@@ -1,0 +1,87 @@
+// Video Testimonials Models - Add these to your main schema.prisma file
+
+model VideoTestimonial {
+  id                String         @id @default(cuid())
+  patientId         String?
+  patientName       String
+  patientCountry    String
+  patientCity       String?
+  patientAge        Int?
+  
+  // Video Details
+  videoUrl          String         // URL to video file
+  videoThumbnail    String?        // Thumbnail image URL
+  videoDuration     Int            // Duration in seconds
+  videoTitle        String
+  videoDescription  String         @db.Text
+  
+  // Treatment Details
+  treatmentType     String
+  treatmentCategory String?
+  hospitalId        String?
+  hospitalName      String
+  hospitalCity      String
+  doctorName        String?
+  
+  // Timeline
+  treatmentDate     DateTime
+  recoveryDuration  String?        // e.g., "2 weeks"
+  
+  // Before/After Photos
+  beforePhotos      String?        @db.Text // JSON array of URLs
+  afterPhotos       String?        @db.Text // JSON array of URLs
+  photosConsent     Boolean        @default(false)
+  
+  // Ratings & Reviews
+  overallRating     Int            // 1-5 stars
+  treatmentRating   Int?           // 1-5 stars
+  hospitalRating    Int?           // 1-5 stars
+  supportRating     Int?           // 1-5 stars
+  reviewText        String?        @db.Text
+  
+  // Verification & Status
+  isVerified        Boolean        @default(false)
+  verifiedAt        DateTime?
+  verifiedById      String?
+  status            String         @default("PENDING") // PENDING, APPROVED, REJECTED
+  featured          Boolean        @default(false)
+  displayOrder      Int            @default(0)
+  
+  // Engagement Metrics
+  views             Int            @default(0)
+  likes             Int            @default(0)
+  shares            Int            @default(0)
+  
+  // Consent & Privacy
+  consentGiven      Boolean        @default(false)
+  consentDate       DateTime?
+  allowContact      Boolean        @default(false)
+  
+  // Metadata
+  tags              String?        @db.Text // JSON array
+  language          String         @default("en")
+  publishedAt       DateTime?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  
+  // Relations
+  patient           User?          @relation("VideoTestimonials", fields: [patientId], references: [id])
+  hospital          Hospital?      @relation(fields: [hospitalId], references: [id])
+  verifiedBy        User?          @relation("VerifiedTestimonials", fields: [verifiedById], references: [id])
+  
+  @@index([status])
+  @@index([treatmentType])
+  @@index([hospitalId])
+  @@index([patientCountry])
+  @@index([featured])
+  @@index([publishedAt])
+}
+
+// Add these relations to existing models:
+// User model:
+//   videoTestimonials VideoTestimonial[] @relation("VideoTestimonials")
+//   verifiedTestimonials VideoTestimonial[] @relation("VerifiedTestimonials")
+//
+// Hospital model:
+//   videoTestimonials VideoTestimonial[]
+

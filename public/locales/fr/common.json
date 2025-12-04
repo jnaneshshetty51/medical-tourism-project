@@ -1,0 +1,66 @@
+{
+  "header": {
+    "home": "Accueil",
+    "treatments": "Traitements",
+    "compare": "Comparer",
+    "calculator": "Calculatrice",
+    "destinations": "Destinations",
+    "hospitals": "Hôpitaux",
+    "login": "Connexion",
+    "signup": "S'inscrire",
+    "search_placeholder": "Rechercher des traitements, hôpitaux, destinations..."
+  },
+  "hero": {
+    "title": "Traitement médical de classe mondiale en Inde",
+    "subtitle": "Économisez 60-80% avec des hôpitaux accrédités et des soins d'experts",
+    "cta_primary": "Obtenir un plan de traitement gratuit",
+    "cta_secondary": "Explorer les traitements"
+  },
+  "common": {
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "submit": "Soumettre",
+    "back": "Retour",
+    "next": "Suivant",
+    "loading": "Chargement...",
+    "search": "Rechercher",
+    "filter": "Filtrer",
+    "sort": "Trier",
+    "download": "Télécharger",
+    "share": "Partager",
+    "view_details": "Voir les détails",
+    "get_quote": "Obtenir un devis",
+    "contact_us": "Nous contacter",
+    "learn_more": "En savoir plus"
+  },
+  "footer": {
+    "about": "À propos d'AstraVeda",
+    "services": "Nos services",
+    "support": "Support",
+    "legal": "Légal",
+    "copyright": "© 2025 AstraVeda Global Care. Tous droits réservés."
+  },
+  "chat": {
+    "welcome": "Bienvenue! Comment pouvons-nous vous aider aujourd'hui?",
+    "type_message": "Tapez votre message...",
+    "send": "Envoyer",
+    "online": "En ligne",
+    "offline": "Hors ligne",
+    "attach_file": "Joindre un fichier"
+  },
+  "calculator": {
+    "title": "Calculatrice de coût de traitement",
+    "select_treatment": "Sélectionner un traitement",
+    "select_destination": "Ville de destination",
+    "hospital_grade": "Catégorie de l'hôpital",
+    "stay_duration": "Durée du séjour",
+    "accommodation": "Niveau d'hébergement",
+    "include_flights": "Inclure les billets d'avion",
+    "companions": "Nombre d'accompagnateurs",
+    "calculate": "Calculer le coût total",
+    "total_cost": "Coût total estimé",
+    "you_save": "Vous économisez",
+    "cost_breakdown": "Répartition des coûts"
+  }
+}
+

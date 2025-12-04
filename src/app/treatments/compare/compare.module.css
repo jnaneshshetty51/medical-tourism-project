@@ -1,0 +1,768 @@
+/* Premium Treatment Comparison Page */
+
+.container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f0fdfa 0%, #ffffff 100%);
+  padding: var(--premium-space-8) var(--premium-space-5);
+}
+
+/* Header Section */
+.header {
+  max-width: 1400px;
+  margin: 0 auto var(--premium-space-8);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--premium-space-6);
+  flex-wrap: wrap;
+}
+
+.headerContent {
+  flex: 1;
+  min-width: 300px;
+}
+
+.backButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--premium-space-2);
+  color: var(--premium-text-secondary);
+  text-decoration: none;
+  font-size: var(--premium-font-body);
+  font-weight: var(--premium-weight-medium);
+  margin-bottom: var(--premium-space-4);
+  transition: color var(--premium-transition-base);
+}
+
+.backButton:hover {
+  color: var(--premium-primary);
+}
+
+.title {
+  font-size: 2.5rem;
+  font-weight: var(--premium-weight-bold);
+  background: linear-gradient(135deg, #11766e 0%, #14b8a6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: var(--premium-space-3);
+}
+
+.subtitle {
+  font-size: var(--premium-font-body-lg);
+  color: var(--premium-text-secondary);
+  line-height: 1.6;
+}
+
+.headerActions {
+  display: flex;
+  gap: var(--premium-space-3);
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.exportButton, .toggleButton {
+  display: flex;
+  align-items: center;
+  gap: var(--premium-space-2);
+  padding: var(--premium-space-3) var(--premium-space-5);
+  border-radius: var(--premium-radius-md);
+  font-weight: var(--premium-weight-medium);
+  font-size: var(--premium-font-body);
+  transition: all var(--premium-transition-base);
+  cursor: pointer;
+  border: none;
+}
+
+.exportButton {
+  background: linear-gradient(135deg, #11766e 0%, #14b8a6 100%);
+  color: white;
+  box-shadow: var(--premium-shadow-sm);
+}
+
+.exportButton:hover {
+  box-shadow: var(--premium-shadow-md);
+  transform: translateY(-2px);
+}
+
+.toggleButton {
+  background: var(--premium-bg-primary);
+  color: var(--premium-text-primary);
+  border: 1px solid var(--premium-border);
+}
+
+.toggleButton:hover {
+  border-color: var(--premium-primary);
+  color: var(--premium-primary);
+}
+
+/* Treatment Selector Section */
+.selectorSection {
+  max-width: 1400px;
+  margin: 0 auto var(--premium-space-8);
+  background: var(--premium-bg-primary);
+  border-radius: var(--premium-radius-lg);
+  padding: var(--premium-space-6);
+  box-shadow: var(--premium-shadow-md);
+  border: 1px solid var(--premium-border);
+}
+
+.selectorTitle {
+  font-size: var(--premium-font-heading-md);
+  font-weight: var(--premium-weight-bold);
+  color: var(--premium-text-primary);
+  margin-bottom: var(--premium-space-5);
+}
+
+.treatmentGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--premium-space-4);
+}
+
+/* Treatment Cards */
+.treatmentCard {
+  background: var(--premium-bg-primary);
+  border: 2px solid var(--premium-border);
+  border-radius: var(--premium-radius-md);
+  padding: var(--premium-space-5);
+  transition: all var(--premium-transition-base);
+  position: relative;
+}
+
+.treatmentCard:hover {
+  border-color: var(--premium-primary);
+  box-shadow: var(--premium-shadow-md);
+  transform: translateY(-2px);
+}
+
+.treatmentCard.selected {
+  border-color: var(--premium-primary);
+  background: linear-gradient(135deg, #f0fdfa 0%, #ffffff 100%);
+  box-shadow: 0 0 0 3px rgba(17, 118, 110, 0.1);
+}
+
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--premium-space-3);
+  margin-bottom: var(--premium-space-2);
+}
+
+.treatmentName {
+  font-size: var(--premium-font-heading-sm);
+  font-weight: var(--premium-weight-bold);
+  color: var(--premium-text-primary);
+  line-height: 1.3;
+  flex: 1;
+}
+
+.wishlistButton {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: var(--premium-space-2);
+  border-radius: var(--premium-radius-sm);
+  transition: all var(--premium-transition-base);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wishlistButton:hover {
+  background: var(--premium-bg-secondary);
+  transform: scale(1.1);
+}
+
+.treatmentTagline {
+  font-size: var(--premium-font-caption);
+  color: var(--premium-text-secondary);
+  margin-bottom: var(--premium-space-4);
+  line-height: 1.5;
+}
+
+.cardMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--premium-space-3);
+  margin-bottom: var(--premium-space-4);
+}
+
+.metaItem {
+  font-size: var(--premium-font-caption);
+  color: var(--premium-text-secondary);
+  background: var(--premium-bg-secondary);
+  padding: var(--premium-space-2) var(--premium-space-3);
+  border-radius: var(--premium-radius-sm);
+  white-space: nowrap;
+}
+
+.selectButton {
+  width: 100%;
+  padding: var(--premium-space-3);
+  border-radius: var(--premium-radius-md);
+  font-weight: var(--premium-weight-semibold);
+  font-size: var(--premium-font-body);
+  cursor: pointer;
+  border: 2px solid var(--premium-primary);
+  background: linear-gradient(135deg, #11766e 0%, #14b8a6 100%);
+  color: white;
+  transition: all var(--premium-transition-base);
+}
+
+.selectButton:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: var(--premium-shadow-md);
+}
+
+.selectButton.remove {
+  background: white;
+  color: var(--premium-primary);
+  border-color: var(--premium-primary);
+}
+
+.selectButton:disabled {
+  background: var(--premium-bg-secondary);
+  color: var(--premium-text-tertiary);
+  border-color: var(--premium-border);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* Comparison Section */
+.comparisonSection {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.comparisonHeader {
+  margin-bottom: var(--premium-space-6);
+  text-align: center;
+}
+
+.comparisonTitle {
+  font-size: var(--premium-font-heading-lg);
+  font-weight: var(--premium-weight-bold);
+  background: linear-gradient(135deg, #11766e 0%, #14b8a6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Comparison Table */
+.comparisonTable {
+  background: var(--premium-bg-primary);
+  border-radius: var(--premium-radius-lg);
+  overflow: hidden;
+  box-shadow: var(--premium-shadow-lg);
+  margin-bottom: var(--premium-space-6);
+  border: 1px solid var(--premium-border);
+}
+
+.comparisonRow {
+  display: grid;
+  grid-template-columns: 250px repeat(auto-fit, minmax(250px, 1fr));
+  border-bottom: 1px solid var(--premium-border);
+  transition: background var(--premium-transition-base);
+}
+
+.comparisonRow:last-child {
+  border-bottom: none;
+}
+
+.comparisonRow:hover {
+  background: var(--premium-bg-secondary);
+}
+
+.labelCell {
+  padding: var(--premium-space-5);
+  background: linear-gradient(135deg, #f0fdfa 0%, #ffffff 100%);
+  font-weight: var(--premium-weight-semibold);
+  color: var(--premium-text-primary);
+  display: flex;
+  align-items: center;
+  gap: var(--premium-space-2);
+  border-right: 1px solid var(--premium-border);
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+
+.icon {
+  font-size: 1.25rem;
+}
+
+.valueCell {
+  padding: var(--premium-space-5);
+  color: var(--premium-text-secondary);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-right: 1px solid var(--premium-border);
+}
+
+.valueCell:last-child {
+  border-right: none;
+}
+
+.treatmentHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--premium-space-3);
+  margin-bottom: var(--premium-space-2);
+}
+
+.comparisonTreatmentName {
+  font-size: var(--premium-font-heading-sm);
+  font-weight: var(--premium-weight-bold);
+  color: var(--premium-primary);
+  line-height: 1.3;
+}
+
+.removeButton {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: var(--premium-space-1);
+  color: var(--premium-text-tertiary);
+  border-radius: var(--premium-radius-sm);
+  transition: all var(--premium-transition-base);
+  display: flex;
+  align-items: center;
+}
+
+.removeButton:hover {
+  background: #fee2e2;
+  color: #ef4444;
+}
+
+.comparisonTagline {
+  font-size: var(--premium-font-caption);
+  color: var(--premium-text-tertiary);
+  line-height: 1.4;
+}
+
+.priceValue {
+  font-size: var(--premium-font-body-lg);
+  font-weight: var(--premium-weight-semibold);
+  color: var(--premium-primary);
+}
+
+/* Success Rate Progress Bar */
+.successRate {
+  display: flex;
+  flex-direction: column;
+  gap: var(--premium-space-2);
+}
+
+.progressBar {
+  width: 100%;
+  height: 8px;
+  background: var(--premium-bg-secondary);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: linear-gradient(90deg, #11766e 0%, #14b8a6 100%);
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+.rateValue {
+  font-weight: var(--premium-weight-semibold);
+  color: var(--premium-primary);
+}
+
+/* Hospital Count */
+.hospitalCount {
+  font-weight: var(--premium-weight-medium);
+  color: var(--premium-text-primary);
+  display: block;
+  margin-bottom: var(--premium-space-2);
+}
+
+.viewHospitalsLink {
+  color: var(--premium-primary);
+  text-decoration: none;
+  font-size: var(--premium-font-caption);
+  font-weight: var(--premium-weight-medium);
+  transition: color var(--premium-transition-base);
+}
+
+.viewHospitalsLink:hover {
+  text-decoration: underline;
+}
+
+/* Feature List */
+.featureList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--premium-space-2);
+}
+
+.featureList li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--premium-space-2);
+  font-size: var(--premium-font-caption);
+  line-height: 1.5;
+}
+
+.checkIcon {
+  color: #10b981;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* Category Badge */
+.categoryBadge {
+  display: inline-block;
+  padding: var(--premium-space-2) var(--premium-space-3);
+  background: linear-gradient(135deg, #f0fdfa 0%, #e0f2fe 100%);
+  color: var(--premium-primary);
+  border-radius: var(--premium-radius-full);
+  font-size: var(--premium-font-caption);
+  font-weight: var(--premium-weight-semibold);
+}
+
+/* Action Buttons */
+.actionButtons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--premium-space-2);
+}
+
+.wishlistBtn,
+.detailsButton,
+.quoteButton {
+  padding: var(--premium-space-3);
+  border-radius: var(--premium-radius-md);
+  font-weight: var(--premium-weight-medium);
+  font-size: var(--premium-font-caption);
+  text-align: center;
+  text-decoration: none;
+  transition: all var(--premium-transition-base);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--premium-space-2);
+}
+
+.wishlistBtn {
+  background: white;
+  border: 1px solid var(--premium-border);
+  color: var(--premium-text-secondary);
+}
+
+.wishlistBtn:hover {
+  border-color: #ef4444;
+  color: #ef4444;
+}
+
+.wishlistBtn.inWishlist {
+  background: #fee2e2;
+  border-color: #ef4444;
+  color: #ef4444;
+}
+
+.detailsButton {
+  background: var(--premium-bg-secondary);
+  border: 1px solid var(--premium-border);
+  color: var(--premium-text-primary);
+}
+
+.detailsButton:hover {
+  border-color: var(--premium-primary);
+  color: var(--premium-primary);
+  background: var(--premium-primary-subtle);
+}
+
+.quoteButton {
+  background: linear-gradient(135deg, #11766e 0%, #14b8a6 100%);
+  border: none;
+  color: white;
+}
+
+.quoteButton:hover {
+  box-shadow: var(--premium-shadow-md);
+  transform: translateY(-2px);
+}
+
+/* Summary Section */
+.summarySection {
+  background: linear-gradient(135deg, #f0fdfa 0%, #ffffff 100%);
+  border-radius: var(--premium-radius-lg);
+  padding: var(--premium-space-6);
+  margin-bottom: var(--premium-space-6);
+  border: 1px solid var(--premium-border);
+}
+
+.summaryTitle {
+  font-size: var(--premium-font-heading-md);
+  font-weight: var(--premium-weight-bold);
+  color: var(--premium-text-primary);
+  margin-bottom: var(--premium-space-5);
+}
+
+.summaryGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--premium-space-4);
+}
+
+.summaryCard {
+  background: white;
+  padding: var(--premium-space-5);
+  border-radius: var(--premium-radius-md);
+  border: 1px solid var(--premium-border);
+  box-shadow: var(--premium-shadow-sm);
+}
+
+.summaryLabel {
+  font-weight: var(--premium-weight-semibold);
+  color: var(--premium-primary);
+  margin-bottom: var(--premium-space-3);
+  font-size: var(--premium-font-body);
+}
+
+.summaryContent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--premium-space-2);
+}
+
+.summaryItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--premium-space-3);
+  padding: var(--premium-space-2) 0;
+  border-bottom: 1px solid var(--premium-bg-secondary);
+}
+
+.summaryItem:last-child {
+  border-bottom: none;
+}
+
+.summaryTreatment {
+  font-size: var(--premium-font-caption);
+  color: var(--premium-text-secondary);
+  font-weight: var(--premium-weight-medium);
+}
+
+.summaryValue {
+  font-size: var(--premium-font-caption);
+  color: var(--premium-text-primary);
+  font-weight: var(--premium-weight-semibold);
+}
+
+/* Next Steps Section */
+.nextStepsSection {
+  background: linear-gradient(135deg, #11766e 0%, #14b8a6 100%);
+  color: white;
+  border-radius: var(--premium-radius-lg);
+  padding: var(--premium-space-8);
+  text-align: center;
+  box-shadow: var(--premium-shadow-lg);
+}
+
+.nextStepsTitle {
+  font-size: var(--premium-font-heading-lg);
+  font-weight: var(--premium-weight-bold);
+  margin-bottom: var(--premium-space-3);
+}
+
+.nextStepsText {
+  font-size: var(--premium-font-body-lg);
+  margin-bottom: var(--premium-space-6);
+  opacity: 0.95;
+}
+
+.nextStepsActions {
+  display: flex;
+  gap: var(--premium-space-4);
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.getPlanButton,
+.viewHospitalsButton {
+  padding: var(--premium-space-4) var(--premium-space-6);
+  border-radius: var(--premium-radius-md);
+  font-weight: var(--premium-weight-semibold);
+  font-size: var(--premium-font-body);
+  text-decoration: none;
+  transition: all var(--premium-transition-base);
+  cursor: pointer;
+}
+
+.getPlanButton {
+  background: white;
+  color: var(--premium-primary);
+}
+
+.getPlanButton:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+}
+
+.viewHospitalsButton {
+  background: transparent;
+  color: white;
+  border: 2px solid white;
+}
+
+.viewHospitalsButton:hover {
+  background: rgba(255, 255, 255, 0.1);
+  transform: translateY(-2px);
+}
+
+/* Empty States */
+.emptyState,
+.needMoreCard {
+  text-align: center;
+  padding: var(--premium-space-8);
+  background: var(--premium-bg-primary);
+  border-radius: var(--premium-radius-lg);
+  border: 2px dashed var(--premium-border);
+  max-width: 600px;
+  margin: var(--premium-space-8) auto;
+}
+
+.emptyIcon {
+  font-size: 4rem;
+  margin-bottom: var(--premium-space-4);
+}
+
+.emptyState h3,
+.needMoreCard h3 {
+  font-size: var(--premium-font-heading-md);
+  font-weight: var(--premium-weight-bold);
+  color: var(--premium-text-primary);
+  margin-bottom: var(--premium-space-3);
+}
+
+.emptyState p,
+.needMoreCard p {
+  color: var(--premium-text-secondary);
+  font-size: var(--premium-font-body);
+}
+
+.loading {
+  text-align: center;
+  padding: var(--premium-space-8);
+  font-size: var(--premium-font-body-lg);
+  color: var(--premium-text-secondary);
+}
+
+/* Responsive Design */
+@media (max-width: 1200px) {
+  .comparisonRow {
+    grid-template-columns: 200px repeat(auto-fit, minmax(200px, 1fr));
+  }
+}
+
+@media (max-width: 968px) {
+  .header {
+    flex-direction: column;
+  }
+
+  .headerActions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .comparisonRow {
+    grid-template-columns: 1fr;
+  }
+
+  .labelCell {
+    position: static;
+    border-right: none;
+    border-bottom: 1px solid var(--premium-border);
+  }
+
+  .valueCell {
+    border-right: none;
+  }
+
+  .treatmentGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .summaryGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .nextStepsActions {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .getPlanButton,
+  .viewHospitalsButton {
+    width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding: var(--premium-space-5) var(--premium-space-3);
+  }
+
+  .title {
+    font-size: 2rem;
+  }
+
+  .selectorSection {
+    padding: var(--premium-space-4);
+  }
+
+  .comparisonTable {
+    font-size: var(--premium-font-caption);
+  }
+
+  .nextStepsSection {
+    padding: var(--premium-space-6);
+  }
+}
+
+/* Print Styles for PDF Export */
+@media print {
+  .header,
+  .selectorSection,
+  .removeButton,
+  .actionButtons,
+  .nextStepsSection {
+    display: none !important;
+  }
+
+  .comparisonSection {
+    margin: 0;
+    padding: 20px;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .comparisonTable {
+    box-shadow: none;
+    border: 1px solid #000;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .comparisonRow {
+    page-break-inside: avoid;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
+

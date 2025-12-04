@@ -15,6 +15,7 @@ import { TravelSupport } from '@/components/home/TravelSupport';
 import { BlogPreview } from '@/components/home/BlogPreview';
 import { FaqTeaser } from '@/components/home/FaqTeaser';
 import { FinalCta } from '@/components/home/FinalCta';
+import CostCalculator from '@/components/calculator/CostCalculator';
 
 export default function Home() {
     return (
@@ -29,6 +30,22 @@ export default function Home() {
             <FeaturedHospitals />
             <ProcessSteps />
             <CostComparison />
+            
+            {/* Interactive Cost Calculator */}
+            <section className="py-20 bg-gradient-to-b from-gray-50 to-white">
+                <div className="container mx-auto px-4">
+                    <div className="text-center mb-12">
+                        <h2 className="text-4xl font-bold text-gray-900 mb-4">
+                            Calculate Your Treatment Cost
+                        </h2>
+                        <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+                            Get an instant estimate for your medical treatment in India. See how much you can save compared to US/UK prices.
+                        </p>
+                    </div>
+                    <CostCalculator />
+                </div>
+            </section>
+            
             <Testimonials />
             <CaseSnapshot />
             <SafetyEthics />

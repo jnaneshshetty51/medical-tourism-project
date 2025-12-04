@@ -1,60 +1,127 @@
-import { NextResponse } from 'next/server';
-import prisma from '@/lib/prisma';
+import { NextRequest, NextResponse } from 'next/server';
+import { prisma } from '@/lib/prisma';
 
-export async function GET(req: Request) {
-    const { searchParams } = new URL(req.url);
-    const query = searchParams.get('q');
-    const type = searchParams.get('type') || 'all';
+export async function GET(request: NextRequest) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const query = searchParams.get('q') || '';
+    const category = searchParams.get('category') || 'all';
+    const limit = parseInt(searchParams.get('limit') || '20');
 
-    if (!query || query.length < 2) {
-        return NextResponse.json({ results: [] });
+    if (!query) {
+      return NextResponse.json({
+        results: [],
+        total: 0,
+      });
     }
 
-    try {
-        const results = [];
+    // Log search query for analytics
+    await logSearch(query);
 
-        if (type === 'all' || type === 'treatment') {
-            const treatments = await prisma.treatment.findMany({
-                where: {
-                    OR: [
-                        { name: { contains: query } }, // Case-insensitive handled by DB usually, or need mode: 'insensitive' for Postgres
-                        { overview: { contains: query } }
-                    ]
-                },
-                take: 5,
-                select: { id: true, name: true, slug: true }
-            });
-            results.push(...treatments.map(t => ({ ...t, type: 'treatment', url: `/treatments/${t.slug}` })));
-        }
+    const results: any[] = [];
 
-        if (type === 'all' || type === 'destination') {
-            const destinations = await prisma.destination.findMany({
-                where: {
-                    OR: [
-                        { name: { contains: query } },
-                        { overview: { contains: query } }
-                    ]
-                },
-                take: 5,
-                select: { id: true, name: true, slug: true }
-            });
-            results.push(...destinations.map(d => ({ ...d, type: 'destination', url: `/destinations/${d.slug}` })));
-        }
+    // Search treatments
+    if (category === 'all' || category === 'treatments') {
+      const treatments = await prisma.treatment.findMany({
+        where: {
+          OR: [
+            { name: { contains: query, mode: 'insensitive' } },
+            { category: { contains: query, mode: 'insensitive' } },
+            { overview: { contains: query, mode: 'insensitive' } },
+            { benefits: { contains: query, mode: 'insensitive' } },
+          ],
+        },
+        take: limit,
+      });
 
-        if (type === 'all' || type === 'hospital') {
-            const hospitals = await prisma.hospital.findMany({
-                where: {
-                    name: { contains: query }
-                },
-                take: 5,
-                select: { id: true, name: true, slug: true }
-            });
-            results.push(...hospitals.map(h => ({ ...h, type: 'hospital', url: `/hospitals/${h.slug}` })));
-        }
-
-        return NextResponse.json({ results });
-    } catch (error) {
-        console.error('Search error:', error);
-        return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+      treatments.forEach(t => {
+        results.push({
+          id: t.id,
+          type: 'treatment',
+          title: t.name,
+          subtitle: t.category,
+          description: t.overview,
+          url: `/treatments/${t.slug}`,
+          category: t.priceRange,
+          image: t.imageUrl,
+        });
+      });
     }
+
+    // Search hospitals
+    if (category === 'all' || category === 'hospitals') {
+      const hospitals = await prisma.hospital.findMany({
+        where: {
+          OR: [
+            { name: { contains: query, mode: 'insensitive' } },
+            { city: { contains: query, mode: 'insensitive' } },
+            { specialties: { contains: query, mode: 'insensitive' } },
+            { description: { contains: query, mode: 'insensitive' } },
+          ],
+        },
+        take: limit,
+      });
+
+      hospitals.forEach(h => {
+        results.push({
+          id: h.id,
+          type: 'hospital',
+          title: h.name,
+          subtitle: h.city,
+          description: h.description,
+          url: `/hospitals/${h.slug}`,
+          category: h.rating ? `${h.rating}⭐` : undefined,
+          image: h.logo,
+        });
+      });
+    }
+
+    // Search destinations
+    if (category === 'all' || category === 'destinations') {
+      const destinations = await prisma.destination.findMany({
+        where: {
+          OR: [
+            { name: { contains: query, mode: 'insensitive' } },
+            { country: { contains: query, mode: 'insensitive' } },
+            { description: { contains: query, mode: 'insensitive' } },
+          ],
+        },
+        take: limit,
+      });
+
+      destinations.forEach(d => {
+        results.push({
+          id: d.id,
+          type: 'destination',
+          title: d.name,
+          subtitle: d.country,
+          description: d.description,
+          url: `/destinations/${d.slug}`,
+          image: d.imageUrl,
+        });
+      });
+    }
+
+    return NextResponse.json({
+      results,
+      total: results.length,
+      query,
+    });
+  } catch (error) {
+    console.error('Error in search:', error);
+    return NextResponse.json({
+      results: [],
+      total: 0,
+    });
+  }
+}
+
+async function logSearch(query: string) {
+  try {
+    // Log to search analytics (you can create a SearchLog model)
+    // For now, just console log
+    console.log('Search query:', query);
+  } catch (error) {
+    console.error('Error logging search:', error);
+  }
 }

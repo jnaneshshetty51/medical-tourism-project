@@ -1,0 +1,659 @@
+/* Premium Appointment Calendar */
+
+.container {
+  background: white;
+  border-radius: var(--premium-radius-xl);
+  padding: var(--premium-space-6);
+  box-shadow: var(--premium-shadow-lg);
+}
+
+/* Header */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--premium-space-5);
+  flex-wrap: wrap;
+  gap: var(--premium-space-4);
+}
+
+.headerLeft {
+  display: flex;
+  align-items: center;
+  gap: var(--premium-space-4);
+  flex-wrap: wrap;
+}
+
+.title {
+  font-size: var(--premium-font-heading-lg);
+  font-weight: var(--premium-weight-bold);
+  color: var(--premium-text-primary);
+  display: flex;
+  align-items: center;
+  gap: var(--premium-space-2);
+  margin: 0;
+}
+
+.timeZoneSelector {
+  display: flex;
+  align-items: center;
+  gap: var(--premium-space-2);
+  padding: var(--premium-space-2) var(--premium-space-3);
+  background: var(--premium-bg-secondary);
+  border-radius: var(--premium-radius-md);
+}
+
+.timeZoneSelect {
+  border: none;
+  background: none;
+  font-size: var(--premium-font-caption);
+  color: var(--premium-text-primary);
+  outline: none;
+  cursor: pointer;
+}
+
+.headerRight {
+  display: flex;
+  gap: var(--premium-space-3);
+}
+
+.viewToggle {
+  display: flex;
+  gap: 2px;
+  background: var(--premium-bg-secondary);
+  padding: 2px;
+  border-radius: var(--premium-radius-md);
+}
+
+.viewButton {
+  padding: var(--premium-space-2) var(--premium-space-4);
+  background: transparent;
+  border: none;
+  border-radius: var(--premium-radius-sm);
+  font-size: var(--premium-font-caption);
+  font-weight: var(--premium-weight-medium);
+  cursor: pointer;
+  transition: all var(--premium-transition-base);
+  color: var(--premium-text-secondary);
+}
+
+.viewButton:hover {
+  color: var(--premium-text-primary);
+}
+
+.viewButton.active {
+  background: white;
+  color: var(--premium-primary);
+  box-shadow: var(--premium-shadow-sm);
+}
+
+/* Navigation */
+.navigation {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--premium-space-4);
+}
+
+.navButton {
+  width: 40px;
+  height: 40px;
+  background: var(--premium-bg-secondary);
+  border: 1px solid var(--premium-border);
+  border-radius: var(--premium-radius-md);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--premium-transition-base);
+  color: var(--premium-text-secondary);
+}
+
+.navButton:hover {
+  border-color: var(--premium-primary);
+  color: var(--premium-primary);
+  background: var(--premium-primary-subtle);
+}
+
+.currentMonth {
+  font-size: var(--premium-font-heading-md);
+  font-weight: var(--premium-weight-bold);
+  color: var(--premium-text-primary);
+  margin: 0;
+}
+
+/* Legend */
+.legend {
+  display: flex;
+  gap: var(--premium-space-4);
+  margin-bottom: var(--premium-space-4);
+  padding: var(--premium-space-3);
+  background: var(--premium-bg-secondary);
+  border-radius: var(--premium-radius-md);
+  flex-wrap: wrap;
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: var(--premium-space-2);
+  font-size: var(--premium-font-caption);
+  color: var(--premium-text-secondary);
+}
+
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.dot.green {
+  background: #10b981;
+}
+
+.dot.yellow {
+  background: #fbbf24;
+}
+
+.dot.red {
+  background: #ef4444;
+}
+
+/* Calendar */
+.calendar {
+  border: 1px solid var(--premium-border);
+  border-radius: var(--premium-radius-lg);
+  overflow: hidden;
+}
+
+.dayHeaders {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  background: linear-gradient(135deg, #f0fdfa 0%, #e0f2fe 100%);
+  border-bottom: 1px solid var(--premium-border);
+}
+
+.dayHeader {
+  padding: var(--premium-space-3);
+  text-align: center;
+  font-size: var(--premium-font-caption);
+  font-weight: var(--premium-weight-semibold);
+  color: var(--premium-primary);
+}
+
+.daysGrid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.dayCell {
+  min-height: 80px;
+  padding: var(--premium-space-2);
+  border-right: 1px solid var(--premium-border);
+  border-bottom: 1px solid var(--premium-border);
+  cursor: pointer;
+  transition: all var(--premium-transition-base);
+  position: relative;
+}
+
+.dayCell:nth-child(7n) {
+  border-right: none;
+}
+
+.dayCell:hover {
+  background: var(--premium-primary-subtle);
+}
+
+.dayCell.otherMonth {
+  background: var(--premium-bg-secondary);
+  opacity: 0.5;
+}
+
+.dayCell.today {
+  background: linear-gradient(135deg, #f0fdfa 0%, #ffffff 100%);
+}
+
+.dayCell.selected {
+  background: linear-gradient(135deg, #11766e 0%, #14b8a6 100%);
+  color: white;
+}
+
+.dayNumber {
+  font-size: var(--premium-font-body);
+  font-weight: var(--premium-weight-semibold);
+  margin-bottom: var(--premium-space-1);
+}
+
+.availabilityDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
+.appointmentCount {
+  font-size: 10px;
+  color: var(--premium-text-tertiary);
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+}
+
+/* Time Slots */
+.timeSlotsSection {
+  margin-top: var(--premium-space-6);
+  padding-top: var(--premium-space-6);
+  border-top: 2px solid var(--premium-border);
+}
+
+.slotsTitle {
+  font-size: var(--premium-font-heading-sm);
+  font-weight: var(--premium-weight-bold);
+  color: var(--premium-text-primary);
+  margin-bottom: var(--premium-space-4);
+  display: flex;
+  align-items: center;
+  gap: var(--premium-space-2);
+}
+
+.slotsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--premium-space-3);
+}
+
+.slotButton {
+  padding: var(--premium-space-3);
+  border: 2px solid;
+  border-radius: var(--premium-radius-md);
+  cursor: pointer;
+  transition: all var(--premium-transition-base);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: var(--premium-space-1);
+}
+
+.slotButton.green {
+  border-color: #10b981;
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.slotButton.green:hover {
+  background: #a7f3d0;
+  transform: translateY(-2px);
+  box-shadow: var(--premium-shadow-sm);
+}
+
+.slotButton.yellow {
+  border-color: #fbbf24;
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.slotButton.yellow:hover {
+  background: #fde68a;
+  transform: translateY(-2px);
+}
+
+.slotButton.red {
+  border-color: #ef4444;
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.slotButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.slotTime {
+  font-size: var(--premium-font-body);
+  font-weight: var(--premium-weight-semibold);
+}
+
+.slotDoctor {
+  font-size: var(--premium-font-caption);
+  opacity: 0.9;
+}
+
+.slotCapacity {
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+/* Appointments List */
+.appointmentsSection {
+  margin-top: var(--premium-space-6);
+  padding-top: var(--premium-space-6);
+  border-top: 2px solid var(--premium-border);
+}
+
+.appointmentsTitle {
+  font-size: var(--premium-font-heading-sm);
+  font-weight: var(--premium-weight-bold);
+  color: var(--premium-text-primary);
+  margin-bottom: var(--premium-space-4);
+}
+
+.appointmentsList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--premium-space-4);
+}
+
+.appointmentCard {
+  padding: var(--premium-space-4);
+  background: var(--premium-bg-secondary);
+  border: 1px solid var(--premium-border);
+  border-radius: var(--premium-radius-lg);
+  cursor: move;
+  transition: all var(--premium-transition-base);
+}
+
+.appointmentCard:hover {
+  box-shadow: var(--premium-shadow-md);
+  border-color: var(--premium-primary);
+}
+
+.appointmentHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--premium-space-3);
+}
+
+.statusBadge {
+  padding: var(--premium-space-1) var(--premium-space-2);
+  border-radius: var(--premium-radius-full);
+  font-size: 11px;
+  font-weight: var(--premium-weight-semibold);
+  text-transform: uppercase;
+}
+
+.statusBadge.confirmed {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.statusBadge.pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.statusBadge.cancelled {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.appointmentDate {
+  font-size: var(--premium-font-caption);
+  color: var(--premium-text-secondary);
+}
+
+.appointmentBody {
+  margin-bottom: var(--premium-space-3);
+}
+
+.appointmentTime,
+.appointmentTreatment,
+.appointmentDoctor {
+  font-size: var(--premium-font-caption);
+  color: var(--premium-text-secondary);
+  margin-bottom: var(--premium-space-1);
+}
+
+.appointmentTime {
+  display: flex;
+  align-items: center;
+  gap: var(--premium-space-1);
+  font-weight: var(--premium-weight-semibold);
+}
+
+.appointmentActions {
+  display: flex;
+  gap: var(--premium-space-2);
+  flex-wrap: wrap;
+}
+
+.exportButton {
+  padding: var(--premium-space-1) var(--premium-space-3);
+  background: white;
+  border: 1px solid var(--premium-border);
+  border-radius: var(--premium-radius-md);
+  font-size: 11px;
+  cursor: pointer;
+  transition: all var(--premium-transition-base);
+  color: var(--premium-text-secondary);
+}
+
+.exportButton:hover {
+  border-color: var(--premium-primary);
+  color: var(--premium-primary);
+}
+
+/* Modal */
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  z-index: 10001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--premium-space-4);
+  animation: fadeIn 0.3s ease-out;
+}
+
+.modalContent {
+  background: white;
+  border-radius: var(--premium-radius-xl);
+  max-width: 500px;
+  width: 100%;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.modalHeader {
+  padding: var(--premium-space-5);
+  border-bottom: 1px solid var(--premium-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modalHeader h3 {
+  font-size: var(--premium-font-heading-md);
+  font-weight: var(--premium-weight-bold);
+  color: var(--premium-text-primary);
+  margin: 0;
+}
+
+.modalClose {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--premium-text-tertiary);
+  display: flex;
+  transition: color var(--premium-transition-base);
+}
+
+.modalClose:hover {
+  color: var(--premium-text-primary);
+}
+
+.modalBody {
+  padding: var(--premium-space-5);
+}
+
+.confirmationDetails {
+  display: flex;
+  flex-direction: column;
+  gap: var(--premium-space-3);
+  margin-bottom: var(--premium-space-4);
+}
+
+.detailRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--premium-space-3);
+  padding: var(--premium-space-3);
+  background: var(--premium-bg-secondary);
+  border-radius: var(--premium-radius-md);
+}
+
+.detailRow > svg {
+  color: var(--premium-primary);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.detailRow > div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.detailRow strong {
+  font-size: var(--premium-font-caption);
+  font-weight: var(--premium-weight-semibold);
+  color: var(--premium-text-primary);
+}
+
+.detailRow span {
+  font-size: var(--premium-font-caption);
+  color: var(--premium-text-secondary);
+}
+
+.reminderInfo,
+.calendarSyncInfo {
+  display: flex;
+  align-items: center;
+  gap: var(--premium-space-2);
+  padding: var(--premium-space-3);
+  background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+  border-radius: var(--premium-radius-md);
+  font-size: var(--premium-font-caption);
+  color: #065f46;
+  margin-bottom: var(--premium-space-2);
+}
+
+.calendarSyncInfo {
+  background: linear-gradient(135deg, #f0fdfa 0%, #e0f2fe 100%);
+  color: var(--premium-primary);
+}
+
+.modalFooter {
+  padding: var(--premium-space-5);
+  border-top: 1px solid var(--premium-border);
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--premium-space-3);
+}
+
+.cancelButton,
+.confirmButton {
+  padding: var(--premium-space-3) var(--premium-space-5);
+  border-radius: var(--premium-radius-md);
+  font-size: var(--premium-font-body);
+  font-weight: var(--premium-weight-semibold);
+  cursor: pointer;
+  transition: all var(--premium-transition-base);
+}
+
+.cancelButton {
+  background: white;
+  border: 1px solid var(--premium-border);
+  color: var(--premium-text-primary);
+}
+
+.cancelButton:hover {
+  border-color: var(--premium-primary);
+  color: var(--premium-primary);
+}
+
+.confirmButton {
+  background: linear-gradient(135deg, #11766e 0%, #14b8a6 100%);
+  color: white;
+  border: none;
+  display: flex;
+  align-items: center;
+  gap: var(--premium-space-2);
+}
+
+.confirmButton:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--premium-shadow-md);
+}
+
+/* Loading & Empty States */
+.loading,
+.noSlots {
+  text-align: center;
+  padding: var(--premium-space-6);
+  color: var(--premium-text-secondary);
+  font-size: var(--premium-font-body);
+}
+
+/* Mobile */
+@media (max-width: 968px) {
+  .header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .dayCell {
+    min-height: 60px;
+  }
+
+  .slotsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .appointmentsList {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding: var(--premium-space-4);
+  }
+
+  .title {
+    font-size: var(--premium-font-heading-md);
+  }
+
+  .dayCell {
+    min-height: 50px;
+    padding: var(--premium-space-1);
+  }
+
+  .dayNumber {
+    font-size: var(--premium-font-caption);
+  }
+
+  .appointmentCount {
+    font-size: 9px;
+  }
+}
+

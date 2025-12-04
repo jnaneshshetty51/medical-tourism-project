@@ -96,7 +96,6 @@ export async function POST(
                             treatmentType: caseRecord.treatmentType,
                             dueDate: assignment.dueDate,
                         },
-                        sendEmail: true, // Email will be sent via notification service
                     });
                 } catch (notificationError) {
                     console.error('Error creating notification:', notificationError);

@@ -7,8 +7,9 @@ import { useState } from 'react';
 import { usePathname } from 'next/navigation';
 import styles from './Header.module.css';
 
-import { GlobalSearch } from '@/components/search/GlobalSearch';
+import SmartSearch from '@/components/search/SmartSearch';
 import { UserMenu } from '@/components/UserMenu';
+import LanguageSelector from '@/components/language/LanguageSelector';
 
 export default function Header() {
   const { data: session, status } = useSession();
@@ -53,13 +54,16 @@ export default function Header() {
         {/* Desktop Navigation */}
         <nav className={`${styles.navLinks} ${styles.desktopNav}`}>
           <Link href="/" className={getLinkClass('/')}>Home</Link>
-          <Link href="/treatments" className={getLinkClass('/treatments')}>Treatments</Link>
+          <Link href="/treatments" className={getLinkClass('/treatments')} data-onboarding="treatments-link">Treatments</Link>
+          <Link href="/treatments/compare" className={getLinkClass('/treatments/compare')} data-onboarding="compare-link">Compare</Link>
+          <Link href="/cost-calculator" className={getLinkClass('/cost-calculator')} data-onboarding="calculator-link">Calculator</Link>
           <Link href="/destinations" className={getLinkClass('/destinations')}>Destinations</Link>
           <Link href="/hospitals" className={getLinkClass('/hospitals')}>Hospitals</Link>
         </nav>
 
         <div className={`${styles.actions} ${styles.desktopActions} flex items-center gap-4`}>
-          <GlobalSearch />
+          <SmartSearch />
+          <LanguageSelector />
 
           {status === 'loading' ? (
             <div className="h-10 w-20 bg-gray-100 animate-pulse rounded-lg"></div>
@@ -97,6 +101,8 @@ export default function Header() {
           <nav className={styles.mobileNavLinks}>
             <Link href="/" className={getMobileLinkClass('/')} onClick={toggleMenu}>Home</Link>
             <Link href="/treatments" className={getMobileLinkClass('/treatments')} onClick={toggleMenu}>Treatments</Link>
+            <Link href="/treatments/compare" className={getMobileLinkClass('/treatments/compare')} onClick={toggleMenu}>Compare Treatments</Link>
+            <Link href="/cost-calculator" className={getMobileLinkClass('/cost-calculator')} onClick={toggleMenu}>Cost Calculator</Link>
             <Link href="/destinations" className={getMobileLinkClass('/destinations')} onClick={toggleMenu}>Destinations</Link>
             <Link href="/hospitals" className={getMobileLinkClass('/hospitals')} onClick={toggleMenu}>Hospitals</Link>
 

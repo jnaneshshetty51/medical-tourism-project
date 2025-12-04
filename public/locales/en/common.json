@@ -1,0 +1,66 @@
+{
+  "header": {
+    "home": "Home",
+    "treatments": "Treatments",
+    "compare": "Compare",
+    "calculator": "Calculator",
+    "destinations": "Destinations",
+    "hospitals": "Hospitals",
+    "login": "Login",
+    "signup": "Sign Up",
+    "search_placeholder": "Search treatments, hospitals, destinations..."
+  },
+  "hero": {
+    "title": "World-Class Medical Treatment in India",
+    "subtitle": "Save 60-80% with accredited hospitals and expert care",
+    "cta_primary": "Get Free Treatment Plan",
+    "cta_secondary": "Explore Treatments"
+  },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "submit": "Submit",
+    "back": "Back",
+    "next": "Next",
+    "loading": "Loading...",
+    "search": "Search",
+    "filter": "Filter",
+    "sort": "Sort",
+    "download": "Download",
+    "share": "Share",
+    "view_details": "View Details",
+    "get_quote": "Get Quote",
+    "contact_us": "Contact Us",
+    "learn_more": "Learn More"
+  },
+  "footer": {
+    "about": "About AstraVeda",
+    "services": "Our Services",
+    "support": "Support",
+    "legal": "Legal",
+    "copyright": "© 2025 AstraVeda Global Care. All rights reserved."
+  },
+  "chat": {
+    "welcome": "Welcome! How can we help you today?",
+    "type_message": "Type your message...",
+    "send": "Send",
+    "online": "Online",
+    "offline": "Offline",
+    "attach_file": "Attach File"
+  },
+  "calculator": {
+    "title": "Treatment Cost Calculator",
+    "select_treatment": "Select Treatment",
+    "select_destination": "Destination City",
+    "hospital_grade": "Hospital Grade",
+    "stay_duration": "Stay Duration",
+    "accommodation": "Accommodation Level",
+    "include_flights": "Include Flight Tickets",
+    "companions": "Number of Companions",
+    "calculate": "Calculate Total Cost",
+    "total_cost": "Total Estimated Cost",
+    "you_save": "You save",
+    "cost_breakdown": "Cost Breakdown"
+  }
+}
+

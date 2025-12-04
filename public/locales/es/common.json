@@ -1,0 +1,66 @@
+{
+  "header": {
+    "home": "Inicio",
+    "treatments": "Tratamientos",
+    "compare": "Comparar",
+    "calculator": "Calculadora",
+    "destinations": "Destinos",
+    "hospitals": "Hospitales",
+    "login": "Iniciar sesión",
+    "signup": "Registrarse",
+    "search_placeholder": "Buscar tratamientos, hospitales, destinos..."
+  },
+  "hero": {
+    "title": "Tratamiento médico de clase mundial en la India",
+    "subtitle": "Ahorre 60-80% con hospitales acreditados y atención experta",
+    "cta_primary": "Obtener plan de tratamiento gratuito",
+    "cta_secondary": "Explorar tratamientos"
+  },
+  "common": {
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "submit": "Enviar",
+    "back": "Atrás",
+    "next": "Siguiente",
+    "loading": "Cargando...",
+    "search": "Buscar",
+    "filter": "Filtrar",
+    "sort": "Ordenar",
+    "download": "Descargar",
+    "share": "Compartir",
+    "view_details": "Ver detalles",
+    "get_quote": "Obtener cotización",
+    "contact_us": "Contáctenos",
+    "learn_more": "Saber más"
+  },
+  "footer": {
+    "about": "Acerca de AstraVeda",
+    "services": "Nuestros servicios",
+    "support": "Soporte",
+    "legal": "Legal",
+    "copyright": "© 2025 AstraVeda Global Care. Todos los derechos reservados."
+  },
+  "chat": {
+    "welcome": "¡Bienvenido! ¿Cómo podemos ayudarle hoy?",
+    "type_message": "Escribe tu mensaje...",
+    "send": "Enviar",
+    "online": "En línea",
+    "offline": "Desconectado",
+    "attach_file": "Adjuntar archivo"
+  },
+  "calculator": {
+    "title": "Calculadora de costos de tratamiento",
+    "select_treatment": "Seleccionar tratamiento",
+    "select_destination": "Ciudad de destino",
+    "hospital_grade": "Categoría del hospital",
+    "stay_duration": "Duración de la estancia",
+    "accommodation": "Nivel de alojamiento",
+    "include_flights": "Incluir boletos de avión",
+    "companions": "Número de acompañantes",
+    "calculate": "Calcular costo total",
+    "total_cost": "Costo total estimado",
+    "you_save": "Usted ahorra",
+    "cost_breakdown": "Desglose de costos"
+  }
+}
+

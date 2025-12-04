@@ -1,621 +1,387 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState } from 'react';
+import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
-import styles from './page.module.css';
-import { submitEnquiry } from './actions';
-import { Upload, X, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Check, Sparkles, Heart, Clock, MapPin, DollarSign } from 'lucide-react';
+import styles from './quiz.module.css';
 
-const STORAGE_KEY = 'treatment_plan_form_data';
-
-interface FormErrors {
-    [key: string]: string;
+interface QuizAnswer {
+  questionId: string;
+  answer: string | string[] | number;
 }
 
-export default function GetTreatmentPlan() {
-    const router = useRouter();
-    const fileInputRef = useRef<HTMLInputElement>(null);
-    const [step, setStep] = useState(1);
-    const [formData, setFormData] = useState({
-        // Step 1
-        fullName: '',
-        age: '',
-        gender: '',
-        country: '',
-        email: '',
-        whatsapp: '',
-        city: '',
+interface QuizQuestion {
+  id: string;
+  title: string;
+  subtitle?: string;
+  type: 'single' | 'multiple' | 'range' | 'text';
+  options?: { value: string; label: string; icon?: string }[];
+  min?: number;
+  max?: number;
+  step?: number;
+  unit?: string;
+  required: boolean;
+}
 
-        // Step 2
-        treatmentType: '',
-        preferredDestination: '',
-        travelTiming: '',
-        packageType: 'treatment_only',
+const QUIZ_QUESTIONS: QuizQuestion[] = [
+  {
+    id: 'concern',
+    title: 'What brings you to AstraVeda today?',
+    subtitle: 'Select your primary medical concern',
+    type: 'single',
+    options: [
+      { value: 'cardiac', label: 'Heart & Cardiac Care', icon: '❤️' },
+      { value: 'cancer', label: 'Cancer Treatment', icon: '🎗️' },
+      { value: 'orthopedic', label: 'Orthopedic Surgery', icon: '🦴' },
+      { value: 'cosmetic', label: 'Cosmetic Surgery', icon: '✨' },
+      { value: 'dental', label: 'Dental Care', icon: '🦷' },
+      { value: 'fertility', label: 'IVF & Fertility', icon: '👶' },
+      { value: 'neurology', label: 'Neurology & Brain', icon: '🧠' },
+      { value: 'transplant', label: 'Organ Transplant', icon: '🫀' },
+      { value: 'wellness', label: 'Wellness & Ayurveda', icon: '🧘' },
+      { value: 'other', label: 'Other', icon: '🏥' },
+    ],
+    required: true,
+  },
+  {
+    id: 'urgency',
+    title: 'How urgent is your treatment?',
+    subtitle: 'Help us prioritize your care',
+    type: 'single',
+    options: [
+      { value: 'emergency', label: 'Emergency (Within 1 week)', icon: '🚨' },
+      { value: 'urgent', label: 'Urgent (Within 1 month)', icon: '⏰' },
+      { value: 'soon', label: 'Soon (Within 3 months)', icon: '📅' },
+      { value: 'planning', label: 'Planning Ahead (3-6 months)', icon: '🗓️' },
+      { value: 'exploring', label: 'Just Exploring Options', icon: '🔍' },
+    ],
+    required: true,
+  },
+  {
+    id: 'budget',
+    title: 'What is your budget range?',
+    subtitle: 'All prices in USD (approximate)',
+    type: 'single',
+    options: [
+      { value: '0-5000', label: 'Under $5,000', icon: '💵' },
+      { value: '5000-10000', label: '$5,000 - $10,000', icon: '💵' },
+      { value: '10000-20000', label: '$10,000 - $20,000', icon: '💰' },
+      { value: '20000-50000', label: '$20,000 - $50,000', icon: '💰' },
+      { value: '50000+', label: 'Above $50,000', icon: '💎' },
+      { value: 'flexible', label: 'Flexible / Need Guidance', icon: '🤝' },
+    ],
+    required: true,
+  },
+  {
+    id: 'location',
+    title: 'Which cities are you considering?',
+    subtitle: 'Select all that interest you',
+    type: 'multiple',
+    options: [
+      { value: 'delhi', label: 'Delhi NCR', icon: '🏛️' },
+      { value: 'mumbai', label: 'Mumbai', icon: '🌊' },
+      { value: 'bangalore', label: 'Bangalore', icon: '🌳' },
+      { value: 'chennai', label: 'Chennai', icon: '🏖️' },
+      { value: 'hyderabad', label: 'Hyderabad', icon: '🏰' },
+      { value: 'pune', label: 'Pune', icon: '🏔️' },
+      { value: 'kolkata', label: 'Kolkata', icon: '🎭' },
+      { value: 'kerala', label: 'Kerala (Wellness)', icon: '🥥' },
+      { value: 'any', label: 'Open to Any City', icon: '🌍' },
+    ],
+    required: true,
+  },
+  {
+    id: 'medical-history',
+    title: 'Do you have any existing conditions?',
+    subtitle: 'Select all that apply (optional)',
+    type: 'multiple',
+    options: [
+      { value: 'diabetes', label: 'Diabetes', icon: '🩺' },
+      { value: 'hypertension', label: 'High Blood Pressure', icon: '💊' },
+      { value: 'heart', label: 'Heart Condition', icon: '❤️' },
+      { value: 'respiratory', label: 'Respiratory Issues', icon: '🫁' },
+      { value: 'allergies', label: 'Allergies', icon: '🤧' },
+      { value: 'none', label: 'None', icon: '✅' },
+    ],
+    required: false,
+  },
+  {
+    id: 'priorities',
+    title: 'What matters most to you?',
+    subtitle: 'Select your top 3 priorities',
+    type: 'multiple',
+    options: [
+      { value: 'cost', label: 'Affordable Cost', icon: '💰' },
+      { value: 'quality', label: 'Top Quality Care', icon: '⭐' },
+      { value: 'experience', label: 'Doctor Experience', icon: '👨‍⚕️' },
+      { value: 'technology', label: 'Latest Technology', icon: '🔬' },
+      { value: 'recovery', label: 'Fast Recovery', icon: '⚡' },
+      { value: 'location', label: 'Convenient Location', icon: '📍' },
+      { value: 'support', label: 'Post-Treatment Support', icon: '🤝' },
+      { value: 'accreditation', label: 'International Accreditation', icon: '🏆' },
+    ],
+    required: true,
+  },
+  {
+    id: 'companion',
+    title: 'Will you be traveling with someone?',
+    subtitle: 'This helps us plan accommodation',
+    type: 'single',
+    options: [
+      { value: 'alone', label: 'Traveling Alone', icon: '👤' },
+      { value: 'one', label: 'With 1 Companion', icon: '👥' },
+      { value: 'two', label: 'With 2 Companions', icon: '👨‍👩‍👦' },
+      { value: 'family', label: 'With Family (3+)', icon: '👨‍👩‍👧‍👦' },
+    ],
+    required: false,
+  },
+];
 
-        // Step 3
-        diagnosis: '',
-        duration: '',
-        existingConditions: [] as string[],
-        previousTreatments: '',
-        medications: '',
-        allergies: '',
+export default function TreatmentPlanQuiz() {
+  const { data: session } = useSession();
+  const router = useRouter();
+  
+  const [currentStep, setCurrentStep] = useState(0);
+  const [answers, setAnswers] = useState<QuizAnswer[]>([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showResults, setShowResults] = useState(false);
 
-        // Step 4
-        files: [] as File[],
-    });
+  const currentQuestion = QUIZ_QUESTIONS[currentStep];
+  const progress = ((currentStep + 1) / QUIZ_QUESTIONS.length) * 100;
 
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [errors, setErrors] = useState<FormErrors>({});
-    const [uploadedFiles, setUploadedFiles] = useState<Array<{ file: File; preview?: string }>>([]);
+  const getCurrentAnswer = () => {
+    const answer = answers.find(a => a.questionId === currentQuestion.id);
+    return answer?.answer;
+  };
 
-    // Load saved progress from localStorage
-    useEffect(() => {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-            try {
-                const parsed = JSON.parse(saved);
-                // Restore form data (excluding files as they can't be stored)
-                setFormData(prev => ({
-                    ...prev,
-                    ...parsed,
-                    files: [] // Files need to be re-uploaded
-                }));
-                if (parsed.currentStep) {
-                    setStep(parsed.currentStep);
-                }
-            } catch (e) {
-                console.error('Error loading saved form data:', e);
-            }
-        }
-    }, []);
+  const handleAnswer = (value: string) => {
+    const existingAnswerIndex = answers.findIndex(a => a.questionId === currentQuestion.id);
+    
+    if (currentQuestion.type === 'multiple') {
+      const currentAnswer = getCurrentAnswer() as string[] || [];
+      let newAnswer: string[];
+      
+      if (currentAnswer.includes(value)) {
+        newAnswer = currentAnswer.filter(v => v !== value);
+      } else {
+        newAnswer = [...currentAnswer, value];
+      }
+      
+      const newAnswers = [...answers];
+      if (existingAnswerIndex >= 0) {
+        newAnswers[existingAnswerIndex] = { questionId: currentQuestion.id, answer: newAnswer };
+      } else {
+        newAnswers.push({ questionId: currentQuestion.id, answer: newAnswer });
+      }
+      setAnswers(newAnswers);
+    } else {
+      const newAnswers = [...answers];
+      if (existingAnswerIndex >= 0) {
+        newAnswers[existingAnswerIndex] = { questionId: currentQuestion.id, answer: value };
+      } else {
+        newAnswers.push({ questionId: currentQuestion.id, answer: value });
+      }
+      setAnswers(newAnswers);
+    }
+  };
 
-    // Save progress to localStorage
-    useEffect(() => {
-        const dataToSave = {
-            ...formData,
-            files: [], // Don't save files
-            currentStep: step,
-        };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(dataToSave));
-    }, [formData, step]);
+  const canProceed = () => {
+    if (!currentQuestion.required) return true;
+    
+    const answer = getCurrentAnswer();
+    if (currentQuestion.type === 'multiple') {
+      return Array.isArray(answer) && answer.length > 0;
+    }
+    return answer !== undefined && answer !== '';
+  };
 
-    // Clear saved data on successful submission
-    const clearSavedData = () => {
-        localStorage.removeItem(STORAGE_KEY);
-    };
+  const handleNext = () => {
+    if (currentStep < QUIZ_QUESTIONS.length - 1) {
+      setCurrentStep(prev => prev + 1);
+    } else {
+      handleSubmit();
+    }
+  };
 
-    const validateStep = (stepNumber: number): boolean => {
-        const newErrors: FormErrors = {};
+  const handleBack = () => {
+    if (currentStep > 0) {
+      setCurrentStep(prev => prev - 1);
+    }
+  };
 
-        if (stepNumber === 1) {
-            if (!formData.fullName.trim()) newErrors.fullName = 'Full name is required';
-            if (!formData.age || parseInt(formData.age) < 1 || parseInt(formData.age) > 120) {
-                newErrors.age = 'Please enter a valid age';
-            }
-            if (!formData.gender) newErrors.gender = 'Gender is required';
-            if (!formData.country.trim()) newErrors.country = 'Country is required';
-            if (!formData.email.trim()) {
-                newErrors.email = 'Email is required';
-            } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-                newErrors.email = 'Please enter a valid email address';
-            }
-            if (!formData.whatsapp.trim()) {
-                newErrors.whatsapp = 'WhatsApp number is required';
-            } else if (!/^\+?[1-9]\d{1,14}$/.test(formData.whatsapp.replace(/\s/g, ''))) {
-                newErrors.whatsapp = 'Please enter a valid phone number';
-            }
-        } else if (stepNumber === 2) {
-            if (!formData.treatmentType) newErrors.treatmentType = 'Treatment type is required';
-        } else if (stepNumber === 3) {
-            if (!formData.diagnosis.trim()) newErrors.diagnosis = 'Diagnosis is required';
-            if (!formData.duration.trim()) newErrors.duration = 'Duration is required';
-        }
+  const handleSubmit = async () => {
+    setIsSubmitting(true);
+    
+    try {
+      const response = await fetch('/api/treatment-recommendations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          answers,
+          userId: session?.user?.id,
+        }),
+      });
 
-        setErrors(newErrors);
-        return Object.keys(newErrors).length === 0;
-    };
+      if (response.ok) {
+        const data = await response.json();
+        // Store results in sessionStorage
+        sessionStorage.setItem('quiz-results', JSON.stringify(data));
+        setShowResults(true);
+        router.push('/get-treatment-plan/results');
+      }
+    } catch (error) {
+      console.error('Error submitting quiz:', error);
+      alert('Failed to get recommendations. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-        const { name, value } = e.target;
-        setFormData(prev => ({ ...prev, [name]: value }));
-        // Clear error for this field
-        if (errors[name]) {
-            setErrors(prev => {
-                const newErrors = { ...prev };
-                delete newErrors[name];
-                return newErrors;
-            });
-        }
-    };
+  const isSelected = (value: string) => {
+    const answer = getCurrentAnswer();
+    if (currentQuestion.type === 'multiple') {
+      return Array.isArray(answer) && answer.includes(value);
+    }
+    return answer === value;
+  };
 
-    const handleCheckboxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const { value, checked } = e.target;
-        setFormData(prev => {
-            if (checked) {
-                return { ...prev, existingConditions: [...prev.existingConditions, value] };
-            } else {
-                return { ...prev, existingConditions: prev.existingConditions.filter(c => c !== value) };
-            }
-        });
-    };
-
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const files = Array.from(e.target.files || []);
-        const maxSize = 10 * 1024 * 1024; // 10MB
-        const allowedTypes = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png'];
-
-        const validFiles: File[] = [];
-        const newErrors: FormErrors = { ...errors };
-
-        files.forEach((file) => {
-            if (file.size > maxSize) {
-                newErrors.files = `File ${file.name} exceeds 10MB limit`;
-                return;
-            }
-            if (!allowedTypes.includes(file.type)) {
-                newErrors.files = `File ${file.name} is not a valid format (PDF, JPG, PNG only)`;
-                return;
-            }
-            validFiles.push(file);
-        });
-
-        if (validFiles.length > 0) {
-            setUploadedFiles(prev => [
-                ...prev,
-                ...validFiles.map(file => ({
-                    file,
-                    preview: file.type.startsWith('image/') ? URL.createObjectURL(file) : undefined
-                }))
-            ]);
-            setFormData(prev => ({ ...prev, files: [...prev.files, ...validFiles] }));
-            delete newErrors.files;
-        }
-
-        setErrors(newErrors);
-    };
-
-    const removeFile = (index: number) => {
-        setUploadedFiles(prev => {
-            const newFiles = [...prev];
-            const removed = newFiles.splice(index, 1)[0];
-            if (removed.preview) {
-                URL.revokeObjectURL(removed.preview);
-            }
-            return newFiles;
-        });
-        setFormData(prev => ({
-            ...prev,
-            files: prev.files.filter((_, i) => i !== index)
-        }));
-    };
-
-    const handleNext = () => {
-        if (validateStep(step)) {
-            setStep(step + 1);
-        }
-    };
-
-    const handleBack = () => {
-        setStep(step - 1);
-        setErrors({});
-    };
-
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        
-        if (step < 4) {
-            handleNext();
-            return;
-        }
-
-        // Final validation
-        if (!validateStep(4)) {
-            return;
-        }
-
-        setIsSubmitting(true);
-        setErrors({});
-
-        try {
-            // Create FormData to send to server action
-            const data = new FormData();
-            Object.entries(formData).forEach(([key, value]) => {
-                if (key === 'files') {
-                    // Files will be handled separately in the action
-                    formData.files.forEach((file) => {
-                        data.append('files', file);
-                    });
-                } else if (Array.isArray(value)) {
-                    data.append(key, JSON.stringify(value));
-                } else {
-                    data.append(key, value as string);
-                }
-            });
-
-            const result = await submitEnquiry(data);
-            
-            if (result.success) {
-                clearSavedData();
-                router.push('/thank-you');
-            } else {
-                setErrors({ submit: result.error || 'Something went wrong. Please try again.' });
-            }
-        } catch (error: any) {
-            console.error(error);
-            setErrors({ submit: error.message || 'Something went wrong. Please try again.' });
-        } finally {
-            setIsSubmitting(false);
-        }
-    };
-
-    return (
-        <div className={styles.container}>
-            <div className={styles.header}>
-                <h1 className={styles.title}>Get Your Free Treatment Plan</h1>
-                <p className={styles.subtitle}>Complete the form below to receive a personalised estimate from top specialists.</p>
-            </div>
-
-            <div className={styles.stepIndicator}>
-                <div className={`${styles.step} ${step > 1 ? styles.stepCompleted : ''} ${step === 1 ? styles.stepActive : ''}`}>
-                    1. Personal
-                </div>
-                <div className={`${styles.step} ${step > 2 ? styles.stepCompleted : ''} ${step === 2 ? styles.stepActive : ''}`}>
-                    2. Preferences
-                </div>
-                <div className={`${styles.step} ${step > 3 ? styles.stepCompleted : ''} ${step === 3 ? styles.stepActive : ''}`}>
-                    3. Medical
-                </div>
-                <div className={`${styles.step} ${step === 4 ? styles.stepActive : ''}`}>
-                    4. Reports
-                </div>
-            </div>
-
-            {errors.submit && (
-                <div className={styles.errorBanner}>
-                    <AlertCircle size={20} />
-                    <span>{errors.submit}</span>
-                </div>
-            )}
-
-            <form className={styles.formCard} onSubmit={handleSubmit}>
-                {step === 1 && (
-                    <div className="animate-fade-in">
-                        <div className={styles.formGroup}>
-                            <label className={styles.label}>Full Name *</label>
-                            <input
-                                required
-                                name="fullName"
-                                value={formData.fullName}
-                                onChange={handleChange}
-                                className={`${styles.input} ${errors.fullName ? styles.inputError : ''}`}
-                                placeholder="e.g. John Doe"
-                            />
-                            {errors.fullName && <span className={styles.errorText}>{errors.fullName}</span>}
-                        </div>
-                        <div className={styles.row}>
-                            <div className={styles.formGroup}>
-                                <label className={styles.label}>Age *</label>
-                                <input
-                                    required
-                                    type="number"
-                                    name="age"
-                                    value={formData.age}
-                                    onChange={handleChange}
-                                    className={`${styles.input} ${errors.age ? styles.inputError : ''}`}
-                                    placeholder="e.g. 45"
-                                    min="1"
-                                    max="120"
-                                />
-                                {errors.age && <span className={styles.errorText}>{errors.age}</span>}
-                            </div>
-                            <div className={styles.formGroup}>
-                                <label className={styles.label}>Gender *</label>
-                                <select
-                                    required
-                                    name="gender"
-                                    value={formData.gender}
-                                    onChange={handleChange}
-                                    className={`${styles.select} ${errors.gender ? styles.inputError : ''}`}
-                                >
-                                    <option value="">Select...</option>
-                                    <option value="Male">Male</option>
-                                    <option value="Female">Female</option>
-                                    <option value="Other">Other</option>
-                                </select>
-                                {errors.gender && <span className={styles.errorText}>{errors.gender}</span>}
-                            </div>
-                        </div>
-                        <div className={styles.row}>
-                            <div className={styles.formGroup}>
-                                <label className={styles.label}>Country of Residence *</label>
-                                <input
-                                    required
-                                    name="country"
-                                    value={formData.country}
-                                    onChange={handleChange}
-                                    className={`${styles.input} ${errors.country ? styles.inputError : ''}`}
-                                    placeholder="e.g. USA"
-                                />
-                                {errors.country && <span className={styles.errorText}>{errors.country}</span>}
-                            </div>
-                            <div className={styles.formGroup}>
-                                <label className={styles.label}>City (Optional)</label>
-                                <input
-                                    name="city"
-                                    value={formData.city}
-                                    onChange={handleChange}
-                                    className={styles.input}
-                                />
-                            </div>
-                        </div>
-                        <div className={styles.row}>
-                            <div className={styles.formGroup}>
-                                <label className={styles.label}>Email *</label>
-                                <input
-                                    required
-                                    type="email"
-                                    name="email"
-                                    value={formData.email}
-                                    onChange={handleChange}
-                                    className={`${styles.input} ${errors.email ? styles.inputError : ''}`}
-                                    placeholder="john@example.com"
-                                />
-                                {errors.email && <span className={styles.errorText}>{errors.email}</span>}
-                            </div>
-                            <div className={styles.formGroup}>
-                                <label className={styles.label}>WhatsApp Number *</label>
-                                <input
-                                    required
-                                    type="tel"
-                                    name="whatsapp"
-                                    value={formData.whatsapp}
-                                    onChange={handleChange}
-                                    className={`${styles.input} ${errors.whatsapp ? styles.inputError : ''}`}
-                                    placeholder="+1 234 567 8900"
-                                />
-                                {errors.whatsapp && <span className={styles.errorText}>{errors.whatsapp}</span>}
-                            </div>
-                        </div>
-                    </div>
-                )}
-
-                {step === 2 && (
-                    <div className="animate-fade-in">
-                        <div className={styles.formGroup}>
-                            <label className={styles.label}>Treatment Type *</label>
-                            <select
-                                required
-                                name="treatmentType"
-                                value={formData.treatmentType}
-                                onChange={handleChange}
-                                className={`${styles.select} ${errors.treatmentType ? styles.inputError : ''}`}
-                            >
-                                <option value="">Select Treatment...</option>
-                                <option value="Cardiac Surgery">Cardiac Surgery</option>
-                                <option value="Oncology">Oncology (Cancer)</option>
-                                <option value="IVF">IVF & Fertility</option>
-                                <option value="Cosmetic Surgery">Cosmetic Surgery</option>
-                                <option value="Dental">Dental Care</option>
-                                <option value="Ayurveda">Ayurveda & Wellness</option>
-                                <option value="Other">Other</option>
-                            </select>
-                            {errors.treatmentType && <span className={styles.errorText}>{errors.treatmentType}</span>}
-                        </div>
-                        <div className={styles.formGroup}>
-                            <label className={styles.label}>Preferred Destination</label>
-                            <select
-                                name="preferredDestination"
-                                value={formData.preferredDestination}
-                                onChange={handleChange}
-                                className={styles.select}
-                            >
-                                <option value="">I'm flexible / Suggest best city</option>
-                                <option value="Bangalore">Bangalore</option>
-                                <option value="Udupi">Udupi</option>
-                                <option value="Mangalore">Mangalore</option>
-                                <option value="Mysuru">Mysuru</option>
-                            </select>
-                        </div>
-                        <div className={styles.formGroup}>
-                            <label className={styles.label}>Tentative Travel Timing</label>
-                            <input
-                                name="travelTiming"
-                                value={formData.travelTiming}
-                                onChange={handleChange}
-                                className={styles.input}
-                                placeholder="e.g. Next month"
-                            />
-                        </div>
-                        <div className={styles.formGroup}>
-                            <label className={styles.label}>Package Preference</label>
-                            <div className={styles.checkboxGroup}>
-                                <label className={styles.checkboxLabel}>
-                                    <input
-                                        type="radio"
-                                        name="packageType"
-                                        value="treatment_only"
-                                        checked={formData.packageType === 'treatment_only'}
-                                        onChange={handleChange}
-                                    />
-                                    Treatment Only
-                                </label>
-                                <label className={styles.checkboxLabel}>
-                                    <input
-                                        type="radio"
-                                        name="packageType"
-                                        value="all_inclusive"
-                                        checked={formData.packageType === 'all_inclusive'}
-                                        onChange={handleChange}
-                                    />
-                                    Treatment + Travel + Stay (All Inclusive)
-                                </label>
-                            </div>
-                        </div>
-                    </div>
-                )}
-
-                {step === 3 && (
-                    <div className="animate-fade-in">
-                        <div className={styles.formGroup}>
-                            <label className={styles.label}>Current Diagnosis / Problem *</label>
-                            <textarea
-                                required
-                                name="diagnosis"
-                                value={formData.diagnosis}
-                                onChange={handleChange}
-                                className={`${styles.textarea} ${errors.diagnosis ? styles.inputError : ''}`}
-                                placeholder="Describe your medical condition..."
-                            />
-                            {errors.diagnosis && <span className={styles.errorText}>{errors.diagnosis}</span>}
-                        </div>
-                        <div className={styles.formGroup}>
-                            <label className={styles.label}>Duration of Problem *</label>
-                            <input
-                                required
-                                name="duration"
-                                value={formData.duration}
-                                onChange={handleChange}
-                                className={`${styles.input} ${errors.duration ? styles.inputError : ''}`}
-                                placeholder="e.g. 6 months"
-                            />
-                            {errors.duration && <span className={styles.errorText}>{errors.duration}</span>}
-                        </div>
-                        <div className={styles.formGroup}>
-                            <label className={styles.label}>Existing Conditions</label>
-                            <div className={styles.checkboxGroup}>
-                                {['Diabetes', 'Hypertension', 'Heart Disease', 'Kidney Disease', 'None'].map(c => (
-                                    <label key={c} className={styles.checkboxLabel}>
-                                        <input
-                                            type="checkbox"
-                                            value={c}
-                                            checked={formData.existingConditions.includes(c)}
-                                            onChange={handleCheckboxChange}
-                                        />
-                                        {c}
-                                    </label>
-                                ))}
-                            </div>
-                        </div>
-                        <div className={styles.formGroup}>
-                            <label className={styles.label}>Current Medications (Optional)</label>
-                            <textarea
-                                name="medications"
-                                value={formData.medications}
-                                onChange={handleChange}
-                                className={styles.textarea}
-                            />
-                        </div>
-                        <div className={styles.formGroup}>
-                            <label className={styles.label}>Allergies (Optional)</label>
-                            <textarea
-                                name="allergies"
-                                value={formData.allergies}
-                                onChange={handleChange}
-                                className={styles.textarea}
-                                placeholder="List any known allergies..."
-                            />
-                        </div>
-                    </div>
-                )}
-
-                {step === 4 && (
-                    <div className="animate-fade-in">
-                        <div className={styles.formGroup}>
-                            <label className={styles.label}>Upload Reports (Optional)</label>
-                            <div
-                                className={styles.fileUpload}
-                                onClick={() => fileInputRef.current?.click()}
-                            >
-                                <Upload size={24} style={{ marginBottom: '0.5rem', color: 'var(--color-primary)' }} />
-                                <p>Click to upload PDF, JPG, PNG (Max 10MB per file)</p>
-                                <p style={{ fontSize: '0.875rem', color: 'var(--color-gray-500)', marginTop: '0.5rem' }}>
-                                    You can upload multiple files
-                                </p>
-                            </div>
-                            <input
-                                ref={fileInputRef}
-                                type="file"
-                                multiple
-                                accept=".pdf,.jpg,.jpeg,.png"
-                                onChange={handleFileChange}
-                                style={{ display: 'none' }}
-                            />
-                            {errors.files && <span className={styles.errorText}>{errors.files}</span>}
-                            
-                            {uploadedFiles.length > 0 && (
-                                <div className={styles.fileList}>
-                                    {uploadedFiles.map((item, index) => (
-                                        <div key={index} className={styles.fileItem}>
-                                            {item.preview ? (
-                                                <img src={item.preview} alt="Preview" className={styles.filePreview} />
-                                            ) : (
-                                                <div className={styles.fileIcon}>📄</div>
-                                            )}
-                                            <div className={styles.fileInfo}>
-                                                <span className={styles.fileName}>{item.file.name}</span>
-                                                <span className={styles.fileSize}>
-                                                    {(item.file.size / 1024 / 1024).toFixed(2)} MB
-                                                </span>
-                                            </div>
-                                            <button
-                                                type="button"
-                                                onClick={() => removeFile(index)}
-                                                className={styles.fileRemove}
-                                                aria-label="Remove file"
-                                            >
-                                                <X size={16} />
-                                            </button>
-                                        </div>
-                                    ))}
-                                </div>
-                            )}
-                        </div>
-
-                        <div className={styles.formGroup} style={{ marginTop: '2rem' }}>
-                            <label className={styles.checkboxLabel}>
-                                <input type="checkbox" required />
-                                I consent to sharing my medical details for treatment planning.
-                            </label>
-                            <label className={styles.checkboxLabel}>
-                                <input type="checkbox" required />
-                                I agree to the Terms & Privacy Policy.
-                            </label>
-                        </div>
-
-                        <p style={{ fontSize: '0.85rem', color: 'var(--color-gray-500)', marginTop: '1rem' }}>
-                            This platform coordinates medical opinions and logistics. Final clinical decisions are taken by qualified healthcare professionals at partner hospitals.
-                        </p>
-                    </div>
-                )}
-
-                <div className={styles.actions}>
-                    {step > 1 ? (
-                        <button
-                            type="button"
-                            onClick={handleBack}
-                            className="btn"
-                            style={{ border: '1px solid var(--color-gray-300)' }}
-                            disabled={isSubmitting}
-                        >
-                            Back
-                        </button>
-                    ) : (
-                        <div></div>
-                    )}
-
-                    <button
-                        type="submit"
-                        className="btn btn-primary"
-                        disabled={isSubmitting}
-                    >
-                        {step === 4
-                            ? isSubmitting
-                                ? 'Submitting...'
-                                : 'Submit Request'
-                            : 'Next Step'}
-                    </button>
-                </div>
-            </form>
+  return (
+    <div className={styles.container}>
+      {/* Hero Section */}
+      <div className={styles.hero}>
+        <div className={styles.heroContent}>
+          <div className={styles.sparkleIcon}>
+            <Sparkles size={40} />
+          </div>
+          <h1 className={styles.heroTitle}>Find Your Perfect Treatment</h1>
+          <p className={styles.heroSubtitle}>
+            Answer a few questions and we'll recommend the best treatment options tailored just for you
+          </p>
         </div>
-    );
+      </div>
+
+      {/* Progress Bar */}
+      <div className={styles.progressSection}>
+        <div className={styles.progressContainer}>
+          <div className={styles.progressBar}>
+            <div 
+              className={styles.progressFill}
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+          <div className={styles.progressText}>
+            Question {currentStep + 1} of {QUIZ_QUESTIONS.length}
+          </div>
+        </div>
+      </div>
+
+      {/* Quiz Content */}
+      <div className={styles.quizCard}>
+        <div className={styles.questionSection}>
+          <div className={styles.questionNumber}>
+            Question {currentStep + 1}
+          </div>
+          <h2 className={styles.questionTitle}>{currentQuestion.title}</h2>
+          {currentQuestion.subtitle && (
+            <p className={styles.questionSubtitle}>{currentQuestion.subtitle}</p>
+          )}
+        </div>
+
+        {/* Options */}
+        <div className={styles.optionsGrid}>
+          {currentQuestion.options?.map((option) => (
+            <button
+              key={option.value}
+              onClick={() => handleAnswer(option.value)}
+              className={`${styles.optionCard} ${isSelected(option.value) ? styles.selected : ''}`}
+            >
+              {option.icon && (
+                <span className={styles.optionIcon}>{option.icon}</span>
+              )}
+              <span className={styles.optionLabel}>{option.label}</span>
+              {isSelected(option.value) && (
+                <span className={styles.checkmark}>
+                  <Check size={20} />
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+
+        {/* Navigation */}
+        <div className={styles.navigation}>
+          <button
+            onClick={handleBack}
+            className={styles.backButton}
+            disabled={currentStep === 0}
+          >
+            <ChevronLeft size={20} />
+            Back
+          </button>
+          
+          <button
+            onClick={handleNext}
+            className={styles.nextButton}
+            disabled={!canProceed() || isSubmitting}
+          >
+            {isSubmitting ? (
+              'Processing...'
+            ) : currentStep === QUIZ_QUESTIONS.length - 1 ? (
+              <>
+                Get My Recommendations
+                <Sparkles size={20} />
+              </>
+            ) : (
+              <>
+                Next
+                <ChevronRight size={20} />
+              </>
+            )}
+          </button>
+        </div>
+
+        {/* Optional indicator */}
+        {!currentQuestion.required && (
+          <div className={styles.optionalBadge}>
+            Optional - Skip if not applicable
+          </div>
+        )}
+      </div>
+
+      {/* Trust Indicators */}
+      <div className={styles.trustSection}>
+        <div className={styles.trustGrid}>
+          <div className={styles.trustCard}>
+            <Heart className={styles.trustIcon} />
+            <div className={styles.trustText}>
+              <strong>100% Free</strong>
+              <span>No hidden charges</span>
+            </div>
+          </div>
+          <div className={styles.trustCard}>
+            <Clock className={styles.trustIcon} />
+            <div className={styles.trustText}>
+              <strong>2 Min Quiz</strong>
+              <span>Quick & easy</span>
+            </div>
+          </div>
+          <div className={styles.trustCard}>
+            <MapPin className={styles.trustIcon} />
+            <div className={styles.trustText}>
+              <strong>500+ Hospitals</strong>
+              <span>Nationwide network</span>
+            </div>
+          </div>
+          <div className={styles.trustCard}>
+            <DollarSign className={styles.trustIcon} />
+            <div className={styles.trustText}>
+              <strong>Save 60-80%</strong>
+              <span>Compared to US/UK</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }

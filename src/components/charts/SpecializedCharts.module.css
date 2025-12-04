@@ -1,0 +1,114 @@
+/* Specialized Chart Styles */
+
+.timelineContainer,
+.heatMapContainer,
+.comparisonContainer {
+  background: white;
+  border-radius: var(--premium-radius-lg);
+  padding: var(--premium-space-5);
+  box-shadow: var(--premium-shadow-md);
+  border: 1px solid var(--premium-border);
+}
+
+.title {
+  font-size: var(--premium-font-heading-sm);
+  font-weight: var(--premium-weight-bold);
+  color: var(--premium-text-primary);
+  margin: 0 0 var(--premium-space-4) 0;
+}
+
+/* Heat Map */
+.heatMap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: var(--premium-space-4);
+}
+
+.heatMapRow {
+  display: flex;
+  gap: 4px;
+}
+
+.heatMapCell {
+  flex: 1;
+  aspect-ratio: 1;
+  min-width: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all var(--premium-transition-base);
+  position: relative;
+}
+
+.heatMapCell:hover {
+  transform: scale(1.1);
+  z-index: 10;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.heatMapCell:hover::after {
+  content: attr(title);
+  position: absolute;
+  top: -40px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: var(--premium-space-2) var(--premium-space-3);
+  background: rgba(0, 0, 0, 0.9);
+  color: white;
+  border-radius: var(--premium-radius-sm);
+  font-size: 11px;
+  white-space: nowrap;
+  z-index: 20;
+}
+
+.heatMapValue {
+  color: white;
+  font-size: var(--premium-font-caption);
+  font-weight: var(--premium-weight-semibold);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.heatMapLegend {
+  display: flex;
+  align-items: center;
+  gap: var(--premium-space-2);
+  font-size: var(--premium-font-caption);
+  color: var(--premium-text-secondary);
+  justify-content: center;
+}
+
+.legendGradient {
+  width: 100px;
+  height: 12px;
+  background: linear-gradient(90deg, #ccfbf1 0%, #5eead4 30%, #14b8a6 70%, #11766e 100%);
+  border-radius: 6px;
+}
+
+/* Progress Ring */
+.progressRing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--premium-space-2);
+}
+
+.ringLabel {
+  font-size: var(--premium-font-caption);
+  color: var(--premium-text-secondary);
+  font-weight: var(--premium-weight-medium);
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  .heatMapCell {
+    min-width: 30px;
+  }
+
+  .heatMapValue {
+    font-size: 10px;
+  }
+}
+
