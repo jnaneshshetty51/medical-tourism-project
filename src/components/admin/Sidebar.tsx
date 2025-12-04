@@ -16,7 +16,21 @@ import {
   Megaphone,
   MessageSquare,
   Plug,
-  Calendar
+  Calendar,
+  Target,
+  TrendingUp,
+  FileCheck,
+  CalendarCheck,
+  DollarSign,
+  ClipboardList,
+  Award,
+  UsersRound,
+  FolderOpen,
+  Route,
+  Eye,
+  Bell,
+  Plane,
+  Receipt
 } from "lucide-react";
 import { signOut, useSession } from "next-auth/react";
 import styles from "./Sidebar.module.css";
@@ -85,6 +99,118 @@ const Sidebar = () => {
       title: "Appointments",
       href: "/admin/appointments",
       icon: Calendar,
+      roles: ["SUPER_ADMIN", "STAFF"],
+    },
+    // Phase 1 Features
+    {
+      title: "Leads",
+      href: "/admin/leads",
+      icon: Target,
+      roles: ["SUPER_ADMIN", "STAFF"],
+    },
+    {
+      title: "Advanced Analytics",
+      href: "/admin/analytics/advanced",
+      icon: TrendingUp,
+      roles: ["SUPER_ADMIN", "STAFF"],
+    },
+    {
+      title: "Quote Templates",
+      href: "/admin/quotes/templates",
+      icon: FileCheck,
+      roles: ["SUPER_ADMIN", "STAFF"],
+    },
+    {
+      title: "Document Templates",
+      href: "/admin/documents/templates",
+      icon: FileText,
+      roles: ["SUPER_ADMIN", "STAFF"],
+    },
+    {
+      title: "Capacity Planning",
+      href: "/admin/capacity",
+      icon: ClipboardList,
+      roles: ["SUPER_ADMIN", "STAFF"],
+    },
+    // Phase 2 Features
+    {
+      title: "Comparative Quotes",
+      href: "/admin/quotes/compare",
+      icon: Receipt,
+      roles: ["SUPER_ADMIN", "STAFF"],
+    },
+    {
+      title: "Calendar & Availability",
+      href: "/admin/calendar",
+      icon: CalendarCheck,
+      roles: ["SUPER_ADMIN", "STAFF"],
+    },
+    {
+      title: "Pricing & Currency",
+      href: "/admin/pricing",
+      icon: DollarSign,
+      roles: ["SUPER_ADMIN", "STAFF"],
+    },
+    {
+      title: "Surveys & NPS",
+      href: "/admin/surveys",
+      icon: ClipboardList,
+      roles: ["SUPER_ADMIN", "STAFF"],
+    },
+    {
+      title: "Quality Metrics",
+      href: "/admin/quality",
+      icon: Award,
+      roles: ["SUPER_ADMIN", "STAFF"],
+    },
+    // Phase 3 Features
+    {
+      title: "Team Collaboration",
+      href: "/admin/team/collaboration",
+      icon: UsersRound,
+      roles: ["SUPER_ADMIN", "STAFF"],
+    },
+    {
+      title: "Medical Team",
+      href: "/admin/team/doctors",
+      icon: UsersRound,
+      roles: ["SUPER_ADMIN", "STAFF"],
+    },
+    {
+      title: "Document Requests",
+      href: "/admin/documents/requests",
+      icon: FolderOpen,
+      roles: ["SUPER_ADMIN", "STAFF"],
+    },
+    {
+      title: "Journey Timeline",
+      href: "/admin/journey",
+      icon: Route,
+      roles: ["SUPER_ADMIN", "STAFF"],
+    },
+    {
+      title: "Competitor Intelligence",
+      href: "/admin/intelligence",
+      icon: Eye,
+      roles: ["SUPER_ADMIN", "STAFF"],
+    },
+    // Phase 4 Features
+    {
+      title: "Notifications",
+      href: "/admin/notifications",
+      icon: Bell,
+      roles: ["SUPER_ADMIN", "STAFF"],
+    },
+    {
+      title: "Travel Coordination",
+      href: "/admin/travel",
+      icon: Plane,
+      roles: ["SUPER_ADMIN", "STAFF"],
+    },
+    {
+      title: "Quotes Dashboard",
+      href: "/admin/quotes",
+      icon: Receipt,
       roles: ["SUPER_ADMIN", "STAFF"],
     },
     {
