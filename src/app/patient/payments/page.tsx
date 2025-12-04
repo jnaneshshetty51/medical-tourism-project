@@ -2,7 +2,7 @@
 
 import DashboardLayout from '@/components/dashboard/DashboardLayout';
 import { useState, useEffect } from 'react';
-import { Download, CreditCard, CheckCircle, Clock, AlertCircle, Filter, DollarSign, TrendingUp, X, RefreshCw } from 'lucide-react';
+import { Download, CreditCard, CheckCircle, Clock, AlertCircle, Filter, DollarSign, TrendingUp, X, RefreshCw, Bell } from 'lucide-react';
 import PaymentModal from '@/components/patient/PaymentModal';
 import RefundModal from '@/components/patient/RefundModal';
 import { patientNavLinks } from '@/lib/patientNav';
@@ -22,6 +22,7 @@ export default function PaymentsPage() {
     const [showPaymentModal, setShowPaymentModal] = useState(false);
     const [showRefundModal, setShowRefundModal] = useState(false);
     const [pollingInterval, setPollingInterval] = useState<NodeJS.Timeout | null>(null);
+    const [reminders, setReminders] = useState<any>(null);
 
     const fetchPayments = async () => {
         try {
@@ -42,8 +43,21 @@ export default function PaymentsPage() {
         }
     };
 
+    const fetchReminders = async () => {
+        try {
+            const res = await fetch('/api/patient/payments/reminders');
+            if (res.ok) {
+                const data = await res.json();
+                setReminders(data);
+            }
+        } catch (error) {
+            console.error('Error fetching reminders:', error);
+        }
+    };
+
     useEffect(() => {
         fetchPayments();
+        fetchReminders();
 
         // Poll for payment status updates every 10 seconds for pending payments
         const interval = setInterval(() => {
@@ -172,6 +186,100 @@ export default function PaymentsPage() {
                         Filters
                     </button>
                 </div>
+
+                {/* Payment Reminders */}
+                {reminders && (reminders.totalUpcoming > 0 || reminders.totalOverdue > 0) && (
+                    <div className="mb-6 space-y-4">
+                        {reminders.totalOverdue > 0 && (
+                            <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+                                <div className="flex items-start gap-3">
+                                    <AlertCircle className="w-5 h5 text-red-600 flex-shrink-0 mt-0.5" />
+                                    <div className="flex-1">
+                                        <h3 className="font-semibold text-red-900 mb-2">
+                                            Overdue Payments ({reminders.totalOverdue})
+                                        </h3>
+                                        <div className="space-y-2">
+                                            {reminders.overduePayments.map((payment: any) => (
+                                                <div
+                                                    key={payment.id}
+                                                    className="bg-white rounded p-3 flex items-center justify-between"
+                                                >
+                                                    <div>
+                                                        <p className="font-medium text-gray-900">
+                                                            ${payment.amount.toFixed(2)} {payment.currency}
+                                                        </p>
+                                                        <p className="text-sm text-gray-600">
+                                                            {payment.case.treatmentType || 'Payment'} •{' '}
+                                                            {payment.daysOverdue} day{payment.daysOverdue !== 1 ? 's' : ''} overdue
+                                                        </p>
+                                                        <p className="text-xs text-gray-500">
+                                                            Due: {payment.dueDate ? new Date(payment.dueDate).toLocaleDateString() : 'N/A'}
+                                                        </p>
+                                                    </div>
+                                                    <button
+                                                        onClick={() => {
+                                                            const paymentObj = payments.find((p: any) => p.id === payment.id);
+                                                            if (paymentObj) {
+                                                                handleInitiatePayment(paymentObj);
+                                                            }
+                                                        }}
+                                                        className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 text-sm font-medium"
+                                                    >
+                                                        Pay Now
+                                                    </button>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {reminders.totalUpcoming > 0 && (
+                            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                                <div className="flex items-start gap-3">
+                                    <Bell className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5" />
+                                    <div className="flex-1">
+                                        <h3 className="font-semibold text-yellow-900 mb-2">
+                                            Upcoming Payments ({reminders.totalUpcoming})
+                                        </h3>
+                                        <div className="space-y-2">
+                                            {reminders.upcomingReminders.map((payment: any) => (
+                                                <div
+                                                    key={payment.id}
+                                                    className="bg-white rounded p-3 flex items-center justify-between"
+                                                >
+                                                    <div>
+                                                        <p className="font-medium text-gray-900">
+                                                            ${payment.amount.toFixed(2)} {payment.currency}
+                                                        </p>
+                                                        <p className="text-sm text-gray-600">
+                                                            {payment.case.treatmentType || 'Payment'} • Due in {payment.daysUntilDue} day{payment.daysUntilDue !== 1 ? 's' : ''}
+                                                        </p>
+                                                        <p className="text-xs text-gray-500">
+                                                            Due: {payment.dueDate ? new Date(payment.dueDate).toLocaleDateString() : 'N/A'}
+                                                        </p>
+                                                    </div>
+                                                    <button
+                                                        onClick={() => {
+                                                            const paymentObj = payments.find((p: any) => p.id === payment.id);
+                                                            if (paymentObj) {
+                                                                handleInitiatePayment(paymentObj);
+                                                            }
+                                                        }}
+                                                        className="px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 text-sm font-medium"
+                                                    >
+                                                        Pay Now
+                                                    </button>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                )}
 
                 {/* Summary Cards */}
                 {summary && (

@@ -17,8 +17,21 @@ export async function GET(req: Request) {
         const caseId = searchParams.get('caseId');
         const status = searchParams.get('status');
 
+        // Get all cases for this patient
+        const patientCases = await prisma.case.findMany({
+            where: { patientId: session.user.id },
+            select: { id: true },
+        });
+
+        const caseIds = patientCases.map(c => c.id);
+
         const where: any = {
-            requestedBy: session.user.id,
+            caseId: { in: caseIds },
+            // Show requests made BY patient OR requests made FOR patient (by hospital/admin)
+            OR: [
+                { requestedBy: session.user.id }, // Requests made by patient
+                { requestedFrom: session.user.id }, // Requests from hospital/admin for patient
+            ],
         };
 
         if (caseId) {
@@ -50,7 +63,30 @@ export async function GET(req: Request) {
             orderBy: { createdAt: 'desc' },
         });
 
-        return NextResponse.json({ requests });
+        // Enrich with requester info
+        const enrichedRequests = await Promise.all(
+            requests.map(async (req) => {
+                const requester = req.requestedBy 
+                    ? await prisma.user.findUnique({
+                        where: { id: req.requestedBy },
+                        select: {
+                            id: true,
+                            name: true,
+                            email: true,
+                            role: true,
+                        },
+                    })
+                    : null;
+
+                return {
+                    ...req,
+                    requestedByUser: requester,
+                    isRequestedByPatient: req.requestedBy === session.user.id,
+                };
+            })
+        );
+
+        return NextResponse.json({ requests: enrichedRequests });
     } catch (error) {
         console.error('Error fetching document requests:', error);
         return NextResponse.json({ error: 'Internal server error' }, { status: 500 });

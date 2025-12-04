@@ -11,6 +11,13 @@ interface DocumentRequest {
     status: string;
     createdAt: string;
     fulfilledAt: string | null;
+    isRequestedByPatient?: boolean;
+    requestedByUser?: {
+        id: string;
+        name: string | null;
+        email: string | null;
+        role: string;
+    } | null;
     fulfilledDocument: {
         id: string;
         name: string;
@@ -154,10 +161,21 @@ export function DocumentRequestList({ caseId }: DocumentRequestListProps) {
                                 {request.description && (
                                     <p className="text-sm text-gray-600 mb-2">{request.description}</p>
                                 )}
-                                <div className="flex items-center gap-4 text-xs text-gray-500">
+                                <div className="flex items-center gap-4 text-xs text-gray-500 flex-wrap">
                                     <span>
                                         Requested: {new Date(request.createdAt).toLocaleDateString()}
                                     </span>
+                                    {request.requestedByUser && (
+                                        <span className={`px-2 py-1 rounded ${
+                                            request.isRequestedByPatient 
+                                                ? 'bg-blue-50 text-blue-700' 
+                                                : 'bg-purple-50 text-purple-700'
+                                        }`}>
+                                            {request.isRequestedByPatient 
+                                                ? 'You requested' 
+                                                : `Requested by ${request.requestedByUser.name || 'Hospital'}`}
+                                        </span>
+                                    )}
                                     {request.fulfilledAt && (
                                         <span>
                                             Fulfilled: {new Date(request.fulfilledAt).toLocaleDateString()}
@@ -167,6 +185,13 @@ export function DocumentRequestList({ caseId }: DocumentRequestListProps) {
                                         <span>Case: {request.case.treatmentType}</span>
                                     )}
                                 </div>
+                                {request.status === 'PENDING' && !request.isRequestedByPatient && (
+                                    <div className="mt-2 p-2 bg-yellow-50 border border-yellow-200 rounded">
+                                        <p className="text-sm text-yellow-800">
+                                            <strong>Action Required:</strong> Please upload this document.
+                                        </p>
+                                    </div>
+                                )}
                                 {request.fulfilledDocument && (
                                     <div className="mt-3 p-2 bg-green-50 border border-green-200 rounded">
                                         <p className="text-sm text-green-800">

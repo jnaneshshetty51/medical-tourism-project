@@ -4,6 +4,7 @@ export const hospitalNavLinks = [
     
     // Core Management
     { href: '/hospital/cases', label: 'Cases', icon: '📋' },
+    { href: '/hospital/appointments', label: 'Appointments', icon: '📅' },
     { href: '/hospital/leads', label: 'Leads', icon: '🎯' },
     
     // Quote System (Features #1, #3, #16)
@@ -31,6 +32,7 @@ export const hospitalNavLinks = [
     // Analytics & Intelligence (Features #8, #19)
     { href: '/hospital/analytics', label: 'Analytics', icon: '📈' },
     { href: '/hospital/analytics/advanced', label: 'Advanced Analytics', icon: '📊' },
+    { href: '/hospital/reports', label: 'Reports & Export', icon: '📄' },
     { href: '/hospital/intelligence', label: 'Competitor Intelligence', icon: '🔍' },
     
     // Team Management (Features #13, #17)
@@ -46,5 +48,6 @@ export const hospitalNavLinks = [
     // Hospital Profile (Feature #15)
     { href: '/hospital/profile', label: 'Profile', icon: '⚙️' },
     { href: '/hospital/profile/quality', label: 'Quality & Certifications', icon: '🏆' },
+    { href: '/hospital/settings', label: 'Settings', icon: '⚙️' },
 ];
 

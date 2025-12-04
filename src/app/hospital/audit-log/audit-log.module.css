@@ -1,0 +1,170 @@
+.pageHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.pageTitle {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #111827;
+    margin: 0 0 0.5rem 0;
+}
+
+.pageDescription {
+    color: #6b7280;
+    font-size: 0.875rem;
+    margin: 0;
+}
+
+.headerActions {
+    display: flex;
+    gap: 0.75rem;
+}
+
+.filterButton,
+.exportButton {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: white;
+    color: #6b7280;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.375rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.filterButton:hover,
+.exportButton:hover {
+    background: #f9fafb;
+    border-color: #d1d5db;
+}
+
+.exportButton {
+    background: #3b82f6;
+    color: white;
+    border-color: #3b82f6;
+}
+
+.exportButton:hover {
+    background: #2563eb;
+}
+
+.icon {
+    width: 1rem;
+    height: 1rem;
+}
+
+.filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    padding: 1.5rem;
+    background: white;
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+}
+
+.filterGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.filterGroup label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #374151;
+}
+
+.input {
+    padding: 0.5rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.375rem;
+    font-size: 0.875rem;
+}
+
+.emptyState {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: white;
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.emptyIcon {
+    width: 4rem;
+    height: 4rem;
+    color: #9ca3af;
+    margin: 0 auto 1rem;
+}
+
+.emptyState h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #111827;
+    margin: 0 0 0.5rem 0;
+}
+
+.emptyState p {
+    color: #6b7280;
+    margin: 0;
+}
+
+.logsList {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.logCard {
+    background: white;
+    padding: 1.25rem;
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    border-left: 4px solid #3b82f6;
+}
+
+.logHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.action {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #111827;
+}
+
+.date {
+    font-size: 0.875rem;
+    color: #6b7280;
+}
+
+.details {
+    color: #6b7280;
+    font-size: 0.875rem;
+    margin: 0 0 0.75rem 0;
+    line-height: 1.5;
+}
+
+.logMeta {
+    display: flex;
+    gap: 1.5rem;
+    font-size: 0.75rem;
+    color: #9ca3af;
+    flex-wrap: wrap;
+}
+

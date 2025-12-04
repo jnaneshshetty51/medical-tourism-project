@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import DashboardLayout from '@/components/dashboard/DashboardLayout';
+import BulkActions from '@/components/hospital/BulkActions';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import styles from './cases.module.css';
@@ -14,6 +15,7 @@ export default function HospitalCasesPage() {
     const [cases, setCases] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [filter, setFilter] = useState<string>('all');
+    const [selectedCases, setSelectedCases] = useState<Set<string>>(new Set());
 
     useEffect(() => {
         if (status === 'unauthenticated') {
@@ -92,6 +94,46 @@ export default function HospitalCasesPage() {
                     </div>
                 </div>
 
+                {/* Bulk Actions */}
+                {cases.length > 0 && (
+                    <BulkActions
+                        selectedItems={Array.from(selectedCases)}
+                        totalItems={cases.length}
+                        onSelectAll={() => setSelectedCases(new Set(cases.map(c => c.caseId)))}
+                        onDeselectAll={() => setSelectedCases(new Set())}
+                        onBulkAction={async (action, itemIds) => {
+                            if (action === 'update') {
+                                // Handle bulk status update
+                                const newStatus = prompt('Enter new status (PENDING, SUBMITTED, APPROVED, COMPLETED):');
+                                if (newStatus) {
+                                    const res = await fetch('/api/hospital/cases/bulk', {
+                                        method: 'PATCH',
+                                        headers: { 'Content-Type': 'application/json' },
+                                        body: JSON.stringify({ caseIds: itemIds, status: newStatus }),
+                                    });
+                                    if (res.ok) {
+                                        fetchCases();
+                                    }
+                                }
+                            } else if (action === 'export') {
+                                // Handle bulk export
+                                window.open(`/api/hospital/cases/export?ids=${itemIds.join(',')}`, '_blank');
+                            } else if (action === 'delete') {
+                                // Handle bulk delete
+                                const res = await fetch('/api/hospital/cases/bulk', {
+                                    method: 'DELETE',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ caseIds: itemIds }),
+                                });
+                                if (res.ok) {
+                                    fetchCases();
+                                }
+                            }
+                        }}
+                        availableActions={['update', 'export']}
+                    />
+                )}
+
                 {/* Enhanced Cases Table */}
                 {cases.length === 0 ? (
                     <div className={styles.emptyState}>
@@ -102,6 +144,19 @@ export default function HospitalCasesPage() {
                         <table className={styles.table}>
                             <thead className={styles.tableHeader}>
                                 <tr>
+                                    <th style={{ width: '40px' }}>
+                                        <input
+                                            type="checkbox"
+                                            checked={selectedCases.size === cases.length && cases.length > 0}
+                                            onChange={(e) => {
+                                                if (e.target.checked) {
+                                                    setSelectedCases(new Set(cases.map(c => c.caseId)));
+                                                } else {
+                                                    setSelectedCases(new Set());
+                                                }
+                                            }}
+                                        />
+                                    </th>
                                     <th>Case ID</th>
                                     <th>Patient</th>
                                     <th>Treatment</th>
@@ -113,6 +168,21 @@ export default function HospitalCasesPage() {
                             <tbody className={styles.tableBody}>
                                 {cases.map((caseItem) => (
                                     <tr key={caseItem.id} className={styles.tableRow}>
+                                        <td className={styles.tableCell}>
+                                            <input
+                                                type="checkbox"
+                                                checked={selectedCases.has(caseItem.caseId)}
+                                                onChange={(e) => {
+                                                    const newSelected = new Set(selectedCases);
+                                                    if (e.target.checked) {
+                                                        newSelected.add(caseItem.caseId);
+                                                    } else {
+                                                        newSelected.delete(caseItem.caseId);
+                                                    }
+                                                    setSelectedCases(newSelected);
+                                                }}
+                                            />
+                                        </td>
                                         <td className={`${styles.tableCell} ${styles.tableCellCaseId}`}>
                                             {caseItem.caseId.slice(0, 8)}
                                         </td>

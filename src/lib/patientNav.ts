@@ -11,5 +11,6 @@ export const patientNavLinks = [
     { href: '/patient/travel', label: 'Travel', icon: '✈️' },
     { href: '/patient/post-treatment', label: 'Post-Treatment', icon: '🩺' },
     { href: '/patient/analytics', label: 'Analytics', icon: '📈' },
+    { href: '/patient/profile', label: 'Profile', icon: '⚙️' },
 ];
 

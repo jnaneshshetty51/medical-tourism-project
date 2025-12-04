@@ -3,6 +3,7 @@
 import DashboardLayout from '@/components/dashboard/DashboardLayout';
 import { AppointmentListEnhanced } from '@/components/patient/AppointmentListEnhanced';
 import { AppointmentRequestModal } from '@/components/patient/AppointmentRequestModal';
+import { QuickAppointmentScheduler } from '@/components/patient/QuickAppointmentScheduler';
 import AppointmentCalendar from '@/components/patient/AppointmentCalendar';
 import { useState, useEffect } from 'react';
 import { Plus, Calendar as CalendarIcon, List } from 'lucide-react';
@@ -203,6 +204,3 @@ export default function AppointmentsPage() {
         </DashboardLayout>
     );
 }
-
-// Import QuickAppointmentScheduler if it exists
-import { QuickAppointmentScheduler } from '@/components/patient/QuickAppointmentScheduler';
