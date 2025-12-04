@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import Header from '@/components/admin/Header';
 import StatCard from '@/components/admin/StatCard';
 import HospitalTable from '@/components/admin/HospitalTable';
