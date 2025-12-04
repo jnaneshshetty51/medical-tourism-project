@@ -2,11 +2,9 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import Header from '@/components/admin/Header';
-import StatCard from '@/components/admin/StatCard';
 import HospitalTable from '@/components/admin/HospitalTable';
-import { Building2, CheckCircle2, Search, ArrowLeft } from 'lucide-react';
-import styles from '@/app/admin/admin-shared.module.css';
+import { Building2, CheckCircle2, Stethoscope, FileCheck } from 'lucide-react';
+import styles from './hospitals.module.css';
 
 export default function HospitalsPage() {
     const [hospitals, setHospitals] = useState<any[]>([]);
@@ -55,17 +53,52 @@ export default function HospitalsPage() {
 
     return (
         <div className={styles.container}>
-            <Header
-                title="Hospital Management"
-                subtitle="Manage partner hospitals and their information"
-                backHref="/admin"
-            />
+            {/* Premium Header */}
+            <div className={styles.header}>
+                <div>
+                    <h1 className={styles.title}>Hospital Management</h1>
+                    <p className={styles.subtitle}>Manage partner hospitals and their information</p>
+                </div>
+            </div>
 
+            {/* Stats Grid */}
             <div className={styles.statsGrid}>
-                <StatCard icon={<Building2 />} label="Total Hospitals" value={stats.total} />
-                <StatCard icon={<CheckCircle2 />} label="Partners" value={stats.partners} />
-                <StatCard icon={<Search />} label="With Treatments" value={stats.withTreatments} />
-                <StatCard icon={<ArrowLeft />} label="With Quotes" value={stats.withQuotes} />
+                <div className={styles.statCard}>
+                    <div className={styles.statIcon} style={{ backgroundColor: '#dbeafe' }}>
+                        <Building2 size={24} color="#2563eb" />
+                    </div>
+                    <div className={styles.statContent}>
+                        <p className={styles.statLabel}>Total Hospitals</p>
+                        <p className={styles.statValue}>{stats.total}</p>
+                    </div>
+                </div>
+                <div className={styles.statCard}>
+                    <div className={styles.statIcon} style={{ backgroundColor: '#d1fae5' }}>
+                        <CheckCircle2 size={24} color="#059669" />
+                    </div>
+                    <div className={styles.statContent}>
+                        <p className={styles.statLabel}>Partners</p>
+                        <p className={styles.statValue}>{stats.partners}</p>
+                    </div>
+                </div>
+                <div className={styles.statCard}>
+                    <div className={styles.statIcon} style={{ backgroundColor: '#fef3c7' }}>
+                        <Stethoscope size={24} color="#d97706" />
+                    </div>
+                    <div className={styles.statContent}>
+                        <p className={styles.statLabel}>With Treatments</p>
+                        <p className={styles.statValue}>{stats.withTreatments}</p>
+                    </div>
+                </div>
+                <div className={styles.statCard}>
+                    <div className={styles.statIcon} style={{ backgroundColor: '#e0e7ff' }}>
+                        <FileCheck size={24} color="#4f46e5" />
+                    </div>
+                    <div className={styles.statContent}>
+                        <p className={styles.statLabel}>With Quotes</p>
+                        <p className={styles.statValue}>{stats.withQuotes}</p>
+                    </div>
+                </div>
             </div>
 
             <div className={styles.actions}>
@@ -80,17 +113,14 @@ export default function HospitalsPage() {
                     />
                 </div>
                 <Link href="/admin/hospitals/new" className={styles.createBtn}>
-                    <span className={styles.btnIcon}>+</span>
-                    New Hospital
+                    + New Hospital
                 </Link>
             </div>
 
             {loading ? (
-                <div className={styles.empty}>
-                    <div className={styles.emptyIcon}>
-                        <span style={{ fontSize: '3rem' }}>⏳</span>
-                    </div>
-                    <h3 className={styles.emptyTitle}>Loading hospitals...</h3>
+                <div className={styles.loading}>
+                    <span style={{ fontSize: '3rem' }}>⏳</span>
+                    <p>Loading hospitals...</p>
                 </div>
             ) : filteredHospitals.length === 0 ? (
                 <div className={styles.empty}>
@@ -103,8 +133,7 @@ export default function HospitalsPage() {
                     </p>
                     {!searchTerm && (
                         <Link href="/admin/hospitals/new" className={styles.emptyAction}>
-                            <span className={styles.btnIcon}>+</span>
-                            Create First Hospital
+                            + Create First Hospital
                         </Link>
                     )}
                 </div>

@@ -1,132 +1,163 @@
+/* Patient Cases - Premium Design System */
+
 .pageHeader {
-    margin-bottom: 2rem;
+    margin-bottom: var(--premium-space-6);
 }
 
 .pageTitle {
-    font-size: 2rem;
-    font-weight: 700;
-    color: var(--color-gray-900);
-    margin-bottom: 0.5rem;
+    font-size: var(--premium-font-display);
+    font-weight: var(--premium-weight-bold);
+    color: var(--premium-text-primary);
+    margin-bottom: var(--premium-space-2);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
 }
 
 .pageDescription {
-    color: var(--color-gray-600);
-    font-size: 1rem;
+    color: var(--premium-text-secondary);
+    font-size: var(--premium-font-body-lg);
+    line-height: 1.6;
 }
 
 .filters {
     display: flex;
-    gap: 0.75rem;
-    margin-bottom: 2rem;
+    gap: var(--premium-space-3);
+    margin-bottom: var(--premium-space-6);
     flex-wrap: wrap;
 }
 
 .filterButton {
-    padding: 0.5rem 1rem;
-    background: white;
-    border: 1px solid var(--color-gray-300);
-    border-radius: var(--radius);
-    color: var(--color-gray-700);
+    padding: var(--premium-space-3) var(--premium-space-5);
+    background: var(--premium-bg-primary);
+    border: 1px solid var(--premium-border);
+    border-radius: var(--premium-radius-md);
+    font-weight: var(--premium-weight-medium);
+    font-size: var(--premium-font-body);
+    color: var(--premium-text-primary);
     cursor: pointer;
-    font-size: 0.875rem;
-    font-weight: 500;
-    transition: all 0.2s;
+    transition: all var(--premium-transition-base);
 }
 
 .filterButton:hover {
-    background: var(--color-gray-50);
-    border-color: var(--color-gray-400);
+    background: var(--premium-bg-secondary);
+    border-color: var(--premium-primary);
 }
 
 .filterButton.active {
-    background: var(--color-primary);
+    background: var(--premium-primary);
     color: white;
-    border-color: var(--color-primary);
+    border-color: var(--premium-primary);
 }
 
 .emptyState {
-    background: white;
-    border-radius: var(--radius);
-    border: 1px solid var(--color-gray-200);
-    padding: 3rem 1rem;
+    background: var(--premium-bg-primary);
+    border-radius: var(--premium-radius-lg);
+    border: 2px dashed var(--premium-border);
+    padding: var(--premium-space-12) var(--premium-space-6);
     text-align: center;
-    color: var(--color-gray-600);
+    color: var(--premium-text-tertiary);
 }
 
 .emptyState p {
-    margin-bottom: 1.5rem;
-    font-size: 1.125rem;
+    margin-bottom: var(--premium-space-4);
+    font-size: var(--premium-font-heading-md);
+    font-weight: var(--premium-weight-semibold);
+    color: var(--premium-text-secondary);
 }
 
-.casesTable {
-    background: white;
-    border-radius: var(--radius);
-    border: 1px solid var(--color-gray-200);
-    overflow: hidden;
+.casesGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: var(--premium-space-5);
 }
 
-.casesTable table {
-    width: 100%;
-    border-collapse: collapse;
+.caseCard {
+    background: var(--premium-bg-primary);
+    border-radius: var(--premium-radius-lg);
+    border: 1px solid var(--premium-border);
+    padding: var(--premium-space-6);
+    box-shadow: var(--premium-shadow-sm);
+    transition: all var(--premium-transition-base);
+    cursor: pointer;
 }
 
-.casesTable th {
-    text-align: left;
-    padding: 1rem;
-    background: var(--color-gray-50);
-    color: var(--color-gray-700);
-    font-weight: 600;
-    font-size: 0.875rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    border-bottom: 2px solid var(--color-gray-200);
+.caseCard:hover {
+    box-shadow: var(--premium-shadow-md);
+    border-color: var(--premium-primary-border-hover);
+    transform: translateY(-2px);
 }
 
-.casesTable td {
-    padding: 1rem;
-    border-bottom: 1px solid var(--color-gray-200);
-    color: var(--color-gray-700);
+.caseHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: var(--premium-space-4);
+    padding-bottom: var(--premium-space-4);
+    border-bottom: 1px solid var(--premium-border);
 }
 
-.casesTable tr:last-child td {
-    border-bottom: none;
+.caseTreatment {
+    font-size: var(--premium-font-heading-md);
+    font-weight: var(--premium-weight-bold);
+    color: var(--premium-text-primary);
+    margin-bottom: var(--premium-space-1);
 }
 
-.casesTable tr:hover {
-    background: var(--color-gray-50);
+.caseDestination {
+    font-size: var(--premium-font-body);
+    color: var(--premium-text-secondary);
 }
 
-.caseId {
-    font-family: monospace;
-    font-weight: 600;
-    color: var(--color-gray-900);
+.caseBody {
+    margin-bottom: var(--premium-space-4);
+}
+
+.caseDetail {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--premium-space-2) 0;
+    font-size: var(--premium-font-body);
+}
+
+.caseLabel {
+    color: var(--premium-text-secondary);
+}
+
+.caseValue {
+    font-weight: var(--premium-weight-semibold);
+    color: var(--premium-text-primary);
+}
+
+.caseActions {
+    display: flex;
+    gap: var(--premium-space-3);
 }
 
 .viewButton {
-    display: inline-block;
-    padding: 0.5rem 1rem;
-    background: var(--color-primary);
+    flex: 1;
+    padding: var(--premium-space-3);
+    background: var(--premium-primary);
     color: white;
+    border: none;
+    border-radius: var(--premium-radius-md);
+    font-weight: var(--premium-weight-semibold);
+    font-size: var(--premium-font-body);
+    cursor: pointer;
+    transition: all var(--premium-transition-base);
     text-decoration: none;
-    border-radius: var(--radius);
-    font-size: 0.875rem;
-    font-weight: 500;
-    transition: all 0.2s;
+    text-align: center;
+    display: inline-block;
 }
 
 .viewButton:hover {
-    background: var(--color-primary-dark);
+    background: var(--premium-primary-hover);
     transform: translateY(-1px);
+    box-shadow: var(--premium-shadow-sm);
 }
 
 @media (max-width: 768px) {
-    .casesTable {
-        overflow-x: auto;
-        font-size: 0.875rem;
-    }
-
-    .casesTable th,
-    .casesTable td {
-        padding: 0.75rem 0.5rem;
+    .casesGrid {
+        grid-template-columns: 1fr;
     }
 }
