@@ -30,13 +30,17 @@ export async function GET(request: Request) {
       capacityData,
       recentActivities,
     ] = await Promise.all([
-      // Cases stats
-      prisma.case.findMany({
+      // Cases stats - Get cases through hospital assignments
+      prisma.caseHospitalAssignment.findMany({
         where: { hospitalId },
-        select: { status: true },
+        include: {
+          case: {
+            select: { status: true },
+          },
+        },
       }),
       // Leads stats
-      prisma.lead.findMany({
+      prisma.hospitalLead.findMany({
         where: { hospitalId },
         select: { status: true, score: true },
       }),
@@ -65,12 +69,13 @@ export async function GET(request: Request) {
       getRecentActivities(hospitalId),
     ]);
 
-    // Calculate cases stats
+    // Calculate cases stats - Extract case data from assignments
+    const cases = casesData.map((assignment) => assignment.case);
     const casesStats = {
-      total: casesData.length,
-      active: casesData.filter((c) => c.status === 'ACTIVE' || c.status === 'IN_PROGRESS').length,
-      completed: casesData.filter((c) => c.status === 'COMPLETED').length,
-      pending: casesData.filter((c) => c.status === 'PENDING').length,
+      total: cases.length,
+      active: cases.filter((c) => c.status === 'ACTIVE' || c.status === 'IN_PROGRESS').length,
+      completed: cases.filter((c) => c.status === 'COMPLETED').length,
+      pending: cases.filter((c) => c.status === 'PENDING' || c.status === 'NEW').length,
     };
 
     // Calculate leads stats
@@ -157,14 +162,14 @@ async function getRecentActivities(hospitalId: string) {
 
   try {
     // Recent leads
-    const recentLeads = await prisma.lead.findMany({
+    const recentLeads = await prisma.hospitalLead.findMany({
       where: { hospitalId },
       orderBy: { createdAt: 'desc' },
       take: 3,
       select: {
         id: true,
         name: true,
-        treatment: true,
+        treatmentType: true,
         country: true,
         createdAt: true,
       },
@@ -174,7 +179,7 @@ async function getRecentActivities(hospitalId: string) {
       activities.push({
         id: `lead-${lead.id}`,
         type: 'LEAD',
-        message: `New lead from ${lead.country || 'Unknown'} for ${lead.treatment || 'treatment'}`,
+        message: `New lead from ${lead.country || 'Unknown'} for ${lead.treatmentType || 'treatment'}`,
         timestamp: getTimeAgo(lead.createdAt),
         icon: '🎯',
       });

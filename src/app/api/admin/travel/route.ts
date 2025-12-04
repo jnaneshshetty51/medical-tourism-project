@@ -27,15 +27,11 @@ export async function GET(req: Request) {
                 case: {
                     include: {
                         patient: {
-                            include: {
-                                user: {
-                                    select: {
-                                        id: true,
-                                        name: true,
-                                        email: true,
-                                        phone: true,
-                                    },
-                                },
+                            select: {
+                                id: true,
+                                name: true,
+                                email: true,
+                                phone: true,
                             },
                         },
                         assignedTo: {
