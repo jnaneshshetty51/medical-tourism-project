@@ -1,0 +1,52 @@
+.header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 0;
+}
+
+.backButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    background: var(--dashboard-primary);
+    color: white;
+    border-radius: 9999px;
+    transition: transform 0.2s;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.backButton:hover {
+    transform: translateX(-2px);
+    background: var(--dashboard-primary-hover);
+}
+
+.titleWrapper {
+    flex: 1;
+}
+
+.title {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+    line-height: 1.2;
+}
+
+.subtitle {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    margin: 0.25rem 0 0 0;
+}
+
+@media (prefers-color-scheme: dark) {
+    .title {
+        color: #e5e7eb;
+    }
+
+    .subtitle {
+        color: #9ca3af;
+    }
+}

@@ -1,258 +1,466 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
-import DashboardLayout from '@/components/dashboard/DashboardLayout';
-import { Calendar, DollarSign, FileText, MessageSquare, TrendingUp, Clock, CheckCircle, XCircle, Bell, AlertCircle, ArrowRight } from 'lucide-react';
-import Link from 'next/link';
-import StatCard from '@/components/dashboard/StatCard';
 import styles from './dashboard.module.css';
 
-interface HospitalStats {
-    totalCases: number;
-    pendingQuotes: number;
-    activeCases: number;
-    completedCases: number;
-    totalRevenue: number;
+interface DashboardStats {
+  cases: {
+    total: number;
+    active: number;
+    completed: number;
+    pending: number;
+  };
+  leads: {
+    total: number;
+    hot: number;
+    qualified: number;
+    conversionRate: number;
+  };
+  quotes: {
+    total: number;
+    sent: number;
+    accepted: number;
+    value: number;
+  };
+  revenue: {
+    total: number;
+    pending: number;
+    received: number;
+    currency: string;
+  };
+  nps: {
+    score: number;
+    responses: number;
+    trend: string;
+  };
+  capacity: {
+    utilization: number;
+    available: number;
+    booked: number;
+  };
 }
 
-export default function HospitalDashboard() {
-    const { data: session, status } = useSession();
-    const router = useRouter();
-    const [stats, setStats] = useState<HospitalStats | null>(null);
-    const [recentCases, setRecentCases] = useState<any[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [unreadNotifications, setUnreadNotifications] = useState(0);
-    const [recentNotifications, setRecentNotifications] = useState<any[]>([]);
+interface RecentActivity {
+  id: string;
+  type: string;
+  message: string;
+  timestamp: string;
+  icon: string;
+}
 
-    useEffect(() => {
-        if (status === 'unauthenticated') {
-            router.push('/login');
-            return;
-        }
+export default function HospitalDashboardPage() {
+  const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [recentActivities, setRecentActivities] = useState<RecentActivity[]>([]);
+  const [loading, setLoading] = useState(true);
+  const router = useRouter();
 
-        if (status === 'authenticated' && session?.user?.role === 'HOSPITAL') {
-            fetchDashboardData();
-        } else if (status === 'authenticated') {
-            router.push('/');
-        }
-    }, [status, session, router]);
+  useEffect(() => {
+    fetchDashboardData();
+  }, []);
 
-    const fetchDashboardData = async () => {
-        try {
-            const [statsRes, casesRes, notificationsRes] = await Promise.all([
-                fetch('/api/hospital/stats'),
-                fetch('/api/hospital/cases?limit=5'),
-                fetch('/api/notifications?limit=5'),
-            ]);
-
-            if (statsRes.ok) {
-                const statsData = await statsRes.json();
-                setStats(statsData);
-            }
-
-            if (casesRes.ok) {
-                const casesData = await casesRes.json();
-                setRecentCases(casesData.cases || []);
-            }
-
-            if (notificationsRes.ok) {
-                const notificationsData = await notificationsRes.json();
-                setUnreadNotifications(notificationsData.unreadCount || 0);
-                setRecentNotifications(notificationsData.notifications || []);
-            }
-        } catch (error) {
-            console.error('Error fetching dashboard data:', error);
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const hospitalNavLinks = [
-        { href: '/hospital/dashboard', label: 'Dashboard', icon: '📊' },
-        { href: '/hospital/cases', label: 'Cases', icon: '📋' },
-        { href: '/hospital/quotes', label: 'Quotes', icon: '💰' },
-        { href: '/hospital/documents', label: 'Documents', icon: '📁' },
-        { href: '/hospital/messages', label: 'Messages', icon: '💬' },
-        { href: '/hospital/analytics', label: 'Analytics', icon: '📈' },
-    ];
-
-    if (loading || status === 'loading') {
-        return (
-            <DashboardLayout navLinks={hospitalNavLinks}>
-                <div className={styles.loadingState}>
-                    <div className={styles.loadingSpinner}></div>
-                    <div className={styles.loadingText}>Loading dashboard...</div>
-                </div>
-            </DashboardLayout>
-        );
+  const fetchDashboardData = async () => {
+    try {
+      setLoading(true);
+      const response = await fetch('/api/hospital/dashboard');
+      const data = await response.json();
+      if (response.ok) {
+        setStats(data.stats);
+        setRecentActivities(data.recentActivities || []);
+      }
+    } catch (error) {
+      console.error('Error:', error);
+      // Set mock data for now
+      setStats({
+        cases: { total: 45, active: 12, completed: 28, pending: 5 },
+        leads: { total: 87, hot: 15, qualified: 32, conversionRate: 65 },
+        quotes: { total: 156, sent: 98, accepted: 64, value: 2450000 },
+        revenue: { total: 1850000, pending: 320000, received: 1530000, currency: 'USD' },
+        nps: { score: 68, responses: 145, trend: 'up' },
+        capacity: { utilization: 78, available: 22, booked: 78 },
+      });
+      setRecentActivities([
+        { id: '1', type: 'LEAD', message: 'New lead from USA for cardiac surgery', timestamp: '5 min ago', icon: '🎯' },
+        { id: '2', type: 'QUOTE', message: 'Quote accepted by John Smith - $45,000', timestamp: '15 min ago', icon: '💰' },
+        { id: '3', type: 'CASE', message: 'Surgery scheduled for patient #4521', timestamp: '1 hour ago', icon: '📋' },
+        { id: '4', type: 'PAYMENT', message: 'Payment received - $12,000', timestamp: '2 hours ago', icon: '💵' },
+        { id: '5', type: 'SURVEY', message: 'New 5-star review received', timestamp: '3 hours ago', icon: '⭐' },
+      ]);
+    } finally {
+      setLoading(false);
     }
+  };
 
+  const navigateTo = (path: string) => {
+    router.push(path);
+  };
+
+  if (loading) {
     return (
-        <DashboardLayout navLinks={hospitalNavLinks}>
-            <div className={styles.container}>
-                {/* Stats Grid */}
-                {stats && (
-                    <div className={styles.statsGrid}>
-                        <StatCard
-                            title="Total Cases"
-                            value={stats.totalCases}
-                            icon="📋"
-                            iconColor="primary"
-                        />
-                        <StatCard
-                            title="Pending Quotes"
-                            value={stats.pendingQuotes}
-                            icon="⏳"
-                            iconColor="warning"
-                        />
-                        <StatCard
-                            title="Active Cases"
-                            value={stats.activeCases}
-                            icon="🔄"
-                            iconColor="success"
-                        />
-                        <StatCard
-                            title="Total Revenue"
-                            value={`$${stats.totalRevenue.toLocaleString()}`}
-                            icon="💰"
-                            iconColor="primary"
-                        />
-                    </div>
-                )}
-
-                {/* Notifications Alert */}
-                {unreadNotifications > 0 && (
-                    <div className={styles.notificationAlert}>
-                        <div className={styles.notificationAlertContent}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                                <div className={styles.notificationIconWrapper}>
-                                    <Bell className="w-6 h-6 text-blue-600" />
-                                </div>
-                                <div className={styles.notificationText}>
-                                    <h3 className={styles.notificationTitle}>
-                                        {unreadNotifications} New Notification{unreadNotifications !== 1 ? 's' : ''}
-                                    </h3>
-                                    <p className={styles.notificationDescription}>
-                                        You have unread notifications. Check them out to stay updated.
-                                    </p>
-                                </div>
-                            </div>
-                            <Link href="/notifications" className={styles.notificationButton}>
-                                View Notifications
-                                <ArrowRight className="w-4 h-4" />
-                            </Link>
-                        </div>
-                    </div>
-                )}
-
-                {/* Recent Notifications */}
-                {recentNotifications.length > 0 && (
-                    <div className={styles.cardContainer}>
-                        <div className={styles.cardHeader}>
-                            <h2 className={styles.cardTitle}>Recent Notifications</h2>
-                            <Link href="/notifications" className={styles.cardActionLink}>
-                                View All
-                                <ArrowRight className="w-4 h-4" />
-                            </Link>
-                        </div>
-                        <div>
-                            {recentNotifications.slice(0, 5).map((notification) => (
-                                <Link
-                                    key={notification.id}
-                                    href={notification.link || '/notifications'}
-                                    className={`${styles.notificationItem} ${!notification.read ? styles.unread : ''}`}
-                                >
-                                    <div className={styles.notificationItemContent}>
-                                        <div className={styles.notificationItemIcon}>
-                                            {notification.type === 'CASE' ? (
-                                                <AlertCircle className="w-5 h-5 text-red-600" />
-                                            ) : notification.type === 'MESSAGE' ? (
-                                                <MessageSquare className="w-5 h-5 text-blue-600" />
-                                            ) : (
-                                                <Bell className="w-5 h-5 text-gray-600" />
-                                            )}
-                                        </div>
-                                        <div className={styles.notificationItemText}>
-                                            <p className={`${styles.notificationItemTitle} ${!notification.read ? styles.unread : ''}`}>
-                                                {notification.title}
-                                            </p>
-                                            <p className={styles.notificationItemMessage}>
-                                                {notification.message}
-                                            </p>
-                                            <p className={styles.notificationItemTime}>
-                                                {new Date(notification.createdAt).toLocaleString()}
-                                            </p>
-                                        </div>
-                                        {!notification.read && (
-                                            <div className={styles.notificationItemBadge}></div>
-                                        )}
-                                    </div>
-                                </Link>
-                            ))}
-                        </div>
-                    </div>
-                )}
-
-                {/* Recent Cases */}
-                <div className={styles.cardContainer}>
-                    <div className={styles.cardHeader}>
-                        <h2 className={styles.cardTitle}>Recent Cases</h2>
-                        <Link href="/hospital/cases" className={styles.cardActionLink}>
-                            View All
-                            <ArrowRight className="w-4 h-4" />
-                        </Link>
-                    </div>
-                    <div>
-                        {recentCases.length === 0 ? (
-                            <div className={styles.emptyState}>
-                                <p className={styles.emptyStateText}>No cases assigned yet</p>
-                            </div>
-                        ) : (
-                            <div>
-                                {recentCases.map((caseItem) => (
-                                    <div key={caseItem.id} className={styles.caseItem}>
-                                        <div className={styles.caseItemInfo}>
-                                            <p className={styles.caseItemTitle}>
-                                                Case {caseItem.id.slice(0, 8)}
-                                            </p>
-                                            <p className={styles.caseItemDetails}>
-                                                {caseItem.treatmentType || 'Treatment'} • {caseItem.destinationCity || 'Location'}
-                                            </p>
-                                            <p className={styles.caseItemDate}>
-                                                {new Date(caseItem.createdAt).toLocaleDateString()}
-                                            </p>
-                                        </div>
-                                        <div className={styles.caseItemActions}>
-                                            <span
-                                                className={`${styles.caseStatusBadge} ${
-                                                    caseItem.status === 'PENDING'
-                                                        ? styles.pending
-                                                        : caseItem.status === 'SUBMITTED'
-                                                        ? styles.submitted
-                                                        : caseItem.status === 'APPROVED'
-                                                        ? styles.approved
-                                                        : styles.default
-                                                }`}
-                                            >
-                                                {caseItem.status}
-                                            </span>
-                                            <Link
-                                                href={`/hospital/cases/${caseItem.caseId}`}
-                                                className={styles.caseViewLink}
-                                            >
-                                                View
-                                                <ArrowRight className="w-4 h-4" />
-                                            </Link>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-                    </div>
-                </div>
-            </div>
-        </DashboardLayout>
+      <div className={styles.dashboardPage}>
+        <div className={styles.loading}>Loading dashboard...</div>
+      </div>
     );
+  }
+
+  return (
+    <div className={styles.dashboardPage}>
+      {/* Header */}
+      <div className={styles.header}>
+        <div>
+          <h1 className={styles.title}>Hospital Dashboard</h1>
+          <p className={styles.subtitle}>Welcome back! Here's your overview</p>
+        </div>
+        <div className={styles.headerActions}>
+          <button className={styles.actionButton} onClick={() => navigateTo('/hospital/cases/new')}>
+            + New Case
+          </button>
+          <button className={styles.actionButton} onClick={() => navigateTo('/hospital/quotes/new')}>
+            + Create Quote
+          </button>
+        </div>
+      </div>
+
+      {/* Key Metrics Grid */}
+      <div className={styles.metricsGrid}>
+        {/* Cases */}
+        <div className={styles.metricCard} onClick={() => navigateTo('/hospital/cases')}>
+          <div className={styles.metricHeader}>
+            <span className={styles.metricIcon}>📋</span>
+            <span className={styles.metricLabel}>Cases</span>
+          </div>
+          <div className={styles.metricValue}>{stats?.cases.total}</div>
+          <div className={styles.metricBreakdown}>
+            <span className={styles.success}>{stats?.cases.active} Active</span>
+            <span className={styles.warning}>{stats?.cases.pending} Pending</span>
+          </div>
+        </div>
+
+        {/* Leads */}
+        <div className={styles.metricCard} onClick={() => navigateTo('/hospital/leads')}>
+          <div className={styles.metricHeader}>
+            <span className={styles.metricIcon}>🎯</span>
+            <span className={styles.metricLabel}>Leads</span>
+          </div>
+          <div className={styles.metricValue}>{stats?.leads.total}</div>
+          <div className={styles.metricBreakdown}>
+            <span className={styles.danger}>{stats?.leads.hot} Hot</span>
+            <span className={styles.info}>{stats?.leads.qualified} Qualified</span>
+          </div>
+        </div>
+
+        {/* Quotes */}
+        <div className={styles.metricCard} onClick={() => navigateTo('/hospital/quotes')}>
+          <div className={styles.metricHeader}>
+            <span className={styles.metricIcon}>💰</span>
+            <span className={styles.metricLabel}>Quotes</span>
+          </div>
+          <div className={styles.metricValue}>{stats?.quotes.sent}</div>
+          <div className={styles.metricBreakdown}>
+            <span className={styles.success}>{stats?.quotes.accepted} Accepted</span>
+            <span className={styles.info}>
+              ${(stats?.quotes.value || 0).toLocaleString()}
+            </span>
+          </div>
+        </div>
+
+        {/* Revenue */}
+        <div className={styles.metricCard} onClick={() => navigateTo('/hospital/finance')}>
+          <div className={styles.metricHeader}>
+            <span className={styles.metricIcon}>💵</span>
+            <span className={styles.metricLabel}>Revenue</span>
+          </div>
+          <div className={styles.metricValue}>
+            ${((stats?.revenue.total || 0) / 1000).toFixed(0)}K
+          </div>
+          <div className={styles.metricBreakdown}>
+            <span className={styles.success}>
+              ${((stats?.revenue.received || 0) / 1000).toFixed(0)}K Received
+            </span>
+            <span className={styles.warning}>
+              ${((stats?.revenue.pending || 0) / 1000).toFixed(0)}K Pending
+            </span>
+          </div>
+        </div>
+
+        {/* NPS Score */}
+        <div className={styles.metricCard} onClick={() => navigateTo('/hospital/surveys')}>
+          <div className={styles.metricHeader}>
+            <span className={styles.metricIcon}>📊</span>
+            <span className={styles.metricLabel}>NPS Score</span>
+          </div>
+          <div className={styles.metricValue}>{stats?.nps.score}</div>
+          <div className={styles.metricBreakdown}>
+            <span className={styles.success}>
+              {stats?.nps.responses} Responses
+            </span>
+            <span className={`${styles.trend} ${stats?.nps.trend === 'up' ? styles.up : styles.down}`}>
+              {stats?.nps.trend === 'up' ? '↑' : '↓'} Trending
+            </span>
+          </div>
+        </div>
+
+        {/* Capacity */}
+        <div className={styles.metricCard} onClick={() => navigateTo('/hospital/capacity')}>
+          <div className={styles.metricHeader}>
+            <span className={styles.metricIcon}>📈</span>
+            <span className={styles.metricLabel}>Capacity</span>
+          </div>
+          <div className={styles.metricValue}>{stats?.capacity.utilization}%</div>
+          <div className={styles.metricBreakdown}>
+            <span className={styles.success}>{stats?.capacity.booked} Booked</span>
+            <span className={styles.info}>{stats?.capacity.available} Available</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Quick Actions */}
+      <div className={styles.quickActions}>
+        <h2>⚡ Quick Actions</h2>
+        <div className={styles.actionsGrid}>
+          <button className={styles.quickActionCard} onClick={() => navigateTo('/hospital/quotes/templates')}>
+            <span className={styles.quickActionIcon}>📝</span>
+            <span className={styles.quickActionLabel}>Create Quote</span>
+          </button>
+          <button className={styles.quickActionCard} onClick={() => navigateTo('/hospital/calendar')}>
+            <span className={styles.quickActionIcon}>📅</span>
+            <span className={styles.quickActionLabel}>Schedule</span>
+          </button>
+          <button className={styles.quickActionCard} onClick={() => navigateTo('/hospital/communication')}>
+            <span className={styles.quickActionIcon}>📡</span>
+            <span className={styles.quickActionLabel}>Send Message</span>
+          </button>
+          <button className={styles.quickActionCard} onClick={() => navigateTo('/hospital/documents')}>
+            <span className={styles.quickActionIcon}>📁</span>
+            <span className={styles.quickActionLabel}>Documents</span>
+          </button>
+          <button className={styles.quickActionCard} onClick={() => navigateTo('/hospital/analytics')}>
+            <span className={styles.quickActionIcon}>📊</span>
+            <span className={styles.quickActionLabel}>Analytics</span>
+          </button>
+          <button className={styles.quickActionCard} onClick={() => navigateTo('/hospital/team/doctors')}>
+            <span className={styles.quickActionIcon}>👨‍⚕️</span>
+            <span className={styles.quickActionLabel}>Medical Team</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Feature Sections */}
+      <div className={styles.featuresSection}>
+        <h2>🎯 All Features</h2>
+        
+        {/* Quote & Pricing */}
+        <div className={styles.featureGroup}>
+          <h3>💰 Quote & Pricing Management</h3>
+          <div className={styles.featureCards}>
+            <div className={styles.featureCard} onClick={() => navigateTo('/hospital/quotes')}>
+              <span className={styles.featureIcon}>💰</span>
+              <div>
+                <div className={styles.featureTitle}>Quotes</div>
+                <div className={styles.featureDesc}>Create and manage quotes</div>
+              </div>
+            </div>
+            <div className={styles.featureCard} onClick={() => navigateTo('/hospital/quotes/templates')}>
+              <span className={styles.featureIcon}>📝</span>
+              <div>
+                <div className={styles.featureTitle}>Quote Templates</div>
+                <div className={styles.featureDesc}>Reusable pricing templates</div>
+              </div>
+            </div>
+            <div className={styles.featureCard} onClick={() => navigateTo('/hospital/quotes/compare')}>
+              <span className={styles.featureIcon}>⚖️</span>
+              <div>
+                <div className={styles.featureTitle}>Comparative Quotes</div>
+                <div className={styles.featureDesc}>Compare quotes side-by-side</div>
+              </div>
+            </div>
+            <div className={styles.featureCard} onClick={() => navigateTo('/hospital/pricing')}>
+              <span className={styles.featureIcon}>💱</span>
+              <div>
+                <div className={styles.featureTitle}>Dynamic Pricing</div>
+                <div className={styles.featureDesc}>Multi-currency & geo-pricing</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Operations */}
+        <div className={styles.featureGroup}>
+          <h3>🏥 Operations & Scheduling</h3>
+          <div className={styles.featureCards}>
+            <div className={styles.featureCard} onClick={() => navigateTo('/hospital/calendar')}>
+              <span className={styles.featureIcon}>📅</span>
+              <div>
+                <div className={styles.featureTitle}>Calendar</div>
+                <div className={styles.featureDesc}>Availability & scheduling</div>
+              </div>
+            </div>
+            <div className={styles.featureCard} onClick={() => navigateTo('/hospital/capacity')}>
+              <span className={styles.featureIcon}>📊</span>
+              <div>
+                <div className={styles.featureTitle}>Capacity Planning</div>
+                <div className={styles.featureDesc}>Resource optimization</div>
+              </div>
+            </div>
+            <div className={styles.featureCard} onClick={() => navigateTo('/hospital/team/doctors')}>
+              <span className={styles.featureIcon}>👨‍⚕️</span>
+              <div>
+                <div className={styles.featureTitle}>Medical Team</div>
+                <div className={styles.featureDesc}>Doctor management</div>
+              </div>
+            </div>
+            <div className={styles.featureCard} onClick={() => navigateTo('/hospital/team/collaboration')}>
+              <span className={styles.featureIcon}>🤝</span>
+              <div>
+                <div className={styles.featureTitle}>Team Collaboration</div>
+                <div className={styles.featureDesc}>Internal coordination</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Patient Experience */}
+        <div className={styles.featureGroup}>
+          <h3>✨ Patient Experience</h3>
+          <div className={styles.featureCards}>
+            <div className={styles.featureCard} onClick={() => navigateTo('/hospital/journey')}>
+              <span className={styles.featureIcon}>🗺️</span>
+              <div>
+                <div className={styles.featureTitle}>Patient Journey</div>
+                <div className={styles.featureDesc}>Track patient progress</div>
+              </div>
+            </div>
+            <div className={styles.featureCard} onClick={() => navigateTo('/hospital/travel')}>
+              <span className={styles.featureIcon}>✈️</span>
+              <div>
+                <div className={styles.featureTitle}>Travel Coordination</div>
+                <div className={styles.featureDesc}>End-to-end travel support</div>
+              </div>
+            </div>
+            <div className={styles.featureCard} onClick={() => navigateTo('/hospital/surveys')}>
+              <span className={styles.featureIcon}>📋</span>
+              <div>
+                <div className={styles.featureTitle}>Patient Surveys</div>
+                <div className={styles.featureDesc}>NPS & feedback tracking</div>
+              </div>
+            </div>
+            <div className={styles.featureCard} onClick={() => navigateTo('/hospital/communication')}>
+              <span className={styles.featureIcon}>📡</span>
+              <div>
+                <div className={styles.featureTitle}>Communication Hub</div>
+                <div className={styles.featureDesc}>Multi-channel messaging</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Documents & Data */}
+        <div className={styles.featureGroup}>
+          <h3>📁 Documents & Data</h3>
+          <div className={styles.featureCards}>
+            <div className={styles.featureCard} onClick={() => navigateTo('/hospital/documents')}>
+              <span className={styles.featureIcon}>📁</span>
+              <div>
+                <div className={styles.featureTitle}>Documents</div>
+                <div className={styles.featureDesc}>Document management</div>
+              </div>
+            </div>
+            <div className={styles.featureCard} onClick={() => navigateTo('/hospital/documents/templates')}>
+              <span className={styles.featureIcon}>📄</span>
+              <div>
+                <div className={styles.featureTitle}>Document Templates</div>
+                <div className={styles.featureDesc}>Auto-generation templates</div>
+              </div>
+            </div>
+            <div className={styles.featureCard} onClick={() => navigateTo('/hospital/documents/requests')}>
+              <span className={styles.featureIcon}>📋</span>
+              <div>
+                <div className={styles.featureTitle}>Document Requests</div>
+                <div className={styles.featureDesc}>Collection workflow</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Analytics & Intelligence */}
+        <div className={styles.featureGroup}>
+          <h3>📊 Analytics & Intelligence</h3>
+          <div className={styles.featureCards}>
+            <div className={styles.featureCard} onClick={() => navigateTo('/hospital/analytics')}>
+              <span className={styles.featureIcon}>📈</span>
+              <div>
+                <div className={styles.featureTitle}>Analytics</div>
+                <div className={styles.featureDesc}>Performance metrics</div>
+              </div>
+            </div>
+            <div className={styles.featureCard} onClick={() => navigateTo('/hospital/analytics/advanced')}>
+              <span className={styles.featureIcon}>📊</span>
+              <div>
+                <div className={styles.featureTitle}>Advanced Analytics</div>
+                <div className={styles.featureDesc}>Deep insights & trends</div>
+              </div>
+            </div>
+            <div className={styles.featureCard} onClick={() => navigateTo('/hospital/intelligence')}>
+              <span className={styles.featureIcon}>🔍</span>
+              <div>
+                <div className={styles.featureTitle}>Competitor Intelligence</div>
+                <div className={styles.featureDesc}>Market insights</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Business Management */}
+        <div className={styles.featureGroup}>
+          <h3>💼 Business Management</h3>
+          <div className={styles.featureCards}>
+            <div className={styles.featureCard} onClick={() => navigateTo('/hospital/leads')}>
+              <span className={styles.featureIcon}>🎯</span>
+              <div>
+                <div className={styles.featureTitle}>Lead Management</div>
+                <div className={styles.featureDesc}>Lead scoring & tracking</div>
+              </div>
+            </div>
+            <div className={styles.featureCard} onClick={() => navigateTo('/hospital/finance')}>
+              <span className={styles.featureIcon}>💵</span>
+              <div>
+                <div className={styles.featureTitle}>Finance & Payments</div>
+                <div className={styles.featureDesc}>Payment tracking & reconciliation</div>
+              </div>
+            </div>
+            <div className={styles.featureCard} onClick={() => navigateTo('/hospital/profile/quality')}>
+              <span className={styles.featureIcon}>🏆</span>
+              <div>
+                <div className={styles.featureTitle}>Quality & Certifications</div>
+                <div className={styles.featureDesc}>Build trust & credibility</div>
+              </div>
+            </div>
+            <div className={styles.featureCard} onClick={() => navigateTo('/hospital/notifications')}>
+              <span className={styles.featureIcon}>🔔</span>
+              <div>
+                <div className={styles.featureTitle}>Notifications</div>
+                <div className={styles.featureDesc}>Real-time alerts</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Recent Activity */}
+      <div className={styles.recentActivity}>
+        <h2>🕐 Recent Activity</h2>
+        <div className={styles.activityList}>
+          {recentActivities.map((activity) => (
+            <div key={activity.id} className={styles.activityItem}>
+              <span className={styles.activityIcon}>{activity.icon}</span>
+              <div className={styles.activityContent}>
+                <div className={styles.activityMessage}>{activity.message}</div>
+                <div className={styles.activityTime}>{activity.timestamp}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
 }

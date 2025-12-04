@@ -62,7 +62,7 @@ export default function LeadsPage() {
     temperature: '',
     assignedTo: '',
   });
-  
+
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [createForm, setCreateForm] = useState({
     name: '',
@@ -261,9 +261,9 @@ export default function LeadsPage() {
                   setCreateForm({ ...createForm, budgetRange: e.target.value })
                 }
               >
-                <option value="LOW">Low (< $5,000)</option>
+                <option value="LOW">Low (&lt; $5,000)</option>
                 <option value="MEDIUM">Medium ($5,000 - $15,000)</option>
-                <option value="HIGH">High (> $15,000)</option>
+                <option value="HIGH">High (&gt; $15,000)</option>
               </select>
             </div>
 
