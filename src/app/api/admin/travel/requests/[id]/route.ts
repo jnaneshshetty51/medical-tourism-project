@@ -60,33 +60,39 @@ export async function PUT(
         });
 
         // Notify patient if request is resolved
-        if (status === 'RESOLVED' && request.travelPlan.case.patient.user?.email) {
-            try {
-                await sendEmail(
-                    request.travelPlan.case.patient.user.email,
-                    `Travel Request ${status}: ${request.type}`,
-                    `
-                        <h2>Travel Request Update</h2>
-                        <p>Dear ${request.travelPlan.case.patient.user.name || 'Patient'},</p>
-                        <p>Your travel request has been ${status.toLowerCase()}.</p>
-                        <div style="background-color: #f3f4f6; padding: 20px; border-radius: 8px; margin: 20px 0;">
-                            <p><strong>Request Type:</strong> ${request.type}</p>
-                            <p><strong>Status:</strong> ${status}</p>
-                            ${resolutionNotes ? `<p><strong>Notes:</strong> ${resolutionNotes}</p>` : ''}
-                        </div>
-                        <p><a href="${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/patient/travel?caseId=${request.travelPlan.caseId}">View Travel Plan</a></p>
-                        <p>— AstraVeda Global Care Care Team</p>
-                    `
-                );
-            } catch (emailError) {
-                console.error('Error sending travel request update email:', emailError);
-            }
+        if (status === 'RESOLVED' && request.travelPlan.case.patient?.userId) {
+            // Fetch user details
+            const user = await prisma.user.findUnique({
+                where: { id: request.travelPlan.case.patient.userId },
+                select: { id: true, name: true, email: true },
+            });
 
-            // Create in-app notification
-            if (request.travelPlan.case.patient.user.id) {
+            if (user?.email) {
+                try {
+                    await sendEmail(
+                        user.email,
+                        `Travel Request ${status}: ${request.type}`,
+                        `
+                            <h2>Travel Request Update</h2>
+                            <p>Dear ${user.name || 'Patient'},</p>
+                            <p>Your travel request has been ${status.toLowerCase()}.</p>
+                            <div style="background-color: #f3f4f6; padding: 20px; border-radius: 8px; margin: 20px 0;">
+                                <p><strong>Request Type:</strong> ${request.type}</p>
+                                <p><strong>Status:</strong> ${status}</p>
+                                ${resolutionNotes ? `<p><strong>Notes:</strong> ${resolutionNotes}</p>` : ''}
+                            </div>
+                            <p><a href="${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/patient/travel?caseId=${request.travelPlan.caseId}">View Travel Plan</a></p>
+                            <p>— AstraVeda Global Care Care Team</p>
+                        `
+                    );
+                } catch (emailError) {
+                    console.error('Error sending travel request update email:', emailError);
+                }
+
+                // Create in-app notification
                 try {
                     await createNotification({
-                        userId: request.travelPlan.case.patient.user.id,
+                        userId: user.id,
                         type: 'TRAVEL',
                         title: `Travel Request ${status}: ${request.type}`,
                         message: resolutionNotes || `Your ${request.type} request has been ${status.toLowerCase()}`,
