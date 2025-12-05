@@ -10,9 +10,9 @@ interface QuoteActionsProps {
     isPreferred?: boolean;
     isAlternative?: boolean;
     onAccept?: () => void;
-    onReject?: () => void;
-    onRequestRevision?: () => void;
-    onNegotiate?: () => void;
+    onReject?: (reason?: string) => void;
+    onRequestRevision?: (reason?: string) => void;
+    onNegotiate?: (reason?: string, amount?: string) => void;
     onSelectAsPreferred?: () => void;
     onSelectAsAlternative?: () => void;
     onDownloadPDF?: () => void;

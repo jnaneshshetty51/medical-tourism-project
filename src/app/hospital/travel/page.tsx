@@ -7,6 +7,7 @@ import styles from './travel.module.css';
 interface TravelCoordination {
   id: string;
   case: {
+    id: string;
     caseNumber: string;
     patient: {
       name: string;

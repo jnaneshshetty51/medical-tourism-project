@@ -3,7 +3,13 @@ import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import styles from './Header.module.css';
 
-export default function Header({ title, subtitle, backHref }) {
+interface HeaderProps {
+    title: string;
+    subtitle?: string;
+    backHref: string;
+}
+
+export default function Header({ title, subtitle, backHref }: HeaderProps) {
     return (
         <div className={styles.header}>
             <Link href={backHref} className={styles.backButton}>

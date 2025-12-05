@@ -8,6 +8,7 @@ interface Campaign {
     id: string;
     name: string;
     subject: string;
+    content?: string;
     targetRole: string;
     status: string;
     sentAt: string | null;

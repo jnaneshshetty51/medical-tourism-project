@@ -224,9 +224,7 @@ export default function InteractiveChart({
               data={data}
             >
               <RadialBar
-                minAngle={15}
                 background
-                clockWise
                 dataKey={yKey}
                 animationDuration={animated ? 1000 : 0}
               >

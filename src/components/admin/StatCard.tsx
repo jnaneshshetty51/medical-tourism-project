@@ -2,7 +2,13 @@
 import styles from './StatCard.module.css';
 import { ReactNode } from 'react';
 
-export default function StatCard({ icon, label, value }) {
+interface StatCardProps {
+    icon: ReactNode;
+    label: string;
+    value: string | number;
+}
+
+export default function StatCard({ icon, label, value }: StatCardProps) {
     return (
         <div className={styles.card}>
             <div className={styles.icon}>{icon}</div>

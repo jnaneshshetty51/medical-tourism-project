@@ -134,6 +134,23 @@ export default function CaseDetail() {
     const [savingSection, setSavingSection] = useState<string | null>(null);
     const [showUploadModal, setShowUploadModal] = useState(false);
 
+    const fetchCase = useCallback(async () => {
+        try {
+            const res = await fetch(`/api/patient/cases/${params.id}`);
+            if (res.ok) {
+                const data = await res.json();
+                setCaseData(data.case);
+                setCarePlan(buildDefaultCarePlan(data.case));
+            } else if (res.status === 404) {
+                router.push('/patient/cases');
+            }
+        } catch (error) {
+            console.error('Error fetching case:', error);
+        } finally {
+            setLoading(false);
+        }
+    }, [params.id, router]);
+
     useEffect(() => {
         if (sessionStatus === 'unauthenticated') {
             router.push('/login');
@@ -172,23 +189,6 @@ export default function CaseDetail() {
             eventSource.close();
         };
     }, [sessionStatus, params.id, fetchCase]);
-
-    const fetchCase = useCallback(async () => {
-        try {
-            const res = await fetch(`/api/patient/cases/${params.id}`);
-            if (res.ok) {
-                const data = await res.json();
-                setCaseData(data.case);
-                setCarePlan(buildDefaultCarePlan(data.case));
-            } else if (res.status === 404) {
-                router.push('/patient/cases');
-            }
-        } catch (error) {
-            console.error('Error fetching case:', error);
-        } finally {
-            setLoading(false);
-        }
-    }, [params.id, router]);
 
 
     const handleQuoteAccept = async (quoteId: string) => {
@@ -232,12 +232,12 @@ export default function CaseDetail() {
         }
     };
 
-    const handleQuoteRevision = async (quoteId: string, reason: string) => {
+    const handleQuoteRevision = async (quoteId: string, reason?: string) => {
         try {
             const res = await fetch(`/api/patient/quotes/${quoteId}/request-revision`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ reason }),
+                body: JSON.stringify({ reason: reason || '' }),
             });
             if (res.ok) {
                 fetchCase(); // Refresh case data
@@ -255,12 +255,12 @@ export default function CaseDetail() {
         window.open(`/api/patient/quotes/${quoteId}/pdf`, '_blank');
     };
 
-    const handleQuoteNegotiate = async (quoteId: string, reason: string, amount?: string) => {
+    const handleQuoteNegotiate = async (quoteId: string, reason?: string, amount?: string) => {
         try {
             const res = await fetch(`/api/patient/quotes/${quoteId}/negotiate`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ reason, requestedAmount: amount }),
+                body: JSON.stringify({ reason: reason || '', requestedAmount: amount }),
             });
             if (res.ok) {
                 fetchCase(); // Refresh case data

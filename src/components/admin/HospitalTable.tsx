@@ -3,7 +3,24 @@ import Link from 'next/link';
 import { Edit, Trash2 } from 'lucide-react';
 import styles from './HospitalTable.module.css';
 
-export default function HospitalTable({ hospitals, onDelete }) {
+interface Hospital {
+    id: string;
+    name: string;
+    city?: string | null;
+    destination?: { name: string } | null;
+    isPartner?: boolean;
+    _count?: {
+        treatments?: number;
+        quotes?: number;
+    };
+}
+
+interface HospitalTableProps {
+    hospitals: Hospital[];
+    onDelete: (id: string) => void;
+}
+
+export default function HospitalTable({ hospitals, onDelete }: HospitalTableProps) {
     return (
         <div className={styles.container}>
             <table className={styles.table}>
@@ -28,10 +45,10 @@ export default function HospitalTable({ hospitals, onDelete }) {
                             <td>{h.city || '-'}</td>
                             <td>{h.destination?.name || '-'}</td>
                             <td className={styles.status}>
-                                {h._count?.treatments > 0 && (
+                                {h._count?.treatments && h._count.treatments > 0 && (
                                     <span className={styles.treatmentBadge}>💊 {h._count.treatments}</span>
                                 )}
-                                {h._count?.quotes > 0 && (
+                                {h._count?.quotes && h._count.quotes > 0 && (
                                     <span className={styles.quoteBadge}>💰 {h._count.quotes}</span>
                                 )}
                             </td>

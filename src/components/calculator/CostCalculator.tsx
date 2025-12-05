@@ -237,20 +237,23 @@ export default function CostCalculator() {
             <Hotel size={18} />
             Stay Duration: {stayDuration} {stayDuration === 1 ? 'Day' : 'Days'}
           </label>
-          <input
-            type="range"
-            min="3"
-            max="30"
-            value={stayDuration}
-            onChange={(e) => setStayDuration(parseInt(e.target.value))}
-            className={styles.slider}
-            style={{ '--slider-percentage': `${((stayDuration - 3) / 27) * 100}%` } as React.CSSProperties}
-          />
-          <div className={styles.sliderLabels}>
-            <span>3 days</span>
-            <span>1 week</span>
-            <span>2 weeks</span>
-            <span>1 month</span>
+          <div className={styles.sliderContainer}>
+            <input
+              type="range"
+              min="3"
+              max="30"
+              step="1"
+              value={stayDuration}
+              onChange={(e) => setStayDuration(parseInt(e.target.value))}
+              className={styles.slider}
+              style={{ '--slider-percentage': `${((stayDuration - 3) / 27) * 100}%` } as React.CSSProperties}
+            />
+            <div className={styles.sliderLabels}>
+              <span>3 days</span>
+              <span>1 week</span>
+              <span>2 weeks</span>
+              <span>1 month</span>
+            </div>
           </div>
         </div>
 
@@ -299,6 +302,7 @@ export default function CostCalculator() {
             {[0, 1, 2, 3].map(num => (
               <button
                 key={num}
+                type="button"
                 onClick={() => setCompanions(num)}
                 className={`${styles.pill} ${companions === num ? styles.pillActive : ''}`}
               >

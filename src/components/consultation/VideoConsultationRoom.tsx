@@ -176,7 +176,7 @@ export default function VideoConsultationRoom({ appointmentId, roomId, isDoctor 
       // Start screen share
       try {
         const screenStream = await navigator.mediaDevices.getDisplayMedia({
-          video: { cursor: 'always' },
+          video: true as any,
           audio: false,
         });
 

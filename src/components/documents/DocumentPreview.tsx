@@ -33,7 +33,7 @@ export function DocumentPreview({ document, onClose }: DocumentPreviewProps) {
     }, [document.url, document.type, isImage, isPDF]);
 
     const handleDownload = () => {
-        const link = document.createElement('a');
+        const link = window.document.createElement('a');
         link.href = document.url;
         link.download = document.name;
         window.document.body.appendChild(link);

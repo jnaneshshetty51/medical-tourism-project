@@ -329,7 +329,6 @@ export default function TravelLogisticsPage() {
                             onToChange={setToCurrency}
                             convertedAmount={convertedAmount}
                             loading={rateLoading}
-                            exchangeRate={exchangeRate}
                         />
                         <TravelRequestCard
                             type={requestType}
@@ -659,11 +658,6 @@ function CurrencyExchangeCard({
                 <strong style={{ fontSize: '1.5rem', color: '#111827' }}>
                     {loading ? 'Fetching rate...' : `${convertedAmount} ${toCurrency}`}
                 </strong>
-                {!loading && exchangeRate && exchangeRate !== 1 && (
-                    <p style={{ fontSize: '0.75rem', color: '#6b7280', margin: '0.5rem 0 0' }}>
-                        Rate: 1 {fromCurrency} = {exchangeRate.toFixed(4)} {toCurrency}
-                    </p>
-                )}
             </div>
         </div>
     );

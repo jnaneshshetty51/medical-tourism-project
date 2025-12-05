@@ -59,7 +59,7 @@ export default function SuccessStoriesPage() {
   const [filteredStories, setFilteredStories] = useState<VideoTestimonial[]>([]);
   const [selectedTreatment, setSelectedTreatment] = useState('All Treatments');
   const [selectedCountry, setSelectedCountry] = useState('All Countries');
-  const [sortBy, setSortBy] = useState<'recent' | 'popular' | 'rating'>('featured');
+  const [sortBy, setSortBy] = useState<'recent' | 'popular' | 'rating' | 'featured'>('featured');
   const [loading, setLoading] = useState(true);
   const [playingVideo, setPlayingVideo] = useState<string | null>(null);
   const [showFilters, setShowFilters] = useState(false);
