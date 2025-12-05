@@ -25,10 +25,9 @@ export async function GET(request: NextRequest) {
       const treatments = await prisma.treatment.findMany({
         where: {
           OR: [
-            { name: { contains: query, mode: 'insensitive' } },
-            { category: { contains: query, mode: 'insensitive' } },
-            { overview: { contains: query, mode: 'insensitive' } },
-            { benefits: { contains: query, mode: 'insensitive' } },
+            { name: { contains: query } },
+            { tagline: { contains: query } },
+            { overview: { contains: query } },
           ],
         },
         take: limit,
@@ -39,11 +38,11 @@ export async function GET(request: NextRequest) {
           id: t.id,
           type: 'treatment',
           title: t.name,
-          subtitle: t.category,
-          description: t.overview,
+          subtitle: t.tagline || '',
+          description: t.overview || '',
           url: `/treatments/${t.slug}`,
-          category: t.priceRange,
-          image: t.imageUrl,
+          category: undefined,
+          image: t.heroImage || undefined,
         });
       });
     }
@@ -53,10 +52,10 @@ export async function GET(request: NextRequest) {
       const hospitals = await prisma.hospital.findMany({
         where: {
           OR: [
-            { name: { contains: query, mode: 'insensitive' } },
-            { city: { contains: query, mode: 'insensitive' } },
-            { specialties: { contains: query, mode: 'insensitive' } },
-            { description: { contains: query, mode: 'insensitive' } },
+            { name: { contains: query } },
+            { city: { contains: query } },
+            { specialties: { contains: query } },
+            { overview: { contains: query } },
           ],
         },
         take: limit,
@@ -68,10 +67,10 @@ export async function GET(request: NextRequest) {
           type: 'hospital',
           title: h.name,
           subtitle: h.city,
-          description: h.description,
+          description: h.overview || '',
           url: `/hospitals/${h.slug}`,
-          category: h.rating ? `${h.rating}⭐` : undefined,
-          image: h.logo,
+          category: undefined,
+          image: h.heroImage || undefined,
         });
       });
     }
@@ -81,9 +80,9 @@ export async function GET(request: NextRequest) {
       const destinations = await prisma.destination.findMany({
         where: {
           OR: [
-            { name: { contains: query, mode: 'insensitive' } },
-            { country: { contains: query, mode: 'insensitive' } },
-            { description: { contains: query, mode: 'insensitive' } },
+            { name: { contains: query } },
+            { tagline: { contains: query } },
+            { overview: { contains: query } },
           ],
         },
         take: limit,
@@ -94,10 +93,10 @@ export async function GET(request: NextRequest) {
           id: d.id,
           type: 'destination',
           title: d.name,
-          subtitle: d.country,
-          description: d.description,
+          subtitle: d.tagline || '',
+          description: d.overview || '',
           url: `/destinations/${d.slug}`,
-          image: d.imageUrl,
+          image: d.heroImage || undefined,
         });
       });
     }

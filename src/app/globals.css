@@ -2,6 +2,68 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  /* Colors */
+  --premium-primary: #11766e;
+  --premium-primary-subtle: #f0fdfa;
+  --premium-text-primary: #1f2937;
+  --premium-text-secondary: #4b5563;
+  --premium-text-tertiary: #9ca3af;
+  --premium-bg-secondary: #f9fafb;
+  --premium-border: #e5e7eb;
+
+  /* Standard Colors (for Tailwind Config) */
+  --color-primary: #11766e;
+  --color-primary-light: #14b8a6;
+  --color-primary-dark: #0f524d;
+  --color-secondary: #f59e0b;
+  --color-secondary-light: #fbbf24;
+  --color-accent: #0ea5e9;
+  --color-accent-light: #38bdf8;
+
+  /* Font Families */
+  --font-inter: 'Inter', sans-serif;
+
+  /* Radius */
+  --radius: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+
+  /* Spacing */
+  --premium-space-1: 0.25rem;
+  --premium-space-2: 0.5rem;
+  --premium-space-3: 0.75rem;
+  --premium-space-4: 1rem;
+  --premium-space-5: 1.25rem;
+  --premium-space-6: 1.5rem;
+  --premium-space-8: 2rem;
+
+  /* Typography */
+  --premium-font-heading-lg: 1.875rem;
+  --premium-font-heading-sm: 1.25rem;
+  --premium-font-body-lg: 1.125rem;
+  --premium-font-body: 1rem;
+  --premium-font-caption: 0.875rem;
+
+  /* Font Weights */
+  --premium-weight-bold: 700;
+  --premium-weight-semibold: 600;
+  --premium-weight-medium: 500;
+
+  /* Radius */
+  --premium-radius-md: 0.5rem;
+  --premium-radius-lg: 0.75rem;
+  --premium-radius-xl: 1rem;
+  --premium-radius-full: 9999px;
+
+  /* Shadows */
+  --premium-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --premium-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+
+  /* Transitions */
+  --premium-transition-base: 0.2s ease-in-out;
+}
+
 /* ... existing styles ... */
 
 /* RTL Support */
@@ -99,6 +161,7 @@
     transform: translateX(-20px);
     opacity: 0;
   }
+
   to {
     transform: translateX(0);
     opacity: 1;
@@ -110,6 +173,7 @@
     transform: translateX(20px);
     opacity: 0;
   }
+
   to {
     transform: translateX(0);
     opacity: 1;
@@ -126,9 +190,12 @@
 }
 
 @keyframes highlightPulse {
-  0%, 100% {
+
+  0%,
+  100% {
     box-shadow: 0 0 0 4px rgba(17, 118, 110, 0.3), 0 0 0 8px rgba(17, 118, 110, 0.1);
   }
+
   50% {
     box-shadow: 0 0 0 6px rgba(17, 118, 110, 0.4), 0 0 0 12px rgba(17, 118, 110, 0.15);
   }

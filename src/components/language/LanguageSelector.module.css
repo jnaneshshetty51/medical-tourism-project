@@ -17,6 +17,7 @@
   color: var(--premium-text-secondary);
   font-size: var(--premium-font-caption);
   font-weight: var(--premium-weight-medium);
+  white-space: nowrap;
 }
 
 .button:hover {
@@ -49,6 +50,7 @@
     opacity: 0;
     transform: translateY(-10px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -137,10 +139,9 @@
   .dropdown {
     right: -16px;
   }
-  
+
   :global([dir="rtl"]) .dropdown {
     left: -16px;
     right: auto;
   }
 }
-

@@ -20,6 +20,13 @@ export async function GET(request: Request) {
 
     const hospitalId = hospitalUser.hospitalId;
 
+    // Get hospital's case IDs first
+    const hospitalAssignments = await prisma.caseHospitalAssignment.findMany({
+      where: { hospitalId },
+      select: { caseId: true },
+    });
+    const hospitalCaseIds = hospitalAssignments.map(a => a.caseId);
+
     // Fetch all dashboard data in parallel
     const [
       casesData,
@@ -47,11 +54,11 @@ export async function GET(request: Request) {
       // Quotes stats
       prisma.quote.findMany({
         where: { hospitalId },
-        select: { status: true, totalPrice: true },
+        select: { status: true, costMin: true, costMax: true },
       }),
-      // Payments stats
+      // Payments stats - Get payments for hospital's cases
       prisma.payment.findMany({
-        where: { hospitalId },
+        where: { caseId: { in: hospitalCaseIds } },
         select: { status: true, amount: true, currency: true },
       }),
       // NPS data
@@ -60,13 +67,13 @@ export async function GET(request: Request) {
         orderBy: [{ year: 'desc' }, { month: 'desc' }],
         take: 1,
       }),
-      // Capacity data
-      prisma.capacityPlan.findMany({
+      // Capacity data - Using TreatmentCapacity model
+      prisma.treatmentCapacity.findMany({
         where: { hospitalId },
-        select: { totalCapacity: true, bookedCapacity: true },
+        select: { monthlyCapacity: true, currentMonth: true },
       }),
       // Recent activities (last 10)
-      getRecentActivities(hospitalId),
+      getRecentActivities(hospitalId, hospitalCaseIds),
     ]);
 
     // Calculate cases stats - Extract case data from assignments
@@ -96,7 +103,7 @@ export async function GET(request: Request) {
     const acceptedQuotes = quotesData.filter((q) => q.status === 'ACCEPTED').length;
     const totalQuoteValue = quotesData
       .filter((q) => q.status === 'ACCEPTED')
-      .reduce((sum, q) => sum + (q.totalPrice || 0), 0);
+      .reduce((sum, q) => sum + ((q.costMin + q.costMax) / 2), 0);
 
     const quotesStats = {
       total: quotesData.length,
@@ -129,8 +136,8 @@ export async function GET(request: Request) {
     };
 
     // Capacity stats
-    const totalCapacity = capacityData.reduce((sum, c) => sum + (c.totalCapacity || 0), 0);
-    const bookedCapacity = capacityData.reduce((sum, c) => sum + (c.bookedCapacity || 0), 0);
+    const totalCapacity = capacityData.reduce((sum, c) => sum + (c.monthlyCapacity || 0), 0);
+    const bookedCapacity = capacityData.reduce((sum, c) => sum + (c.currentMonth || 0), 0);
     const utilization = totalCapacity > 0 ? Math.round((bookedCapacity / totalCapacity) * 100) : 0;
 
     const capacityStats = {
@@ -156,7 +163,7 @@ export async function GET(request: Request) {
   }
 }
 
-async function getRecentActivities(hospitalId: string) {
+async function getRecentActivities(hospitalId: string, hospitalCaseIds: string[]) {
   // Get recent activities from different sources
   const activities: any[] = [];
 
@@ -192,33 +199,44 @@ async function getRecentActivities(hospitalId: string) {
       take: 2,
       select: {
         id: true,
-        patientName: true,
-        totalPrice: true,
+        costMin: true,
+        costMax: true,
         currency: true,
         updatedAt: true,
+        case: {
+          select: {
+            patient: {
+              select: { name: true }
+            }
+          }
+        }
       },
     });
 
     recentQuotes.forEach((quote) => {
+      const avgPrice = (quote.costMin + quote.costMax) / 2;
       activities.push({
         id: `quote-${quote.id}`,
         type: 'QUOTE',
-        message: `Quote accepted by ${quote.patientName} - ${quote.currency} ${quote.totalPrice?.toLocaleString()}`,
+        message: `Quote accepted by ${quote.case.patient.name || 'Patient'} - ${quote.currency} ${avgPrice.toLocaleString()}`,
         timestamp: getTimeAgo(quote.updatedAt),
         icon: '💰',
       });
     });
 
-    // Recent payments
+    // Recent payments - Get payments for hospital's cases
     const recentPayments = await prisma.payment.findMany({
-      where: { hospitalId, status: 'COMPLETED' },
-      orderBy: { paidAt: 'desc' },
+      where: { 
+        caseId: { in: hospitalCaseIds },
+        status: 'PAID'
+      },
+      orderBy: { paidDate: 'desc' },
       take: 2,
       select: {
         id: true,
         amount: true,
         currency: true,
-        paidAt: true,
+        paidDate: true,
       },
     });
 
@@ -227,7 +245,7 @@ async function getRecentActivities(hospitalId: string) {
         id: `payment-${payment.id}`,
         type: 'PAYMENT',
         message: `Payment received - ${payment.currency} ${payment.amount?.toLocaleString()}`,
-        timestamp: payment.paidAt ? getTimeAgo(payment.paidAt) : 'Recently',
+        timestamp: payment.paidDate ? getTimeAgo(payment.paidDate) : 'Recently',
         icon: '💵',
       });
     });

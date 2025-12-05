@@ -56,10 +56,13 @@
 /* Calculator Body */
 .calculatorBody {
   padding: var(--premium-space-6);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--premium-space-5);
 }
 
 .formGroup {
-  margin-bottom: var(--premium-space-5);
+  margin-bottom: 0;
 }
 
 .label {
@@ -196,13 +199,11 @@
 .slider::-webkit-slider-runnable-track {
   width: 100%;
   height: 8px;
-  background: linear-gradient(
-    to right,
-    #14b8a6 0%,
-    #14b8a6 var(--slider-percentage, 50%),
-    var(--premium-bg-secondary) var(--slider-percentage, 50%),
-    var(--premium-bg-secondary) 100%
-  );
+  background: linear-gradient(to right,
+      #14b8a6 0%,
+      #14b8a6 var(--slider-percentage, 50%),
+      var(--premium-bg-secondary) var(--slider-percentage, 50%),
+      var(--premium-bg-secondary) 100%);
   border-radius: 4px;
 }
 
@@ -238,6 +239,7 @@
 
 /* Calculate Button */
 .calculateButton {
+  grid-column: 1 / -1;
   width: 100%;
   padding: var(--premium-space-4) var(--premium-space-6);
   background: linear-gradient(135deg, #11766e 0%, #14b8a6 100%);
@@ -273,6 +275,7 @@
     opacity: 0;
     transform: translateY(20px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -435,6 +438,7 @@
 
   .calculatorBody {
     padding: var(--premium-space-4);
+    grid-template-columns: 1fr;
   }
 
   .totalAmount {
@@ -459,4 +463,3 @@
     height: 90px;
   }
 }
-

@@ -83,12 +83,12 @@ export default function HospitalAnalyticsPage() {
                 const url = window.URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
-                
+
                 const contentDisposition = res.headers.get('content-disposition');
                 const filename = contentDisposition
                     ? contentDisposition.split('filename=')[1]?.replace(/"/g, '')
                     : `analytics-${reportType}-${new Date().toISOString().split('T')[0]}.${format}`;
-                
+
                 a.download = filename;
                 document.body.appendChild(a);
                 a.click();
@@ -230,11 +230,10 @@ export default function HospitalAnalyticsPage() {
                         <div className="flex flex-wrap items-center gap-2">
                             <button
                                 onClick={() => setShowFilters(!showFilters)}
-                                className={`group flex items-center gap-2 px-4 py-2.5 border rounded-xl font-medium transition-all ${
-                                    showFilters
+                                className={`group flex items-center gap-2 px-4 py-2.5 border rounded-xl font-medium transition-all ${showFilters
                                         ? 'bg-gradient-to-r from-primary to-primary-light text-white border-primary shadow-md'
                                         : 'border-gray-300 hover:bg-gray-50 text-gray-700'
-                                }`}
+                                    }`}
                             >
                                 <Filter className="w-4 h-4" />
                                 Filters
@@ -255,7 +254,7 @@ export default function HospitalAnalyticsPage() {
                                 Scheduled
                             </button>
                             <div className="relative" id="export-dropdown">
-                                <button 
+                                <button
                                     onClick={(e) => {
                                         e.stopPropagation();
                                         const dropdown = document.getElementById('export-menu');
@@ -623,19 +622,19 @@ export default function HospitalAnalyticsPage() {
                                         <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
                                         <XAxis dataKey="date" stroke="#6b7280" />
                                         <YAxis stroke="#6b7280" />
-                                        <Tooltip 
-                                            contentStyle={{ 
-                                                backgroundColor: 'white', 
+                                        <Tooltip
+                                            contentStyle={{
+                                                backgroundColor: 'white',
                                                 border: '1px solid #e5e7eb',
                                                 borderRadius: '8px',
                                                 boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)'
-                                            }} 
+                                            }}
                                         />
                                         <Legend />
-                                        <Line 
-                                            type="monotone" 
-                                            dataKey="count" 
-                                            stroke="#11766e" 
+                                        <Line
+                                            type="monotone"
+                                            dataKey="count"
+                                            stroke="#11766e"
                                             strokeWidth={3}
                                             dot={{ fill: '#11766e', r: 4 }}
                                             activeDot={{ r: 6 }}
@@ -663,13 +662,13 @@ export default function HospitalAnalyticsPage() {
                                         <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
                                         <XAxis type="number" stroke="#6b7280" />
                                         <YAxis dataKey="name" type="category" width={120} stroke="#6b7280" />
-                                        <Tooltip 
-                                            contentStyle={{ 
-                                                backgroundColor: 'white', 
+                                        <Tooltip
+                                            contentStyle={{
+                                                backgroundColor: 'white',
                                                 border: '1px solid #e5e7eb',
                                                 borderRadius: '8px',
                                                 boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)'
-                                            }} 
+                                            }}
                                         />
                                         <Bar dataKey="value" radius={[0, 8, 8, 0]}>
                                             {analytics.patientCountries.map((entry: any, index: number) => (
@@ -701,7 +700,7 @@ export default function HospitalAnalyticsPage() {
                                             cx="50%"
                                             cy="50%"
                                             labelLine={false}
-                                            label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                                            label={({ name, percent }) => `${name}: ${percent ? (percent * 100).toFixed(0) : 0}%`}
                                             outerRadius={120}
                                             fill="#8884d8"
                                             dataKey="value"
@@ -710,13 +709,13 @@ export default function HospitalAnalyticsPage() {
                                                 <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                                             ))}
                                         </Pie>
-                                        <Tooltip 
-                                            contentStyle={{ 
-                                                backgroundColor: 'white', 
+                                        <Tooltip
+                                            contentStyle={{
+                                                backgroundColor: 'white',
                                                 border: '1px solid #e5e7eb',
                                                 borderRadius: '8px',
                                                 boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)'
-                                            }} 
+                                            }}
                                         />
                                     </PieChart>
                                 </ResponsiveContainer>
@@ -737,7 +736,7 @@ export default function HospitalAnalyticsPage() {
                             </div>
                             <div className="space-y-3">
                                 {Object.entries(analytics.statusDistribution).map(([status, count], index) => {
-                                    const percentage = analytics.summary?.totalCases 
+                                    const percentage = analytics.summary?.totalCases
                                         ? ((count as number) / analytics.summary.totalCases * 100).toFixed(1)
                                         : '0';
                                     return (
@@ -750,7 +749,7 @@ export default function HospitalAnalyticsPage() {
                                                     <span className="text-sm font-bold text-gray-900">{count as number}</span>
                                                 </div>
                                                 <div className="w-full bg-gray-200 rounded-full h-2">
-                                                    <div 
+                                                    <div
                                                         className="bg-gradient-to-r from-primary to-primary-light h-2 rounded-full transition-all duration-500"
                                                         style={{ width: `${percentage}%` }}
                                                     ></div>

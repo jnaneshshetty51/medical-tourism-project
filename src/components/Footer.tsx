@@ -5,7 +5,7 @@ import styles from './Footer.module.css';
 export default function Footer() {
     return (
         <footer id="main-footer" className={styles.footer}>
-            <div className="container">
+            <div className="container mx-auto px-4">
                 <div className={styles.grid}>
                     <div className={styles.brand}>
                         <Link href="/" className="block mb-4">
@@ -14,7 +14,7 @@ export default function Footer() {
                                 alt="AstraVeda Global Care"
                                 width={180}
                                 height={64}
-                                className="h-12 w-auto brightness-0 invert opacity-90"
+                                className="h-12 w-auto"
                                 quality={100}
                             />
                         </Link>

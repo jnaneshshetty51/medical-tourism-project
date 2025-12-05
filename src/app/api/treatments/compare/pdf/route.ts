@@ -23,14 +23,7 @@ export async function POST(request: NextRequest) {
         id: true,
         name: true,
         tagline: true,
-        priceRange: true,
-        duration: true,
-        recoveryTime: true,
-        successRate: true,
-        category: true,
-        benefits: true,
-        risks: true,
-        eligibility: true,
+        overview: true,
       }
     });
 
@@ -39,7 +32,7 @@ export async function POST(request: NextRequest) {
 
     // In a production environment, you would use a library like puppeteer or playwright
     // to generate actual PDFs. For now, we'll return HTML that can be printed.
-    
+
     return new NextResponse(html, {
       headers: {
         'Content-Type': 'text/html',
@@ -238,11 +231,11 @@ function generatePDFHTML(treatments: any[]): string {
   <div class="header">
     <div class="logo">AstraVeda Global Care</div>
     <h1>Treatment Comparison Report</h1>
-    <div class="date">Generated on ${new Date().toLocaleDateString('en-US', { 
-      year: 'numeric', 
-      month: 'long', 
-      day: 'numeric' 
-    })}</div>
+    <div class="date">Generated on ${new Date().toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  })}</div>
   </div>
 
   <table class="comparison-table">
@@ -291,8 +284,8 @@ function generatePDFHTML(treatments: any[]): string {
       <tr>
         <td class="label-cell">✨ Key Benefits</td>
         ${treatments.map(t => {
-          const benefits = parseList(t.benefits);
-          return `
+    const benefits = parseList(t.benefits);
+    return `
             <td class="value-cell">
               ${benefits.length > 0 ? `
                 <ul class="feature-list">
@@ -301,13 +294,13 @@ function generatePDFHTML(treatments: any[]): string {
               ` : '—'}
             </td>
           `;
-        }).join('')}
+  }).join('')}
       </tr>
       <tr>
         <td class="label-cell">⚠️ Considerations</td>
         ${treatments.map(t => {
-          const risks = parseList(t.risks);
-          return `
+    const risks = parseList(t.risks);
+    return `
             <td class="value-cell">
               ${risks.length > 0 ? `
                 <ul class="feature-list">
@@ -316,13 +309,13 @@ function generatePDFHTML(treatments: any[]): string {
               ` : '—'}
             </td>
           `;
-        }).join('')}
+  }).join('')}
       </tr>
       <tr>
         <td class="label-cell">✅ Eligibility</td>
         ${treatments.map(t => {
-          const eligibility = parseList(t.eligibility);
-          return `
+    const eligibility = parseList(t.eligibility);
+    return `
             <td class="value-cell">
               ${eligibility.length > 0 ? `
                 <ul class="feature-list">
@@ -331,7 +324,7 @@ function generatePDFHTML(treatments: any[]): string {
               ` : '—'}
             </td>
           `;
-        }).join('')}
+  }).join('')}
       </tr>
     </tbody>
   </table>

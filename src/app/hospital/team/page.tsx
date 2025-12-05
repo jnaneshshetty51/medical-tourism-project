@@ -164,9 +164,11 @@ export default function HospitalTeamPage() {
                                         headers: { 'Content-Type': 'application/json' },
                                         body: JSON.stringify({ email }),
                                     })
-                                        .then(res => res.json())
-                                        .then(data => {
-                                            if (res.ok) {
+                                        .then(res => {
+                                            return res.json().then(data => ({ ok: res.ok, data }));
+                                        })
+                                        .then(({ ok, data }) => {
+                                            if (ok) {
                                                 alert('Invitation sent!');
                                             } else {
                                                 alert(data.error || 'Failed to send invitation');

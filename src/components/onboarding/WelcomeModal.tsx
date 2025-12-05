@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { Sparkles, X, Rocket, Gift, TrendingUp } from 'lucide-react';
 import { useOnboarding } from '@/contexts/OnboardingContext';
 import styles from './WelcomeModal.module.css';
@@ -22,13 +23,19 @@ export default function WelcomeModal() {
 
         <div className={styles.content}>
           <div className={styles.icon}>
-            <Sparkles size={64} />
+            <Image
+              src="/images/logo.png"
+              alt="AstraVeda Logo"
+              width={180}
+              height={64}
+              className="w-auto h-16 object-contain"
+            />
           </div>
 
           <h2 className={styles.title}>Welcome to AstraVeda! 🎉</h2>
-          
+
           <p className={styles.description}>
-            Your journey to world-class medical care in India starts here. 
+            Your journey to world-class medical care in India starts here.
             Let us show you around in just 2 minutes!
           </p>
 
@@ -42,7 +49,7 @@ export default function WelcomeModal() {
                 <span>Learn key features in 2 minutes</span>
               </div>
             </div>
-            
+
             <div className={styles.feature}>
               <div className={styles.featureIcon}>
                 <Gift size={24} />
@@ -52,7 +59,7 @@ export default function WelcomeModal() {
                 <span>Complete tour for exclusive discount</span>
               </div>
             </div>
-            
+
             <div className={styles.feature}>
               <div className={styles.featureIcon}>
                 <TrendingUp size={24} />

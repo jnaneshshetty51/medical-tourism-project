@@ -49,7 +49,7 @@ export async function POST(
         if (appointment.timeSlotId) {
             await prisma.availableTimeSlot.update({
                 where: { id: appointment.timeSlotId },
-                data: { isAvailable: true, appointmentId: null },
+                data: { isAvailable: true },
             });
         }
 
@@ -57,7 +57,7 @@ export async function POST(
         if (timeSlotId) {
             await prisma.availableTimeSlot.update({
                 where: { id: timeSlotId },
-                data: { isAvailable: false, appointmentId: id },
+                data: { isAvailable: false },
             });
         }
 
@@ -92,15 +92,11 @@ export async function POST(
                     case: {
                         include: {
                             patient: {
-                                include: {
-                                    user: {
-                                        select: {
-                                            id: true,
-                                            name: true,
-                                            email: true,
-                                            phone: true,
-                                        },
-                                    },
+                                select: {
+                                    id: true,
+                                    name: true,
+                                    email: true,
+                                    phone: true,
                                 },
                             },
                             assignedTo: {
@@ -116,7 +112,7 @@ export async function POST(
             });
 
             if (appointmentWithDetails) {
-                const patient = appointmentWithDetails.case.patient.user;
+                const patient = appointmentWithDetails.case.patient;
                 const staff = appointmentWithDetails.case.assignedTo;
 
                 const formattedDate = newDate.toLocaleDateString('en-US', {

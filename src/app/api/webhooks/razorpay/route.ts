@@ -90,11 +90,7 @@ async function handlePaymentCaptured(paymentEntity: any) {
                 case: {
                     include: {
                         patient: {
-                            include: {
-                                user: {
-                                    select: { name: true, email: true },
-                                },
-                            },
+                            select: { name: true, email: true },
                         },
                     },
                 },
@@ -115,7 +111,7 @@ async function handlePaymentCaptured(paymentEntity: any) {
         // Get actual paid amount from Razorpay
         const paidAmount = paymentEntity.amount / 100; // Convert from paise to currency unit
         const originalAmount = payment.amount;
-        
+
         // Check if this is a partial payment (with small tolerance for rounding)
         const isPartialPayment = paidAmount < (originalAmount - 0.01);
         const remainingAmount = Math.max(0, originalAmount - paidAmount);
@@ -191,7 +187,7 @@ async function handlePaymentCaptured(paymentEntity: any) {
 
         // Send payment confirmation email
         try {
-            const user = payment.case.patient.user;
+            const user = payment.case.patient;
             const finalPaidAmount = isPartialPayment ? paidAmount : (updatedPayment.amount || payment.amount);
             if (user?.email) {
                 const emailHtml = `
@@ -283,11 +279,7 @@ async function handlePaymentFailed(paymentEntity: any) {
                 case: {
                     include: {
                         patient: {
-                            include: {
-                                user: {
-                                    select: { name: true, email: true },
-                                },
-                            },
+                            select: { name: true, email: true },
                         },
                     },
                 },
@@ -310,7 +302,7 @@ async function handlePaymentFailed(paymentEntity: any) {
 
         // Send failure notification email
         try {
-            const user = payment.case.patient.user;
+            const user = payment.case.patient;
             if (user?.email) {
                 const emailHtml = `
                     <!DOCTYPE html>

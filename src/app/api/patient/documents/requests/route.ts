@@ -116,14 +116,10 @@ export async function POST(req: Request) {
             where: { id: caseId },
             include: {
                 patient: {
-                    include: {
-                        user: {
-                            select: {
-                                id: true,
-                                name: true,
-                                email: true,
-                            },
-                        },
+                    select: {
+                        id: true,
+                        name: true,
+                        email: true,
                     },
                 },
                 assignedTo: {
@@ -149,6 +145,7 @@ export async function POST(req: Request) {
             data: {
                 caseId,
                 requestedBy: session.user.id,
+                requestedFrom: session.user.id, // Patient who needs to provide the document
                 documentType,
                 description,
                 priority,
@@ -182,7 +179,7 @@ export async function POST(req: Request) {
                     `
                         <h2>New Document Request</h2>
                         <p>Hello ${caseRecord.assignedTo.name || 'Team'},</p>
-                        <p>${caseRecord.patient.user?.name || 'Patient'} has requested a document for case ${caseId.slice(0, 8)}.</p>
+                        <p>${caseRecord.patient?.name || 'Patient'} has requested a document for case ${caseId.slice(0, 8)}.</p>
                         <div style="background-color: #f3f4f6; padding: 20px; border-radius: 8px; margin: 20px 0;">
                             <p><strong>Document Type:</strong> ${documentType}</p>
                             <p><strong>Priority:</strong> ${priority}</p>
@@ -205,7 +202,7 @@ export async function POST(req: Request) {
                     userId: caseRecord.assignedTo.id,
                     type: 'DOCUMENT',
                     title: `Document Request: ${documentType}`,
-                    message: `${caseRecord.patient.user?.name || 'Patient'} requested ${documentType}`,
+                    message: `${caseRecord.patient?.name || 'Patient'} requested ${documentType}`,
                     link: `/admin/cases/${caseId}`,
                     metadata: {
                         requestId: request.id,

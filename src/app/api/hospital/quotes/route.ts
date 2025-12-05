@@ -46,13 +46,9 @@ export async function GET(req: Request) {
                         destinationCity: true,
                         patient: {
                             select: {
-                                user: {
-                                    select: {
-                                        name: true,
-                                        email: true,
-                                        id: true,
-                                    },
-                                },
+                                name: true,
+                                email: true,
+                                id: true,
                             },
                         },
                     },
@@ -153,13 +149,9 @@ export async function POST(req: Request) {
                     select: {
                         patient: {
                             select: {
-                                user: {
-                                    select: {
-                                        id: true,
-                                        name: true,
-                                        email: true,
-                                    },
-                                },
+                                id: true,
+                                name: true,
+                                email: true,
                             },
                         },
                     },
@@ -186,9 +178,9 @@ export async function POST(req: Request) {
         // Send notification to patient
         try {
             const { createNotification } = await import('@/lib/notificationService');
-            if (quote.case.patient?.user?.id) {
+            if (quote.case.patient?.id) {
                 await createNotification({
-                    userId: quote.case.patient.user.id,
+                    userId: quote.case.patient.id,
                     type: 'QUOTE',
                     title: 'New Quote Received',
                     message: `You have received a new quote for ${procedureName}`,

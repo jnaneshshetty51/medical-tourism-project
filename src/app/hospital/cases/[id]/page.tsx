@@ -7,7 +7,7 @@ import HospitalLayout from '@/components/hospital/HospitalLayout';
 import { hospitalNavLinks } from '@/lib/hospitalNav';
 import FileUpload from '@/components/FileUpload';
 import { CaseTimeline } from '@/components/dashboard/CaseTimeline';
-import { Paperclip, X, Search, Download, FileText, Image as ImageIcon } from 'lucide-react';
+import { Paperclip, X, Search, Download, FileText, Image as ImageIcon, Save } from 'lucide-react';
 
 interface CaseMessage {
     id: string;
@@ -208,7 +208,7 @@ export default function HospitalCaseDetailPage() {
             notes: latest.notes || '',
             validUntil: latest.validUntil ? latest.validUntil.split('T')[0] : '',
             termsAndConditions: latest.termsAndConditions || '',
-            costBreakdown: parseBreakdown(latest.costBreakdown),
+            costBreakdown: parseBreakdown(latest.costBreakdown ?? null),
         });
     };
 
@@ -217,6 +217,61 @@ export default function HospitalCaseDetailPage() {
             fetchCase();
         }
     }, [sessionStatus, fetchCase]);
+
+    const handleApplyTemplate = async (template: any) => {
+        if (!template) return;
+        try {
+            const breakdown = typeof template.costBreakdown === 'string'
+                ? JSON.parse(template.costBreakdown)
+                : template.costBreakdown;
+
+            setQuoteForm({
+                quoteId: quoteForm.quoteId,
+                procedureName: template.procedureName || '',
+                costMin: template.costMin?.toString() || '',
+                costMax: template.costMax?.toString() || '',
+                currency: template.currency || 'USD',
+                hospitalStayDays: template.hospitalStayDays?.toString() || '',
+                totalStayDays: template.totalStayDays?.toString() || '',
+                roomType: template.roomType || '',
+                inclusions: template.inclusions || '',
+                exclusions: template.exclusions || '',
+                notes: template.notes || '',
+                validUntil: '',
+                termsAndConditions: template.termsAndConditions || '',
+                costBreakdown: breakdown || { procedure: '', stay: '', medications: '', misc: '' },
+            });
+        } catch (error) {
+            console.error('Error applying template:', error);
+            alert('Failed to apply template');
+        }
+    };
+
+    const handleSaveAsTemplate = async () => {
+        if (!templateName.trim()) return;
+        setSavingTemplate(true);
+        try {
+            const res = await fetch('/api/hospital/quote-templates', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: templateName,
+                    ...quoteForm,
+                }),
+            });
+            if (!res.ok) {
+                const payload = await res.json().catch(() => ({}));
+                throw new Error(payload.error || 'Failed to save template');
+            }
+            setShowTemplateModal(false);
+            setTemplateName('');
+            alert('Template saved successfully');
+        } catch (err: any) {
+            alert(err.message || 'Failed to save template');
+        } finally {
+            setSavingTemplate(false);
+        }
+    };
 
     const handleQuoteSubmit = async (nextStatus: 'DRAFT' | 'SUBMITTED') => {
         if (!params?.id) return;
@@ -227,7 +282,7 @@ export default function HospitalCaseDetailPage() {
                 ? `/api/hospital/quotes/${quoteForm.quoteId}`
                 : `/api/hospital/cases/${params.id}/quotes`;
             const method = quoteForm.quoteId ? 'PUT' : 'POST';
-            
+
             const res = await fetch(url, {
                 method,
                 headers: { 'Content-Type': 'application/json' },
@@ -313,7 +368,7 @@ export default function HospitalCaseDetailPage() {
             const res = await fetch(`/api/hospital/cases/${params.id}/messages`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ 
+                body: JSON.stringify({
                     content: messageInput.trim() || 'Shared file(s)',
                     attachments: attachments.length > 0 ? attachments : undefined,
                 }),
@@ -368,7 +423,7 @@ export default function HospitalCaseDetailPage() {
     // Real-time polling for messages
     useEffect(() => {
         if (!params?.id) return;
-        
+
         fetchMessages();
         const interval = setInterval(() => {
             fetchMessages();
@@ -385,7 +440,7 @@ export default function HospitalCaseDetailPage() {
         try {
             const formData = new FormData();
             formData.append('file', file);
-            formData.append('caseId', params.id);
+            formData.append('caseId', Array.isArray(params.id) ? params.id[0] : params.id);
 
             const res = await fetch('/api/hospital/messages/attachments', {
                 method: 'POST',
@@ -439,7 +494,7 @@ export default function HospitalCaseDetailPage() {
     const filteredMessages = useMemo(() => {
         if (!messageSearchTerm) return messages;
         const searchLower = messageSearchTerm.toLowerCase();
-        return messages.filter(msg => 
+        return messages.filter(msg =>
             msg.content.toLowerCase().includes(searchLower) ||
             msg.sender.name?.toLowerCase().includes(searchLower) ||
             msg.sender.email?.toLowerCase().includes(searchLower)
@@ -624,7 +679,7 @@ export default function HospitalCaseDetailPage() {
                                 </button>
                             </div>
                         </div>
-                        
+
                         {/* Message Search */}
                         <div className="mb-4 relative">
                             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
@@ -648,7 +703,7 @@ export default function HospitalCaseDetailPage() {
                                 return (
                                     <div key={message.id} className="rounded-xl bg-gray-50 p-3">
                                         <p className="text-sm text-gray-900">{message.content}</p>
-                                        
+
                                         {/* Display attachments */}
                                         {messageAttachments.length > 0 && (
                                             <div className="mt-2 space-y-1">
@@ -667,7 +722,7 @@ export default function HospitalCaseDetailPage() {
                                                 ))}
                                             </div>
                                         )}
-                                        
+
                                         <p className="mt-2 text-xs text-gray-500">
                                             {message.sender.name || message.sender.email} •{' '}
                                             {new Date(message.createdAt).toLocaleString()}
@@ -676,7 +731,7 @@ export default function HospitalCaseDetailPage() {
                                 );
                             })}
                         </div>
-                        
+
                         {/* Attachments Preview */}
                         {attachments.length > 0 && (
                             <div className="mt-4 space-y-2">
@@ -697,7 +752,7 @@ export default function HospitalCaseDetailPage() {
                                 ))}
                             </div>
                         )}
-                        
+
                         <div className="mt-4 space-y-2">
                             <textarea
                                 className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"

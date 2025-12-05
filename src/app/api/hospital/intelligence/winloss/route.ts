@@ -87,7 +87,9 @@ export async function POST(req: Request) {
                 competitorAmount: data.competitorAmount,
                 reason: data.reason,
                 decisionDate: data.decisionDate ? new Date(data.decisionDate) : new Date(),
-                notes: data.notes,
+                feedbackNotes: data.notes || data.feedbackNotes,
+                decisionFactors: data.decisionFactors ? JSON.stringify(data.decisionFactors) : null,
+                competitorsConsidered: data.competitorsConsidered ? JSON.stringify(data.competitorsConsidered) : null,
             },
         });
 

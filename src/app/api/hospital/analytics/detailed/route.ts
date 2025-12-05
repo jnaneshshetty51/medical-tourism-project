@@ -50,6 +50,7 @@ export async function GET(request: Request) {
           patient: true,
           quotes: true,
           payments: true,
+          hospitalAssignments: true,
         },
       }),
       prisma.caseHospitalAssignment.findMany({

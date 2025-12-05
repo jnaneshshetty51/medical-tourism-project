@@ -11,7 +11,7 @@ import WelcomeModal from "@/components/onboarding/WelcomeModal";
 import OnboardingTooltip from "@/components/onboarding/OnboardingTooltip";
 import OnboardingProgress from "@/components/onboarding/OnboardingProgress";
 import ToastProvider from "@/components/notifications/ToastProvider";
-import { LiveChatIndicator } from "@/components/social-proof";
+
 
 
 const inter = Inter({
@@ -42,11 +42,7 @@ export default function RootLayout({
                             </main>
                             <ConditionalFooter />
                             <LiveChatWidget />
-                            <LiveChatIndicator 
-                                availableAgents={3}
-                                averageResponseTime="< 2 min"
-                                position="bottom-right"
-                            />
+
                             <WelcomeModal />
                             <OnboardingTooltip />
                             <OnboardingProgress />

@@ -37,15 +37,11 @@ export async function POST(req: Request) {
                 case: {
                     include: {
                         patient: {
-                            include: {
-                                user: {
-                                    select: {
-                                        id: true,
-                                        name: true,
-                                        email: true,
-                                        phone: true,
-                                    },
-                                },
+                            select: {
+                                id: true,
+                                name: true,
+                                email: true,
+                                phone: true,
                             },
                         },
                     },
@@ -55,7 +51,7 @@ export async function POST(req: Request) {
 
         // Send 24-hour reminders
         for (const appointment of appointments24h) {
-            const patient = appointment.case.patient.user;
+            const patient = appointment.case.patient;
             const appointmentDate = new Date(appointment.date);
             const formattedDate = appointmentDate.toLocaleDateString('en-US', {
                 weekday: 'long',
@@ -129,15 +125,11 @@ export async function POST(req: Request) {
                 case: {
                     include: {
                         patient: {
-                            include: {
-                                user: {
-                                    select: {
-                                        id: true,
-                                        name: true,
-                                        email: true,
-                                        phone: true,
-                                    },
-                                },
+                            select: {
+                                id: true,
+                                name: true,
+                                email: true,
+                                phone: true,
                             },
                         },
                     },
@@ -153,7 +145,7 @@ export async function POST(req: Request) {
 
         // Send 1-hour reminders
         for (const appointment of appointments1h) {
-            const patient = appointment.case.patient.user;
+            const patient = appointment.case.patient;
             const appointmentDate = new Date(appointment.date);
             const formattedTime = appointmentDate.toLocaleTimeString('en-US', {
                 hour: '2-digit',

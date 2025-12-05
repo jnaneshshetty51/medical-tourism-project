@@ -17,8 +17,13 @@
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 .modal {
@@ -36,6 +41,7 @@
     opacity: 0;
     transform: translateY(40px) scale(0.95);
   }
+
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -71,23 +77,21 @@
 }
 
 .icon {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
-  width: 120px;
-  height: 120px;
-  background: linear-gradient(135deg, #f0fdfa 0%, #e0f2fe 100%);
-  border-radius: 50%;
   margin-bottom: var(--premium-space-5);
-  color: var(--premium-primary);
-  animation: pulse 2s infinite;
+  width: 100%;
 }
 
 @keyframes pulse {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: scale(1);
     box-shadow: 0 0 0 0 rgba(17, 118, 110, 0.4);
   }
+
   50% {
     transform: scale(1.05);
     box-shadow: 0 0 0 10px rgba(17, 118, 110, 0);
@@ -225,4 +229,3 @@
     flex-direction: column;
   }
 }
-

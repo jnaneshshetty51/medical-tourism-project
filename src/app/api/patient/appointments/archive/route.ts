@@ -43,12 +43,8 @@ export async function GET(req: Request) {
                         treatmentType: true,
                         patient: {
                             select: {
-                                user: {
-                                    select: {
-                                        name: true,
-                                        email: true,
-                                    },
-                                },
+                                name: true,
+                                email: true,
                             },
                         },
                         assignedTo: {

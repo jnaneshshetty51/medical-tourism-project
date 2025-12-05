@@ -26,6 +26,7 @@ export async function POST(request: Request) {
     // Get hospital membership
     const hospitalUser = await prisma.hospitalUser.findUnique({
       where: { userId: session.user.id },
+      include: { hospital: true },
     });
 
     if (!hospitalUser) {

@@ -51,7 +51,7 @@ export async function POST(req: Request) {
             const hasAccess =
                 doc.case.quotes.some((quote) => quote.hospitalId === hospitalId) ||
                 doc.case.hospitalAssignments.some((assignment) => assignment.hospitalId === hospitalId);
-            const canModify = doc.scope === 'HOSPITAL_UPLOAD' || doc.uploadedBy === session.user.id;
+            const canModify = doc.scope === 'HOSPITAL_UPLOAD' || doc.uploadedBy === session?.user?.id;
             return hasAccess && canModify;
         });
 

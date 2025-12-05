@@ -56,25 +56,29 @@ export async function PATCH(request: Request) {
         const body = await request.json();
         const {
             name,
-            description,
-            address,
+            overview,
+            tagline,
             city,
-            phone,
-            email,
-            website,
+            type,
+            websiteUrl,
+            accreditations,
+            specialties,
+            bedCount,
             // Add other hospital fields as needed
         } = body;
 
         const hospital = await prisma.hospital.update({
             where: { id: hospitalUser.hospitalId },
             data: {
-                name,
-                description,
-                address,
-                city,
-                phone,
-                email,
-                website,
+                ...(name && { name }),
+                ...(overview && { overview }),
+                ...(tagline && { tagline }),
+                ...(city && { city }),
+                ...(type && { type }),
+                ...(websiteUrl && { websiteUrl }),
+                ...(accreditations && { accreditations }),
+                ...(specialties && { specialties }),
+                ...(bedCount !== undefined && { bedCount }),
             },
         });
 
@@ -87,4 +91,5 @@ export async function PATCH(request: Request) {
         );
     }
 }
+
 

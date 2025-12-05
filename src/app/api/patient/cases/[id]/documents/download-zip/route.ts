@@ -138,7 +138,7 @@ export async function POST(
         const caseName = `${caseDetails?.treatmentType || 'Case'}_${caseDetails?.destinationCity || 'Documents'}`.replace(/[^a-zA-Z0-9.-]/g, '_');
         const filename = `${caseName}_${new Date().toISOString().split('T')[0]}.zip`;
 
-        return new NextResponse(zipBuffer, {
+        return new NextResponse(zipBuffer as unknown as BodyInit, {
             headers: {
                 'Content-Type': 'application/zip',
                 'Content-Disposition': `attachment; filename="${filename}"`,

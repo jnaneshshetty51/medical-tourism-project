@@ -131,7 +131,7 @@ export default function CostCalculator() {
   const formatCurrency = (amount: number) => {
     const selectedCurrency = CURRENCIES.find(c => c.code === currency) || CURRENCIES[0];
     const convertedAmount = amount * selectedCurrency.rate;
-    
+
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
       currency: selectedCurrency.code,
@@ -244,6 +244,7 @@ export default function CostCalculator() {
             value={stayDuration}
             onChange={(e) => setStayDuration(parseInt(e.target.value))}
             className={styles.slider}
+            style={{ '--slider-percentage': `${((stayDuration - 3) / 27) * 100}%` } as React.CSSProperties}
           />
           <div className={styles.sliderLabels}>
             <span>3 days</span>

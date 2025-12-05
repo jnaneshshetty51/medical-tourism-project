@@ -105,11 +105,10 @@ export async function POST(
         try {
             // Create refund in Razorpay
             const { razorpay } = await import('@/lib/razorpay');
-            
+
             const refundAmountInPaise = Math.round(refundAmount * 100);
-            
-            const razorpayRefund = await razorpay.refunds.create({
-                payment_id: payment.gatewayId,
+
+            const razorpayRefund = await razorpay.payments.refund(payment.gatewayId, {
                 amount: refundAmountInPaise,
                 notes: {
                     reason: reason,
@@ -130,7 +129,7 @@ export async function POST(
             return NextResponse.json({
                 success: true,
                 refund: updatedRefund,
-                message: razorpayRefund.status === 'processed' 
+                message: razorpayRefund.status === 'processed'
                     ? 'Refund processed successfully. It will be credited to your account within 5-7 business days.'
                     : 'Refund request submitted successfully. It will be processed shortly.',
             });
@@ -138,7 +137,7 @@ export async function POST(
             // If Razorpay refund fails, keep the refund request in PENDING status
             // Admin can manually process it later
             console.error('Razorpay refund error:', razorpayError);
-            
+
             // Update refund with error information
             await prisma.refund.update({
                 where: { id: refund.id },

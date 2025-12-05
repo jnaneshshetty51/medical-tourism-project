@@ -53,14 +53,6 @@ export async function GET(request: Request) {
             prisma.caseHistory.findMany({
                 where,
                 include: {
-                    performedByUser: {
-                        select: {
-                            id: true,
-                            name: true,
-                            email: true,
-                            role: true,
-                        },
-                    },
                     case: {
                         select: {
                             id: true,
@@ -88,4 +80,5 @@ export async function GET(request: Request) {
         );
     }
 }
+
 

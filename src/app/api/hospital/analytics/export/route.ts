@@ -48,12 +48,8 @@ export async function GET(req: Request) {
                         patient: {
                             select: {
                                 country: true,
-                                user: {
-                                    select: {
-                                        name: true,
-                                        email: true,
-                                    },
-                                },
+                                name: true,
+                                email: true,
                             },
                         },
                     },
@@ -104,8 +100,8 @@ export async function GET(req: Request) {
                         const quoteStatus = quote?.status || 'N/A';
                         return [
                             a.caseId.slice(0, 8),
-                            `"${a.case.patient?.user?.name || 'N/A'}"`,
-                            `"${a.case.patient?.user?.email || 'N/A'}"`,
+                            `"${a.case.patient?.name || 'N/A'}"`,
+                            `"${a.case.patient?.email || 'N/A'}"`,
                             `"${a.case.patient?.country || 'Unknown'}"`,
                             `"${a.case.treatmentType || 'N/A'}"`,
                             a.status,
@@ -186,8 +182,8 @@ export async function GET(req: Request) {
                     cases: assignments.map(a => ({
                         caseId: a.caseId,
                         patient: {
-                            name: a.case.patient?.user?.name,
-                            email: a.case.patient?.user?.email,
+                            name: a.case.patient?.name,
+                            email: a.case.patient?.email,
                             country: a.case.patient?.country,
                         },
                         treatmentType: a.case.treatmentType,

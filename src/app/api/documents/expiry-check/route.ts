@@ -29,14 +29,10 @@ export async function POST(req: Request) {
                 case: {
                     include: {
                         patient: {
-                            include: {
-                                user: {
-                                    select: {
-                                        id: true,
-                                        name: true,
-                                        email: true,
-                                    },
-                                },
+                            select: {
+                                id: true,
+                                name: true,
+                                email: true,
                             },
                         },
                         assignedTo: {
@@ -58,7 +54,7 @@ export async function POST(req: Request) {
                 (new Date(document.expiresAt!).getTime() - now.getTime()) / (1000 * 60 * 60 * 24)
             );
 
-            const patient = document.case.patient.user;
+            const patient = document.case.patient;
 
             // Send email to patient
             if (patient?.email) {

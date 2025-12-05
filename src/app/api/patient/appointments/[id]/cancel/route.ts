@@ -45,7 +45,7 @@ export async function POST(
         if (appointment.timeSlotId) {
             await prisma.availableTimeSlot.update({
                 where: { id: appointment.timeSlotId },
-                data: { isAvailable: true, appointmentId: null },
+                data: { isAvailable: true },
             });
         }
 
@@ -62,15 +62,11 @@ export async function POST(
                 case: {
                     include: {
                         patient: {
-                            include: {
-                                user: {
-                                    select: {
-                                        id: true,
-                                        name: true,
-                                        email: true,
-                                        phone: true,
-                                    },
-                                },
+                            select: {
+                                id: true,
+                                name: true,
+                                email: true,
+                                phone: true,
                             },
                         },
                         assignedTo: {
@@ -96,7 +92,7 @@ export async function POST(
         // Send cancellation notifications
         try {
             const { sendEmail } = await import('@/lib/email');
-            const patient = cancelledAppointment.case.patient.user;
+            const patient = cancelledAppointment.case.patient;
             const staff = cancelledAppointment.case.assignedTo;
 
             const appointmentDate = new Date(cancelledAppointment.date);
@@ -172,11 +168,11 @@ export async function POST(
         }
 
         // Create notification for appointment cancellation
-        if (patient?.id) {
+        if (cancelledAppointment.case.patient?.id) {
             try {
                 const { createNotification } = await import('@/lib/notificationService');
                 await createNotification({
-                    userId: patient.id,
+                    userId: cancelledAppointment.case.patient.id,
                     type: 'APPOINTMENT',
                     title: `Appointment Cancelled: ${appointment.title}`,
                     message: `Your appointment has been cancelled${reason ? `. Reason: ${reason}` : ''}.`,

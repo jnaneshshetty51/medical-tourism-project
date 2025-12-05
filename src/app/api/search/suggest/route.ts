@@ -34,10 +34,10 @@ function levenshteinDistance(str1: string, str2: string): number {
 function findCorrection(query: string, allTerms: string[]): string {
   const queryLower = query.toLowerCase();
   const words = queryLower.split(' ');
-  
+
   for (const word of words) {
     if (word.length < 4) continue; // Skip short words
-    
+
     const closestMatches = allTerms
       .filter(term => Math.abs(term.length - word.length) <= 2)
       .map(term => ({
@@ -46,12 +46,12 @@ function findCorrection(query: string, allTerms: string[]): string {
       }))
       .filter(match => match.distance > 0 && match.distance <= 2)
       .sort((a, b) => a.distance - b.distance);
-    
+
     if (closestMatches.length > 0 && closestMatches[0].distance <= 2) {
       return query.toLowerCase().replace(word, closestMatches[0].term);
     }
   }
-  
+
   return '';
 }
 
@@ -75,9 +75,9 @@ export async function GET(request: NextRequest) {
       category === 'all' || category === 'treatments' ? prisma.treatment.findMany({
         where: {
           OR: [
-            { name: { contains: query, mode: 'insensitive' } },
-            { category: { contains: query, mode: 'insensitive' } },
-            { overview: { contains: query, mode: 'insensitive' } },
+            { name: { contains: query } },
+            { tagline: { contains: query } },
+            { overview: { contains: query } },
           ],
         },
         take: 5,
@@ -85,18 +85,17 @@ export async function GET(request: NextRequest) {
           id: true,
           name: true,
           slug: true,
-          category: true,
+          tagline: true,
           overview: true,
-          priceRange: true,
         },
       }) : Promise.resolve([]),
-      
+
       category === 'all' || category === 'hospitals' ? prisma.hospital.findMany({
         where: {
           OR: [
-            { name: { contains: query, mode: 'insensitive' } },
-            { city: { contains: query, mode: 'insensitive' } },
-            { specialties: { contains: query, mode: 'insensitive' } },
+            { name: { contains: query } },
+            { city: { contains: query } },
+            { specialties: { contains: query } },
           ],
         },
         take: 5,
@@ -105,17 +104,16 @@ export async function GET(request: NextRequest) {
           name: true,
           slug: true,
           city: true,
-          rating: true,
           specialties: true,
         },
       }) : Promise.resolve([]),
-      
+
       category === 'all' || category === 'destinations' ? prisma.destination.findMany({
         where: {
           OR: [
-            { name: { contains: query, mode: 'insensitive' } },
-            { country: { contains: query, mode: 'insensitive' } },
-            { description: { contains: query, mode: 'insensitive' } },
+            { name: { contains: query } },
+            { tagline: { contains: query } },
+            { overview: { contains: query } },
           ],
         },
         take: 5,
@@ -123,23 +121,23 @@ export async function GET(request: NextRequest) {
           id: true,
           name: true,
           slug: true,
-          country: true,
-          description: true,
+          tagline: true,
+          overview: true,
         },
       }) : Promise.resolve([]),
     ]);
 
     // Generate suggestions
     const suggestions: any[] = [];
-    
+
     treatments.forEach(t => {
       suggestions.push({
         text: t.name,
         type: 'treatment',
-        category: t.category,
+        category: t.tagline || '',
       });
     });
-    
+
     hospitals.forEach(h => {
       suggestions.push({
         text: h.name,
@@ -147,40 +145,40 @@ export async function GET(request: NextRequest) {
         category: h.city,
       });
     });
-    
+
     destinations.forEach(d => {
       suggestions.push({
         text: d.name,
         type: 'destination',
-        category: d.country,
+        category: d.tagline || '',
       });
     });
 
     // Generate results with relevance scoring
     const results: any[] = [];
-    
+
     treatments.forEach(t => {
       const nameMatch = t.name.toLowerCase().includes(queryLower);
-      const categoryMatch = t.category?.toLowerCase().includes(queryLower);
-      const relevance = nameMatch ? 100 : categoryMatch ? 80 : 60;
-      
+      const taglineMatch = t.tagline?.toLowerCase().includes(queryLower);
+      const relevance = nameMatch ? 100 : taglineMatch ? 80 : 60;
+
       results.push({
         id: t.id,
         type: 'treatment',
         title: t.name,
-        subtitle: t.category,
+        subtitle: t.tagline || '',
         description: t.overview?.substring(0, 100),
         url: `/treatments/${t.slug}`,
-        category: t.priceRange,
+        category: undefined,
         relevance,
       });
     });
-    
+
     hospitals.forEach(h => {
       const nameMatch = h.name.toLowerCase().includes(queryLower);
       const cityMatch = h.city?.toLowerCase().includes(queryLower);
       const relevance = nameMatch ? 100 : cityMatch ? 80 : 60;
-      
+
       results.push({
         id: h.id,
         type: 'hospital',
@@ -188,21 +186,21 @@ export async function GET(request: NextRequest) {
         subtitle: h.city,
         description: h.specialties?.substring(0, 100),
         url: `/hospitals/${h.slug}`,
-        category: h.rating ? `${h.rating}⭐` : undefined,
+        category: undefined,
         relevance,
       });
     });
-    
+
     destinations.forEach(d => {
       const nameMatch = d.name.toLowerCase().includes(queryLower);
       const relevance = nameMatch ? 100 : 60;
-      
+
       results.push({
         id: d.id,
         type: 'destination',
         title: d.name,
-        subtitle: d.country,
-        description: d.description?.substring(0, 100),
+        subtitle: d.tagline || '',
+        description: d.overview?.substring(0, 100),
         url: `/destinations/${d.slug}`,
         relevance,
       });
@@ -217,7 +215,7 @@ export async function GET(request: NextRequest) {
       ...hospitals.map(h => h.name),
       ...destinations.map(d => d.name),
     ].map(term => term.toLowerCase());
-    
+
     const correction = findCorrection(query, allTerms);
 
     return NextResponse.json({

@@ -123,10 +123,16 @@ export async function GET(req: Request) {
                     }
                 }, 2000);
 
+                // Timeout after 10 minutes - declare this first
+                let timeoutId: NodeJS.Timeout | null = null;
+
                 // Cleanup function
                 const cleanup = () => {
                     isClosed = true;
                     clearInterval(pollInterval);
+                    if (timeoutId) {
+                        clearTimeout(timeoutId);
+                    }
                     try {
                         controller.close();
                     } catch (e) {
@@ -137,15 +143,8 @@ export async function GET(req: Request) {
                 // Handle abort signal (client disconnect)
                 req.signal?.addEventListener('abort', cleanup);
 
-                // Timeout after 10 minutes
-                const timeoutId = setTimeout(cleanup, 10 * 60 * 1000);
-
-                // Clear timeout if cleanup is called
-                const originalCleanup = cleanup;
-                cleanup = () => {
-                    clearTimeout(timeoutId);
-                    originalCleanup();
-                };
+                // Set the timeout
+                timeoutId = setTimeout(cleanup, 10 * 60 * 1000);
             },
         });
 

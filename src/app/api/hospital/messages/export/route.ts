@@ -36,12 +36,8 @@ export async function GET(req: Request) {
                     include: {
                         patient: {
                             select: {
-                                user: {
-                                    select: {
-                                        name: true,
-                                        email: true,
-                                    },
-                                },
+                                name: true,
+                                email: true,
                             },
                         },
                     },
@@ -71,10 +67,10 @@ export async function GET(req: Request) {
         const caseInfo = {
             caseId: assignment.case.id,
             treatmentType: assignment.case.treatmentType,
-            patientName: assignment.case.patient.user.name,
-            patientEmail: assignment.case.patient.user.email,
+            patientName: assignment.case.patient.name,
+            patientEmail: assignment.case.patient.email,
             exportDate: new Date().toISOString(),
-            exportedBy: session.user?.email,
+            exportedBy: session?.user?.email,
             totalMessages: messages.length,
         };
 

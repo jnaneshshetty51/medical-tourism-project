@@ -60,10 +60,10 @@ export async function PUT(
         });
 
         // Notify patient if request is resolved
-        if (status === 'RESOLVED' && request.travelPlan.case.patient?.userId) {
+        if (status === 'RESOLVED' && request.travelPlan.case.patient?.id) {
             // Fetch user details
             const user = await prisma.user.findUnique({
-                where: { id: request.travelPlan.case.patient.userId },
+                where: { id: request.travelPlan.case.patient.id },
                 select: { id: true, name: true, email: true },
             });
 

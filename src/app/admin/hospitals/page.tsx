@@ -54,10 +54,24 @@ export default function HospitalsPage() {
     return (
         <div className={styles.container}>
             {/* Premium Header */}
+            {/* Premium Header */}
             <div className={styles.header}>
-                <div>
-                    <h1 className={styles.title}>Hospital Management</h1>
-                    <p className={styles.subtitle}>Manage partner hospitals and their information</p>
+                <div className={styles.headerContent}>
+                    <div className={styles.headerTitle}>
+                        <div className={styles.iconWrapper}>
+                            <span className={styles.headerIcon}>🏥</span>
+                        </div>
+                        <div>
+                            <h1 className={styles.title}>Hospital Management</h1>
+                            <p className={styles.headerSubtitle}>Manage partner hospitals and their information</p>
+                        </div>
+                    </div>
+                    <div className={styles.headerActions}>
+                        <Link href="/admin/hospitals/new" className={styles.createBtn}>
+                            <span className={styles.btnIcon}>+</span>
+                            New Hospital
+                        </Link>
+                    </div>
                 </div>
             </div>
 
@@ -112,9 +126,6 @@ export default function HospitalsPage() {
                         onChange={(e) => setSearchTerm(e.target.value)}
                     />
                 </div>
-                <Link href="/admin/hospitals/new" className={styles.createBtn}>
-                    + New Hospital
-                </Link>
             </div>
 
             {loading ? (

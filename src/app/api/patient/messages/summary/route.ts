@@ -23,11 +23,7 @@ export async function POST(req: Request) {
             where: { id: caseId },
             include: {
                 patient: {
-                    include: {
-                        user: {
-                            select: { name: true, email: true },
-                        },
-                    },
+                    select: { name: true, email: true },
                 },
                 assignedTo: {
                     select: { name: true, email: true },
@@ -68,7 +64,7 @@ export async function POST(req: Request) {
 
         // Generate email summary
         const user = caseRecord.patientId === session.user.id
-            ? caseRecord.patient?.user
+            ? caseRecord.patient
             : caseRecord.assignedTo;
 
         if (!user?.email) {

@@ -50,7 +50,7 @@ export async function GET(req: Request) {
             specializations: competitor.specializations ? JSON.parse(competitor.specializations) : [],
             strengths: competitor.strengths ? JSON.parse(competitor.strengths) : [],
             weaknesses: competitor.weaknesses ? JSON.parse(competitor.weaknesses) : [],
-            pricingData: competitor.pricingData ? JSON.parse(competitor.pricingData) : [],
+            certifications: competitor.certifications ? JSON.parse(competitor.certifications) : [],
         }));
 
         return NextResponse.json({ competitors: parsedCompetitors });
@@ -100,8 +100,10 @@ export async function POST(req: Request) {
                 specializations: data.specializations ? JSON.stringify(data.specializations) : null,
                 strengths: data.strengths ? JSON.stringify(data.strengths) : null,
                 weaknesses: data.weaknesses ? JSON.stringify(data.weaknesses) : null,
-                pricingData: data.pricingData ? JSON.stringify(data.pricingData) : null,
+                certifications: data.certifications ? JSON.stringify(data.certifications) : null,
                 website: data.website,
+                phone: data.phone,
+                email: data.email,
                 notes: data.notes,
             },
         });

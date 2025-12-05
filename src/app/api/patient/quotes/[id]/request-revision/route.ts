@@ -35,11 +35,7 @@ export async function POST(
                 case: {
                     include: {
                         patient: {
-                            include: {
-                                user: {
-                                    select: { name: true, email: true },
-                                },
-                            },
+                            select: { name: true, email: true },
                         },
                         assignedTo: {
                             select: {

@@ -1385,12 +1385,14 @@ model Payment {
 
   invoice Invoice?
   refunds Refund[]
+  reminders PaymentReminder[]
 }
 
 // Financial Management System
 model PaymentReminder {
   id        String @id @default(cuid())
   paymentId String
+  payment   Payment @relation(fields: [paymentId], references: [id], onDelete: Cascade)
   
   reminderType String // AUTO, MANUAL
   sentAt       DateTime @default(now())

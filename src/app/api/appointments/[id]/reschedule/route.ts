@@ -22,33 +22,44 @@ export async function PATCH(
     const body = await request.json();
     const { newDate, newStartTime, newEndTime } = body;
 
+    // Combine date and time into a DateTime
+    const dateTime = new Date(`${newDate}T${newStartTime}`);
+    
+    // Calculate duration in minutes
+    const startMinutes = parseInt(newStartTime.split(':')[0]) * 60 + parseInt(newStartTime.split(':')[1]);
+    const endMinutes = parseInt(newEndTime.split(':')[0]) * 60 + parseInt(newEndTime.split(':')[1]);
+    const duration = endMinutes - startMinutes;
+
     // Update appointment
     const appointment = await prisma.appointment.update({
       where: { id },
       data: {
-        date: new Date(newDate),
-        startTime: newStartTime,
-        endTime: newEndTime,
+        date: dateTime,
+        duration: duration > 0 ? duration : 30, // Default to 30 minutes if invalid
         updatedAt: new Date(),
       },
       include: {
-        patient: {
-          select: {
-            name: true,
-            email: true,
+        case: {
+          include: {
+            patient: {
+              select: {
+                name: true,
+                email: true,
+              },
+            },
           },
         },
       },
     });
 
     // Send reschedule notification
-    if (appointment.patient.email) {
+    if (appointment.case.patient.email) {
       await sendEmail(
-        appointment.patient.email,
+        appointment.case.patient.email,
         'Appointment Rescheduled - AstraVeda',
         `
           <h2>Your Appointment Has Been Rescheduled</h2>
-          <p>Dear ${appointment.patient.name},</p>
+          <p>Dear ${appointment.case.patient.name},</p>
           <p>Your appointment has been successfully rescheduled to:</p>
           <ul>
             <li><strong>New Date:</strong> ${newDate}</li>

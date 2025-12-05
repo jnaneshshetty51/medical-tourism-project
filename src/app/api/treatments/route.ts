@@ -10,16 +10,7 @@ export async function GET() {
         slug: true,
         tagline: true,
         overview: true,
-        priceRange: true,
-        duration: true,
-        recoveryTime: true,
-        successRate: true,
-        category: true,
         procedures: true,
-        benefits: true,
-        risks: true,
-        eligibility: true,
-        featured: true,
         _count: {
           select: {
             hospitals: true,
@@ -27,7 +18,6 @@ export async function GET() {
         },
       },
       orderBy: [
-        { featured: 'desc' },
         { name: 'asc' },
       ],
     });

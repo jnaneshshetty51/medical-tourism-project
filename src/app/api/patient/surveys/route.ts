@@ -155,8 +155,8 @@ export async function POST(request: Request) {
                     questionId: response.questionId,
                     questionText: question.question,
                     questionType: question.type,
-                    answer: typeof response.answer === 'object' 
-                        ? JSON.stringify(response.answer) 
+                    answer: typeof response.answer === 'object'
+                        ? JSON.stringify(response.answer)
                         : String(response.answer),
                     npsScore,
                     npsCategory,
@@ -184,10 +184,11 @@ export async function POST(request: Request) {
             const now = new Date();
             await prisma.nPSRecord.upsert({
                 where: {
-                    hospitalId_month_year: {
+                    hospitalId_month_year_treatmentType: {
                         hospitalId: survey.hospitalId,
                         month: now.getMonth() + 1,
                         year: now.getFullYear(),
+                        treatmentType: undefined as any,
                     },
                 },
                 update: {

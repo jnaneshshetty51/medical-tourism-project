@@ -16,51 +16,56 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { date, slotId, startTime, endTime, hospitalId, doctorId, timeZone, notes } = body;
+    const { date, slotId, startTime, endTime, caseId, title, description, timeZone, notes } = body;
+
+    // Calculate duration in minutes
+    const startMinutes = startTime ? parseInt(startTime.split(':')[0]) * 60 + parseInt(startTime.split(':')[1]) : 0;
+    const endMinutes = endTime ? parseInt(endTime.split(':')[0]) * 60 + parseInt(endTime.split(':')[1]) : 0;
+    const duration = endMinutes > startMinutes ? endMinutes - startMinutes : 30;
+
+    // Combine date and time into a DateTime
+    const dateTime = startTime ? new Date(`${date}T${startTime}`) : new Date(date);
 
     // Create appointment in database
     const appointment = await prisma.appointment.create({
       data: {
-        patientId: session.user.id,
-        date: new Date(date),
-        startTime,
-        endTime,
-        hospitalId,
-        doctorId,
-        timeZone: timeZone || 'Asia/Kolkata',
+        caseId: caseId,
+        title: title || 'Consultation',
+        description: description || notes,
+        date: dateTime,
+        duration: duration,
         status: 'CONFIRMED',
-        notes,
         type: 'CONSULTATION',
+        timeSlotId: slotId || undefined,
       },
       include: {
-        patient: {
-          select: {
-            name: true,
-            email: true,
-            phone: true,
-          },
-        },
-        hospital: {
-          select: {
-            name: true,
+        case: {
+          include: {
+            patient: {
+              select: {
+                name: true,
+                email: true,
+                phone: true,
+              },
+            },
           },
         },
       },
     });
 
     // Send confirmation email
-    if (appointment.patient.email) {
+    if (appointment.case.patient.email) {
       await sendEmail(
-        appointment.patient.email,
+        appointment.case.patient.email,
         'Appointment Confirmed - AstraVeda',
         `
           <h2>Your Appointment is Confirmed!</h2>
-          <p>Dear ${appointment.patient.name},</p>
+          <p>Dear ${appointment.case.patient.name},</p>
           <p>Your appointment has been successfully scheduled:</p>
           <ul>
             <li><strong>Date:</strong> ${date}</li>
-            <li><strong>Time:</strong> ${startTime} - ${endTime} (${timeZone})</li>
-            <li><strong>Hospital:</strong> ${appointment.hospital?.name || 'TBD'}</li>
+            <li><strong>Time:</strong> ${startTime || ''} ${endTime ? `- ${endTime}` : ''} ${timeZone ? `(${timeZone})` : ''}</li>
+            <li><strong>Title:</strong> ${appointment.title}</li>
           </ul>
           <p>You will receive reminders before your appointment.</p>
           <p>Best regards,<br/>AstraVeda Team</p>

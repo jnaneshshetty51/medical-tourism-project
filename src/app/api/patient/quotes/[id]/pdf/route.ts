@@ -23,11 +23,7 @@ export async function GET(
             include: {
                 case: {
                     include: {
-                        patient: {
-                            include: {
-                                user: true,
-                            },
-                        },
+                        patient: true,
                     },
                 },
                 hospital: true,
@@ -69,9 +65,9 @@ export async function GET(
         yPos += 8;
         doc.setFontSize(10);
         doc.setFont('helvetica', 'normal');
-        doc.text(`Name: ${quote.case.patient.user.name || 'N/A'}`, margin, yPos);
+        doc.text(`Name: ${quote.case.patient?.name || 'N/A'}`, margin, yPos);
         yPos += 6;
-        doc.text(`Email: ${quote.case.patient.user.email || 'N/A'}`, margin, yPos);
+        doc.text(`Email: ${quote.case.patient?.email || 'N/A'}`, margin, yPos);
         yPos += 6;
         doc.text(`Treatment: ${quote.case.treatmentType || 'N/A'}`, margin, yPos);
         yPos += 6;
@@ -141,7 +137,7 @@ export async function GET(
             yPos += 8;
             doc.setFontSize(10);
             doc.setFont('helvetica', 'normal');
-            const inclusions = typeof quote.inclusions === 'string' 
+            const inclusions = typeof quote.inclusions === 'string'
                 ? (quote.inclusions.startsWith('[') ? JSON.parse(quote.inclusions) : [quote.inclusions])
                 : [];
             inclusions.forEach((inc: string) => {

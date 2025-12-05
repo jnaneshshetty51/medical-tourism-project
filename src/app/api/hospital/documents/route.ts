@@ -88,13 +88,9 @@ export async function GET(req: Request) {
                             treatmentType: true,
                             patient: {
                                 select: {
-                                    user: {
-                                        select: {
-                                            id: true,
-                                            name: true,
-                                            email: true,
-                                        },
-                                    },
+                                    id: true,
+                                    name: true,
+                                    email: true,
                                 },
                             },
                         },

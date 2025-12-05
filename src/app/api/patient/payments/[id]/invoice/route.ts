@@ -25,17 +25,13 @@ export async function GET(
                 case: {
                     include: {
                         patient: {
-                            include: {
-                                user: {
-                                    select: {
-                                        name: true,
-                                        email: true,
-                                        phone: true,
-                                        address: true,
-                                        country: true,
-                                        city: true,
-                                    },
-                                },
+                            select: {
+                                name: true,
+                                email: true,
+                                phone: true,
+                                address: true,
+                                country: true,
+                                city: true,
                             },
                         },
                         quotes: {
@@ -79,18 +75,18 @@ export async function GET(
         const pageHeight = doc.internal.pageSize.height;
 
         // Colors
-        const primaryColor = [2, 132, 199]; // #0284C7
-        const grayColor = [107, 114, 128]; // #6b7280
+        const primaryColor: [number, number, number] = [2, 132, 199]; // #0284C7
+        const grayColor: [number, number, number] = [107, 114, 128]; // #6b7280
 
         // Header
         doc.setFillColor(...primaryColor);
         doc.rect(0, 0, pageWidth, 40, 'F');
-        
+
         doc.setTextColor(255, 255, 255);
         doc.setFontSize(24);
         doc.setFont('helvetica', 'bold');
         doc.text('AstraVeda Global Care', 20, 20);
-        
+
         doc.setFontSize(10);
         doc.setFont('helvetica', 'normal');
         doc.text('Medical Tourism Services', 20, 28);
@@ -101,15 +97,15 @@ export async function GET(
         doc.setFontSize(10);
         doc.setFont('helvetica', 'bold');
         doc.text('INVOICE', pageWidth - 20, yPos, { align: 'right' });
-        
+
         yPos += 5;
         doc.setFontSize(9);
         doc.setFont('helvetica', 'normal');
         const invoiceNumber = payment.invoice?.invoiceNumber || `INV-${payment.id.slice(0, 8).toUpperCase()}`;
         doc.text(`Invoice #: ${invoiceNumber}`, pageWidth - 20, yPos, { align: 'right' });
-        
+
         yPos += 5;
-        const invoiceDate = payment.invoice?.createdAt 
+        const invoiceDate = payment.invoice?.createdAt
             ? new Date(payment.invoice.createdAt).toLocaleDateString()
             : new Date(payment.createdAt).toLocaleDateString();
         doc.text(`Date: ${invoiceDate}`, pageWidth - 20, yPos, { align: 'right' });
@@ -120,11 +116,11 @@ export async function GET(
         doc.setFontSize(10);
         doc.setFont('helvetica', 'bold');
         doc.text('Bill To:', 20, yPos);
-        
+
         yPos += 6;
         doc.setFontSize(9);
         doc.setFont('helvetica', 'normal');
-        const patient = payment.case.patient.user;
+        const patient = payment.case.patient;
         doc.text(patient.name || 'Patient', 20, yPos);
         yPos += 5;
         if (patient.address) {
@@ -161,7 +157,7 @@ export async function GET(
             head: [tableData[0]],
             body: [tableData[1]],
             theme: 'striped',
-            headStyles: { 
+            headStyles: {
                 fillColor: primaryColor,
                 textColor: [255, 255, 255],
                 fontStyle: 'bold',
@@ -191,7 +187,7 @@ export async function GET(
         doc.setFont('helvetica', 'normal');
         doc.setTextColor(...grayColor);
         doc.text('Payment Information:', 20, yPos);
-        
+
         yPos += 6;
         doc.setTextColor(0, 0, 0);
         doc.text(`Transaction ID: ${payment.gatewayId || 'N/A'}`, 20, yPos);
@@ -207,7 +203,7 @@ export async function GET(
             doc.setTextColor(...grayColor);
             doc.setFont('helvetica', 'bold');
             doc.text('Treatment Details:', 20, yPos);
-            
+
             yPos += 6;
             doc.setTextColor(0, 0, 0);
             doc.setFont('helvetica', 'normal');
@@ -226,7 +222,7 @@ export async function GET(
         const footerY = pageHeight - 30;
         doc.setDrawColor(...grayColor);
         doc.line(20, footerY, pageWidth - 20, footerY);
-        
+
         doc.setFontSize(8);
         doc.setTextColor(...grayColor);
         doc.text(

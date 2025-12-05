@@ -39,13 +39,9 @@ export async function GET(
                         treatmentType: true,
                         patient: {
                             select: {
-                                user: {
-                                    select: {
-                                        id: true,
-                                        name: true,
-                                        email: true,
-                                    },
-                                },
+                                id: true,
+                                name: true,
+                                email: true,
                             },
                         },
                     },
@@ -109,13 +105,9 @@ export async function PUT(
                         id: true,
                         patient: {
                             select: {
-                                user: {
-                                    select: {
-                                        id: true,
-                                        name: true,
-                                        email: true,
-                                    },
-                                },
+                                id: true,
+                                name: true,
+                                email: true,
                             },
                         },
                     },
@@ -218,13 +210,9 @@ export async function PUT(
                         treatmentType: true,
                         patient: {
                             select: {
-                                user: {
-                                    select: {
-                                        id: true,
-                                        name: true,
-                                        email: true,
-                                    },
-                                },
+                                id: true,
+                                name: true,
+                                email: true,
                             },
                         },
                     },
@@ -257,10 +245,10 @@ export async function PUT(
         );
 
         // Notify patient if quote was updated (whether it was PENDING or SUBMITTED)
-        if ((existingQuote.status === 'PENDING' || existingQuote.status === 'SUBMITTED') && existingQuote.case.patient?.user?.id) {
+        if ((existingQuote.status === 'PENDING' || existingQuote.status === 'SUBMITTED') && existingQuote.case.patient?.id) {
             try {
                 await createNotification({
-                    userId: existingQuote.case.patient.user.id,
+                    userId: existingQuote.case.patient.id,
                     type: 'QUOTE',
                     title: 'Quote Updated',
                     message: `${hospitalUser.hospital.name} has updated the quote for ${updatedQuote.procedureName}`,

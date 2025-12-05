@@ -25,18 +25,14 @@ export async function POST(req: Request) {
             include: {
                 case: {
                     include: {
-                        patient: {
-                            include: {
-                                user: {
-                                    select: {
-                                        id: true,
-                                        name: true,
-                                        email: true,
-                                        phone: true,
-                                    },
+                            patient: {
+                                select: {
+                                    id: true,
+                                    name: true,
+                                    email: true,
+                                    phone: true,
                                 },
                             },
-                        },
                         assignedTo: {
                             select: {
                                 id: true,
@@ -63,23 +59,23 @@ export async function POST(req: Request) {
             },
         });
 
+        // Format date and time (used for notifications and emails)
+        const appointmentDate = new Date(appointment.date);
+        const formattedDate = appointmentDate.toLocaleDateString('en-US', {
+            weekday: 'long',
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+        });
+        const formattedTime = appointmentDate.toLocaleTimeString('en-US', {
+            hour: '2-digit',
+            minute: '2-digit',
+        });
+
         // Send confirmation email/SMS if requested
         if (sendConfirmation) {
-            const patient = appointment.case.patient.user;
+            const patient = appointment.case.patient;
             const staff = appointment.case.assignedTo;
-
-            // Format date and time
-            const appointmentDate = new Date(appointment.date);
-            const formattedDate = appointmentDate.toLocaleDateString('en-US', {
-                weekday: 'long',
-                year: 'numeric',
-                month: 'long',
-                day: 'numeric',
-            });
-            const formattedTime = appointmentDate.toLocaleTimeString('en-US', {
-                hour: '2-digit',
-                minute: '2-digit',
-            });
 
             // Send email to patient
             if (patient?.email) {
@@ -149,11 +145,11 @@ export async function POST(req: Request) {
         }
 
         // Create notification for appointment confirmation
-        if (patient?.id) {
+        if (appointment.case.patient?.id) {
             try {
                 const { createNotification } = await import('@/lib/notificationService');
                 await createNotification({
-                    userId: patient.id,
+                    userId: appointment.case.patient.id,
                     type: 'APPOINTMENT',
                     title: `Appointment Confirmed: ${appointment.title}`,
                     message: `Your appointment on ${formattedDate} at ${formattedTime} has been confirmed.`,

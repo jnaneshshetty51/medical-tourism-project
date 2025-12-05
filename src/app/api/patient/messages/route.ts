@@ -107,14 +107,10 @@ export async function POST(req: Request) {
             where: { id: caseId },
             include: {
                 patient: {
-                    include: {
-                        user: {
-                            select: { name: true, email: true },
-                        },
-                    },
+                    select: { id: true, name: true, email: true },
                 },
                 assignedTo: {
-                    select: { name: true, email: true },
+                    select: { id: true, name: true, email: true },
                 },
             },
         });
@@ -156,7 +152,7 @@ export async function POST(req: Request) {
         try {
             const recipient = caseRecord.patientId === session.user?.id
                 ? caseRecord.assignedTo
-                : caseRecord.patient?.user;
+                : caseRecord.patient;
 
             if (recipient?.id) {
                 // Determine message preview

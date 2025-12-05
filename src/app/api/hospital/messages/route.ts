@@ -105,13 +105,9 @@ export async function POST(req: Request) {
                             include: {
                                 patient: {
                                     select: {
-                                        user: {
-                                            select: {
-                                                id: true,
-                                                name: true,
-                                                email: true,
-                                            },
-                                        },
+                                        id: true,
+                                        name: true,
+                                        email: true,
                                     },
                                 },
                                 assignedTo: {
@@ -155,9 +151,9 @@ export async function POST(req: Request) {
             const { createNotification } = await import('@/lib/notificationService');
             
             // Notify patient
-            if (assignment.case.patient?.user?.id) {
+            if (assignment.case.patient?.id) {
                 await createNotification({
-                    userId: assignment.case.patient.user.id,
+                    userId: assignment.case.patient.id,
                     type: 'MESSAGE',
                     title: `New Message from ${hospitalUser.hospital.name}`,
                     message: content.substring(0, 200),

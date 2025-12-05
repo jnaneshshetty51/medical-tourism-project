@@ -9,7 +9,7 @@ import { createNotification } from '@/lib/notificationService';
 export async function POST(req: Request) {
     try {
         const session = await getServerSession(authOptions);
-        
+
         // Allow admin or system (cron job) to trigger reminders
         if (session && !isAdmin(session)) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -32,14 +32,10 @@ export async function POST(req: Request) {
                 case: {
                     include: {
                         patient: {
-                            include: {
-                                user: {
-                                    select: {
-                                        id: true,
-                                        name: true,
-                                        email: true,
-                                    },
-                                },
+                            select: {
+                                id: true,
+                                name: true,
+                                email: true,
                             },
                         },
                     },
@@ -87,7 +83,7 @@ export async function POST(req: Request) {
                 continue; // Skip payments less than 3 days old
             }
 
-            const patient = payment.case.patient.user;
+            const patient = payment.case.patient;
 
             // Send email reminder
             try {

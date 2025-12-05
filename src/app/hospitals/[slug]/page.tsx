@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { MapPin, Award, Check, Star, Building2, Clock, DollarSign, Phone, ArrowRight, Users, Stethoscope } from 'lucide-react';
-import { SocialProofWidget, ActivityFeed, TrustBadges } from '@/components/social-proof';
+import { ActivityFeed, TrustBadges } from '@/components/social-proof';
 
 const hospitalData: Record<string, any> = {
     'manipal-hospital': {
@@ -85,13 +85,7 @@ export default async function HospitalDetailPage({ params }: { params: Promise<{
                 </div>
             </section>
 
-            {/* Social Proof Widget */}
-            <div className="container mx-auto px-4 -mt-8 md:-mt-12 relative z-20">
-                <SocialProofWidget 
-                    resourceType="HOSPITAL" 
-                    resourceId={slug}
-                />
-            </div>
+
 
             {/* Main Content */}
             <div className="container mx-auto px-4 py-16 md:py-20">
@@ -134,8 +128,8 @@ export default async function HospitalDetailPage({ params }: { params: Promise<{
                         </div>
 
                         {/* Trust Badges & Certifications */}
-                        <TrustBadges 
-                            resourceType="HOSPITAL" 
+                        <TrustBadges
+                            resourceType="HOSPITAL"
                             resourceId={slug}
                             layout="grid"
                             showDescription={true}
@@ -186,8 +180,8 @@ export default async function HospitalDetailPage({ params }: { params: Promise<{
                     <div className="lg:col-span-1">
                         <div className="sticky top-24 space-y-4 md:space-y-6">
                             {/* Activity Feed */}
-                            <ActivityFeed 
-                                resourceType="HOSPITAL" 
+                            <ActivityFeed
+                                resourceType="HOSPITAL"
                                 resourceId={slug}
                                 limit={5}
                             />

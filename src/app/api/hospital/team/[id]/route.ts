@@ -130,7 +130,7 @@ export async function DELETE(
             return NextResponse.json({ error: err.message }, { status: err?.status || 500 });
         }
 
-        const { hospitalId, membership, userId } = hospitalContext;
+        const { hospitalId, membership } = hospitalContext;
         const { id: memberId } = await params;
 
         // Only coordinators can remove team members
@@ -159,7 +159,7 @@ export async function DELETE(
         }
 
         // Prevent removing yourself
-        if (teamMember.userId === userId) {
+        if (teamMember.userId === membership.userId) {
             return NextResponse.json(
                 { error: 'Cannot remove yourself from the team' },
                 { status: 400 }

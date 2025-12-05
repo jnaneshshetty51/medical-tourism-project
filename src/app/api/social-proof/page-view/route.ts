@@ -13,7 +13,7 @@ export async function POST(request: Request) {
             duration
         } = body;
 
-        const headersList = headers();
+        const headersList = await headers();
         const ipAddress = headersList.get('x-forwarded-for') || headersList.get('x-real-ip') || 'unknown';
         const userAgent = headersList.get('user-agent') || 'unknown';
         const referer = headersList.get('referer');
@@ -49,4 +49,6 @@ export async function POST(request: Request) {
         );
     }
 }
+
+
 

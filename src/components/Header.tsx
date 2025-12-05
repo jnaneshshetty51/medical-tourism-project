@@ -37,7 +37,7 @@ export default function Header() {
 
   return (
     <header className={styles.header}>
-      <div className={`container ${styles.navContainer}`}>
+      <div className={`container mx-auto px-4 ${styles.navContainer}`}>
         <Link href="/" className={styles.logo}>
           <Image
             src="/images/logo.png"

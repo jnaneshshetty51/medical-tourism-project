@@ -14,10 +14,6 @@ export async function GET() {
 
         const user = await prisma.user.findUnique({
             where: { id: session.user.id },
-            include: {
-                patientProfile: true,
-                notificationPreference: true,
-            },
             select: {
                 id: true,
                 name: true,
@@ -139,4 +135,6 @@ export async function PATCH(request: Request) {
         );
     }
 }
+
+
 

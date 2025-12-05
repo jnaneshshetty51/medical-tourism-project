@@ -102,7 +102,7 @@ export async function PATCH(
         }
 
         // Only allow updates to hospital-uploaded documents
-        if (document.scope !== 'HOSPITAL_UPLOAD' && document.uploadedBy !== session.user.id) {
+        if (document.scope !== 'HOSPITAL_UPLOAD' && document.uploadedBy !== session?.user?.id) {
             return NextResponse.json({ error: 'Only hospital documents can be updated' }, { status: 403 });
         }
 
@@ -180,7 +180,7 @@ export async function DELETE(
         }
 
         // Only allow deletion of hospital-uploaded documents
-        if (document.scope !== 'HOSPITAL_UPLOAD' && document.uploadedBy !== session.user.id) {
+        if (document.scope !== 'HOSPITAL_UPLOAD' && document.uploadedBy !== session?.user?.id) {
             return NextResponse.json({ error: 'Only hospital documents can be deleted' }, { status: 403 });
         }
 

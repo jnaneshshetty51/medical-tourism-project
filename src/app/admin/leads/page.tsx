@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { Target } from 'lucide-react';
 import styles from './leads.module.css';
 
 interface Lead {
@@ -168,9 +169,16 @@ export default function AdminLeadsPage() {
   return (
     <div className={styles.container}>
       <div className={styles.header}>
-        <div>
-          <h1 className={styles.title}>Lead Management</h1>
-          <p className={styles.subtitle}>Track and convert potential patients across all hospitals</p>
+        <div className={styles.headerContent}>
+          <div className={styles.headerTitle}>
+            <div className={styles.iconWrapper}>
+              <Target className={styles.headerIcon} />
+            </div>
+            <div>
+              <h1 className={styles.title}>Lead Management</h1>
+              <p className={styles.headerSubtitle}>Track and convert potential patients across all hospitals</p>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -386,4 +394,6 @@ export default function AdminLeadsPage() {
     </div>
   );
 }
+
+
 

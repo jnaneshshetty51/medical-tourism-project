@@ -38,7 +38,7 @@ export async function GET(request: Request) {
                 appointments: {
                     select: {
                         id: true,
-                        scheduledAt: true,
+                        date: true,
                         status: true,
                     },
                 },
@@ -124,8 +124,8 @@ export async function GET(request: Request) {
                     description: `Appointment ${appointment.status === 'CONFIRMED' ? 'confirmed' : 'scheduled'}`,
                     category: 'TREATMENT',
                     status: appointment.status === 'CONFIRMED' ? 'COMPLETED' : 'PENDING',
-                    expectedDate: appointment.scheduledAt,
-                    actualDate: appointment.status === 'CONFIRMED' ? appointment.scheduledAt : null,
+                    expectedDate: appointment.date,
+                    actualDate: appointment.status === 'CONFIRMED' ? appointment.date : null,
                     type: 'APPOINTMENT',
                 });
             }

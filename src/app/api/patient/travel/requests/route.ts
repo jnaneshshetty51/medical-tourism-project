@@ -30,14 +30,10 @@ export async function POST(request: Request) {
             include: {
                 travelPlan: true,
                 patient: {
-                    include: {
-                        user: {
-                            select: {
-                                id: true,
-                                name: true,
-                                email: true,
-                            },
-                        },
+                    select: {
+                        id: true,
+                        name: true,
+                        email: true,
                     },
                 },
                 assignedTo: {
@@ -87,7 +83,7 @@ export async function POST(request: Request) {
                     `
                         <h2>New Travel Assistance Request</h2>
                         <p>Hello ${caseRecord.assignedTo.name || 'Team'},</p>
-                        <p>${caseRecord.patient.user?.name || 'Patient'} has requested travel assistance for case ${caseId.slice(0, 8)}.</p>
+                        <p>${caseRecord.patient?.name || 'Patient'} has requested travel assistance for case ${caseId.slice(0, 8)}.</p>
                         <div style="background-color: #f3f4f6; padding: 20px; border-radius: 8px; margin: 20px 0;">
                             <p><strong>Request Type:</strong> ${type}</p>
                             ${details ? `<p><strong>Details:</strong> ${details}</p>` : ''}
@@ -109,7 +105,7 @@ export async function POST(request: Request) {
                     userId: caseRecord.assignedTo.id,
                     type: 'TRAVEL',
                     title: `Travel Request: ${type}`,
-                    message: `${caseRecord.patient.user?.name || 'Patient'} requested ${type} assistance`,
+                    message: `${caseRecord.patient?.name || 'Patient'} requested ${type} assistance`,
                     link: `/admin/cases/${caseId}`,
                     metadata: {
                         requestId: requestRecord.id,

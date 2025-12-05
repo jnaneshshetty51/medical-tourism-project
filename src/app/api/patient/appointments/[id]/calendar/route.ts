@@ -23,11 +23,7 @@ export async function GET(
             include: {
                 case: {
                     include: {
-                        patient: {
-                            include: {
-                                user: true,
-                            },
-                        },
+                        patient: true,
                         assignedTo: true,
                     },
                 },

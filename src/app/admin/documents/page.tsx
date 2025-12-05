@@ -102,9 +102,19 @@ export default async function DocumentsPage({
     return (
         <div className={styles.container}>
             <div className={styles.header}>
-                <h1>Documents</h1>
-                <div className={styles.headerActions}>
-                    <span className={styles.count}>{totalDocuments} documents</span>
+                <div className={styles.headerContent}>
+                    <div className={styles.headerTitle}>
+                        <div className={styles.iconWrapper}>
+                            <span className={styles.headerIcon}>📄</span>
+                        </div>
+                        <div>
+                            <h1 className={styles.title}>Documents</h1>
+                            <p className={styles.headerSubtitle}>Manage and track all patient documents</p>
+                        </div>
+                    </div>
+                    <div className={styles.headerActions}>
+                        <span className={styles.count}>{totalDocuments} documents</span>
+                    </div>
                 </div>
             </div>
 
@@ -189,11 +199,10 @@ export default async function DocumentsPage({
                                         <td>{doc.patientName}</td>
                                         <td>
                                             <span
-                                                className={`${styles.visibilityBadge} ${
-                                                    doc.visibleToPatient
-                                                        ? styles.visible
-                                                        : styles.hidden
-                                                }`}
+                                                className={`${styles.visibilityBadge} ${doc.visibleToPatient
+                                                    ? styles.visible
+                                                    : styles.hidden
+                                                    }`}
                                             >
                                                 {doc.visibleToPatient
                                                     ? "Visible"
@@ -249,9 +258,8 @@ export default async function DocumentsPage({
                         <div className={styles.pagination}>
                             {page > 1 && (
                                 <Link
-                                    href={`/admin/documents?page=${page - 1}${
-                                        search ? `&search=${search}` : ""
-                                    }${caseId ? `&caseId=${caseId}` : ""}`}
+                                    href={`/admin/documents?page=${page - 1}${search ? `&search=${search}` : ""
+                                        }${caseId ? `&caseId=${caseId}` : ""}`}
                                     className={styles.pageBtn}
                                 >
                                     Previous
@@ -262,9 +270,8 @@ export default async function DocumentsPage({
                             </span>
                             {page < totalPages && (
                                 <Link
-                                    href={`/admin/documents?page=${page + 1}${
-                                        search ? `&search=${search}` : ""
-                                    }${caseId ? `&caseId=${caseId}` : ""}`}
+                                    href={`/admin/documents?page=${page + 1}${search ? `&search=${search}` : ""
+                                        }${caseId ? `&caseId=${caseId}` : ""}`}
                                     className={styles.pageBtn}
                                 >
                                     Next

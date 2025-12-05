@@ -46,14 +46,11 @@ export async function POST(req: Request) {
                 case: {
                     include: {
                         patient: {
-                            include: {
-                                user: {
-                                    select: { name: true, email: true },
-                                },
-                            },
+                            select: { name: true, email: true },
                         },
                     },
                 },
+                invoice: true,
             },
         });
 
@@ -85,7 +82,7 @@ export async function POST(req: Request) {
         try {
             const { razorpay } = await import('@/lib/razorpay');
             const razorpayPayment = await razorpay.payments.fetch(razorpay_payment_id);
-            
+
             if (razorpayPayment.status !== 'captured') {
                 // Payment exists but not captured - update to failed
                 await prisma.payment.update({
@@ -95,7 +92,7 @@ export async function POST(req: Request) {
                         gatewayId: razorpay_payment_id,
                     },
                 });
-                
+
                 return NextResponse.json(
                     { error: 'Payment not captured by Razorpay', status: razorpayPayment.status },
                     { status: 400 }
@@ -117,8 +114,8 @@ export async function POST(req: Request) {
         try {
             const { razorpay } = await import('@/lib/razorpay');
             const razorpayPayment = await razorpay.payments.fetch(razorpay_payment_id);
-            paidAmount = razorpayPayment.amount / 100; // Convert from paise to currency unit
-            
+            paidAmount = Number(razorpayPayment.amount) / 100; // Convert from paise to currency unit
+
             // Check if this is a partial payment (with small tolerance for rounding)
             isPartialPayment = paidAmount < (originalAmount - 0.01);
             remainingAmount = Math.max(0, originalAmount - paidAmount);
@@ -188,10 +185,10 @@ export async function POST(req: Request) {
         let invoice = updatedPayment.invoice;
         if (!invoice) {
             const invoiceNumber = `INV-${Date.now()}-${paymentId.slice(0, 8).toUpperCase()}`;
-            
+
             // Generate invoice PDF (simplified - in production, use a proper PDF library)
             const invoiceUrl = `/api/patient/payments/${paymentId}/invoice`;
-            
+
             invoice = await prisma.invoice.create({
                 data: {
                     paymentId: payment.id,
@@ -203,7 +200,7 @@ export async function POST(req: Request) {
 
         // Send payment confirmation email
         try {
-            const user = payment.case.patient.user;
+            const user = payment.case.patient;
             const finalPaidAmount = isPartialPayment ? paidAmount : (updatedPayment.amount || payment.amount);
             const emailHtml = `
                 <!DOCTYPE html>

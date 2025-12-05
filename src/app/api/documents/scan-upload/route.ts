@@ -19,6 +19,15 @@ export async function POST(request: NextRequest) {
 
     const formData = await request.formData();
     const uploadedDocs = [];
+    
+    // Get caseId from form data (required for Document model)
+    const caseId = formData.get('caseId') as string;
+    if (!caseId) {
+      return NextResponse.json(
+        { message: 'caseId is required' },
+        { status: 400 }
+      );
+    }
 
     // Process each document
     for (const [key, value] of formData.entries()) {
@@ -43,19 +52,27 @@ export async function POST(request: NextRequest) {
 
         const fileUrl = `/uploads/scanned-documents/${fileName}`;
 
+        // Prepare notes with OCR metadata
+        const ocrMetadata = {
+          extractedText: metadata.extractedText,
+          confidence: metadata.confidence,
+          qualityScore: metadata.qualityScore,
+          ...(metadata.metadata || {})
+        };
+
         // Create document record in database
         const document = await prisma.document.create({
           data: {
-            name: `Scanned Document ${index}`,
-            type: metadata.type || 'OTHER',
+            caseId: caseId,
+            name: metadata.name || `Scanned Document ${index}`,
+            type: file.type || 'image/jpeg',
+            category: metadata.type || 'OTHER',
             url: fileUrl,
             size: file.size,
-            uploadedById: session.user.id,
-            patientId: session.user.id,
-            extractedText: metadata.extractedText,
-            ocrConfidence: metadata.confidence,
-            qualityScore: metadata.qualityScore,
-            metadata: JSON.stringify(metadata.metadata || {}),
+            uploadedBy: session.user.id,
+            notes: JSON.stringify(ocrMetadata),
+            scope: 'PATIENT_UPLOAD',
+            visibleToPatient: true,
           },
         });
 

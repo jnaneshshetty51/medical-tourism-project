@@ -40,12 +40,8 @@ export async function GET(
                     select: {
                         patient: {
                             select: {
-                                user: {
-                                    select: {
-                                        id: true,
-                                        name: true,
-                                    },
-                                },
+                                id: true,
+                                name: true,
                             },
                         },
                     },

@@ -29,13 +29,9 @@ export async function POST(
                 case: {
                     include: {
                         patient: {
-                            include: {
-                                user: {
-                                    select: {
-                                        name: true,
-                                        email: true,
-                                    },
-                                },
+                            select: {
+                                name: true,
+                                email: true,
                             },
                         },
                         assignedTo: {
@@ -89,11 +85,11 @@ export async function POST(
 
         const baseAmount = quote.costMin || quote.costMax || 0;
         const depositAmount = baseAmount > 0 ? Number((baseAmount * 0.2).toFixed(2)) : 0;
-        
+
         // Check if installments are enabled for this quote
         const enableInstallments = baseAmount > 10000; // Enable for amounts > 10000
         const installmentCount = enableInstallments ? 3 : 1; // 3 installments if enabled
-        const installmentAmount = enableInstallments 
+        const installmentAmount = enableInstallments
             ? Number((baseAmount / installmentCount).toFixed(2))
             : baseAmount;
 
@@ -124,11 +120,11 @@ export async function POST(
             });
 
             let paymentRecord = existingPendingDeposit || null;
-            
+
             // Check if installments should be enabled (for large amounts > 10000)
             const enableInstallments = baseAmount > 10000;
             const installmentCount = enableInstallments ? 3 : 1;
-            const installmentAmount = enableInstallments 
+            const installmentAmount = enableInstallments
                 ? Number((baseAmount / installmentCount).toFixed(2))
                 : depositAmount;
 
@@ -139,7 +135,7 @@ export async function POST(
                         const installment = await tx.payment.create({
                             data: {
                                 caseId: quote.caseId,
-                                amount: i === installmentCount 
+                                amount: i === installmentCount
                                     ? baseAmount - (installmentAmount * (installmentCount - 1)) // Last payment gets remainder
                                     : installmentAmount,
                                 currency: quote.currency,
@@ -191,7 +187,7 @@ export async function POST(
         });
 
         // Notify patient via email
-        const patientEmail = quote.case.patient.user?.email;
+        const patientEmail = quote.case.patient?.email;
         if (patientEmail) {
             const paymentCta = paymentToCollect
                 ? `<a href="${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/patient/payments?paymentId=${paymentToCollect.id}" style="display:inline-block;padding:12px 20px;background:#0284C7;color:#fff;border-radius:6px;text-decoration:none;margin-top:16px;">Complete Booking Payment</a>`
@@ -206,9 +202,8 @@ export async function POST(
                 : 'Our care coordination team will reach out to finalise the booking details with you.';
 
             const emailBody = `
-                <p>Hi ${quote.case.patient.user?.name || 'there'},</p>
-                <p>Great news! You just accepted the quote for <strong>${quote.procedureName}</strong>${
-                    quote.hospital?.name ? ` at ${quote.hospital?.name}` : ''
+                <p>Hi ${quote.case.patient?.name || 'there'},</p>
+                <p>Great news! You just accepted the quote for <strong>${quote.procedureName}</strong>${quote.hospital?.name ? ` at ${quote.hospital?.name}` : ''
                 }.</p>
                 <p>${paymentMessage}</p>
                 ${paymentCta}
@@ -229,7 +224,7 @@ export async function POST(
                 quote.case.assignedTo.email,
                 `Patient accepted quote for ${quote.procedureName}`,
                 `
-                    <p>${quote.case.patient.user?.name || 'Patient'} accepted the quote for <strong>${quote.procedureName}</strong>.</p>
+                    <p>${quote.case.patient?.name || 'Patient'} accepted the quote for <strong>${quote.procedureName}</strong>.</p>
                     <p>Case ID: ${quote.caseId}</p>
                     <p>${paymentToCollect ? 'Booking advance has been generated and is pending payment.' : 'No payment was generated automatically.'}</p>
                 `

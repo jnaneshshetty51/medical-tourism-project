@@ -121,7 +121,8 @@ export async function POST(req: Request) {
             finalMeetingLink = generateVideoCallLink({
                 provider: 'GOOGLE_MEET', // Default to Google Meet
                 title: title,
-                description: description || '',
+                date: appointmentDate,
+                duration: 30, // Default 30 minutes
             });
             finalVideoCallProvider = 'GOOGLE_MEET';
         }
@@ -143,15 +144,11 @@ export async function POST(req: Request) {
                 case: {
                     include: {
                         patient: {
-                            include: {
-                                user: {
-                                    select: {
-                                        id: true,
-                                        name: true,
-                                        email: true,
-                                        phone: true,
-                                    },
-                                },
+                            select: {
+                                id: true,
+                                name: true,
+                                email: true,
+                                phone: true,
                             },
                         },
                         assignedTo: {
@@ -181,11 +178,11 @@ export async function POST(req: Request) {
         );
 
         // Create notification for appointment creation
-        if (appointment.case.patient.user?.id) {
+        if (appointment.case.patient?.id) {
             try {
                 const { createNotification } = await import('@/lib/notificationService');
                 await createNotification({
-                    userId: appointment.case.patient.user.id,
+                    userId: appointment.case.patient.id,
                     type: 'APPOINTMENT',
                     title: `Appointment Requested: ${title}`,
                     message: `Your appointment request has been received and is pending confirmation.`,
@@ -205,7 +202,7 @@ export async function POST(req: Request) {
         if (finalMeetingLink) {
             try {
                 const { sendEmail } = await import('@/lib/email');
-                const patient = appointment.case.patient.user;
+                const patient = appointment.case.patient;
                 
                 if (patient?.email) {
                     const formattedDate = appointmentDate.toLocaleDateString('en-US', {

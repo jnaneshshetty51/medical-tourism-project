@@ -22,11 +22,7 @@ export async function POST(req: Request) {
             where: { id: caseId },
             include: {
                 patient: {
-                    include: {
-                        user: {
-                            select: { phone: true, name: true },
-                        },
-                    },
+                    select: { phone: true, name: true },
                 },
             },
         });
@@ -40,7 +36,7 @@ export async function POST(req: Request) {
         }
 
         // Get WhatsApp number from environment or patient phone
-        const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || caseRecord.patient.user?.phone;
+        const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || caseRecord.patient?.phone;
         if (!whatsappNumber) {
             return NextResponse.json({ error: 'WhatsApp number not configured' }, { status: 400 });
         }

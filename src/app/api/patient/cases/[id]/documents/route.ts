@@ -27,14 +27,10 @@ export async function POST(
             where: { id: caseId },
             include: {
                 patient: {
-                    include: {
-                        user: {
-                            select: {
-                                id: true,
-                                name: true,
-                                email: true,
-                            },
-                        },
+                    select: {
+                        id: true,
+                        name: true,
+                        email: true,
                     },
                 },
                 assignedTo: {
@@ -117,7 +113,7 @@ export async function POST(
                     `New document uploaded for case ${caseId.slice(0, 8)}`,
                     `
                         <p>Hello ${caseRecord.assignedTo.name || 'Team'},</p>
-                        <p>${caseRecord.patient.user?.name || 'Patient'} just uploaded <strong>${name}</strong> to their case (${caseRecord.treatmentType || 'Treatment'}).</p>
+                        <p>${caseRecord.patient?.name || 'Patient'} just uploaded <strong>${name}</strong> to their case (${caseRecord.treatmentType || 'Treatment'}).</p>
                         <p><a href="${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/admin/cases/${caseId}">Review the document in the admin console.</a></p>
                         <p>— AstraVeda Global Care Care Platform</p>
                     `

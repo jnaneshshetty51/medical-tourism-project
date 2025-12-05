@@ -61,8 +61,8 @@ export async function POST(req: Request) {
         }
 
         // Verify the code
-        const { verifyTOTP } = await import('otplib');
-        const isValid = verifyTOTP(code, secret);
+        const { authenticator } = await import('otplib');
+        const isValid = authenticator.verify({ token: code, secret });
 
         if (!isValid) {
             return NextResponse.json({ error: 'Invalid verification code' }, { status: 400 });

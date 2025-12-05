@@ -106,7 +106,7 @@ export function HeroSection() {
                     </div>
 
                     {/* Content */}
-                    <div className="container relative h-full flex items-center z-10">
+                    <div className="container mx-auto px-4 relative h-full flex items-center z-10">
                         <div className="max-w-3xl text-white space-y-6 animate-fadeIn">
                             <div className="inline-block px-4 py-2 bg-secondary/20 backdrop-blur-sm rounded-full border border-secondary/30">
                                 <span className="text-secondary font-medium text-sm">{slide.subtitle}</span>
