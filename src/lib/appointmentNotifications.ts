@@ -13,8 +13,11 @@ export async function sendAppointmentConfirmation(appointmentId: string) {
                 case: {
                     include: {
                         patient: {
-                            include: {
-                                user: true,
+                            select: {
+                                id: true,
+                                name: true,
+                                email: true,
+                                phone: true,
                             },
                         },
                         assignedTo: true,
@@ -27,16 +30,16 @@ export async function sendAppointmentConfirmation(appointmentId: string) {
             return;
         }
 
-        const patient = appointment.case.patient.user;
+        const patient = appointment.case.patient;
         const dateTime = new Date(appointment.date);
         const endTime = new Date(dateTime.getTime() + appointment.duration * 60000);
 
         // Send email
         if (patient.email) {
-            await sendEmail({
-                to: patient.email,
-                subject: `Appointment Confirmed: ${appointment.title}`,
-                html: `
+            await sendEmail(
+                patient.email,
+                `Appointment Confirmed: ${appointment.title}`,
+                `
                     <h2>Appointment Confirmed</h2>
                     <p>Dear ${patient.name},</p>
                     <p>Your appointment has been confirmed:</p>
@@ -49,16 +52,16 @@ export async function sendAppointmentConfirmation(appointmentId: string) {
                     </ul>
                     ${appointment.description ? `<p><strong>Description:</strong> ${appointment.description}</p>` : ''}
                     <p>We look forward to seeing you!</p>
-                `,
-            });
+                `
+            );
         }
 
         // Send SMS
         if (patient.phone) {
-            await sendSMS({
-                to: patient.phone,
-                message: `Appointment confirmed: ${appointment.title} on ${dateTime.toLocaleDateString()} at ${dateTime.toLocaleTimeString()}. ${appointment.meetingLink ? `Join: ${appointment.meetingLink}` : ''}`,
-            });
+            await sendSMS(
+                patient.phone,
+                `Appointment confirmed: ${appointment.title} on ${dateTime.toLocaleDateString()} at ${dateTime.toLocaleTimeString()}. ${appointment.meetingLink ? `Join: ${appointment.meetingLink}` : ''}`
+            );
         }
 
         // Mark as sent
@@ -83,8 +86,11 @@ export async function sendAppointmentReminder(appointmentId: string, reminderTyp
                 case: {
                     include: {
                         patient: {
-                            include: {
-                                user: true,
+                            select: {
+                                id: true,
+                                name: true,
+                                email: true,
+                                phone: true,
                             },
                         },
                     },
@@ -98,16 +104,16 @@ export async function sendAppointmentReminder(appointmentId: string, reminderTyp
         if (reminderType === '24h' && appointment.reminder24hSent) return;
         if (reminderType === '1h' && appointment.reminder1hSent) return;
 
-        const patient = appointment.case.patient.user;
+        const patient = appointment.case.patient;
         const dateTime = new Date(appointment.date);
         const timeUntil = reminderType === '24h' ? '24 hours' : '1 hour';
 
         // Send email
         if (patient.email) {
-            await sendEmail({
-                to: patient.email,
-                subject: `Appointment Reminder: ${appointment.title} in ${timeUntil}`,
-                html: `
+            await sendEmail(
+                patient.email,
+                `Appointment Reminder: ${appointment.title} in ${timeUntil}`,
+                `
                     <h2>Appointment Reminder</h2>
                     <p>Dear ${patient.name},</p>
                     <p>This is a reminder that you have an appointment in ${timeUntil}:</p>
@@ -118,16 +124,16 @@ export async function sendAppointmentReminder(appointmentId: string, reminderTyp
                         ${appointment.meetingLink ? `<li><strong>Meeting Link:</strong> <a href="${appointment.meetingLink}">${appointment.meetingLink}</a></li>` : ''}
                     </ul>
                     <p>We look forward to seeing you!</p>
-                `,
-            });
+                `
+            );
         }
 
         // Send SMS
         if (patient.phone) {
-            await sendSMS({
-                to: patient.phone,
-                message: `Reminder: ${appointment.title} in ${timeUntil} (${dateTime.toLocaleDateString()} at ${dateTime.toLocaleTimeString()}). ${appointment.meetingLink ? `Join: ${appointment.meetingLink}` : ''}`,
-            });
+            await sendSMS(
+                patient.phone,
+                `Reminder: ${appointment.title} in ${timeUntil} (${dateTime.toLocaleDateString()} at ${dateTime.toLocaleTimeString()}). ${appointment.meetingLink ? `Join: ${appointment.meetingLink}` : ''}`
+            );
         }
 
         // Mark as sent

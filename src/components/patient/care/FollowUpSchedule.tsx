@@ -22,8 +22,8 @@ const statusBadge = (status: FollowUpItem['status']) => {
 export function FollowUpSchedule({ items, onUpdate }: FollowUpScheduleProps) {
     const handleComplete = async (id: string) => {
         if (!onUpdate) return;
-        const updated = items.map((item) =>
-            item.id === id ? { ...item, status: 'COMPLETED' } : item
+        const updated: FollowUpItem[] = items.map((item) =>
+            item.id === id ? { ...item, status: 'COMPLETED' as const } : item
         );
         await onUpdate(updated);
     };

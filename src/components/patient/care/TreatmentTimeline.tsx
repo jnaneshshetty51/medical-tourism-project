@@ -28,11 +28,11 @@ const statusIcon = (status: TimelineStep['status']) => {
 export function TreatmentTimeline({ steps, onUpdate }: TreatmentTimelineProps) {
     const handleToggle = async (stepId: string) => {
         if (!onUpdate) return;
-        const updated = steps.map((step) =>
+        const updated: TimelineStep[] = steps.map((step) =>
             step.id === stepId
                 ? {
                     ...step,
-                    status: step.status === 'COMPLETED' ? 'IN_PROGRESS' : 'COMPLETED',
+                    status: (step.status === 'COMPLETED' ? 'IN_PROGRESS' : 'COMPLETED') as TimelineStep['status'],
                 }
                 : step
         );

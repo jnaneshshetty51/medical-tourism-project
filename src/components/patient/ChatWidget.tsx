@@ -397,7 +397,9 @@ export function ChatWidget({ caseId, currentUserEmail }: ChatWidgetProps) {
                                             {!messageIsMe && <User className="w-3 h-3" />}
                                             {msg.sender.name || 'Unknown'}
                                             {msg.sentViaWhatsApp && (
-                                                <MessageCircle className="w-3 h-3 ml-1" title="Sent via WhatsApp" />
+                                                <span title="Sent via WhatsApp">
+                                                    <MessageCircle className="w-3 h-3 ml-1" />
+                                                </span>
                                             )}
                                         </div>
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import styles from './collaboration.module.css';
 
@@ -57,7 +57,7 @@ interface TeamActivity {
   createdAt: string;
 }
 
-export default function TeamCollaborationPage() {
+function TeamCollaborationPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const initialTab = searchParams?.get('tab') || 'notes';
@@ -777,6 +777,14 @@ export default function TeamCollaborationPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function TeamCollaborationPage() {
+  return (
+    <Suspense fallback={<div className={styles.container}>Loading...</div>}>
+      <TeamCollaborationPageContent />
+    </Suspense>
   );
 }
 

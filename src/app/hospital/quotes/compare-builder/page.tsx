@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import styles from './compare-builder.module.css';
 
@@ -30,7 +30,7 @@ interface QuoteOption {
   displayOrder: number;
 }
 
-export default function CompareBuilderPage() {
+function CompareBuilderPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const caseId = searchParams.get('caseId');
@@ -554,6 +554,14 @@ export default function CompareBuilderPage() {
         </div>
       </form>
     </div>
+  );
+}
+
+export default function CompareBuilderPage() {
+  return (
+    <Suspense fallback={<div className={styles.container}>Loading...</div>}>
+      <CompareBuilderPageContent />
+    </Suspense>
   );
 }
 

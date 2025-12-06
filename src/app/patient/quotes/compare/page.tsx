@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import DashboardLayout from '@/components/dashboard/DashboardLayout';
 import { patientNavLinks } from '@/lib/patientNav';
@@ -35,7 +35,7 @@ interface Quote {
   };
 }
 
-export default function QuoteComparePage() {
+function QuoteComparePageContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const caseId = searchParams.get('caseId');
@@ -372,6 +372,14 @@ export default function QuoteComparePage() {
         </div>
       </div>
     </DashboardLayout>
+  );
+}
+
+export default function QuoteComparePage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <QuoteComparePageContent />
+    </Suspense>
   );
 }
 

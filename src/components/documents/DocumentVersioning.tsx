@@ -22,6 +22,14 @@ interface DocumentGroup {
     totalVersions: number;
 }
 
+interface PreviewDocument {
+    id: string;
+    name: string;
+    url: string;
+    type: string;
+    size: number | null;
+}
+
 interface DocumentVersioningProps {
     caseId: string;
 }
@@ -30,7 +38,7 @@ export function DocumentVersioning({ caseId }: DocumentVersioningProps) {
     const [documentGroups, setDocumentGroups] = useState<DocumentGroup[]>([]);
     const [loading, setLoading] = useState(true);
     const [expandedDocs, setExpandedDocs] = useState<Set<string>>(new Set());
-    const [previewDoc, setPreviewDoc] = useState<DocumentVersion | null>(null);
+    const [previewDoc, setPreviewDoc] = useState<PreviewDocument | null>(null);
 
     useEffect(() => {
         fetchVersions();
@@ -129,10 +137,6 @@ export function DocumentVersioning({ caseId }: DocumentVersioningProps) {
                                                 url: group.latestVersion.url,
                                                 type: group.latestVersion.type,
                                                 size: group.latestVersion.size,
-                                                version: group.latestVersion.version,
-                                                isLatest: true,
-                                                uploadedBy: group.latestVersion.uploadedBy,
-                                                createdAt: group.latestVersion.createdAt,
                                             })
                                         }
                                         className="p-2 text-gray-400 hover:text-primary transition-colors"
@@ -204,20 +208,16 @@ export function DocumentVersioning({ caseId }: DocumentVersioningProps) {
                                             </div>
                                         </div>
                                         <div className="flex items-center gap-2">
-                                            <button
-                                                onClick={() =>
-                                                    setPreviewDoc({
-                                                        id: version.id,
-                                                        name: `${group.name} (v${version.version})`,
-                                                        url: version.url,
-                                                        type: version.type,
-                                                        size: version.size,
-                                                        version: version.version,
-                                                        isLatest: version.isLatest,
-                                                        uploadedBy: version.uploadedBy,
-                                                        createdAt: version.createdAt,
-                                                    })
-                                                }
+                                    <button
+                                        onClick={() =>
+                                            setPreviewDoc({
+                                                id: version.id,
+                                                name: `${group.name} (v${version.version})`,
+                                                url: version.url,
+                                                type: version.type,
+                                                size: version.size,
+                                            })
+                                        }
                                                 className="p-1.5 text-gray-400 hover:text-primary transition-colors"
                                                 title="Preview"
                                             >

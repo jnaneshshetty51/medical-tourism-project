@@ -47,7 +47,7 @@ export default function QuoteBreakdown({
         return null;
     }
 
-    const totalFromBreakdown = Object.values(breakdown).reduce((sum, val) => sum + (val || 0), 0);
+    const totalFromBreakdown = Object.values(breakdown).reduce((sum: number, val) => sum + (val || 0), 0);
     const averageCost = (costMin + costMax) / 2;
 
     const formatAmount = (amount: number) => {
