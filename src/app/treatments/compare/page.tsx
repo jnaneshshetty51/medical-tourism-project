@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Check, X, Download, Heart, Plus, Minus, ArrowLeft } from 'lucide-react';
@@ -25,7 +25,7 @@ interface Treatment {
   featured?: boolean;
 }
 
-export default function TreatmentComparePage() {
+function TreatmentComparePageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [allTreatments, setAllTreatments] = useState<Treatment[]>([]);
@@ -130,10 +130,10 @@ export default function TreatmentComparePage() {
   if (loading) {
     return (
       <div className={styles.container}>
-        <div className={styles.loading}>Loading treatments...</div>
-      </div>
-    );
-  }
+        <div className={styles.loading}>Loading treatments...      </div>
+    </div>
+  );
+}
 
   return (
     <div className={styles.container}>
@@ -482,6 +482,14 @@ export default function TreatmentComparePage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function TreatmentComparePage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <TreatmentComparePageContent />
+    </Suspense>
   );
 }
 
