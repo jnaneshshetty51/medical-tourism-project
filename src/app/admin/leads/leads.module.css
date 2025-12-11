@@ -231,15 +231,22 @@
     font-size: var(--premium-font-body-sm);
 }
 
-.filters {
+.filtersCard {
     display: flex;
+    flex-direction: column;
     gap: var(--premium-space-4);
     margin-bottom: var(--premium-section-gap);
     padding: var(--premium-space-5);
-    background: var(--premium-bg-primary);
-    border: 1px solid var(--premium-primary-border);
+    background: white;
+    border: 1px solid var(--premium-border);
     border-radius: var(--premium-radius-lg);
-    box-shadow: var(--premium-shadow-sm);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+}
+
+.filtersGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--premium-space-4);
 }
 
 .filterGroup {
@@ -259,10 +266,10 @@
 .filterGroup select {
     width: 100%;
     padding: var(--premium-space-3);
-    border: 1px solid var(--premium-primary-border);
-    border-radius: var(--premium-radius-sm);
+    border: 1px solid var(--premium-border);
+    border-radius: var(--premium-radius-md);
     font-size: var(--premium-font-body);
-    background: var(--premium-bg-primary);
+    background: white;
     color: var(--premium-text-primary);
     transition: all var(--premium-transition-base);
 }
@@ -270,7 +277,135 @@
 .filterGroup select:focus {
     outline: none;
     border-color: var(--premium-primary);
-    box-shadow: 0 0 0 3px var(--premium-primary-subtle);
+    box-shadow: 0 0 0 3px rgba(17, 118, 110, 0.12);
+}
+
+.quickFilters {
+    display: flex;
+    flex-direction: column;
+    gap: var(--premium-space-2);
+}
+
+.quickFilterLabel {
+    font-size: var(--premium-font-body-sm);
+    font-weight: var(--premium-weight-semibold);
+    color: var(--premium-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.quickFilterChips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.quickFilterChip {
+    border: 1px solid #e5e7eb;
+    background: #f9fafb;
+    color: #111827;
+    padding: 0.5rem 0.85rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.quickFilterChip:hover {
+    background: #eef2ff;
+    border-color: #c7d2fe;
+    color: #4338ca;
+}
+
+.quickFilterActive {
+    background: #111827;
+    color: white;
+    border-color: #111827;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+}
+
+.headerMeta {
+    margin-top: var(--premium-space-3);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--premium-space-3);
+}
+
+.metaPill, .metaPillSecondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    background: #f8fafc;
+    color: #0f172a;
+    border: 1px solid #e2e8f0;
+}
+
+.metaPillSecondary {
+    background: #ecfeff;
+    color: #0ea5e9;
+    border-color: #bae6fd;
+}
+
+.metaDot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #10b981, #0ea5e9);
+    display: inline-block;
+}
+
+.avatarCircle {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #e0f2fe, #ecfeff);
+    color: #0284c7;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 0.85rem;
+    border: 1px solid #e0f2fe;
+}
+
+.leadMeta {
+    font-size: 0.8rem;
+    color: var(--premium-text-tertiary);
+}
+
+.contactInfo {
+    display: flex;
+    align-items: center;
+    gap: var(--premium-space-3);
+}
+
+.actionsCell {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    align-items: flex-start;
+}
+
+.secondaryAction {
+    padding: var(--premium-space-2) var(--premium-space-3);
+    background: transparent;
+    color: #0ea5e9;
+    border: 1px solid #bae6fd;
+    border-radius: var(--premium-radius-sm);
+    font-weight: 700;
+    font-size: var(--premium-font-body-sm);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.secondaryAction:hover {
+    background: #f0f9ff;
+    border-color: #0ea5e9;
 }
 
 .tableContainer {

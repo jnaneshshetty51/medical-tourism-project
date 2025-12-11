@@ -70,6 +70,24 @@ export default function AdminLeadsPage() {
     hospitalId: '',
   });
 
+  const statusFilters = [
+    { value: '', label: 'All' },
+    { value: 'NEW', label: 'New' },
+    { value: 'CONTACTED', label: 'Contacted' },
+    { value: 'QUALIFIED', label: 'Qualified' },
+    { value: 'QUOTED', label: 'Quoted' },
+    { value: 'NEGOTIATING', label: 'Negotiating' },
+    { value: 'CONVERTED', label: 'Converted' },
+    { value: 'LOST', label: 'Lost' },
+  ];
+
+  const temperatureFilters = [
+    { value: '', label: 'All temps' },
+    { value: 'HOT', label: 'Hot' },
+    { value: 'WARM', label: 'Warm' },
+    { value: 'COLD', label: 'Cold' },
+  ];
+
   useEffect(() => {
     fetchHospitals();
     fetchLeads();
@@ -145,6 +163,9 @@ export default function AdminLeadsPage() {
     return styles.scoreLow;
   };
 
+  const formatStatus = (status: string) => status.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (l) => l.toUpperCase());
+  const formatTemp = (temp: string) => temp ? temp.charAt(0) + temp.slice(1).toLowerCase() : '—';
+
   const isQuoteExpiring = (date?: string) => {
     if (!date) return false;
     const expiry = new Date(date);
@@ -178,6 +199,15 @@ export default function AdminLeadsPage() {
               <h1 className={styles.title}>Lead Management</h1>
               <p className={styles.headerSubtitle}>Track and convert potential patients across all hospitals</p>
             </div>
+          </div>
+        </div>
+        <div className={styles.headerMeta}>
+          <div className={styles.metaPill}>
+            <span className={styles.metaDot} />
+            Live pipeline by status & temperature
+          </div>
+          <div className={styles.metaPillSecondary}>
+            Quick filters keep your context while switching views
           </div>
         </div>
       </div>
@@ -245,52 +275,78 @@ export default function AdminLeadsPage() {
       )}
 
       {/* Filters */}
-      <div className={styles.filters}>
-        <div className={styles.filterGroup}>
-          <label>Hospital</label>
-          <select
-            value={filter.hospitalId}
-            onChange={(e) => setFilter({ ...filter, hospitalId: e.target.value })}
-          >
-            <option value="">All Hospitals</option>
-            {hospitals.map((hospital) => (
-              <option key={hospital.id} value={hospital.id}>
-                {hospital.name}
-              </option>
+      <div className={styles.filtersCard}>
+        <div className={styles.filtersGrid}>
+          <div className={styles.filterGroup}>
+            <label>Hospital</label>
+            <select
+              value={filter.hospitalId}
+              onChange={(e) => setFilter({ ...filter, hospitalId: e.target.value })}
+            >
+              <option value="">All Hospitals</option>
+              {hospitals.map((hospital) => (
+                <option key={hospital.id} value={hospital.id}>
+                  {hospital.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className={styles.filterGroup}>
+            <label>Status</label>
+            <select
+              value={filter.status}
+              onChange={(e) => setFilter({ ...filter, status: e.target.value })}
+            >
+              {statusFilters.map((s) => (
+                <option key={s.value || 'all'} value={s.value}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className={styles.filterGroup}>
+            <label>Temperature</label>
+            <select
+              value={filter.temperature}
+              onChange={(e) =>
+                setFilter({ ...filter, temperature: e.target.value })
+              }
+            >
+              {temperatureFilters.map((t) => (
+                <option key={t.value || 'all'} value={t.value}>
+                  {t.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className={styles.quickFilters}>
+          <div className={styles.quickFilterLabel}>Quick filters</div>
+          <div className={styles.quickFilterChips}>
+            {statusFilters.map((s) => (
+              <button
+                type="button"
+                key={s.value || 'all-status'}
+                className={`${styles.quickFilterChip} ${filter.status === s.value ? styles.quickFilterActive : ''}`}
+                onClick={() => setFilter((prev) => ({ ...prev, status: s.value }))}
+              >
+                {s.label}
+              </button>
             ))}
-          </select>
-        </div>
-
-        <div className={styles.filterGroup}>
-          <label>Status</label>
-          <select
-            value={filter.status}
-            onChange={(e) => setFilter({ ...filter, status: e.target.value })}
-          >
-            <option value="">All Status</option>
-            <option value="NEW">New</option>
-            <option value="CONTACTED">Contacted</option>
-            <option value="QUALIFIED">Qualified</option>
-            <option value="QUOTED">Quoted</option>
-            <option value="NEGOTIATING">Negotiating</option>
-            <option value="CONVERTED">Converted</option>
-            <option value="LOST">Lost</option>
-          </select>
-        </div>
-
-        <div className={styles.filterGroup}>
-          <label>Temperature</label>
-          <select
-            value={filter.temperature}
-            onChange={(e) =>
-              setFilter({ ...filter, temperature: e.target.value })
-            }
-          >
-            <option value="">All</option>
-            <option value="HOT">🔥 Hot</option>
-            <option value="WARM">🌡️ Warm</option>
-            <option value="COLD">❄️ Cold</option>
-          </select>
+            {temperatureFilters.filter((t) => t.value).map((t) => (
+              <button
+                type="button"
+                key={t.value}
+                className={`${styles.quickFilterChip} ${filter.temperature === t.value ? styles.quickFilterActive : ''}`}
+                onClick={() => setFilter((prev) => ({ ...prev, temperature: t.value }))}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -328,22 +384,28 @@ export default function AdminLeadsPage() {
                 </td>
                 <td>
                   <div className={styles.contactInfo}>
-                    <div className={styles.name}>{lead.name || 'No name'}</div>
-                    <div className={styles.email}>{lead.email}</div>
-                    {lead.phone && (
-                      <div className={styles.phone}>{lead.phone}</div>
-                    )}
+                    <div className={styles.avatarCircle}>
+                      {(lead.name || lead.email || 'L').slice(0, 1).toUpperCase()}
+                    </div>
+                    <div>
+                      <div className={styles.name}>{lead.name || 'No name'}</div>
+                      <div className={styles.email}>{lead.email}</div>
+                      {lead.phone && (
+                        <div className={styles.phone}>{lead.phone}</div>
+                      )}
+                      <div className={styles.leadMeta}>ID #{lead.id.slice(0, 8)}</div>
+                    </div>
                   </div>
                 </td>
                 <td>{lead.treatmentType || '—'}</td>
                 <td>
                   <span className={`${styles.statusBadge} ${styles[lead.status.toLowerCase()]}`}>
-                    {lead.status}
+                    {formatStatus(lead.status)}
                   </span>
                 </td>
                 <td>
                   <span className={`${styles.tempBadge} ${getTemperatureColor(lead.temperature)}`}>
-                    {lead.temperature}
+                    {formatTemp(lead.temperature)}
                   </span>
                 </td>
                 <td>
@@ -373,12 +435,20 @@ export default function AdminLeadsPage() {
                     : 'Never'}
                 </td>
                 <td>
-                  <button
-                    className={styles.actionButton}
-                    onClick={() => router.push(`/admin/leads/${lead.id}`)}
-                  >
-                    View
-                  </button>
+                  <div className={styles.actionsCell}>
+                    <button
+                      className={styles.actionButton}
+                      onClick={() => router.push(`/admin/leads/${lead.id}`)}
+                    >
+                      View
+                    </button>
+                    <button
+                      className={styles.secondaryAction}
+                      onClick={() => router.push(`/admin/leads/${lead.id}#follow-ups`)}
+                    >
+                      Follow-ups
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}
