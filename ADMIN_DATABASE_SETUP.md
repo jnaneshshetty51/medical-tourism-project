@@ -55,14 +55,13 @@ The following tables are required for admin functionality:
 - ✅ `Hospital` - Hospital information
 - ✅ `HospitalUser` - Hospital staff members
 - ✅ `Treatment` - Available treatments
-- ✅ `TreatmentPackage` - Treatment packages
+- ✅ `QuotePackage` - Quote packages
 - ✅ `Destination` - Medical destinations
 
 ### Financial
-- ✅ `Quote` - Treatment quotes
-- ✅ `QuoteItem` - Quote line items
+- ✅ `Quote` - Treatment quotes (includes all quote details)
 - ✅ `Payment` - Payment records
-- ✅ `PaymentPlan` - Payment plans
+- ✅ `PaymentReminder` - Payment reminders
 
 ### Documents & Communication
 - ✅ `Document` - Patient documents
