@@ -7,6 +7,7 @@ import AuthProvider from "@/components/AuthProvider";
 import LiveChatWidget from "@/components/chat/LiveChatWidget";
 import { OnboardingProvider } from "@/contexts/OnboardingContext";
 import { LanguageProvider } from "@/contexts/LanguageContext";
+import LanguageUpdater from "@/components/language/LanguageUpdater";
 import WelcomeModal from "@/components/onboarding/WelcomeModal";
 import OnboardingTooltip from "@/components/onboarding/OnboardingTooltip";
 import OnboardingProgress from "@/components/onboarding/OnboardingProgress";
@@ -35,6 +36,7 @@ export default function RootLayout({
             <body className={`${inter.variable} font-sans antialiased`}>
                 <AuthProvider>
                     <LanguageProvider>
+                        <LanguageUpdater />
                         <OnboardingProvider>
                             <Header />
                             <main style={{ minHeight: 'calc(100vh - var(--header-height))' }}>

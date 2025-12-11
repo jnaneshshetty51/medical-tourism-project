@@ -60,7 +60,9 @@ export async function uploadFile(
         );
 
         // Generate the URL
-        const url = `http://${process.env.MINIO_ENDPOINT}:${process.env.MINIO_PORT}/${bucketName}/${fileName}`;
+        const protocol = process.env.MINIO_USE_SSL === 'true' ? 'https' : 'http';
+        const port = process.env.MINIO_PORT ? `:${process.env.MINIO_PORT}` : '';
+        const url = `${protocol}://${process.env.MINIO_ENDPOINT}${port}/${bucketName}/${fileName}`;
 
         return {
             url,

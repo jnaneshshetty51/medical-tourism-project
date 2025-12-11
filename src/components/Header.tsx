@@ -55,7 +55,6 @@ export default function Header() {
         <nav className={`${styles.navLinks} ${styles.desktopNav}`}>
           <Link href="/" className={getLinkClass('/')}>Home</Link>
           <Link href="/treatments" className={getLinkClass('/treatments')} data-onboarding="treatments-link">Treatments</Link>
-          <Link href="/treatments/compare" className={getLinkClass('/treatments/compare')} data-onboarding="compare-link">Compare</Link>
           <Link href="/cost-calculator" className={getLinkClass('/cost-calculator')} data-onboarding="calculator-link">Calculator</Link>
           <Link href="/destinations" className={getLinkClass('/destinations')}>Destinations</Link>
           <Link href="/hospitals" className={getLinkClass('/hospitals')}>Hospitals</Link>
@@ -101,7 +100,6 @@ export default function Header() {
           <nav className={styles.mobileNavLinks}>
             <Link href="/" className={getMobileLinkClass('/')} onClick={toggleMenu}>Home</Link>
             <Link href="/treatments" className={getMobileLinkClass('/treatments')} onClick={toggleMenu}>Treatments</Link>
-            <Link href="/treatments/compare" className={getMobileLinkClass('/treatments/compare')} onClick={toggleMenu}>Compare Treatments</Link>
             <Link href="/cost-calculator" className={getMobileLinkClass('/cost-calculator')} onClick={toggleMenu}>Cost Calculator</Link>
             <Link href="/destinations" className={getMobileLinkClass('/destinations')} onClick={toggleMenu}>Destinations</Link>
             <Link href="/hospitals" className={getMobileLinkClass('/hospitals')} onClick={toggleMenu}>Hospitals</Link>

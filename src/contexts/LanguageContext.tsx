@@ -27,9 +27,12 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [translations, setTranslations] = useState<Record<string, any>>({});
   const [dir, setDir] = useState<'ltr' | 'rtl'>('ltr');
   const [currency, setCurrency] = useState('USD');
+  const [isInitialized, setIsInitialized] = useState(false);
 
-  // Auto-detect language on first visit
+  // Auto-detect language on first visit (client-side only)
   useEffect(() => {
+    if (typeof window === 'undefined') return;
+    
     const savedLocale = localStorage.getItem('preferred-language');
     
     if (savedLocale && SUPPORTED_LANGUAGES.find(l => l.code === savedLocale)) {
@@ -46,20 +49,23 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
         detectLanguageFromLocation();
       }
     }
+    setIsInitialized(true);
   }, []);
 
   // Load translations when locale changes
   useEffect(() => {
+    if (!isInitialized) return;
+    
     loadTranslations(locale);
     
     const lang = SUPPORTED_LANGUAGES.find(l => l.code === locale);
-    if (lang) {
+    if (lang && typeof document !== 'undefined') {
       setDir(lang.rtl ? 'rtl' : 'ltr');
       setCurrency(lang.currency);
       document.documentElement.dir = lang.rtl ? 'rtl' : 'ltr';
       document.documentElement.lang = locale;
     }
-  }, [locale]);
+  }, [locale, isInitialized]);
 
   const detectLanguageFromLocation = async () => {
     try {
@@ -86,20 +92,37 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const loadTranslations = async (lang: string) => {
     try {
       const response = await fetch(`/locales/${lang}/common.json`);
+      if (!response.ok) {
+        throw new Error(`Failed to load translations for ${lang}`);
+      }
       const data = await response.json();
       setTranslations(data);
     } catch (error) {
       console.error('Error loading translations:', error);
       // Fallback to English
       if (lang !== 'en') {
-        loadTranslations('en');
+        try {
+          const fallbackResponse = await fetch(`/locales/en/common.json`);
+          if (fallbackResponse.ok) {
+            const fallbackData = await fallbackResponse.json();
+            setTranslations(fallbackData);
+          }
+        } catch (fallbackError) {
+          console.error('Error loading English fallback:', fallbackError);
+        }
       }
     }
   };
 
   const setLocale = (newLocale: string) => {
+    if (!SUPPORTED_LANGUAGES.find(l => l.code === newLocale)) {
+      console.warn(`Unsupported language: ${newLocale}`);
+      return;
+    }
     setLocaleState(newLocale);
-    localStorage.setItem('preferred-language', newLocale);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('preferred-language', newLocale);
+    }
   };
 
   const t = (key: string): string => {

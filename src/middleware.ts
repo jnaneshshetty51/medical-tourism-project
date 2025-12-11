@@ -13,6 +13,8 @@ const PUBLIC_PATHS = [
     '/destinations',
     '/hospitals',
     '/get-treatment-plan',
+    '/cost-calculator', // Cost calculator is public
+    '/treatments/compare', // Treatment comparison is public
     '/hospital/register', // Hospital registration is public
 ];
 
@@ -43,8 +45,8 @@ export default withAuth(
             }
 
             if (token.role === 'HOSPITAL') {
-                // Redirect hospital users to dashboard if not on hospital routes
-                if (!isHospitalRoute(pathname) && !pathname.startsWith('/api') && pathname !== '/login' && pathname !== '/hospital/register') {
+                // Redirect hospital users to dashboard if not on hospital routes or public pages
+                if (!isHospitalRoute(pathname) && !isPublicPath(pathname) && !pathname.startsWith('/api') && !pathname.startsWith('/_next')) {
                     return NextResponse.redirect(new URL('/hospital/dashboard', req.url));
                 }
             }

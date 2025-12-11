@@ -11,7 +11,12 @@ export const authOptions: NextAuthOptions = {
     session: {
         strategy: "jwt",
     },
-    secret: process.env.NEXTAUTH_SECRET || "development-secret-change-in-production",
+    secret: process.env.NEXTAUTH_SECRET || (() => {
+        if (process.env.NODE_ENV === 'production') {
+            throw new Error('NEXTAUTH_SECRET must be set in production environment');
+        }
+        return "development-secret-change-in-production";
+    })(),
     pages: {
         signIn: "/login",
         error: "/login",

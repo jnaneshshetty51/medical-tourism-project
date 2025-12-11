@@ -24,12 +24,22 @@ export default function LanguageSelector() {
   }, []);
 
   const handleLanguageChange = (langCode: string) => {
+    if (langCode === locale) {
+      setIsOpen(false);
+      return;
+    }
+    
     setLocale(langCode);
     setIsOpen(false);
     
-    // Show notification
+    // Show notification (optional - can be replaced with toast)
     const langName = SUPPORTED_LANGUAGES.find(l => l.code === langCode)?.name;
     console.log(`Language changed to: ${langName}`);
+    
+    // Force a small delay to ensure translations are loaded
+    setTimeout(() => {
+      window.dispatchEvent(new Event('languagechange'));
+    }, 100);
   };
 
   return (
