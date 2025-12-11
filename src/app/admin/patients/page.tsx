@@ -1,6 +1,7 @@
 import prisma from "@/lib/prisma";
 import Link from "next/link";
 import styles from "./patients.module.css";
+import { Prisma } from "@prisma/client";
 
 export default async function PatientsPage({
     searchParams,
@@ -64,6 +65,17 @@ export default async function PatientsPage({
         withoutCases: patients.filter(p => p.createdCases.length === 0).length,
     };
 
+    const quickFilters = [
+        { label: "All", value: "" },
+        { label: "This month", value: "new" },
+        { label: "With cases", value: "withCases" },
+        { label: "No cases", value: "withoutCases" },
+    ];
+
+    const badge = (count: number, toneClass: string) => (
+        <span className={`${styles.badge} ${toneClass}`}>{count}</span>
+    );
+
     return (
         <div className={styles.container}>
             {/* Header Section */}
@@ -87,6 +99,15 @@ export default async function PatientsPage({
                             <span className={styles.btnIcon}>+</span>
                             New Patient
                         </Link>
+                    </div>
+                </div>
+                <div className={styles.headerMeta}>
+                    <div className={styles.metaPill}>
+                        <span className={styles.metaDot} />
+                        Keep patient journeys organized across teams
+                    </div>
+                    <div className={styles.metaPillSecondary}>
+                        Quick filters and badges show active workload at a glance
                     </div>
                 </div>
             </div>
@@ -132,7 +153,7 @@ export default async function PatientsPage({
             </div>
 
             {/* Filters Section */}
-            <div className={styles.filters}>
+            <div className={styles.filtersCard}>
                 <form method="get" className={styles.searchForm}>
                     <div className={styles.searchWrapper}>
                         <span className={styles.searchIcon}>🔍</span>
@@ -155,6 +176,32 @@ export default async function PatientsPage({
                         </Link>
                     )}
                 </form>
+
+                <div className={styles.quickFilters}>
+                    <div className={styles.quickFilterLabel}>Quick filters</div>
+                    <div className={styles.quickFilterChips}>
+                        {quickFilters.map((filter) => (
+                            <Link
+                                key={filter.value || "all"}
+                                href={
+                                    filter.value === "new"
+                                        ? `/admin/patients?search=${search}&page=${page}`
+                                        : filter.value === "withCases"
+                                            ? `/admin/patients?search=${search}&page=${page}&withCases=1`
+                                            : filter.value === "withoutCases"
+                                                ? `/admin/patients?search=${search}&page=${page}&withCases=0`
+                                                : `/admin/patients?search=${search}&page=${page}`
+                                }
+                                className={styles.quickFilterChip}
+                            >
+                                {filter.label}
+                                {filter.value === "new" && badge(stats.newThisMonth, styles.badgeInfo)}
+                                {filter.value === "withCases" && badge(stats.withCases, styles.badgeSuccess)}
+                                {filter.value === "withoutCases" && badge(stats.withoutCases, styles.badgeMuted)}
+                            </Link>
+                        ))}
+                    </div>
+                </div>
             </div>
 
             {patients.length === 0 ? (
@@ -199,8 +246,16 @@ export default async function PatientsPage({
                                 <tr key={patient.id}>
                                     <td>
                                         <div className={styles.patientInfo}>
-                                            <div className={styles.patientName}>
-                                                {patient.name || "Unnamed"}
+                                            <div className={styles.avatarCircle}>
+                                                {(patient.name || patient.email || "U").slice(0, 1).toUpperCase()}
+                                            </div>
+                                            <div>
+                                                <div className={styles.patientName}>
+                                                    {patient.name || "Unnamed"}
+                                                </div>
+                                                <div className={styles.patientMeta}>
+                                                    ID #{patient.id.slice(0, 8)}
+                                                </div>
                                             </div>
                                         </div>
                                     </td>
@@ -238,13 +293,21 @@ export default async function PatientsPage({
                                         </div>
                                     </td>
                                     <td>
-                                        <Link
-                                            href={`/admin/patients/${patient.id}`}
-                                            className={styles.actionBtn}
-                                        >
-                                            View
-                                            <span className={styles.actionIcon}>→</span>
-                                        </Link>
+                                        <div className={styles.actionsCell}>
+                                            <Link
+                                                href={`/admin/patients/${patient.id}`}
+                                                className={styles.actionBtn}
+                                            >
+                                                View
+                                                <span className={styles.actionIcon}>→</span>
+                                            </Link>
+                                            <Link
+                                                href={`/admin/cases/new?patientId=${patient.id}`}
+                                                className={styles.secondaryAction}
+                                            >
+                                                Create case
+                                            </Link>
+                                        </div>
                                     </td>
                                 </tr>
                             ))}

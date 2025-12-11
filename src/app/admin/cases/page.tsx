@@ -90,6 +90,29 @@ export default async function CasesPage({
     // Build export URL
     const exportUrl = `/api/admin/cases/export?search=${search}&status=${status}&assignedTo=${assignedTo}`;
 
+    const statusFilters = [
+        { value: "all", label: "All", tone: styles.toneNeutral },
+        { value: "NEW", label: "New", tone: styles.toneNew },
+        { value: "QUOTE_SHARED", label: "Quote Shared", tone: styles.toneQuote },
+        { value: "IN_PROGRESS", label: "In Progress", tone: styles.toneProgress },
+        { value: "CLOSED", label: "Closed", tone: styles.toneClosed },
+    ];
+
+    const formatStatus = (value: string) => {
+        switch (value) {
+            case "NEW":
+                return "New";
+            case "QUOTE_SHARED":
+                return "Quote Shared";
+            case "IN_PROGRESS":
+                return "In Progress";
+            case "CLOSED":
+                return "Closed";
+            default:
+                return value.replace(/_/g, " ");
+        }
+    };
+
     return (
         <div className={styles.container}>
             {/* Header Section */}
@@ -113,6 +136,15 @@ export default async function CasesPage({
                             <span className={styles.btnIcon}>+</span>
                             New Case
                         </Link>
+                    </div>
+                </div>
+                <div className={styles.headerMeta}>
+                    <div className={styles.metaPill}>
+                        <span className={styles.metaDot} />
+                        Live overview of all active cases
+                    </div>
+                    <div className={styles.metaPillSecondary}>
+                        Filters persist across refresh for quick follow-up
                     </div>
                 </div>
             </div>
@@ -158,7 +190,7 @@ export default async function CasesPage({
             </div>
 
             {/* Filters Section */}
-            <div className={styles.filters}>
+            <div className={styles.filtersCard}>
                 <form className={styles.searchForm}>
                     <div className={styles.searchWrapper}>
                         <span className={styles.searchIcon}>🔍</span>
@@ -204,6 +236,21 @@ export default async function CasesPage({
                         Apply Filters
                     </button>
                 </form>
+
+                <div className={styles.quickFilters}>
+                    {statusFilters.map((s) => {
+                        const isActive = status === s.value;
+                        return (
+                            <Link
+                                key={s.value}
+                                href={`/admin/cases?status=${s.value}&search=${search}&assignedTo=${assignedTo}`}
+                                className={`${styles.quickFilter} ${isActive ? styles.activeQuickFilter : ''} ${s.tone}`}
+                            >
+                                {s.label}
+                            </Link>
+                        );
+                    })}
+                </div>
             </div>
 
             {cases.length === 0 ? (
@@ -273,7 +320,7 @@ export default async function CasesPage({
                                         </td>
                                         <td>
                                             <span className={`${styles.statusBadge} ${styles[`status_${c.status}`]}`}>
-                                                {c.status.replace('_', ' ')}
+                                                {formatStatus(c.status)}
                                             </span>
                                         </td>
                                         <td>
