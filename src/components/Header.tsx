@@ -65,7 +65,9 @@ export default function Header() {
           <LanguageSelector />
 
           {status === 'loading' ? (
-            <div className="h-10 w-20 bg-gray-100 animate-pulse rounded-lg"></div>
+            <div className="h-10 w-20 bg-gray-100 animate-pulse rounded-lg flex items-center justify-center">
+              <div className="w-4 h-4 border-2 border-gray-300 border-t-primary rounded-full animate-spin"></div>
+            </div>
           ) : session ? (
             <UserMenu />
           ) : (
@@ -106,7 +108,9 @@ export default function Header() {
 
             <div className={styles.mobileActions}>
               {status === 'loading' ? (
-                <span className={styles.mobileLoginLink}>Loading...</span>
+                <div className="flex items-center justify-center p-4">
+                  <div className="w-5 h-5 border-2 border-gray-300 border-t-primary rounded-full animate-spin"></div>
+                </div>
               ) : session ? (
                 <div className="flex flex-col gap-4 p-4 bg-gray-50 rounded-xl">
                   <div className="flex items-center gap-3">

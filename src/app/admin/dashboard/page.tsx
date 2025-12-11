@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, rectSortingStrategy } from '@dnd-kit/sortable';
 import { Grid3x3, Layout, TrendingUp, Calendar, RefreshCw } from 'lucide-react';
@@ -36,7 +37,8 @@ import {
 import styles from './dashboard.module.css';
 
 export default function AdminDashboard() {
-    const { data: session } = useSession();
+    const { data: session, status: sessionStatus } = useSession();
+    const router = useRouter();
     const [data, setData] = useState<any>(null);
     const [chartData, setChartData] = useState<any>(null);
     const [loading, setLoading] = useState(true);
@@ -51,6 +53,21 @@ export default function AdminDashboard() {
     const [selectedKPI, setSelectedKPI] = useState<{ id: string; title: string; value: string | number } | null>(null);
     const [refreshing, setRefreshing] = useState(false);
 
+    // Redirect if not authenticated or not admin
+    useEffect(() => {
+        if (sessionStatus === 'unauthenticated') {
+            router.push('/login');
+            return;
+        }
+        if (sessionStatus === 'authenticated' && session) {
+            const role = session?.user?.role;
+            if (role !== 'SUPER_ADMIN' && role !== 'STAFF') {
+                router.push('/');
+                return;
+            }
+        }
+    }, [sessionStatus, session, router]);
+
     const sensors = useSensors(
         useSensor(PointerSensor),
         useSensor(KeyboardSensor, {
@@ -59,11 +76,13 @@ export default function AdminDashboard() {
     );
 
     useEffect(() => {
-        const visible = getVisibleWidgets();
-        setWidgetOrder(visible.map((w) => w.id));
-        fetchDashboardData();
-        fetchChartData();
-    }, [timeRange, customStartDate, customEndDate]);
+        if (session) {
+            const visible = getVisibleWidgets();
+            setWidgetOrder(visible.map((w) => w.id));
+            fetchDashboardData();
+            fetchChartData();
+        }
+    }, [timeRange, customStartDate, customEndDate, session]);
 
     const fetchDashboardData = async () => {
         setLoading(true);
@@ -77,6 +96,11 @@ export default function AdminDashboard() {
 
             const res = await fetch(`/api/admin/dashboard/widgets?${params.toString()}`);
             if (!res.ok) {
+                if (res.status === 401) {
+                    // Unauthorized - redirect to login
+                    window.location.href = '/login';
+                    return;
+                }
                 const errorData = await res.json().catch(() => ({}));
                 throw new Error(errorData.error || `Failed to fetch dashboard data: ${res.status}`);
             }
@@ -87,7 +111,8 @@ export default function AdminDashboard() {
             setData(json);
         } catch (error) {
             console.error('Error fetching dashboard data:', error);
-            setData({ error: error instanceof Error ? error.message : 'Failed to load dashboard data' });
+            const errorMessage = error instanceof Error ? error.message : 'Failed to load dashboard data';
+            setData({ error: errorMessage });
         } finally {
             setLoading(false);
         }
@@ -145,6 +170,8 @@ export default function AdminDashboard() {
         setRefreshing(true);
         try {
             await Promise.all([fetchDashboardData(), fetchChartData()]);
+        } catch (error) {
+            console.error('Error refreshing dashboard:', error);
         } finally {
             setTimeout(() => setRefreshing(false), 500);
         }
@@ -806,10 +833,13 @@ export default function AdminDashboard() {
         }
     };
 
-    if (loading) {
+    // Show loading state while checking session or loading data
+    if (!session || loading) {
         return (
             <div className={styles.container}>
-                <div className={styles.loading}>Loading dashboard data...</div>
+                <div className={styles.loading}>
+                    {!session ? 'Checking authentication...' : 'Loading dashboard data...'}
+                </div>
             </div>
         );
     }

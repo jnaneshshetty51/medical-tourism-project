@@ -113,9 +113,17 @@ function LoginPageContent() {
             });
 
             if (result?.error) {
-                setError('Login failed. Please try again.');
-            } else {
+                if (result.error === 'CredentialsSignin') {
+                    setError('Invalid email or password. Please try again.');
+                } else if (result.error === 'EMAIL_NOT_VERIFIED') {
+                    setError('Please verify your email address before logging in. Check your inbox for the verification link.');
+                } else {
+                    setError(result.error || 'Login failed. Please try again.');
+                }
+            } else if (result?.ok) {
                 redirectUser();
+            } else {
+                setError('Login failed. Please try again.');
             }
         } catch (err) {
             setError('Something went wrong. Please try again.');
