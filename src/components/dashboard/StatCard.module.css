@@ -1,11 +1,17 @@
 .statCard {
-    background: var(--premium-bg-primary);
-    border-radius: var(--premium-radius-md);
-    padding: var(--premium-space-5) var(--premium-space-5);
-    border: 1px solid var(--premium-primary-border);
-    transition: all var(--premium-transition-base);
+    background: linear-gradient(
+        135deg,
+        #ffffff 0%,
+        rgba(255, 255, 255, 0.98) 100%
+    );
+    border-radius: var(--premium-radius-lg);
+    padding: var(--premium-space-6) var(--premium-space-5);
+    border: 1px solid rgba(17, 118, 110, 0.12);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     position: relative;
-    box-shadow: var(--premium-shadow-sm);
+    box-shadow: 
+        0 1px 3px rgba(0, 0, 0, 0.05),
+        0 2px 6px rgba(17, 118, 110, 0.04);
     height: 100%;
     display: flex;
     flex-direction: column;
@@ -26,9 +32,16 @@
 }
 
 .statCard:hover {
-    box-shadow: var(--premium-shadow-md);
-    transform: translateY(-2px);
-    border-color: var(--premium-primary-border-hover);
+    box-shadow: 
+        0 4px 12px rgba(0, 0, 0, 0.08),
+        0 8px 24px rgba(17, 118, 110, 0.12);
+    transform: translateY(-4px);
+    border-color: rgba(17, 118, 110, 0.3);
+    background: linear-gradient(
+        135deg,
+        #ffffff 0%,
+        rgba(17, 118, 110, 0.02) 100%
+    );
 }
 
 .statCard:hover::before {
@@ -88,12 +101,16 @@
 }
 
 .statCardValue {
-    font-size: 1.75rem;
-    font-weight: var(--premium-weight-bold);
+    font-size: 2rem;
+    font-weight: 800;
     color: var(--premium-text-primary);
     margin-bottom: var(--premium-space-1);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
     line-height: 1.2;
+    background: linear-gradient(135deg, var(--premium-text-primary) 0%, var(--premium-primary) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
 }
 
 .statCardFooter {

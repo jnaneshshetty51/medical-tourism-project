@@ -3,7 +3,8 @@
 import { useState, useEffect } from 'react';
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, rectSortingStrategy } from '@dnd-kit/sortable';
-import { Grid3x3, Layout } from 'lucide-react';
+import { Grid3x3, Layout, TrendingUp, Calendar, RefreshCw } from 'lucide-react';
+import { useSession } from 'next-auth/react';
 import StatCard from '@/components/dashboard/StatCard';
 import TimeRangeFilter, { TimeRange } from '@/components/dashboard/TimeRangeFilter';
 import RevenueTrendChart from '@/components/dashboard/charts/RevenueTrendChart';
@@ -35,6 +36,7 @@ import {
 import styles from './dashboard.module.css';
 
 export default function AdminDashboard() {
+    const { data: session } = useSession();
     const [data, setData] = useState<any>(null);
     const [chartData, setChartData] = useState<any>(null);
     const [loading, setLoading] = useState(true);
@@ -47,6 +49,7 @@ export default function AdminDashboard() {
     const [settingsWidgetId, setSettingsWidgetId] = useState<string | null>(null);
     const [refreshingWidgets, setRefreshingWidgets] = useState<Set<string>>(new Set());
     const [selectedKPI, setSelectedKPI] = useState<{ id: string; title: string; value: string | number } | null>(null);
+    const [refreshing, setRefreshing] = useState(false);
 
     const sensors = useSensors(
         useSensor(PointerSensor),
@@ -135,6 +138,15 @@ export default function AdminDashboard() {
                 updateWidgetOrder(newOrder);
                 return newOrder;
             });
+        }
+    };
+
+    const handleRefresh = async () => {
+        setRefreshing(true);
+        try {
+            await Promise.all([fetchDashboardData(), fetchChartData()]);
+        } finally {
+            setTimeout(() => setRefreshing(false), 500);
         }
     };
 
@@ -821,13 +833,48 @@ export default function AdminDashboard() {
             <div className={styles.container}>
                 <div className={styles.header}>
                     <div>
-                        <h1>Dashboard</h1>
-                        <p>Welcome back, here's what's happening today.</p>
+                        <h1>
+                            Dashboard Overview
+                        </h1>
+                        <p>
+                            Welcome back, {session?.user?.name || 'Admin'}! Here's a comprehensive view of your platform's performance and key metrics.
+                        </p>
+                        {data && (
+                            <div className={styles.headerStats}>
+                                <div className={styles.headerStat}>
+                                    <span className={styles.headerStatLabel}>Total Revenue</span>
+                                    <span className={styles.headerStatValue}>
+                                        ${data?.kpi?.revenue7Days?.toLocaleString() || '0'}
+                                    </span>
+                                </div>
+                                <div className={styles.headerStat}>
+                                    <span className={styles.headerStatLabel}>Active Cases</span>
+                                    <span className={styles.headerStatValue}>
+                                        {data?.kpi?.activeCases || 0}
+                                    </span>
+                                </div>
+                                <div className={styles.headerStat}>
+                                    <span className={styles.headerStatLabel}>New Patients</span>
+                                    <span className={styles.headerStatValue}>
+                                        {data?.kpi?.newCases || 0}
+                                    </span>
+                                </div>
+                            </div>
+                        )}
                     </div>
-                    <div className="flex items-center gap-4">
+                    <div className={styles.headerActions}>
+                        <button
+                            onClick={handleRefresh}
+                            disabled={refreshing}
+                            className={styles.refreshButton}
+                            title="Refresh Dashboard"
+                        >
+                            <RefreshCw className={`w-4 h-4 ${refreshing ? styles.spinning : ''}`} />
+                            <span>Refresh</span>
+                        </button>
                         <button
                             onClick={() => setShowWidgetSelector(true)}
-                            className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                            className={styles.widgetButton}
                             title="Customize Widgets"
                         >
                             <Grid3x3 className="w-4 h-4" />
