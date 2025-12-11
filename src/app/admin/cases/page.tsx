@@ -28,14 +28,14 @@ export default async function CasesPage({
 
     if (search) {
         where.OR = [
-            { id: { contains: search } },
-            { treatmentType: { contains: search } },
-            { destinationCity: { contains: search } },
+            { id: { contains: search, mode: 'insensitive' } },
+            { treatmentType: { contains: search, mode: 'insensitive' } },
+            { destinationCity: { contains: search, mode: 'insensitive' } },
             {
                 patient: {
                     OR: [
-                        { name: { contains: search } },
-                        { email: { contains: search } },
+                        { name: { contains: search, mode: 'insensitive' } },
+                        { email: { contains: search, mode: 'insensitive' } },
                     ],
                 },
             },

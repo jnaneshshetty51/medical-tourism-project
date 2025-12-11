@@ -26,9 +26,9 @@ export async function GET(request: Request) {
 
         if (search) {
             where.OR = [
-                { id: { contains: search } },
-                { treatmentType: { contains: search } },
-                { destinationCity: { contains: search } },
+                { id: { contains: search, mode: 'insensitive' } },
+                { treatmentType: { contains: search, mode: 'insensitive' } },
+                { destinationCity: { contains: search, mode: 'insensitive' } },
             ];
         }
 
