@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import styles from './dashboard.module.css';
+import HospitalLayout from '@/components/hospital/HospitalLayout';
 
 interface DashboardStats {
   cases: {
@@ -48,6 +49,19 @@ interface RecentActivity {
   timestamp: string;
   icon: string;
 }
+
+const navLinks = [
+  { href: '/hospital/dashboard', label: 'Dashboard', icon: '📊' },
+  { href: '/hospital/cases', label: 'Cases', icon: '📋' },
+  { href: '/hospital/leads', label: 'Leads', icon: '🎯' },
+  { href: '/hospital/quotes', label: 'Quotes', icon: '💰' },
+  { href: '/hospital/calendar', label: 'Calendar', icon: '📅' },
+  { href: '/hospital/documents', label: 'Documents', icon: '📁' },
+  { href: '/hospital/analytics', label: 'Analytics', icon: '📈' },
+  { href: '/hospital/team/doctors', label: 'Team', icon: '👨‍⚕️' },
+  { href: '/hospital/finance', label: 'Finance', icon: '💵' },
+  { href: '/hospital/profile', label: 'Profile', icon: '⚙️' },
+];
 
 export default function HospitalDashboardPage() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
@@ -95,16 +109,13 @@ export default function HospitalDashboardPage() {
     router.push(path);
   };
 
-  if (loading) {
-    return (
-      <div className={styles.dashboardPage}>
-        <div className={styles.loading}>Loading dashboard...</div>
-      </div>
-    );
-  }
-
-  return (
+  const content = (
     <div className={styles.dashboardPage}>
+      {loading && (
+        <div className={styles.loading}>Loading dashboard...</div>
+      )}
+      {!loading && (
+      <>
       {/* Header */}
       <div className={styles.header}>
         <div>
@@ -461,6 +472,18 @@ export default function HospitalDashboardPage() {
           ))}
         </div>
       </div>
+      </>
+      )}
     </div>
+  );
+
+  return (
+    <HospitalLayout
+      navLinks={navLinks}
+      title="Hospital Dashboard"
+      subtitle="Track performance, leads, and operations in one place"
+    >
+      {content}
+    </HospitalLayout>
   );
 }

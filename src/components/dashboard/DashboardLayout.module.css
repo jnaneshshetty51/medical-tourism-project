@@ -9,7 +9,7 @@
 
 /* Premium Sidebar */
 .sidebar {
-    width: var(--premium-sidebar-width);
+    width: var(--premium-sidebar-width, 280px);
     background: var(--premium-bg-primary);
     border-right: 1px solid var(--premium-border);
     position: fixed;
@@ -99,7 +99,7 @@
 /* Premium Main Content */
 .mainContent {
     flex: 1;
-    margin-left: var(--premium-sidebar-width);
+    margin-left: var(--premium-sidebar-width, 280px);
     min-height: 100vh;
     background: var(--premium-bg-secondary);
     display: flex;
