@@ -28,14 +28,14 @@ export default async function CasesPage({
 
     if (search) {
         where.OR = [
-            { id: { contains: search, mode: 'insensitive' } },
-            { treatmentType: { contains: search, mode: 'insensitive' } },
-            { destinationCity: { contains: search, mode: 'insensitive' } },
+            { id: { contains: search } },
+            { treatmentType: { contains: search } },
+            { destinationCity: { contains: search } },
             {
                 patient: {
                     OR: [
-                        { name: { contains: search, mode: 'insensitive' } },
-                        { email: { contains: search, mode: 'insensitive' } },
+                        { name: { contains: search } },
+                        { email: { contains: search } },
                     ],
                 },
             },
@@ -333,10 +333,10 @@ export default async function CasesPage({
                                         <td>
                                             <div className={styles.dateInfo}>
                                                 <span className={styles.dateIcon}>📅</span>
-                                                {new Date(c.createdAt).toLocaleDateString('en-US', { 
-                                                    year: 'numeric', 
-                                                    month: 'short', 
-                                                    day: 'numeric' 
+                                                {new Date(c.createdAt).toLocaleDateString('en-US', {
+                                                    year: 'numeric',
+                                                    month: 'short',
+                                                    day: 'numeric'
                                                 })}
                                             </div>
                                         </td>

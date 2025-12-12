@@ -3,8 +3,8 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
-import DashboardLayout from '@/components/dashboard/DashboardLayout';
-import { patientNavLinks } from '@/lib/patientNav';
+
+
 import styles from './post-treatment.module.css';
 import {
     Star,
@@ -283,14 +283,12 @@ export default function PostTreatmentPage() {
 
     if (loading) {
         return (
-            <DashboardLayout navLinks={patientNavLinks} title="Post-Treatment">
-                <div className={styles.loading}>Loading your post-treatment workspace...</div>
-            </DashboardLayout>
+            <div className={styles.loading}>Loading your post-treatment workspace...</div>
         );
     }
 
     return (
-        <DashboardLayout navLinks={patientNavLinks} title="Post-Treatment">
+        <>
             <div className={styles.pageHeader}>
                 <h1 className={styles.pageTitle}>Post-Treatment Hub</h1>
                 <p className={styles.pageDescription}>
@@ -1321,7 +1319,6 @@ export default function PostTreatmentPage() {
                     </section>
                 </>
             )}
-        </DashboardLayout>
+        </>
     );
 }
-

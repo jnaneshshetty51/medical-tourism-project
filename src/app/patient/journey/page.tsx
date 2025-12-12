@@ -3,8 +3,8 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
-import DashboardLayout from '@/components/dashboard/DashboardLayout';
-import { patientNavLinks } from '@/lib/patientNav';
+
+
 import styles from './journey.module.css';
 
 interface TimelineItem {
@@ -110,14 +110,14 @@ export default function PatientJourneyPage() {
 
     if (status === 'loading' || loading) {
         return (
-            <DashboardLayout navLinks={patientNavLinks} title="Patient Portal">
-                <div>Loading journey timeline...</div>
-            </DashboardLayout>
+            <div className="flex items-center justify-center h-64">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
+            </div>
         );
     }
 
     return (
-        <DashboardLayout navLinks={patientNavLinks} title="Patient Portal">
+        <div>
             <div className={styles.pageHeader}>
                 <div>
                     <h1 className={styles.pageTitle}>My Treatment Journey</h1>
@@ -241,7 +241,7 @@ export default function PatientJourneyPage() {
                     ))}
                 </div>
             )}
-        </DashboardLayout>
+        </div>
     );
 }
 

@@ -3,8 +3,6 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
-import DashboardLayout from '@/components/dashboard/DashboardLayout';
-import { patientNavLinks } from '@/lib/patientNav';
 import styles from './surveys.module.css';
 
 interface Question {
@@ -225,15 +223,13 @@ export default function PatientSurveysPage() {
 
     if (status === 'loading' || loading) {
         return (
-            <DashboardLayout navLinks={patientNavLinks} title="Patient Portal">
-                <div>Loading surveys...</div>
-            </DashboardLayout>
+            <div className="p-8">Loading surveys...</div>
         );
     }
 
     if (selectedSurvey) {
         return (
-            <DashboardLayout navLinks={patientNavLinks} title="Patient Portal">
+            <>
                 <div className={styles.surveyContainer}>
                     <div className={styles.surveyHeader}>
                         <button
@@ -270,12 +266,12 @@ export default function PatientSurveysPage() {
                         </button>
                     </div>
                 </div>
-            </DashboardLayout>
+            </>
         );
     }
 
     return (
-        <DashboardLayout navLinks={patientNavLinks} title="Patient Portal">
+        <>
             <div className={styles.pageHeader}>
                 <div>
                     <h1 className={styles.pageTitle}>Patient Surveys</h1>
@@ -323,9 +319,8 @@ export default function PatientSurveysPage() {
                                     {survey.template.name}
                                 </h3>
                                 <span
-                                    className={`${styles.statusBadge} ${
-                                        survey.respondedAt ? styles.completed : styles.pending
-                                    }`}
+                                    className={`${styles.statusBadge} ${survey.respondedAt ? styles.completed : styles.pending
+                                        }`}
                                 >
                                     {survey.respondedAt ? 'Completed' : 'Pending'}
                                 </span>
@@ -361,7 +356,6 @@ export default function PatientSurveysPage() {
                     ))}
                 </div>
             )}
-        </DashboardLayout>
+        </>
     );
 }
-

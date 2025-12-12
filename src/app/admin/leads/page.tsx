@@ -2,7 +2,10 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Target } from 'lucide-react';
+import { Target, LayoutList, Kanban as KanbanIcon, Plus } from 'lucide-react';
+import KanbanBoard from '@/components/admin/leads/KanbanBoard';
+import AddLeadModal from '@/components/admin/leads/AddLeadModal';
+import { DragEndEvent } from '@dnd-kit/core';
 import styles from './leads.module.css';
 
 interface Lead {
@@ -64,6 +67,8 @@ export default function AdminLeadsPage() {
   const [funnel, setFunnel] = useState<Funnel | null>(null);
   const [hospitals, setHospitals] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [viewMode, setViewMode] = useState<'list' | 'kanban'>('list');
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [filter, setFilter] = useState({
     status: '',
     temperature: '',
@@ -179,6 +184,60 @@ export default function AdminLeadsPage() {
     return new Date(date) < new Date();
   };
 
+  const handleDragEnd = async (event: DragEndEvent) => {
+    const { active, over } = event;
+
+    if (!over) return;
+
+    const leadId = active.id as string;
+    const newStatus = over.id as string;
+
+    const lead = leads.find(l => l.id === leadId);
+    if (!lead || lead.status === newStatus) return;
+
+    // Optimistic update
+    setLeads(prev => prev.map(l =>
+      l.id === leadId ? { ...l, status: newStatus } : l
+    ));
+
+    try {
+      const res = await fetch(`/api/admin/leads/${leadId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: newStatus })
+      });
+
+      if (!res.ok) throw new Error('Failed to update status');
+
+      // Refresh stats to reflect changes in funnel/counts
+      fetchStats();
+    } catch (error) {
+      console.error('Error updating status:', error);
+      // Revert optimistic update
+      setLeads(prev => prev.map(l =>
+        l.id === leadId ? { ...l, status: lead.status } : l
+      ));
+      alert('Failed to update lead status');
+    }
+  };
+
+  const getKanbanColumns = () => {
+    const columns = [
+      { id: 'NEW', title: 'New Leads' },
+      { id: 'CONTACTED', title: 'Contacted' },
+      { id: 'QUALIFIED', title: 'Qualified' },
+      { id: 'QUOTED', title: 'Quoted' },
+      { id: 'NEGOTIATING', title: 'Negotiating' },
+      { id: 'CONVERTED', title: 'Converted' },
+      { id: 'LOST', title: 'Lost' }
+    ];
+
+    return columns.map(col => ({
+      ...col,
+      leads: leads.filter(l => l.status === col.id)
+    }));
+  };
+
   if (loading && !stats) {
     return (
       <div className={styles.container}>
@@ -202,15 +261,43 @@ export default function AdminLeadsPage() {
           </div>
         </div>
         <div className={styles.headerMeta}>
-          <div className={styles.metaPill}>
-            <span className={styles.metaDot} />
-            Live pipeline by status & temperature
+          <div className="flex bg-gray-100 p-1 rounded-lg border border-gray-200 mr-4 h-fit self-center">
+            <button
+              onClick={() => setViewMode('list')}
+              className={`p-1.5 rounded-md transition-all ${viewMode === 'list' ? 'bg-white shadow-sm text-blue-600' : 'text-gray-500 hover:text-gray-700'}`}
+              title="List View"
+            >
+              <LayoutList size={18} />
+            </button>
+            <button
+              onClick={() => setViewMode('kanban')}
+              className={`p-1.5 rounded-md transition-all ${viewMode === 'kanban' ? 'bg-white shadow-sm text-blue-600' : 'text-gray-500 hover:text-gray-700'}`}
+              title="Kanban View"
+            >
+              <KanbanIcon size={18} />
+            </button>
           </div>
-          <div className={styles.metaPillSecondary}>
-            Quick filters keep your context while switching views
-          </div>
+          <button
+            onClick={() => setIsAddModalOpen(true)}
+            className="flex items-center gap-2 px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors shadow-sm text-sm"
+          >
+            <Plus size={16} />
+            Add Lead
+          </button>
         </div>
       </div>
+
+      <AddLeadModal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        onSuccess={() => {
+          fetchLeads();
+          fetchStats();
+        }}
+        hospitals={hospitals}
+      />
+
+      {/* Stats Cards */}
 
       {/* Stats Cards */}
       {stats && (
@@ -350,123 +437,130 @@ export default function AdminLeadsPage() {
         </div>
       </div>
 
-      {/* Leads Table */}
-      <div className={styles.tableContainer}>
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th>Score</th>
-              <th>Hospital</th>
-              <th>Name / Contact</th>
-              <th>Treatment</th>
-              <th>Status</th>
-              <th>Temp</th>
-              <th>Priority</th>
-              <th>Budget</th>
-              <th>Alerts</th>
-              <th>Activities</th>
-              <th>Last Contact</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {leads.map((lead) => (
-              <tr key={lead.id}>
-                <td>
-                  <div className={`${styles.score} ${getScoreColor(lead.score)}`}>
-                    {lead.score}
-                  </div>
-                </td>
-                <td>
-                  <div className={styles.hospitalName}>
-                    {lead.hospital?.name || 'Unknown'}
-                  </div>
-                </td>
-                <td>
-                  <div className={styles.contactInfo}>
-                    <div className={styles.avatarCircle}>
-                      {(lead.name || lead.email || 'L').slice(0, 1).toUpperCase()}
-                    </div>
-                    <div>
-                      <div className={styles.name}>{lead.name || 'No name'}</div>
-                      <div className={styles.email}>{lead.email}</div>
-                      {lead.phone && (
-                        <div className={styles.phone}>{lead.phone}</div>
-                      )}
-                      <div className={styles.leadMeta}>ID #{lead.id.slice(0, 8)}</div>
-                    </div>
-                  </div>
-                </td>
-                <td>{lead.treatmentType || '—'}</td>
-                <td>
-                  <span className={`${styles.statusBadge} ${styles[lead.status.toLowerCase()]}`}>
-                    {formatStatus(lead.status)}
-                  </span>
-                </td>
-                <td>
-                  <span className={`${styles.tempBadge} ${getTemperatureColor(lead.temperature)}`}>
-                    {formatTemp(lead.temperature)}
-                  </span>
-                </td>
-                <td>
-                  <span className={`${styles.priorityBadge} ${styles[lead.priority.toLowerCase()]}`}>
-                    {lead.priority}
-                  </span>
-                </td>
-                <td>{lead.budgetRange || '—'}</td>
-                <td>
-                  <div className={styles.alerts}>
-                    {isQuoteExpiring(lead.quoteExpiresAt) && (
-                      <span className={styles.alertBadge} title="Quote expiring soon">
-                        ⏰
-                      </span>
-                    )}
-                    {isFollowUpOverdue(lead.nextFollowUpAt) && (
-                      <span className={styles.alertBadge} title="Follow-up overdue">
-                        ⚠️
-                      </span>
-                    )}
-                  </div>
-                </td>
-                <td>{lead._count.activities}</td>
-                <td>
-                  {lead.lastContactedAt
-                    ? new Date(lead.lastContactedAt).toLocaleDateString()
-                    : 'Never'}
-                </td>
-                <td>
-                  <div className={styles.actionsCell}>
-                    <button
-                      className={styles.actionButton}
-                      onClick={() => router.push(`/admin/leads/${lead.id}`)}
-                    >
-                      View
-                    </button>
-                    <button
-                      className={styles.secondaryAction}
-                      onClick={() => router.push(`/admin/leads/${lead.id}#follow-ups`)}
-                    >
-                      Follow-ups
-                    </button>
-                  </div>
-                </td>
+      {/* Leads Content */}
+      {viewMode === 'list' ? (
+        <div className={styles.tableContainer}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th>Score</th>
+                <th>Hospital</th>
+                <th>Name / Contact</th>
+                <th>Treatment</th>
+                <th>Status</th>
+                <th>Temp</th>
+                <th>Priority</th>
+                <th>Budget</th>
+                <th>Alerts</th>
+                <th>Activities</th>
+                <th>Last Contact</th>
+                <th>Actions</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {leads.map((lead) => (
+                <tr key={lead.id}>
+                  <td>
+                    <div className={`${styles.score} ${getScoreColor(lead.score)}`}>
+                      {lead.score}
+                    </div>
+                  </td>
+                  <td>
+                    <div className={styles.hospitalName}>
+                      {lead.hospital?.name || 'Unknown'}
+                    </div>
+                  </td>
+                  <td>
+                    <div className={styles.contactInfo}>
+                      <div className={styles.avatarCircle}>
+                        {(lead.name || lead.email || 'L').slice(0, 1).toUpperCase()}
+                      </div>
+                      <div>
+                        <div className={styles.name}>{lead.name || 'No name'}</div>
+                        <div className={styles.email}>{lead.email}</div>
+                        {lead.phone && (
+                          <div className={styles.phone}>{lead.phone}</div>
+                        )}
+                        <div className={styles.leadMeta}>ID #{lead.id.slice(0, 8)}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>{lead.treatmentType || '—'}</td>
+                  <td>
+                    <span className={`${styles.statusBadge} ${styles[lead.status.toLowerCase()]}`}>
+                      {formatStatus(lead.status)}
+                    </span>
+                  </td>
+                  <td>
+                    <span className={`${styles.tempBadge} ${getTemperatureColor(lead.temperature)}`}>
+                      {formatTemp(lead.temperature)}
+                    </span>
+                  </td>
+                  <td>
+                    <span className={`${styles.priorityBadge} ${styles[lead.priority.toLowerCase()]}`}>
+                      {lead.priority}
+                    </span>
+                  </td>
+                  <td>{lead.budgetRange || '—'}</td>
+                  <td>
+                    <div className={styles.alerts}>
+                      {isQuoteExpiring(lead.quoteExpiresAt) && (
+                        <span className={styles.alertBadge} title="Quote expiring soon">
+                          ⏰
+                        </span>
+                      )}
+                      {isFollowUpOverdue(lead.nextFollowUpAt) && (
+                        <span className={styles.alertBadge} title="Follow-up overdue">
+                          ⚠️
+                        </span>
+                      )}
+                    </div>
+                  </td>
+                  <td>{lead._count.activities}</td>
+                  <td>
+                    {lead.lastContactedAt
+                      ? new Date(lead.lastContactedAt).toLocaleDateString()
+                      : 'Never'}
+                  </td>
+                  <td>
+                    <div className={styles.actionsCell}>
+                      <button
+                        className={styles.actionButton}
+                        onClick={() => router.push(`/admin/leads/${lead.id}`)}
+                      >
+                        View
+                      </button>
+                      <button
+                        className={styles.secondaryAction}
+                        onClick={() => router.push(`/admin/leads/${lead.id}#follow-ups`)}
+                      >
+                        Follow-ups
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
 
-        {leads.length === 0 && !loading && (
-          <div className={styles.empty}>
-            <p>No leads found</p>
-          </div>
-        )}
-      </div>
+          {leads.length === 0 && !loading && (
+            <div className={styles.empty}>
+              <p>No leads found</p>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="h-[calc(100vh-320px)] mt-6 overflow-hidden">
+          <KanbanBoard
+            columns={getKanbanColumns()}
+            onDragEnd={handleDragEnd}
+            onLeadClick={(id) => router.push(`/admin/leads/${id}`)}
+          />
+        </div>
+      )}
     </div>
   );
 }
-
-
-
 
 
 

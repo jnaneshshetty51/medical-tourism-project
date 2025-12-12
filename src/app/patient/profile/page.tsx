@@ -3,8 +3,6 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
-import DashboardLayout from '@/components/dashboard/DashboardLayout';
-import { patientNavLinks } from '@/lib/patientNav';
 import styles from './profile.module.css';
 
 interface UserProfile {
@@ -97,7 +95,7 @@ export default function PatientProfilePage() {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        
+
         if (formData.password && formData.password !== formData.confirmPassword) {
             alert('Passwords do not match');
             return;
@@ -151,14 +149,12 @@ export default function PatientProfilePage() {
 
     if (status === 'loading' || loading) {
         return (
-            <DashboardLayout navLinks={patientNavLinks} title="Patient Portal">
-                <div>Loading profile...</div>
-            </DashboardLayout>
+            <div className="p-8">Loading profile...</div>
         );
     }
 
     return (
-        <DashboardLayout navLinks={patientNavLinks} title="Patient Portal">
+        <>
             <div className={styles.pageHeader}>
                 <div>
                     <h1 className={styles.pageTitle}>Profile Settings</h1>
@@ -346,9 +342,10 @@ export default function PatientProfilePage() {
                     </button>
                 </div>
             </form>
-        </DashboardLayout>
+        </>
     );
 }
+
 
 
 

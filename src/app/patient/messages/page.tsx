@@ -1,10 +1,10 @@
 'use client';
 
-import DashboardLayout from '@/components/dashboard/DashboardLayout';
+
 import { ChatWidget } from '@/components/patient/ChatWidget';
 import WhatsAppChatWidget from '@/components/patient/WhatsAppChatWidget';
 import { useState, useEffect } from 'react';
-import { patientNavLinks } from '@/lib/patientNav';
+
 
 export default function MessagesPage() {
     const [cases, setCases] = useState<any[]>([]);
@@ -22,10 +22,7 @@ export default function MessagesPage() {
     }, []);
 
     return (
-        <DashboardLayout
-            navLinks={patientNavLinks}
-            title="Messages"
-        >
+        <div className="container mx-auto px-4 py-8">
             <div className="mb-6">
                 <h1 className="text-2xl font-bold text-gray-900">Messages</h1>
                 <p className="text-gray-500">Chat with your case managers.</p>
@@ -43,8 +40,8 @@ export default function MessagesPage() {
                                     <button
                                         onClick={() => setSelectedCaseId(c.id)}
                                         className={`w-full text-left px-3 py-2 rounded-md text-sm ${selectedCaseId === c.id
-                                                ? 'bg-blue-50 text-blue-700 font-medium'
-                                                : 'text-gray-700 hover:bg-gray-50'
+                                            ? 'bg-blue-50 text-blue-700 font-medium'
+                                            : 'text-gray-700 hover:bg-gray-50'
                                             }`}
                                     >
                                         {c.treatmentType || 'Unnamed Case'}
@@ -74,6 +71,6 @@ export default function MessagesPage() {
                     caseTitle={cases.find(c => c.id === selectedCaseId)?.treatmentType || 'Your Case'}
                 />
             )}
-        </DashboardLayout>
+        </div>
     );
 }

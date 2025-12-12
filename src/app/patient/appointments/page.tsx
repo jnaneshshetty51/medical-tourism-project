@@ -1,13 +1,13 @@
 'use client';
 
-import DashboardLayout from '@/components/dashboard/DashboardLayout';
+
 import { AppointmentListEnhanced } from '@/components/patient/AppointmentListEnhanced';
 import { AppointmentRequestModal } from '@/components/patient/AppointmentRequestModal';
 import { QuickAppointmentScheduler } from '@/components/patient/QuickAppointmentScheduler';
 import AppointmentCalendar from '@/components/patient/AppointmentCalendar';
 import { useState, useEffect } from 'react';
 import { Plus, Calendar as CalendarIcon, List } from 'lucide-react';
-import { patientNavLinks } from '@/lib/patientNav';
+
 import styles from './appointments.module.css';
 
 interface Appointment {
@@ -76,10 +76,7 @@ export default function AppointmentsPage() {
     };
 
     return (
-        <DashboardLayout
-            navLinks={patientNavLinks}
-            title="Appointments"
-        >
+        <div className="appointments-page-container">
             <div className={styles.pageHeader}>
                 <div>
                     <h1 className={styles.pageTitle}>My Appointments</h1>
@@ -130,11 +127,11 @@ export default function AppointmentsPage() {
                     {selectedDate && (
                         <div className={styles.dateAppointments}>
                             <h3 className={styles.dateTitle}>
-                                Appointments on {selectedDate.toLocaleDateString('en-US', { 
-                                    weekday: 'long', 
-                                    year: 'numeric', 
-                                    month: 'long', 
-                                    day: 'numeric' 
+                                Appointments on {selectedDate.toLocaleDateString('en-US', {
+                                    weekday: 'long',
+                                    year: 'numeric',
+                                    month: 'long',
+                                    day: 'numeric'
                                 })}
                             </h3>
                             {getAppointmentsForDate(selectedDate).length === 0 ? (
@@ -201,6 +198,7 @@ export default function AppointmentsPage() {
                     }}
                 />
             )}
-        </DashboardLayout>
+
+        </div>
     );
 }

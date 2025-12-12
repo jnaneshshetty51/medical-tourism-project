@@ -1,11 +1,11 @@
 'use client';
 
-import DashboardLayout from '@/components/dashboard/DashboardLayout';
+
 import { useState, useEffect } from 'react';
 import { Download, CreditCard, CheckCircle, Clock, AlertCircle, Filter, DollarSign, TrendingUp, X, RefreshCw, Bell } from 'lucide-react';
 import PaymentModal from '@/components/patient/PaymentModal';
 import RefundModal from '@/components/patient/RefundModal';
-import { patientNavLinks } from '@/lib/patientNav';
+
 
 export default function PaymentsPage() {
     const [payments, setPayments] = useState<any[]>([]);
@@ -168,10 +168,7 @@ export default function PaymentsPage() {
     };
 
     return (
-        <DashboardLayout
-            navLinks={patientNavLinks}
-            title="Payments"
-        >
+        <div className="container mx-auto px-4 py-8">
             <div className="mb-6">
                 <div className="flex justify-between items-center mb-4">
                     <div>
@@ -510,6 +507,6 @@ export default function PaymentsPage() {
                     onSuccess={handleRefundSuccess}
                 />
             )}
-        </DashboardLayout>
+        </div>
     );
 }

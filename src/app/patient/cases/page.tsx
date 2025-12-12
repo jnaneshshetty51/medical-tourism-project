@@ -3,9 +3,9 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
-import DashboardLayout from '@/components/dashboard/DashboardLayout';
+
 import StatusBadge from '@/components/dashboard/StatusBadge';
-import { patientNavLinks } from '@/lib/patientNav';
+
 import styles from './cases.module.css';
 
 interface Case {
@@ -56,20 +56,15 @@ export default function PatientCases() {
 
     if (sessionStatus === 'loading' || loading) {
         return (
-            <DashboardLayout
-                navLinks={patientNavLinks}
-                title="Patient Portal"
-            >
-                <div>Loading...</div>
-            </DashboardLayout>
+
+            <div className="flex items-center justify-center h-64">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
+            </div>
         );
     }
 
     return (
-        <DashboardLayout
-            navLinks={patientNavLinks}
-            title="Patient Portal"
-        >
+        <>
             <div className={styles.pageHeader}>
                 <h1 className={styles.pageTitle}>My Cases</h1>
                 <p className={styles.pageDescription}>
@@ -152,6 +147,6 @@ export default function PatientCases() {
                     </table>
                 </div>
             )}
-        </DashboardLayout>
+        </>
     );
 }

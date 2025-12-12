@@ -3,11 +3,11 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
-import DashboardLayout from '@/components/dashboard/DashboardLayout';
+
 import StatCard from '@/components/dashboard/StatCard';
 import StatusBadge from '@/components/dashboard/StatusBadge';
 import { CaseTimeline } from '@/components/dashboard/CaseTimeline';
-import { patientNavLinks } from '@/lib/patientNav';
+
 import styles from './dashboard.module.css';
 
 interface CaseHistory {
@@ -88,20 +88,12 @@ export default function PatientDashboard() {
 
     if (status === 'loading' || loading) {
         return (
-            <DashboardLayout
-                navLinks={patientNavLinks}
-                title="Patient Portal"
-            >
-                <div>Loading...</div>
-            </DashboardLayout>
+            <div>Loading...</div>
         );
     }
 
     return (
-        <DashboardLayout
-            navLinks={patientNavLinks}
-            title="Patient Portal"
-        >
+        <>
             <div className={styles.pageHeader}>
                 <h1 className={styles.pageTitle}>Welcome back, {session?.user?.name}!</h1>
                 <p className={styles.pageDescription}>
@@ -230,6 +222,6 @@ export default function PatientDashboard() {
                     </div>
                 )}
             </div>
-        </DashboardLayout>
+        </>
     );
 }

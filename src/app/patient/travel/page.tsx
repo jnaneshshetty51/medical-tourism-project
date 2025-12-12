@@ -1,10 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import DashboardLayout from '@/components/dashboard/DashboardLayout';
 import styles from './travel.module.css';
 import { Plane, Shield, MapPin, Phone } from 'lucide-react';
-import { patientNavLinks } from '@/lib/patientNav';
 
 interface TravelPlan {
     id: string;
@@ -193,157 +191,142 @@ export default function TravelLogisticsPage() {
 
     if (loading) {
         return (
-            <DashboardLayout
-                navLinks={patientNavLinks}
-                title="Travel & Logistics"
-            >
-                <div className={styles.loading}>Loading travel assistance...</div>
-            </DashboardLayout>
+            <div className={styles.loading}>Loading travel assistance...</div>
         );
     }
 
     if (!plan) {
         return (
-            <DashboardLayout
-                navLinks={patientNavLinks}
-                title="Travel & Logistics"
-            >
-                <div className={styles.loading}>No travel plan found.</div>
-            </DashboardLayout>
+            <div className={styles.loading}>No travel plan found.</div>
         );
     }
 
     return (
-        <DashboardLayout
-            navLinks={patientNavLinks}
-            title="Travel & Logistics"
-        >
-            <div className={styles.page}>
-                <div className={styles.pageHeader}>
-                    <div>
-                        <h1>Travel & Logistics</h1>
-                        <p>Manage visas, flights, hotels, emergency contacts, and more.</p>
-                    </div>
-                    {cases.length > 1 && (
-                        <select
-                            value={selectedCaseId}
-                            onChange={(e) => {
-                                setSelectedCaseId(e.target.value);
-                                fetchPlan(e.target.value);
-                            }}
-                            className={styles.caseSelect}
-                        >
-                            {cases.map((c) => (
-                                <option key={c.id} value={c.id}>
-                                    {c.treatmentType || 'Treatment'} — {c.destinationCity || 'Destination'}
-                                </option>
-                            ))}
-                        </select>
-                    )}
+        <div className={styles.page}>
+            <div className={styles.pageHeader}>
+                <div>
+                    <h1>Travel & Logistics</h1>
+                    <p>Manage visas, flights, hotels, emergency contacts, and more.</p>
                 </div>
-
-                <section className={styles.statusGrid}>
-                    <StatusCard
-                        title="Visa Support"
-                        icon={<Plane className={styles.cardIcon} />}
-                        status={plan.visaStatus}
-                        statusOptions={statusOptions.visa}
-                        notes={plan.visaNotes || ''}
-                        placeholder="Add notes about your visa application..."
-                        onStatusChange={(value) => updatePlan({ visaStatus: value })}
-                        onNotesSave={(value) => updatePlan({ visaNotes: value })}
-                        onRequest={() => handleRequestSupport('VISA', 'Visa assistance required')}
-                        saving={saving}
-                    />
-                    <StatusCard
-                        title="Flight Booking"
-                        icon={<Plane className={styles.cardIcon} />}
-                        status={plan.flightStatus}
-                        statusOptions={statusOptions.booking}
-                        notes={plan.flightDetails || ''}
-                        placeholder="Add flight preferences, dates, or booking references..."
-                        onStatusChange={(value) => updatePlan({ flightStatus: value })}
-                        onNotesSave={(value) => updatePlan({ flightDetails: value })}
-                        onRequest={() => handleRequestSupport('FLIGHT', 'Flight booking support')}
-                        saving={saving}
-                    />
-                    <StatusCard
-                        title="Hotel & Accommodation"
-                        icon={<MapPin className={styles.cardIcon} />}
-                        status={plan.hotelStatus}
-                        statusOptions={statusOptions.booking}
-                        notes={plan.hotelDetails || ''}
-                        placeholder="Preferred hotel category, location, or special requirements..."
-                        onStatusChange={(value) => updatePlan({ hotelStatus: value })}
-                        onNotesSave={(value) => updatePlan({ hotelDetails: value })}
-                        onRequest={() => handleRequestSupport('HOTEL', 'Hotel booking support')}
-                        saving={saving}
-                    />
-                    <StatusCard
-                        title="Airport Pickup"
-                        icon={<MapPin className={styles.cardIcon} />}
-                        status={plan.airportPickupStatus}
-                        statusOptions={statusOptions.pickup}
-                        notes={plan.airportPickupDetails || ''}
-                        placeholder="Arrival details, flight number, passenger count..."
-                        onStatusChange={(value) => updatePlan({ airportPickupStatus: value })}
-                        onNotesSave={(value) => updatePlan({ airportPickupDetails: value })}
-                        onRequest={() => handleRequestSupport('AIRPORT', 'Airport pickup assistance')}
-                        saving={saving}
-                    />
-                </section>
-
-                <section className={styles.gridTwo}>
-                    <ChecklistCard
-                        title="Visa Checklist"
-                        items={plan.visaChecklist}
-                        onToggle={(id, status) => handleChecklistToggle('visaChecklist', id, status)}
-                    />
-                    <ChecklistCard
-                        title="Travel Documents"
-                        items={plan.travelDocuments}
-                        onToggle={(id, status) => handleChecklistToggle('travelDocuments', id, status)}
-                    />
-                </section>
-
-                <section className={styles.gridTwo}>
-                    <ItineraryCard itinerary={plan.itinerary} />
-                    <LocalGuideCard info={plan.localGuideInfo} destination={cases.find((c) => c.id === selectedCaseId)?.destinationCity || ''} />
-                </section>
-
-                <section className={styles.gridTwo}>
-                    <EmergencyContactsCard contacts={plan.emergencyContacts} />
-                    <InsuranceCard
-                        options={plan.insuranceOptions}
-                        onRequestInsurance={() => handleRequestSupport('INSURANCE', 'Need insurance recommendations')}
-                    />
-                </section>
-
-                    <section className={styles.gridTwo}>
-                        <CurrencyExchangeCard
-                            amount={amount}
-                            onAmountChange={setAmount}
-                            fromCurrency={fromCurrency}
-                            toCurrency={toCurrency}
-                            onFromChange={setFromCurrency}
-                            onToChange={setToCurrency}
-                            convertedAmount={convertedAmount}
-                            loading={rateLoading}
-                        />
-                        <TravelRequestCard
-                            type={requestType}
-                            details={requestMessage}
-                            onTypeChange={setRequestType}
-                            onDetailsChange={setRequestMessage}
-                            onSubmit={() => {
-                                handleRequestSupport(requestType, requestMessage);
-                                setRequestMessage('');
-                            }}
-                            requests={plan.requests}
-                        />
-                    </section>
+                {cases.length > 1 && (
+                    <select
+                        value={selectedCaseId}
+                        onChange={(e) => {
+                            setSelectedCaseId(e.target.value);
+                            fetchPlan(e.target.value);
+                        }}
+                        className={styles.caseSelect}
+                    >
+                        {cases.map((c) => (
+                            <option key={c.id} value={c.id}>
+                                {c.treatmentType || 'Treatment'} — {c.destinationCity || 'Destination'}
+                            </option>
+                        ))}
+                    </select>
+                )}
             </div>
-        </DashboardLayout>
+
+            <section className={styles.statusGrid}>
+                <StatusCard
+                    title="Visa Support"
+                    icon={<Plane className={styles.cardIcon} />}
+                    status={plan.visaStatus}
+                    statusOptions={statusOptions.visa}
+                    notes={plan.visaNotes || ''}
+                    placeholder="Add notes about your visa application..."
+                    onStatusChange={(value) => updatePlan({ visaStatus: value })}
+                    onNotesSave={(value) => updatePlan({ visaNotes: value })}
+                    onRequest={() => handleRequestSupport('VISA', 'Visa assistance required')}
+                    saving={saving}
+                />
+                <StatusCard
+                    title="Flight Booking"
+                    icon={<Plane className={styles.cardIcon} />}
+                    status={plan.flightStatus}
+                    statusOptions={statusOptions.booking}
+                    notes={plan.flightDetails || ''}
+                    placeholder="Add flight preferences, dates, or booking references..."
+                    onStatusChange={(value) => updatePlan({ flightStatus: value })}
+                    onNotesSave={(value) => updatePlan({ flightDetails: value })}
+                    onRequest={() => handleRequestSupport('FLIGHT', 'Flight booking support')}
+                    saving={saving}
+                />
+                <StatusCard
+                    title="Hotel & Accommodation"
+                    icon={<MapPin className={styles.cardIcon} />}
+                    status={plan.hotelStatus}
+                    statusOptions={statusOptions.booking}
+                    notes={plan.hotelDetails || ''}
+                    placeholder="Preferred hotel category, location, or special requirements..."
+                    onStatusChange={(value) => updatePlan({ hotelStatus: value })}
+                    onNotesSave={(value) => updatePlan({ hotelDetails: value })}
+                    onRequest={() => handleRequestSupport('HOTEL', 'Hotel booking support')}
+                    saving={saving}
+                />
+                <StatusCard
+                    title="Airport Pickup"
+                    icon={<MapPin className={styles.cardIcon} />}
+                    status={plan.airportPickupStatus}
+                    statusOptions={statusOptions.pickup}
+                    notes={plan.airportPickupDetails || ''}
+                    placeholder="Arrival details, flight number, passenger count..."
+                    onStatusChange={(value) => updatePlan({ airportPickupStatus: value })}
+                    onNotesSave={(value) => updatePlan({ airportPickupDetails: value })}
+                    onRequest={() => handleRequestSupport('AIRPORT', 'Airport pickup assistance')}
+                    saving={saving}
+                />
+            </section>
+
+            <section className={styles.gridTwo}>
+                <ChecklistCard
+                    title="Visa Checklist"
+                    items={plan.visaChecklist}
+                    onToggle={(id, status) => handleChecklistToggle('visaChecklist', id, status)}
+                />
+                <ChecklistCard
+                    title="Travel Documents"
+                    items={plan.travelDocuments}
+                    onToggle={(id, status) => handleChecklistToggle('travelDocuments', id, status)}
+                />
+            </section>
+
+            <section className={styles.gridTwo}>
+                <ItineraryCard itinerary={plan.itinerary} />
+                <LocalGuideCard info={plan.localGuideInfo} destination={cases.find((c) => c.id === selectedCaseId)?.destinationCity || ''} />
+            </section>
+
+            <section className={styles.gridTwo}>
+                <EmergencyContactsCard contacts={plan.emergencyContacts} />
+                <InsuranceCard
+                    options={plan.insuranceOptions}
+                    onRequestInsurance={() => handleRequestSupport('INSURANCE', 'Need insurance recommendations')}
+                />
+            </section>
+
+            <section className={styles.gridTwo}>
+                <CurrencyExchangeCard
+                    amount={amount}
+                    onAmountChange={setAmount}
+                    fromCurrency={fromCurrency}
+                    toCurrency={toCurrency}
+                    onFromChange={setFromCurrency}
+                    onToChange={setToCurrency}
+                    convertedAmount={convertedAmount}
+                    loading={rateLoading}
+                />
+                <TravelRequestCard
+                    type={requestType}
+                    details={requestMessage}
+                    onTypeChange={setRequestType}
+                    onDetailsChange={setRequestMessage}
+                    onSubmit={() => {
+                        handleRequestSupport(requestType, requestMessage);
+                        setRequestMessage('');
+                    }}
+                    requests={plan.requests}
+                />
+            </section>
+        </div>
     );
 }
 

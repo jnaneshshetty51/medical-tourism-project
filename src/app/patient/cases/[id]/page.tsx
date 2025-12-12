@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
-import DashboardLayout from '@/components/dashboard/DashboardLayout';
 import StatusBadge from '@/components/dashboard/StatusBadge';
 import { CaseTimeline } from '@/components/dashboard/CaseTimeline';
 import QuoteComparison from '@/components/patient/QuoteComparison';
@@ -21,7 +20,6 @@ import { RecoveryProgress } from '@/components/patient/care/RecoveryProgress';
 import { DischargeSummary } from '@/components/patient/care/DischargeSummary';
 import { TestResults } from '@/components/patient/care/TestResults';
 import { CarePlanData, FollowUpItem, buildDefaultCarePlan } from '@/lib/carePlan';
-import { patientNavLinks } from '@/lib/patientNav';
 import WhatsAppChatWidget from '@/components/patient/WhatsAppChatWidget';
 import { ExternalLink, Calendar, FileText } from 'lucide-react';
 import styles from './caseDetail.module.css';
@@ -331,23 +329,13 @@ export default function CaseDetail() {
 
     if (sessionStatus === 'loading' || loading) {
         return (
-            <DashboardLayout
-                navLinks={patientNavLinks}
-                title="Patient Portal"
-            >
-                <div>Loading...</div>
-            </DashboardLayout>
+            <div>Loading...</div>
         );
     }
 
     if (!caseData || !session?.user) {
         return (
-            <DashboardLayout
-                navLinks={patientNavLinks}
-                title="Patient Portal"
-            >
-                <div>Case not found</div>
-            </DashboardLayout>
+            <div>Case not found</div>
         );
     }
 
@@ -375,10 +363,7 @@ export default function CaseDetail() {
     const teleconsultations = carePlan?.followUpSchedule.filter((item) => item.type === 'TELECONSULT') || [];
 
     return (
-        <DashboardLayout
-            navLinks={patientNavLinks}
-            title="Patient Portal"
-        >
+        <>
             <div className={styles.backLink}>
                 <a href="/patient/cases">← Back to Cases</a>
             </div>
@@ -532,7 +517,7 @@ export default function CaseDetail() {
                                                         </div>
                                                     )}
                                                 </div>
-                                                
+
                                                 {/* Cost Breakdown */}
                                                 <QuoteBreakdown
                                                     costMin={quote.costMin}
@@ -759,6 +744,6 @@ export default function CaseDetail() {
                 caseId={caseData.id}
                 caseTitle={`${caseData.treatmentType || 'Treatment'} - ${caseData.destinationCity || 'Destination'}`}
             />
-        </DashboardLayout>
+        </>
     );
 }
