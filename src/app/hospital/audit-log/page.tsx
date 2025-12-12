@@ -1,8 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import DashboardLayout from '@/components/dashboard/DashboardLayout';
-import { hospitalNavLinks } from '@/lib/hospitalNav';
+
 import { Download, Filter, Calendar } from 'lucide-react';
 import styles from './audit-log.module.css';
 
@@ -79,14 +78,14 @@ export default function HospitalAuditLogPage() {
 
     if (loading) {
         return (
-            <DashboardLayout navLinks={hospitalNavLinks} title="Hospital Dashboard">
-                <div>Loading audit log...</div>
-            </DashboardLayout>
+            <div className="flex items-center justify-center h-screen">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
+            </div>
         );
     }
 
     return (
-        <DashboardLayout navLinks={hospitalNavLinks} title="Hospital Dashboard">
+        <>
             <div className={styles.pageHeader}>
                 <div>
                     <h1 className={styles.pageTitle}>Audit Log</h1>
@@ -176,9 +175,11 @@ export default function HospitalAuditLogPage() {
                     ))}
                 </div>
             )}
-        </DashboardLayout>
+
+        </>
     );
 }
+
 
 
 

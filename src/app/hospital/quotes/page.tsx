@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
-import DashboardLayout from '@/components/dashboard/DashboardLayout';
+
 import Link from 'next/link';
 import { Edit, X, Save, AlertCircle, Clock, CheckCircle, FileText, DollarSign, Calendar, User, Building2, TrendingUp, Filter, Eye, ChevronRight, Sparkles } from 'lucide-react';
 
@@ -103,22 +103,13 @@ export default function HospitalQuotesPage() {
         return quote.status === 'PENDING';
     };
 
-    const hospitalNavLinks = [
-        { href: '/hospital/dashboard', label: 'Dashboard', icon: '📊' },
-        { href: '/hospital/cases', label: 'Cases', icon: '📋' },
-        { href: '/hospital/quotes', label: 'Quotes', icon: '💰' },
-        { href: '/hospital/documents', label: 'Documents', icon: '📁' },
-        { href: '/hospital/messages', label: 'Messages', icon: '💬' },
-        { href: '/hospital/analytics', label: 'Analytics', icon: '📈' },
-    ];
+
 
     if (loading || status === 'loading') {
         return (
-            <DashboardLayout navLinks={hospitalNavLinks}>
-                <div className="flex items-center justify-center h-64">
-                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-                </div>
-            </DashboardLayout>
+            <div className="flex items-center justify-center h-64">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+            </div>
         );
     }
 
@@ -128,142 +119,140 @@ export default function HospitalQuotesPage() {
     const rejectedCount = quotes.filter(q => q.status === 'REJECTED').length;
 
     return (
-        <DashboardLayout navLinks={hospitalNavLinks}>
-            <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50">
-                <div className="p-6 max-w-7xl mx-auto">
-                    {/* Header Section */}
-                    <div className="mb-8">
-                        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
-                            <div>
-                                <div className="flex items-center gap-3 mb-2">
-                                    <div className="p-2 bg-gradient-to-br from-primary to-primary-light rounded-xl shadow-lg">
-                                        <DollarSign className="w-6 h-6 text-white" />
-                                    </div>
-                                    <div>
-                                        <h1 className="text-3xl md:text-4xl font-bold text-gray-900">Quotes Management</h1>
-                                        <p className="text-gray-600 mt-1">Track and manage all your submitted quotes</p>
-                                    </div>
+        <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50">
+            <div className="p-6 max-w-7xl mx-auto">
+                {/* Header Section */}
+                <div className="mb-8">
+                    <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+                        <div>
+                            <div className="flex items-center gap-3 mb-2">
+                                <div className="p-2 bg-gradient-to-br from-primary to-primary-light rounded-xl shadow-lg">
+                                    <DollarSign className="w-6 h-6 text-white" />
                                 </div>
-                            </div>
-                            <Link
-                                href="/hospital/quotes/templates"
-                                className="group flex items-center gap-2 px-5 py-3 bg-gradient-to-r from-primary to-primary-light text-white rounded-xl hover:shadow-lg transition-all duration-300 hover:scale-105 font-medium"
-                            >
-                                <FileText className="w-5 h-5" />
-                                <span>Manage Templates</span>
-                                <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                            </Link>
-                        </div>
-
-                        {/* Stats Cards */}
-                        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-                            <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
-                                <div className="flex items-center justify-between">
-                                    <div>
-                                        <p className="text-sm text-gray-600 font-medium">Total Quotes</p>
-                                        <p className="text-2xl font-bold text-gray-900 mt-1">{filteredQuotesCount}</p>
-                                    </div>
-                                    <div className="p-3 bg-blue-50 rounded-lg">
-                                        <TrendingUp className="w-5 h-5 text-blue-600" />
-                                    </div>
-                                </div>
-                            </div>
-                            <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
-                                <div className="flex items-center justify-between">
-                                    <div>
-                                        <p className="text-sm text-gray-600 font-medium">Pending</p>
-                                        <p className="text-2xl font-bold text-yellow-600 mt-1">{pendingCount}</p>
-                                    </div>
-                                    <div className="p-3 bg-yellow-50 rounded-lg">
-                                        <Clock className="w-5 h-5 text-yellow-600" />
-                                    </div>
-                                </div>
-                            </div>
-                            <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
-                                <div className="flex items-center justify-between">
-                                    <div>
-                                        <p className="text-sm text-gray-600 font-medium">Accepted</p>
-                                        <p className="text-2xl font-bold text-green-600 mt-1">{acceptedCount}</p>
-                                    </div>
-                                    <div className="p-3 bg-green-50 rounded-lg">
-                                        <CheckCircle className="w-5 h-5 text-green-600" />
-                                    </div>
-                                </div>
-                            </div>
-                            <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
-                                <div className="flex items-center justify-between">
-                                    <div>
-                                        <p className="text-sm text-gray-600 font-medium">Rejected</p>
-                                        <p className="text-2xl font-bold text-red-600 mt-1">{rejectedCount}</p>
-                                    </div>
-                                    <div className="p-3 bg-red-50 rounded-lg">
-                                        <X className="w-5 h-5 text-red-600" />
-                                    </div>
+                                <div>
+                                    <h1 className="text-3xl md:text-4xl font-bold text-gray-900">Quotes Management</h1>
+                                    <p className="text-gray-600 mt-1">Track and manage all your submitted quotes</p>
                                 </div>
                             </div>
                         </div>
+                        <Link
+                            href="/hospital/quotes/templates"
+                            className="group flex items-center gap-2 px-5 py-3 bg-gradient-to-r from-primary to-primary-light text-white rounded-xl hover:shadow-lg transition-all duration-300 hover:scale-105 font-medium"
+                        >
+                            <FileText className="w-5 h-5" />
+                            <span>Manage Templates</span>
+                            <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                        </Link>
+                    </div>
 
-                        {/* Filter Tabs */}
-                        <div className="bg-white rounded-xl p-2 shadow-sm border border-gray-200">
-                            <div className="flex flex-wrap gap-2">
-                                {[
-                                    { value: 'all', label: 'All Quotes', icon: Filter },
-                                    { value: 'PENDING', label: 'Pending', icon: Clock },
-                                    { value: 'ACCEPTED', label: 'Accepted', icon: CheckCircle },
-                                    { value: 'REJECTED', label: 'Rejected', icon: X }
-                                ].map(({ value, label, icon: Icon }) => (
-                                    <button
-                                        key={value}
-                                        onClick={() => setFilter(value)}
-                                        className={`group flex items-center gap-2 px-5 py-2.5 rounded-lg font-medium transition-all duration-200 ${
-                                            filter === value
-                                                ? 'bg-gradient-to-r from-primary to-primary-light text-white shadow-md scale-105'
-                                                : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
-                                        }`}
-                                    >
-                                        <Icon className={`w-4 h-4 ${filter === value ? 'text-white' : 'text-gray-500'}`} />
-                                        <span>{label}</span>
-                                        {filter === value && (
-                                            <Sparkles className="w-3 h-3 text-white animate-pulse" />
-                                        )}
-                                    </button>
-                                ))}
+                    {/* Stats Cards */}
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                        <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
+                            <div className="flex items-center justify-between">
+                                <div>
+                                    <p className="text-sm text-gray-600 font-medium">Total Quotes</p>
+                                    <p className="text-2xl font-bold text-gray-900 mt-1">{filteredQuotesCount}</p>
+                                </div>
+                                <div className="p-3 bg-blue-50 rounded-lg">
+                                    <TrendingUp className="w-5 h-5 text-blue-600" />
+                                </div>
+                            </div>
+                        </div>
+                        <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
+                            <div className="flex items-center justify-between">
+                                <div>
+                                    <p className="text-sm text-gray-600 font-medium">Pending</p>
+                                    <p className="text-2xl font-bold text-yellow-600 mt-1">{pendingCount}</p>
+                                </div>
+                                <div className="p-3 bg-yellow-50 rounded-lg">
+                                    <Clock className="w-5 h-5 text-yellow-600" />
+                                </div>
+                            </div>
+                        </div>
+                        <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
+                            <div className="flex items-center justify-between">
+                                <div>
+                                    <p className="text-sm text-gray-600 font-medium">Accepted</p>
+                                    <p className="text-2xl font-bold text-green-600 mt-1">{acceptedCount}</p>
+                                </div>
+                                <div className="p-3 bg-green-50 rounded-lg">
+                                    <CheckCircle className="w-5 h-5 text-green-600" />
+                                </div>
+                            </div>
+                        </div>
+                        <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
+                            <div className="flex items-center justify-between">
+                                <div>
+                                    <p className="text-sm text-gray-600 font-medium">Rejected</p>
+                                    <p className="text-2xl font-bold text-red-600 mt-1">{rejectedCount}</p>
+                                </div>
+                                <div className="p-3 bg-red-50 rounded-lg">
+                                    <X className="w-5 h-5 text-red-600" />
+                                </div>
                             </div>
                         </div>
                     </div>
 
-                    {/* Quotes List */}
-                    {quotes.length === 0 ? (
-                        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-16 text-center">
-                            <div className="max-w-md mx-auto">
-                                <div className="p-4 bg-gray-100 rounded-full w-20 h-20 mx-auto mb-4 flex items-center justify-center">
-                                    <FileText className="w-10 h-10 text-gray-400" />
-                                </div>
-                                <h3 className="text-xl font-semibold text-gray-900 mb-2">No quotes found</h3>
-                                <p className="text-gray-500 mb-6">
-                                    {filter === 'all' 
-                                        ? "You haven't submitted any quotes yet."
-                                        : `No ${filter.toLowerCase()} quotes at the moment.`}
-                                </p>
-                                {filter !== 'all' && (
-                                    <button
-                                        onClick={() => setFilter('all')}
-                                        className="px-4 py-2 text-primary hover:text-primary-dark font-medium"
-                                    >
-                                        View all quotes →
-                                    </button>
-                                )}
-                            </div>
-                        </div>
-                    ) : (
-                        <div className="space-y-5">
-                            {quotes.map((quote, index) => (
-                                <div
-                                    key={quote.id}
-                                    className="group bg-white rounded-xl shadow-sm border border-gray-200 hover:shadow-lg transition-all duration-300 overflow-hidden"
-                                    style={{ animationDelay: `${index * 50}ms` }}
+                    {/* Filter Tabs */}
+                    <div className="bg-white rounded-xl p-2 shadow-sm border border-gray-200">
+                        <div className="flex flex-wrap gap-2">
+                            {[
+                                { value: 'all', label: 'All Quotes', icon: Filter },
+                                { value: 'PENDING', label: 'Pending', icon: Clock },
+                                { value: 'ACCEPTED', label: 'Accepted', icon: CheckCircle },
+                                { value: 'REJECTED', label: 'Rejected', icon: X }
+                            ].map(({ value, label, icon: Icon }) => (
+                                <button
+                                    key={value}
+                                    onClick={() => setFilter(value)}
+                                    className={`group flex items-center gap-2 px-5 py-2.5 rounded-lg font-medium transition-all duration-200 ${filter === value
+                                            ? 'bg-gradient-to-r from-primary to-primary-light text-white shadow-md scale-105'
+                                            : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
+                                        }`}
                                 >
-                                    <div className="p-6">
+                                    <Icon className={`w-4 h-4 ${filter === value ? 'text-white' : 'text-gray-500'}`} />
+                                    <span>{label}</span>
+                                    {filter === value && (
+                                        <Sparkles className="w-3 h-3 text-white animate-pulse" />
+                                    )}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+
+                {/* Quotes List */}
+                {quotes.length === 0 ? (
+                    <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-16 text-center">
+                        <div className="max-w-md mx-auto">
+                            <div className="p-4 bg-gray-100 rounded-full w-20 h-20 mx-auto mb-4 flex items-center justify-center">
+                                <FileText className="w-10 h-10 text-gray-400" />
+                            </div>
+                            <h3 className="text-xl font-semibold text-gray-900 mb-2">No quotes found</h3>
+                            <p className="text-gray-500 mb-6">
+                                {filter === 'all'
+                                    ? "You haven't submitted any quotes yet."
+                                    : `No ${filter.toLowerCase()} quotes at the moment.`}
+                            </p>
+                            {filter !== 'all' && (
+                                <button
+                                    onClick={() => setFilter('all')}
+                                    className="px-4 py-2 text-primary hover:text-primary-dark font-medium"
+                                >
+                                    View all quotes →
+                                </button>
+                            )}
+                        </div>
+                    </div>
+                ) : (
+                    <div className="space-y-5">
+                        {quotes.map((quote, index) => (
+                            <div
+                                key={quote.id}
+                                className="group bg-white rounded-xl shadow-sm border border-gray-200 hover:shadow-lg transition-all duration-300 overflow-hidden"
+                                style={{ animationDelay: `${index * 50}ms` }}
+                            >
+                                <div className="p-6">
                                     {editingQuote === quote.id ? (
                                         // Edit Mode
                                         <div className="space-y-6">
@@ -476,13 +465,12 @@ export default function HospitalQuotesPage() {
                                                             {quote.procedureName}
                                                         </h3>
                                                         <span
-                                                            className={`px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1.5 ${
-                                                                quote.status === 'ACCEPTED'
+                                                            className={`px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1.5 ${quote.status === 'ACCEPTED'
                                                                     ? 'bg-green-50 text-green-700 border border-green-200'
                                                                     : quote.status === 'REJECTED'
-                                                                    ? 'bg-red-50 text-red-700 border border-red-200'
-                                                                    : 'bg-yellow-50 text-yellow-700 border border-yellow-200'
-                                                            }`}
+                                                                        ? 'bg-red-50 text-red-700 border border-red-200'
+                                                                        : 'bg-yellow-50 text-yellow-700 border border-yellow-200'
+                                                                }`}
                                                         >
                                                             {quote.status === 'ACCEPTED' && <CheckCircle className="w-3 h-3" />}
                                                             {quote.status === 'REJECTED' && <X className="w-3 h-3" />}
@@ -496,7 +484,7 @@ export default function HospitalQuotesPage() {
                                                             </span>
                                                         )}
                                                     </div>
-                                                    
+
                                                     {/* Price Highlight */}
                                                     <div className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-primary/10 to-primary-light/10 rounded-lg mb-4">
                                                         <DollarSign className="w-5 h-5 text-primary" />
@@ -506,7 +494,7 @@ export default function HospitalQuotesPage() {
                                                         <span className="text-sm text-gray-600 font-medium">{quote.currency}</span>
                                                     </div>
                                                 </div>
-                                                
+
                                                 {/* Action Buttons */}
                                                 <div className="flex flex-col gap-2 ml-4">
                                                     {canEditQuote(quote) && (
@@ -629,14 +617,14 @@ export default function HospitalQuotesPage() {
                                             </div>
                                         </div>
                                     )}
-                                    </div>
                                 </div>
-                            ))}
-                        </div>
-                    )}
-                </div>
+                            </div>
+                        ))}
+                    </div>
+                )}
             </div>
-        </DashboardLayout>
+        </div>
+
     );
 }
 

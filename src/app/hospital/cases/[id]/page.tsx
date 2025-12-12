@@ -3,7 +3,6 @@
 import { Dispatch, SetStateAction, useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
-import HospitalLayout from '@/components/hospital/HospitalLayout';
 import { hospitalNavLinks } from '@/lib/hospitalNav';
 import FileUpload from '@/components/FileUpload';
 import { CaseTimeline } from '@/components/dashboard/CaseTimeline';
@@ -525,27 +524,23 @@ export default function HospitalCaseDetailPage() {
 
     if (loading) {
         return (
-            <HospitalLayout navLinks={hospitalNavLinks} title="Loading case">
-                <div className="p-10 text-center text-gray-500">Loading case workspace…</div>
-            </HospitalLayout>
+            <div className="p-10 text-center text-gray-500">Loading case workspace…</div>
         );
     }
 
     if (error || !caseDetail) {
         return (
-            <HospitalLayout navLinks={hospitalNavLinks} title="Hospital Cases">
-                <div className="p-10 text-center text-gray-500">
-                    {error || 'Case not found'}
-                    <button className="block mx-auto mt-4 text-blue-600 text-sm font-semibold" onClick={fetchCase}>
-                        Retry
-                    </button>
-                </div>
-            </HospitalLayout>
+            <div className="p-10 text-center text-gray-500">
+                {error || 'Case not found'}
+                <button className="block mx-auto mt-4 text-blue-600 text-sm font-semibold" onClick={fetchCase}>
+                    Retry
+                </button>
+            </div>
         );
     }
 
     return (
-        <HospitalLayout navLinks={hospitalNavLinks} title={`Case #${caseDetail.id.slice(0, 8)}`} subtitle={caseDetail.treatmentType || 'Treatment pending'}>
+        <>
             <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
                 <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                     <div>
@@ -863,7 +858,7 @@ export default function HospitalCaseDetailPage() {
                     </div>
                 </div>
             )}
-        </HospitalLayout>
+        </>
     );
 }
 

@@ -1,8 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import DashboardLayout from '@/components/dashboard/DashboardLayout';
-import { hospitalNavLinks } from '@/lib/hospitalNav';
+
 import styles from './settings.module.css';
 
 interface HospitalSettings {
@@ -84,14 +83,14 @@ export default function HospitalSettingsPage() {
 
     if (loading) {
         return (
-            <DashboardLayout navLinks={hospitalNavLinks} title="Hospital Dashboard">
-                <div>Loading settings...</div>
-            </DashboardLayout>
+            <div className="flex items-center justify-center h-screen">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
+            </div>
         );
     }
 
     return (
-        <DashboardLayout navLinks={hospitalNavLinks} title="Hospital Dashboard">
+        <>
             <div className={styles.pageHeader}>
                 <div>
                     <h1 className={styles.pageTitle}>Hospital Settings</h1>
@@ -176,9 +175,11 @@ export default function HospitalSettingsPage() {
                     </button>
                 </div>
             </form>
-        </DashboardLayout>
+
+        </>
     );
 }
+
 
 
 

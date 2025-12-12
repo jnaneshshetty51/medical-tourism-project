@@ -1,8 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import DashboardLayout from '@/components/dashboard/DashboardLayout';
-import { hospitalNavLinks } from '@/lib/hospitalNav';
+
 import { Plus, Calendar, Clock, CheckCircle, XCircle, AlertCircle, Filter } from 'lucide-react';
 import styles from './appointments.module.css';
 
@@ -80,14 +79,14 @@ export default function HospitalAppointmentsPage() {
 
     if (loading) {
         return (
-            <DashboardLayout navLinks={hospitalNavLinks} title="Hospital Dashboard">
-                <div>Loading appointments...</div>
-            </DashboardLayout>
+            <div className="flex items-center justify-center h-screen">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
+            </div>
         );
     }
 
     return (
-        <DashboardLayout navLinks={hospitalNavLinks} title="Hospital Dashboard">
+        <>
             <div className={styles.pageHeader}>
                 <div>
                     <h1 className={styles.pageTitle}>Appointments Management</h1>
@@ -105,26 +104,28 @@ export default function HospitalAppointmentsPage() {
             </div>
 
             {/* Stats */}
-            {stats && (
-                <div className={styles.statsGrid}>
-                    <div className={styles.statCard}>
-                        <div className={styles.statValue}>{stats.total}</div>
-                        <div className={styles.statLabel}>Total</div>
+            {
+                stats && (
+                    <div className={styles.statsGrid}>
+                        <div className={styles.statCard}>
+                            <div className={styles.statValue}>{stats.total}</div>
+                            <div className={styles.statLabel}>Total</div>
+                        </div>
+                        <div className={styles.statCard}>
+                            <div className={styles.statValue}>{stats.pending}</div>
+                            <div className={styles.statLabel}>Pending</div>
+                        </div>
+                        <div className={styles.statCard}>
+                            <div className={styles.statValue}>{stats.confirmed}</div>
+                            <div className={styles.statLabel}>Confirmed</div>
+                        </div>
+                        <div className={styles.statCard}>
+                            <div className={styles.statValue}>{stats.completed}</div>
+                            <div className={styles.statLabel}>Completed</div>
+                        </div>
                     </div>
-                    <div className={styles.statCard}>
-                        <div className={styles.statValue}>{stats.pending}</div>
-                        <div className={styles.statLabel}>Pending</div>
-                    </div>
-                    <div className={styles.statCard}>
-                        <div className={styles.statValue}>{stats.confirmed}</div>
-                        <div className={styles.statLabel}>Confirmed</div>
-                    </div>
-                    <div className={styles.statCard}>
-                        <div className={styles.statValue}>{stats.completed}</div>
-                        <div className={styles.statLabel}>Completed</div>
-                    </div>
-                </div>
-            )}
+                )
+            }
 
             {/* Filters */}
             <div className={styles.filters}>
@@ -155,76 +156,80 @@ export default function HospitalAppointmentsPage() {
             </div>
 
             {/* Appointments List */}
-            {appointments.length === 0 ? (
-                <div className={styles.emptyState}>
-                    <Calendar className={styles.emptyIcon} />
-                    <h3>No appointments found</h3>
-                    <p>Create your first appointment to get started.</p>
-                </div>
-            ) : (
-                <div className={styles.appointmentsList}>
-                    {appointments.map((appointment) => (
-                        <div key={appointment.id} className={styles.appointmentCard}>
-                            <div className={styles.appointmentHeader}>
-                                <div className={styles.appointmentTitleRow}>
-                                    {getStatusIcon(appointment.status)}
-                                    <h3 className={styles.appointmentTitle}>{appointment.title}</h3>
-                                    <span className={`${styles.statusBadge} ${getStatusBadge(appointment.status)}`}>
-                                        {appointment.status}
-                                    </span>
-                                </div>
-                                <div className={styles.appointmentMeta}>
-                                    <div className={styles.metaItem}>
-                                        <Calendar className={styles.metaIcon} />
-                                        <span>{new Date(appointment.date).toLocaleDateString()}</span>
-                                    </div>
-                                    <div className={styles.metaItem}>
-                                        <Clock className={styles.metaIcon} />
-                                        <span>
-                                            {new Date(appointment.date).toLocaleTimeString('en-US', {
-                                                hour: 'numeric',
-                                                minute: '2-digit',
-                                            })} ({appointment.duration} min)
+            {
+                appointments.length === 0 ? (
+                    <div className={styles.emptyState}>
+                        <Calendar className={styles.emptyIcon} />
+                        <h3>No appointments found</h3>
+                        <p>Create your first appointment to get started.</p>
+                    </div>
+                ) : (
+                    <div className={styles.appointmentsList}>
+                        {appointments.map((appointment) => (
+                            <div key={appointment.id} className={styles.appointmentCard}>
+                                <div className={styles.appointmentHeader}>
+                                    <div className={styles.appointmentTitleRow}>
+                                        {getStatusIcon(appointment.status)}
+                                        <h3 className={styles.appointmentTitle}>{appointment.title}</h3>
+                                        <span className={`${styles.statusBadge} ${getStatusBadge(appointment.status)}`}>
+                                            {appointment.status}
                                         </span>
                                     </div>
+                                    <div className={styles.appointmentMeta}>
+                                        <div className={styles.metaItem}>
+                                            <Calendar className={styles.metaIcon} />
+                                            <span>{new Date(appointment.date).toLocaleDateString()}</span>
+                                        </div>
+                                        <div className={styles.metaItem}>
+                                            <Clock className={styles.metaIcon} />
+                                            <span>
+                                                {new Date(appointment.date).toLocaleTimeString('en-US', {
+                                                    hour: 'numeric',
+                                                    minute: '2-digit',
+                                                })} ({appointment.duration} min)
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className={styles.appointmentBody}>
+                                    <div className={styles.patientInfo}>
+                                        <p className={styles.patientName}>
+                                            {appointment.case.patient.name || 'Patient'}
+                                        </p>
+                                        <p className={styles.caseInfo}>
+                                            {appointment.case.treatmentType || 'Treatment'}
+                                        </p>
+                                    </div>
+                                    {appointment.description && (
+                                        <p className={styles.description}>{appointment.description}</p>
+                                    )}
+                                    {appointment.meetingLink && (
+                                        <a
+                                            href={appointment.meetingLink}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className={styles.meetingLink}
+                                        >
+                                            Join Meeting →
+                                        </a>
+                                    )}
+                                </div>
+                                <div className={styles.appointmentActions}>
+                                    <button className={styles.actionButton}>View Details</button>
+                                    {appointment.status === 'PENDING' && (
+                                        <button className={styles.actionButtonPrimary}>Confirm</button>
+                                    )}
                                 </div>
                             </div>
-                            <div className={styles.appointmentBody}>
-                                <div className={styles.patientInfo}>
-                                    <p className={styles.patientName}>
-                                        {appointment.case.patient.name || 'Patient'}
-                                    </p>
-                                    <p className={styles.caseInfo}>
-                                        {appointment.case.treatmentType || 'Treatment'}
-                                    </p>
-                                </div>
-                                {appointment.description && (
-                                    <p className={styles.description}>{appointment.description}</p>
-                                )}
-                                {appointment.meetingLink && (
-                                    <a
-                                        href={appointment.meetingLink}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className={styles.meetingLink}
-                                    >
-                                        Join Meeting →
-                                    </a>
-                                )}
-                            </div>
-                            <div className={styles.appointmentActions}>
-                                <button className={styles.actionButton}>View Details</button>
-                                {appointment.status === 'PENDING' && (
-                                    <button className={styles.actionButtonPrimary}>Confirm</button>
-                                )}
-                            </div>
-                        </div>
-                    ))}
-                </div>
-            )}
-        </DashboardLayout>
+                        ))}
+                    </div>
+                )
+            }
+
+        </>
     );
 }
+
 
 
 

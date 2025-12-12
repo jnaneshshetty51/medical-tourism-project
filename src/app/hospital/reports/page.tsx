@@ -1,8 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import DashboardLayout from '@/components/dashboard/DashboardLayout';
-import { hospitalNavLinks } from '@/lib/hospitalNav';
+
 import { Download, FileText, TrendingUp, Calendar } from 'lucide-react';
 import styles from './reports.module.css';
 
@@ -32,7 +31,7 @@ export default function HospitalReportsPage() {
             params.append('format', format);
 
             const res = await fetch(`/api/hospital/reports?${params.toString()}`);
-            
+
             if (format === 'csv' || format === 'excel') {
                 const blob = await res.blob();
                 const url = window.URL.createObjectURL(blob);
@@ -56,7 +55,7 @@ export default function HospitalReportsPage() {
     };
 
     return (
-        <DashboardLayout navLinks={hospitalNavLinks} title="Hospital Dashboard">
+        <>
             <div className={styles.pageHeader}>
                 <div>
                     <h1 className={styles.pageTitle}>Reports & Export</h1>
@@ -137,9 +136,10 @@ export default function HospitalReportsPage() {
                     </pre>
                 </div>
             )}
-        </DashboardLayout>
+        </>
     );
 }
+
 
 
 
