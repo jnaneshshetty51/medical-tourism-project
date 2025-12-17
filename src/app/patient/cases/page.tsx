@@ -58,7 +58,7 @@ export default function PatientCases() {
         return (
 
             <div className="flex items-center justify-center h-64">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
             </div>
         );
     }
@@ -75,25 +75,25 @@ export default function PatientCases() {
             {/* Filters */}
             <div className={styles.filters}>
                 <button
-                    className={`${styles.filterButton} ${filter === 'all' ? styles.active : ''}`}
+                    className={`${styles.filterButton} ${filter === 'all' ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-600 border-slate-200 hover:border-blue-300'}`}
                     onClick={() => setFilter('all')}
                 >
                     All Cases ({cases.length})
                 </button>
                 <button
-                    className={`${styles.filterButton} ${filter === 'NEW' ? styles.active : ''}`}
+                    className={`${styles.filterButton} ${filter === 'NEW' ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-600 border-slate-200 hover:border-blue-300'}`}
                     onClick={() => setFilter('NEW')}
                 >
                     New
                 </button>
                 <button
-                    className={`${styles.filterButton} ${filter === 'REVIEW' ? styles.active : ''}`}
+                    className={`${styles.filterButton} ${filter === 'REVIEW' ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-600 border-slate-200 hover:border-blue-300'}`}
                     onClick={() => setFilter('REVIEW')}
                 >
                     Under Review
                 </button>
                 <button
-                    className={`${styles.filterButton} ${filter === 'QUOTE_SHARED' ? styles.active : ''}`}
+                    className={`${styles.filterButton} ${filter === 'QUOTE_SHARED' ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-600 border-slate-200 hover:border-blue-300'}`}
                     onClick={() => setFilter('QUOTE_SHARED')}
                 >
                     Quote Shared

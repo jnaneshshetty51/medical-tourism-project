@@ -15,7 +15,7 @@ model User {
   emailVerified DateTime?
   image         String?
   password      String? // For credentials auth
-  role          String    @default("PATIENT") // "SUPER_ADMIN", "STAFF", "PATIENT", "HOSPITAL"
+  role          String    @default("PATIENT") // "SUPER_ADMIN", "STAFF", "PATIENT", "HOSPITAL", "DOCTOR"
 
   // Patient-specific fields
   phone            String?

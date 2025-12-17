@@ -1,4 +1,4 @@
-import HospitalLayout from '@/components/hospital/HospitalLayout';
+import HospitalDashboardLayout from '@/components/hospital/HospitalDashboardLayout';
 import { hospitalNavLinks } from '@/lib/hospitalNav';
 
 export default function HospitalRootLayout({
@@ -7,9 +7,9 @@ export default function HospitalRootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <HospitalLayout navLinks={hospitalNavLinks} title="Hospital Dashboard">
+    <HospitalDashboardLayout navLinks={hospitalNavLinks}>
       {children}
-    </HospitalLayout>
+    </HospitalDashboardLayout>
   );
 }
 
