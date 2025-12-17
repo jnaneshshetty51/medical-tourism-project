@@ -3,6 +3,8 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import styles from './dashboard.module.css';
+import ScheduleWidget from '@/components/hospital/dashboard/ScheduleWidget';
+import TaskWidget from '@/components/hospital/dashboard/TaskWidget';
 
 
 interface DashboardStats {
@@ -245,206 +247,17 @@ export default function HospitalDashboardPage() {
             </div>
           </div>
 
-          {/* Feature Sections */}
-          <div className={styles.featuresSection}>
-            <h2>🎯 All Features</h2>
-
-            {/* Quote & Pricing */}
-            <div className={styles.featureGroup}>
-              <h3>💰 Quote & Pricing Management</h3>
-              <div className={styles.featureCards}>
-                <div className={styles.featureCard} onClick={() => navigateTo('/hospital/quotes')}>
-                  <span className={styles.featureIcon}>💰</span>
-                  <div>
-                    <div className={styles.featureTitle}>Quotes</div>
-                    <div className={styles.featureDesc}>Create and manage quotes</div>
-                  </div>
-                </div>
-                <div className={styles.featureCard} onClick={() => navigateTo('/hospital/quotes/templates')}>
-                  <span className={styles.featureIcon}>📝</span>
-                  <div>
-                    <div className={styles.featureTitle}>Quote Templates</div>
-                    <div className={styles.featureDesc}>Reusable pricing templates</div>
-                  </div>
-                </div>
-                <div className={styles.featureCard} onClick={() => navigateTo('/hospital/quotes/compare')}>
-                  <span className={styles.featureIcon}>⚖️</span>
-                  <div>
-                    <div className={styles.featureTitle}>Comparative Quotes</div>
-                    <div className={styles.featureDesc}>Compare quotes side-by-side</div>
-                  </div>
-                </div>
-                <div className={styles.featureCard} onClick={() => navigateTo('/hospital/pricing')}>
-                  <span className={styles.featureIcon}>💱</span>
-                  <div>
-                    <div className={styles.featureTitle}>Dynamic Pricing</div>
-                    <div className={styles.featureDesc}>Multi-currency & geo-pricing</div>
-                  </div>
-                </div>
-              </div>
+          {/* Dynamic Widgets Area */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <div className="h-[400px]">
+              <ScheduleWidget />
             </div>
-
-            {/* Operations */}
-            <div className={styles.featureGroup}>
-              <h3>🏥 Operations & Scheduling</h3>
-              <div className={styles.featureCards}>
-                <div className={styles.featureCard} onClick={() => navigateTo('/hospital/calendar')}>
-                  <span className={styles.featureIcon}>📅</span>
-                  <div>
-                    <div className={styles.featureTitle}>Calendar</div>
-                    <div className={styles.featureDesc}>Availability & scheduling</div>
-                  </div>
-                </div>
-                <div className={styles.featureCard} onClick={() => navigateTo('/hospital/capacity')}>
-                  <span className={styles.featureIcon}>📊</span>
-                  <div>
-                    <div className={styles.featureTitle}>Capacity Planning</div>
-                    <div className={styles.featureDesc}>Resource optimization</div>
-                  </div>
-                </div>
-                <div className={styles.featureCard} onClick={() => navigateTo('/hospital/team/doctors')}>
-                  <span className={styles.featureIcon}>👨‍⚕️</span>
-                  <div>
-                    <div className={styles.featureTitle}>Medical Team</div>
-                    <div className={styles.featureDesc}>Doctor management</div>
-                  </div>
-                </div>
-                <div className={styles.featureCard} onClick={() => navigateTo('/hospital/team/collaboration')}>
-                  <span className={styles.featureIcon}>🤝</span>
-                  <div>
-                    <div className={styles.featureTitle}>Team Collaboration</div>
-                    <div className={styles.featureDesc}>Internal coordination</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Patient Experience */}
-            <div className={styles.featureGroup}>
-              <h3>✨ Patient Experience</h3>
-              <div className={styles.featureCards}>
-                <div className={styles.featureCard} onClick={() => navigateTo('/hospital/journey')}>
-                  <span className={styles.featureIcon}>🗺️</span>
-                  <div>
-                    <div className={styles.featureTitle}>Patient Journey</div>
-                    <div className={styles.featureDesc}>Track patient progress</div>
-                  </div>
-                </div>
-                <div className={styles.featureCard} onClick={() => navigateTo('/hospital/travel')}>
-                  <span className={styles.featureIcon}>✈️</span>
-                  <div>
-                    <div className={styles.featureTitle}>Travel Coordination</div>
-                    <div className={styles.featureDesc}>End-to-end travel support</div>
-                  </div>
-                </div>
-                <div className={styles.featureCard} onClick={() => navigateTo('/hospital/surveys')}>
-                  <span className={styles.featureIcon}>📋</span>
-                  <div>
-                    <div className={styles.featureTitle}>Patient Surveys</div>
-                    <div className={styles.featureDesc}>NPS & feedback tracking</div>
-                  </div>
-                </div>
-                <div className={styles.featureCard} onClick={() => navigateTo('/hospital/communication')}>
-                  <span className={styles.featureIcon}>📡</span>
-                  <div>
-                    <div className={styles.featureTitle}>Communication Hub</div>
-                    <div className={styles.featureDesc}>Multi-channel messaging</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Documents & Data */}
-            <div className={styles.featureGroup}>
-              <h3>📁 Documents & Data</h3>
-              <div className={styles.featureCards}>
-                <div className={styles.featureCard} onClick={() => navigateTo('/hospital/documents')}>
-                  <span className={styles.featureIcon}>📁</span>
-                  <div>
-                    <div className={styles.featureTitle}>Documents</div>
-                    <div className={styles.featureDesc}>Document management</div>
-                  </div>
-                </div>
-                <div className={styles.featureCard} onClick={() => navigateTo('/hospital/documents/templates')}>
-                  <span className={styles.featureIcon}>📄</span>
-                  <div>
-                    <div className={styles.featureTitle}>Document Templates</div>
-                    <div className={styles.featureDesc}>Auto-generation templates</div>
-                  </div>
-                </div>
-                <div className={styles.featureCard} onClick={() => navigateTo('/hospital/documents/requests')}>
-                  <span className={styles.featureIcon}>📋</span>
-                  <div>
-                    <div className={styles.featureTitle}>Document Requests</div>
-                    <div className={styles.featureDesc}>Collection workflow</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Analytics & Intelligence */}
-            <div className={styles.featureGroup}>
-              <h3>📊 Analytics & Intelligence</h3>
-              <div className={styles.featureCards}>
-                <div className={styles.featureCard} onClick={() => navigateTo('/hospital/analytics')}>
-                  <span className={styles.featureIcon}>📈</span>
-                  <div>
-                    <div className={styles.featureTitle}>Analytics</div>
-                    <div className={styles.featureDesc}>Performance metrics</div>
-                  </div>
-                </div>
-                <div className={styles.featureCard} onClick={() => navigateTo('/hospital/analytics/advanced')}>
-                  <span className={styles.featureIcon}>📊</span>
-                  <div>
-                    <div className={styles.featureTitle}>Advanced Analytics</div>
-                    <div className={styles.featureDesc}>Deep insights & trends</div>
-                  </div>
-                </div>
-                <div className={styles.featureCard} onClick={() => navigateTo('/hospital/intelligence')}>
-                  <span className={styles.featureIcon}>🔍</span>
-                  <div>
-                    <div className={styles.featureTitle}>Competitor Intelligence</div>
-                    <div className={styles.featureDesc}>Market insights</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Business Management */}
-            <div className={styles.featureGroup}>
-              <h3>💼 Business Management</h3>
-              <div className={styles.featureCards}>
-                <div className={styles.featureCard} onClick={() => navigateTo('/hospital/leads')}>
-                  <span className={styles.featureIcon}>🎯</span>
-                  <div>
-                    <div className={styles.featureTitle}>Lead Management</div>
-                    <div className={styles.featureDesc}>Lead scoring & tracking</div>
-                  </div>
-                </div>
-                <div className={styles.featureCard} onClick={() => navigateTo('/hospital/finance')}>
-                  <span className={styles.featureIcon}>💵</span>
-                  <div>
-                    <div className={styles.featureTitle}>Finance & Payments</div>
-                    <div className={styles.featureDesc}>Payment tracking & reconciliation</div>
-                  </div>
-                </div>
-                <div className={styles.featureCard} onClick={() => navigateTo('/hospital/profile/quality')}>
-                  <span className={styles.featureIcon}>🏆</span>
-                  <div>
-                    <div className={styles.featureTitle}>Quality & Certifications</div>
-                    <div className={styles.featureDesc}>Build trust & credibility</div>
-                  </div>
-                </div>
-                <div className={styles.featureCard} onClick={() => navigateTo('/hospital/notifications')}>
-                  <span className={styles.featureIcon}>🔔</span>
-                  <div>
-                    <div className={styles.featureTitle}>Notifications</div>
-                    <div className={styles.featureDesc}>Real-time alerts</div>
-                  </div>
-                </div>
-              </div>
+            <div className="h-[400px]">
+              <TaskWidget />
             </div>
           </div>
+
+
 
           {/* Recent Activity */}
           <div className={styles.recentActivity}>

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { MapPin, Award, Check, Star, Building2, Clock, DollarSign, Phone, ArrowRight, Users, Stethoscope } from 'lucide-react';
 import { ActivityFeed, TrustBadges } from '@/components/social-proof';
+import DoctorList from '@/components/hospital/DoctorList';
 
 const hospitalData: Record<string, any> = {
     'manipal-hospital': {
@@ -174,6 +175,12 @@ export default async function HospitalDetailPage({ params }: { params: Promise<{
                                 ))}
                             </div>
                         </div>
+
+                        {/* Medical Team */}
+                        <div>
+                            <h3 className="text-xl md:text-2xl font-heading font-bold text-gray-900 mb-4 md:mb-6">Medical Team</h3>
+                            <DoctorList hospitalSlug={slug} />
+                        </div>
                     </div>
 
                     {/* Sidebar */}
@@ -253,6 +260,6 @@ export default async function HospitalDetailPage({ params }: { params: Promise<{
                     </div>
                 </div>
             </div>
-        </main>
+        </main >
     );
 }

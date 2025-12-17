@@ -7,6 +7,8 @@ import { useSession } from 'next-auth/react';
 import StatCard from '@/components/dashboard/StatCard';
 import StatusBadge from '@/components/dashboard/StatusBadge';
 import { CaseTimeline } from '@/components/dashboard/CaseTimeline';
+import AppointmentWidget from '@/components/patient/dashboard/AppointmentWidget';
+import MessageWidget from '@/components/patient/dashboard/MessageWidget';
 
 import styles from './dashboard.module.css';
 
@@ -149,24 +151,15 @@ export default function PatientDashboard() {
             ) : null}
 
             {/* Widgets Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8 items-stretch">
                 {/* Upcoming Appointments */}
-                <div className="bg-white rounded-lg shadow p-6">
-                    <div className="flex justify-between items-center mb-4">
-                        <h3 className="font-semibold text-gray-800">Upcoming Appointments</h3>
-                        <a href="/patient/appointments" className="text-sm text-blue-600 hover:underline">View All</a>
-                    </div>
-                    {/* Ideally fetch and show 1-2 upcoming appointments here */}
-                    <div className="text-sm text-gray-500 italic">Check your appointments page for details.</div>
+                <div className="h-full">
+                    <AppointmentWidget />
                 </div>
 
                 {/* Recent Messages */}
-                <div className="bg-white rounded-lg shadow p-6">
-                    <div className="flex justify-between items-center mb-4">
-                        <h3 className="font-semibold text-gray-800">Recent Messages</h3>
-                        <a href="/patient/messages" className="text-sm text-blue-600 hover:underline">Go to Chat</a>
-                    </div>
-                    <div className="text-sm text-gray-500 italic">Check your messages page for updates.</div>
+                <div className="h-full">
+                    <MessageWidget caseId={cases[0]?.id} />
                 </div>
             </div>
 
