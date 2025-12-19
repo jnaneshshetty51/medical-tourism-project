@@ -18,6 +18,9 @@ export default function CompleteProfilePage() {
         country: '',
         city: '',
         address: '',
+        medicalConcern: '',
+        budget: '',
+        destination: '',
         emergencyContact: '',
         emergencyPhone: '',
     });
@@ -39,6 +42,12 @@ export default function CompleteProfilePage() {
         if (stepNumber === 1) {
             if (!formData.phone || !formData.dateOfBirth || !formData.gender || !formData.country) {
                 setError('Please fill in all required fields');
+                return false;
+            }
+        }
+        if (stepNumber === 2) {
+            if (!formData.medicalConcern || !formData.budget || !formData.destination) {
+                setError('Please fill in your medical requirements');
                 return false;
             }
         }
@@ -109,7 +118,7 @@ export default function CompleteProfilePage() {
                 {/* Progress Indicator */}
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '2rem', position: 'relative' }}>
                     <div style={{ position: 'absolute', top: '50%', left: 0, right: 0, height: '2px', background: 'var(--color-gray-200)', zIndex: 0 }}></div>
-                    {[1, 2].map((s) => (
+                    {[1, 2, 3].map((s) => (
                         <div key={s} style={{ position: 'relative', zIndex: 1, background: 'white', padding: '0 1rem' }}>
                             <div style={{
                                 width: '40px',
@@ -126,7 +135,7 @@ export default function CompleteProfilePage() {
                                 {s}
                             </div>
                             <div style={{ fontSize: '0.875rem', color: step >= s ? 'var(--color-primary)' : 'var(--color-gray-500)', fontWeight: step >= s ? 600 : 400 }}>
-                                {s === 1 ? 'Personal Info' : 'Emergency Contact'}
+                                {s === 1 ? 'Personal Info' : s === 2 ? 'Medical Needs' : 'Emergency Contact'}
                             </div>
                         </div>
                     ))}
@@ -152,7 +161,7 @@ export default function CompleteProfilePage() {
                             <h2 style={{ fontSize: '1.25rem', marginBottom: '1.5rem', color: 'var(--color-gray-900)' }}>
                                 Personal Information
                             </h2>
-                            
+
                             <div style={{ marginBottom: '1.5rem' }}>
                                 <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem', fontWeight: 500 }}>
                                     <Phone size={18} style={{ color: 'var(--color-gray-500)' }} />
@@ -257,12 +266,92 @@ export default function CompleteProfilePage() {
                         </div>
                     )}
 
+
+
                     {step === 2 && (
+                        <div style={{ animation: 'fadeIn 0.3s' }}>
+                            <h2 style={{ fontSize: '1.25rem', marginBottom: '1.5rem', color: 'var(--color-gray-900)' }}>
+                                Medical Requirements
+                            </h2>
+
+                            <div style={{ marginBottom: '1.5rem' }}>
+                                <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem', fontWeight: 500 }}>
+                                    <span style={{ fontSize: '1.2rem' }}>🏥</span>
+                                    Primary Medical Concern *
+                                </label>
+                                <select
+                                    name="medicalConcern"
+                                    value={formData.medicalConcern}
+                                    onChange={handleChange}
+                                    required
+                                    className="input"
+                                    style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius)', border: '1px solid var(--color-gray-300)' }}
+                                >
+                                    <option value="">Select Concern</option>
+                                    <option value="Cardiac Care">Heart & Cardiac Care</option>
+                                    <option value="Cancer Treatment">Cancer Treatment</option>
+                                    <option value="Orthopedic Surgery">Orthopedic Surgery</option>
+                                    <option value="Cosmetic Surgery">Cosmetic Surgery</option>
+                                    <option value="Dental Care">Dental Care</option>
+                                    <option value="Fertility">IVF & Fertility</option>
+                                    <option value="Neurology">Neurology & Brain</option>
+                                    <option value="Organ Transplant">Organ Transplant</option>
+                                    <option value="Wellness">Wellness & Ayurveda</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+
+                            <div style={{ marginBottom: '1.5rem' }}>
+                                <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem', fontWeight: 500 }}>
+                                    <span style={{ fontSize: '1.2rem' }}>💰</span>
+                                    Budget Range (USD) *
+                                </label>
+                                <select
+                                    name="budget"
+                                    value={formData.budget}
+                                    onChange={handleChange}
+                                    required
+                                    className="input"
+                                    style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius)', border: '1px solid var(--color-gray-300)' }}
+                                >
+                                    <option value="">Select Budget Range</option>
+                                    <option value="LOW">Under $5,000</option>
+                                    <option value="MEDIUM">$5,000 - $20,000</option>
+                                    <option value="HIGH">Above $20,000</option>
+                                    <option value="Flexible">Thinking / Flexible</option>
+                                </select>
+                            </div>
+
+                            <div style={{ marginBottom: '1.5rem' }}>
+                                <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem', fontWeight: 500 }}>
+                                    <span style={{ fontSize: '1.2rem' }}>🌍</span>
+                                    Preferred Destination *
+                                </label>
+                                <select
+                                    name="destination"
+                                    value={formData.destination}
+                                    onChange={handleChange}
+                                    required
+                                    className="input"
+                                    style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius)', border: '1px solid var(--color-gray-300)' }}
+                                >
+                                    <option value="">Select Destination</option>
+                                    <option value="India">India</option>
+                                    <option value="Thailand">Thailand</option>
+                                    <option value="Turkey">Turkey</option>
+                                    <option value="Malaysia">Malaysia</option>
+                                    <option value="Undecided">Undecided / Need Advice</option>
+                                </select>
+                            </div>
+                        </div>
+                    )}
+
+                    {step === 3 && (
                         <div style={{ animation: 'fadeIn 0.3s' }}>
                             <h2 style={{ fontSize: '1.25rem', marginBottom: '1.5rem', color: 'var(--color-gray-900)' }}>
                                 Emergency Contact
                             </h2>
-                            
+
                             <div style={{ marginBottom: '1.5rem' }}>
                                 <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem', fontWeight: 500 }}>
                                     <Users size={18} style={{ color: 'var(--color-gray-500)' }} />
@@ -295,9 +384,9 @@ export default function CompleteProfilePage() {
                                 />
                             </div>
 
-                            <div style={{ 
-                                background: 'var(--color-gray-50)', 
-                                padding: '1rem', 
+                            <div style={{
+                                background: 'var(--color-gray-50)',
+                                padding: '1rem',
                                 borderRadius: 'var(--radius)',
                                 marginTop: '2rem'
                             }}>
@@ -324,7 +413,7 @@ export default function CompleteProfilePage() {
                             <div></div>
                         )}
 
-                        {step < 2 ? (
+                        {step < 3 ? (
                             <button
                                 type="button"
                                 onClick={handleNext}

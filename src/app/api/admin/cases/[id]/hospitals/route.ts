@@ -42,7 +42,7 @@ export async function POST(
 
         const caseRecord = await prisma.case.findUnique({
             where: { id: caseId },
-            select: { id: true, treatmentType: true },
+            select: { id: true, treatmentType: true, status: true },
         });
 
         if (!caseRecord) {
@@ -65,6 +65,21 @@ export async function POST(
             },
         });
 
+        // Auto-transition from PENDING_REVIEW to NEW once routed
+        if (caseRecord.status === 'PENDING_REVIEW') {
+            await prisma.case.update({
+                where: { id: caseId },
+                data: { status: 'NEW' }
+            });
+
+            await logCaseHistory(
+                caseId,
+                'STATUS_CHANGE',
+                'Status moved from Pending Review to New (Routed)',
+                session.user.email || session.user.id
+            );
+        }
+
         await logCaseHistory(
             caseId,
             'HOSPITAL_ASSIGNED',
@@ -80,7 +95,7 @@ export async function POST(
                         data: { role: 'HOSPITAL' },
                     });
                 }
-                
+
                 // Create in-app notification
                 try {
                     await createNotification({
@@ -109,16 +124,14 @@ export async function POST(
                                 <p>Your hospital has been assigned a new case.</p>
                                 <p><strong>Case ID:</strong> ${caseRecord.id}</p>
                                 <p><strong>Treatment:</strong> ${caseRecord.treatmentType || 'Not specified'}</p>
-                                ${
-                                    instructions
-                                        ? `<p><strong>Instructions:</strong> ${instructions}</p>`
-                                        : ''
-                                }
-                                ${
-                                    assignment.dueDate
-                                        ? `<p><strong>Due Date:</strong> ${new Date(assignment.dueDate).toLocaleDateString()}</p>`
-                                        : ''
-                                }
+                                ${instructions
+                                ? `<p><strong>Instructions:</strong> ${instructions}</p>`
+                                : ''
+                            }
+                                ${assignment.dueDate
+                                ? `<p><strong>Due Date:</strong> ${new Date(assignment.dueDate).toLocaleDateString()}</p>`
+                                : ''
+                            }
                                 <p>Please log in to the hospital portal to respond.</p>
                             `
                         );

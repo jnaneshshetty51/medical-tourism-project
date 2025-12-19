@@ -268,6 +268,7 @@ export default function CaseDetailPage() {
                         onChange={(e) => handleStatusChange(e.target.value)}
                         className={styles.statusSelect}
                     >
+                        <option value="PENDING_REVIEW">Pending Review</option>
                         <option value="NEW">New</option>
                         <option value="ACTIVE">Active</option>
                         <option value="QUOTE_SHARED">Quote Shared</option>
@@ -309,6 +310,36 @@ export default function CaseDetailPage() {
                                 <span className={styles.label}>Assigned Manager</span>
                                 <div className={styles.value}>{caseData.assignedTo?.name || 'Unassigned'}</div>
                             </div>
+                        </div>
+                    </div>
+                )}
+
+                {caseData.status === 'PENDING_REVIEW' && (
+                    <div className={styles.section} style={{ borderLeft: '4px solid #ea580c', backgroundColor: '#fff7ed', marginBottom: '1.5rem' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', padding: '0.5rem' }}>
+                            <div style={{ fontSize: '2rem' }}>⌛</div>
+                            <div style={{ flex: 1 }}>
+                                <h3 style={{ color: '#9a3412', margin: 0, fontSize: '1.1rem' }}>Admin Review Pending</h3>
+                                <p style={{ color: '#c2410c', margin: '0.25rem 0 0 0', fontSize: '0.95rem', lineHeight: '1.4' }}>
+                                    This patient request has not been routed yet. Please review the details and assign it to a hospital coordinator.
+                                </p>
+                            </div>
+                            <button
+                                onClick={() => setActiveTab('hospitals')}
+                                style={{
+                                    padding: '0.75rem 1.5rem',
+                                    backgroundColor: '#ea580c',
+                                    color: 'white',
+                                    border: 'none',
+                                    borderRadius: '8px',
+                                    cursor: 'pointer',
+                                    fontWeight: '600',
+                                    boxShadow: '0 2px 4px rgba(234, 88, 12, 0.2)',
+                                    transition: 'all 0.2s'
+                                }}
+                            >
+                                Route to Hospital
+                            </button>
                         </div>
                     </div>
                 )}

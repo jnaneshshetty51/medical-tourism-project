@@ -200,6 +200,52 @@ export async function POST(request: NextRequest) {
       timestamp: new Date().toISOString(),
     };
 
+    // Create a Platform Lead for Admin Review
+    try {
+      const leadData: any = {
+        email: userId ? undefined : 'anonymous@quiz.com', // Placeholder if no user, better if we required email in quiz
+        name: userId ? undefined : 'Quiz User',
+        treatmentType: concern,
+        budgetRange: budget,
+        urgency: urgency ? urgency.toUpperCase() : 'EXPLORING',
+        country: locations && locations.length > 0 ? locations[0] : undefined,
+        source: 'TREATMENT_QUIZ',
+        status: 'NEW',
+        hospitalId: undefined, // Platform Lead
+        score: topRecommendations.length > 0 ? topRecommendations[0].matchScore : 50,
+        temperature: 'WARM', // Quiz takers are generally interested
+        notes: `Quiz Results: Top Rec: ${topRecommendations[0]?.name}. Locations: ${locations?.join(', ')}`
+      };
+
+      if (userId) {
+        const user = await prisma.user.findUnique({ where: { id: userId } });
+        if (user && user.email) {
+          leadData.email = user.email;
+          leadData.name = user.name;
+          leadData.phone = user.phone;
+          leadData.userId = userId; // Link to user
+        }
+      }
+
+      // Only create lead if we have an email (identifiable user)
+      if (leadData.email && leadData.email !== 'anonymous@quiz.com') {
+        // Check for existing active lead to avoid spam
+        const existingLead = await prisma.hospitalLead.findFirst({
+          where: {
+            email: leadData.email,
+            status: { in: ['NEW', 'CONTACTED'] }
+          }
+        });
+
+        if (!existingLead) {
+          await prisma.hospitalLead.create({ data: leadData });
+        }
+      }
+    } catch (err) {
+      console.error('Failed to create quiz lead:', err);
+      // Do not fail the request if lead creation fails
+    }
+
     return NextResponse.json(response);
   } catch (error) {
     console.error('Error generating recommendations:', error);

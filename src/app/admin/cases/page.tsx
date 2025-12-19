@@ -82,6 +82,7 @@ export default async function CasesPage({
     // Calculate stats
     const stats = {
         total: totalCases,
+        pendingReview: cases.filter(c => c.status === 'PENDING_REVIEW').length,
         new: cases.filter(c => c.status === 'NEW').length,
         inProgress: cases.filter(c => c.status === 'IN_PROGRESS').length,
         closed: cases.filter(c => c.status === 'CLOSED').length,
@@ -92,6 +93,7 @@ export default async function CasesPage({
 
     const statusFilters = [
         { value: "all", label: "All", tone: styles.toneNeutral },
+        { value: "PENDING_REVIEW", label: "Pending Review", tone: styles.toneWarning },
         { value: "NEW", label: "New", tone: styles.toneNew },
         { value: "QUOTE_SHARED", label: "Quote Shared", tone: styles.toneQuote },
         { value: "IN_PROGRESS", label: "In Progress", tone: styles.toneProgress },
@@ -100,6 +102,8 @@ export default async function CasesPage({
 
     const formatStatus = (value: string) => {
         switch (value) {
+            case "PENDING_REVIEW":
+                return "Pending Review";
             case "NEW":
                 return "New";
             case "QUOTE_SHARED":
@@ -161,6 +165,15 @@ export default async function CasesPage({
                     </div>
                 </div>
                 <div className={styles.statCard}>
+                    <div className={styles.statIcon} style={{ backgroundColor: '#ffedd5' }}>
+                        <span style={{ color: '#ea580c', fontSize: '1.5rem' }}>⏳</span>
+                    </div>
+                    <div className={styles.statContent}>
+                        <p className={styles.statLabel}>Pending Review</p>
+                        <p className={styles.statValue}>{stats.pendingReview}</p>
+                    </div>
+                </div>
+                <div className={styles.statCard}>
                     <div className={styles.statIcon} style={{ backgroundColor: '#fef3c7' }}>
                         <span style={{ color: '#d97706', fontSize: '1.5rem' }}>🆕</span>
                     </div>
@@ -210,6 +223,7 @@ export default async function CasesPage({
                             className={styles.filterSelect}
                         >
                             <option value="all">All Statuses</option>
+                            <option value="PENDING_REVIEW">Pending Review</option>
                             <option value="NEW">New</option>
                             <option value="QUOTE_SHARED">Quote Shared</option>
                             <option value="IN_PROGRESS">In Progress</option>

@@ -20,6 +20,22 @@ interface CaseMessage {
     attachments?: string | null;
 }
 
+interface ClinicalDoctor {
+    id: string;
+    name: string;
+    specialization: string;
+    title: string | null;
+}
+
+interface CaseAssignment {
+    id: string;
+    doctor: ClinicalDoctor;
+    role: string;
+    status: string;
+    assignedAt: string;
+    notes: string | null;
+}
+
 interface CaseDocument {
     id: string;
     name: string;
@@ -155,6 +171,16 @@ export default function HospitalCaseDetailPage() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
+    // Clinical Team State
+    const [assignments, setAssignments] = useState<CaseAssignment[]>([]);
+    const [availableDoctors, setAvailableDoctors] = useState<ClinicalDoctor[]>([]);
+    const [assigningDoctor, setAssigningDoctor] = useState(false);
+    const [assignmentForm, setAssignmentForm] = useState({
+        doctorId: '',
+        role: 'PRIMARY',
+        notes: '',
+    });
+
     useEffect(() => {
         if (sessionStatus === 'unauthenticated') {
             router.push('/login');
@@ -187,6 +213,56 @@ export default function HospitalCaseDetailPage() {
         }
     }, [params?.id]);
 
+    const fetchAssignments = useCallback(async () => {
+        if (!params?.id) return;
+        try {
+            const res = await fetch(`/api/hospital/cases/${params.id}/assignments`);
+            if (res.ok) {
+                const data = await res.json();
+                setAssignments(data.assignments || []);
+            }
+        } catch (error) {
+            console.error('Error fetching assignments:', error);
+        }
+    }, [params?.id]);
+
+    const fetchAvailableDoctors = useCallback(async () => {
+        try {
+            const res = await fetch('/api/hospital/doctors');
+            if (res.ok) {
+                const data = await res.json();
+                setAvailableDoctors(data.doctors || []);
+            }
+        } catch (error) {
+            console.error('Error fetching doctors:', error);
+        }
+    }, []);
+
+    const handleAssignDoctor = async () => {
+        if (!params?.id || !assignmentForm.doctorId) return;
+        setAssigningDoctor(true);
+        try {
+            const res = await fetch(`/api/hospital/cases/${params.id}/assignments`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(assignmentForm),
+            });
+            if (res.ok) {
+                setAssignmentForm({ doctorId: '', role: 'PRIMARY', notes: '' });
+                await fetchAssignments();
+                alert('Doctor assigned successfully');
+            } else {
+                const data = await res.json();
+                alert(data.error || 'Failed to assign doctor');
+            }
+        } catch (error) {
+            console.error('Error assigning doctor:', error);
+            alert('An error occurred while assigning the doctor');
+        } finally {
+            setAssigningDoctor(false);
+        }
+    };
+
     const hydrateQuoteForm = (allQuotes: Quote[]) => {
         if (!allQuotes.length) {
             setQuoteForm(defaultQuoteForm);
@@ -214,8 +290,10 @@ export default function HospitalCaseDetailPage() {
     useEffect(() => {
         if (sessionStatus === 'authenticated') {
             fetchCase();
+            fetchAssignments();
+            fetchAvailableDoctors();
         }
-    }, [sessionStatus, fetchCase]);
+    }, [sessionStatus, fetchCase, fetchAssignments, fetchAvailableDoctors]);
 
     const handleApplyTemplate = async (template: any) => {
         if (!template) return;
@@ -784,6 +862,92 @@ export default function HospitalCaseDetailPage() {
                             {uploadingAttachment && (
                                 <p className="text-xs text-gray-500">Uploading attachment...</p>
                             )}
+                        </div>
+                    </div>
+
+                    <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+                        <div className="flex items-center justify-between mb-4">
+                            <h2 className="text-lg font-semibold text-gray-900">Clinical Team</h2>
+                        </div>
+
+                        <div className="space-y-4">
+                            {/* Assign Doctor Form */}
+                            <div className="p-4 bg-gray-50 rounded-xl border border-gray-100 mb-6">
+                                <p className="text-sm font-semibold text-gray-900 mb-3">Assign Clinical Staff</p>
+                                <div className="grid gap-4 md:grid-cols-2 mb-4">
+                                    <label className="flex flex-col gap-1 text-xs text-gray-500">
+                                        Doctor
+                                        <select
+                                            value={assignmentForm.doctorId}
+                                            onChange={(e) => setAssignmentForm({ ...assignmentForm, doctorId: e.target.value })}
+                                            className="mt-1 block w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                                        >
+                                            <option value="">Select Doctor</option>
+                                            {availableDoctors.map((doc) => (
+                                                <option key={doc.id} value={doc.id}>
+                                                    {doc.title} {doc.name} - {doc.specialization}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </label>
+                                    <label className="flex flex-col gap-1 text-xs text-gray-500">
+                                        Role
+                                        <select
+                                            value={assignmentForm.role}
+                                            onChange={(e) => setAssignmentForm({ ...assignmentForm, role: e.target.value })}
+                                            className="mt-1 block w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                                        >
+                                            <option value="PRIMARY">Primary Physician</option>
+                                            <option value="SURGEON">Surgeon</option>
+                                            <option value="CONSULTANT">Consultant</option>
+                                            <option value="ASSISTANT">Assistant</option>
+                                        </select>
+                                    </label>
+                                </div>
+                                <div className="mb-4">
+                                    <label className="flex flex-col gap-1 text-xs text-gray-500">
+                                        Notes
+                                        <input
+                                            type="text"
+                                            placeholder="Internal notes for this assignment..."
+                                            value={assignmentForm.notes}
+                                            onChange={(e) => setAssignmentForm({ ...assignmentForm, notes: e.target.value })}
+                                            className="mt-1 block w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                                        />
+                                    </label>
+                                </div>
+                                <button
+                                    onClick={handleAssignDoctor}
+                                    disabled={assigningDoctor || !assignmentForm.doctorId}
+                                    className="w-full rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+                                >
+                                    {assigningDoctor ? 'Assigning...' : 'Add to Team'}
+                                </button>
+                            </div>
+
+                            {/* Current Assignments */}
+                            <div>
+                                <p className="text-sm font-semibold text-gray-900 mb-3">Current Assignments</p>
+                                {assignments.length === 0 ? (
+                                    <p className="text-sm text-gray-500">No doctors assigned yet.</p>
+                                ) : (
+                                    <div className="space-y-3">
+                                        {assignments.map((a) => (
+                                            <div key={a.id} className="flex items-center justify-between p-3 bg-white rounded-xl border border-gray-100">
+                                                <div>
+                                                    <p className="font-medium text-gray-900">
+                                                        {a.doctor.title} {a.doctor.name}
+                                                    </p>
+                                                    <p className="text-xs text-gray-500">
+                                                        {a.role} • {a.doctor.specialization}
+                                                    </p>
+                                                    {a.notes && <p className="text-xs text-gray-400 italic mt-1">{a.notes}</p>}
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
                         </div>
                     </div>
                 </section>

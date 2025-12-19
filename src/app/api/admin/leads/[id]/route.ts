@@ -80,7 +80,7 @@ export async function PATCH(
         delete updates.id;
         delete updates.createdAt;
         delete updates.updatedAt;
-        delete updates.hospitalId; // Use specialized endpoint for moving leads if needed
+        // delete updates.hospitalId; // Allow updating hospitalId for assignment
 
         // If tags are provided, ensure they are stringified
         if (updates.tags && typeof updates.tags === 'object') {

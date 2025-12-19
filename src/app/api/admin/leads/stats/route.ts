@@ -73,6 +73,13 @@ export async function GET(request: Request) {
 
     const hospitalStats = await Promise.all(
       leadsByHospital.map(async (item) => {
+        if (!item.hospitalId) {
+          return {
+            hospitalId: 'unassigned',
+            hospitalName: 'Platform / Unassigned',
+            count: item._count.id,
+          };
+        }
         const hospital = await prisma.hospital.findUnique({
           where: { id: item.hospitalId },
           select: { name: true },

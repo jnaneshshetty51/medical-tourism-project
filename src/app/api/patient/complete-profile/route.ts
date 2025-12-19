@@ -69,6 +69,37 @@ export async function POST(req: Request) {
             });
         }
 
+        // Create a new Lead for Admin Dashboard if medical requirements are present
+        const { medicalConcern, budget, destination } = body;
+
+        if (medicalConcern) {
+            // Check if active lead already exists for this user to avoid duplicates
+            const existingLead = await prisma.hospitalLead.findFirst({
+                where: {
+                    email: session.user.email || '',
+                    status: { in: ['NEW', 'CONTACTED', 'QUALIFIED'] }
+                }
+            });
+
+            if (!existingLead) {
+                await prisma.hospitalLead.create({
+                    data: {
+                        email: session.user.email!,
+                        name: session.user.name,
+                        phone: phone || null,
+                        country: destination === 'Undecided' ? country : destination, // Use preferred dest or home country
+                        treatmentType: medicalConcern,
+                        budgetRange: budget,
+                        urgency: 'EXPLORING', // Default to exploring
+                        source: 'WEBSITE_PROFILE',
+                        status: 'NEW',
+                        hospitalId: undefined, // Platform Lead
+                        notes: `Profile completed. Home Country: ${country}. Preferred Destination: ${destination}`
+                    }
+                });
+            }
+        }
+
         return NextResponse.json(
             { message: 'Profile completed successfully' },
             { status: 200 }

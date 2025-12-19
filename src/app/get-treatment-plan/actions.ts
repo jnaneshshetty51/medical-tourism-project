@@ -91,7 +91,7 @@ export async function submitEnquiry(formData: FormData) {
         const newCase = await prisma.case.create({
             data: {
                 patientId: user.id,
-                status: 'NEW',
+                status: 'PENDING_REVIEW',
                 treatmentType: rawData.treatmentType,
                 destinationCity: rawData.preferredDestination,
                 source: 'Website',
@@ -113,7 +113,7 @@ export async function submitEnquiry(formData: FormData) {
                 const arrayBuffer = await file.arrayBuffer();
                 const buffer = Buffer.from(arrayBuffer);
                 const fileName = generateFileName(file.name);
-                
+
                 const uploadResult = await uploadFile(
                     'documents',
                     fileName,
