@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { MessageSquare, User } from 'lucide-react';
+import EmptyState, { EmptyStates } from '@/components/dashboard/EmptyState';
 
 interface Message {
     id: string;
@@ -78,8 +79,13 @@ export default function MessageWidget({ caseId }: MessageWidgetProps) {
 
             <div className="flex-1 overflow-y-auto space-y-3">
                 {messages.length === 0 ? (
-                    <div className="h-full flex flex-col items-center justify-center text-center text-gray-500 py-4">
-                        <p className="text-sm">No messages yet</p>
+                    <div className="py-4">
+                        <EmptyState
+                            icon={<MessageSquare size={32} />}
+                            title="No Messages Yet"
+                            description="Messages from your care team will appear here. You can also send messages directly from your case pages."
+                            variant="info"
+                        />
                     </div>
                 ) : (
                     messages.map((msg) => (

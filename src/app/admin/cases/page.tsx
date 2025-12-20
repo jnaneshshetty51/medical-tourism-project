@@ -3,6 +3,7 @@ import Link from "next/link";
 import styles from "./cases.module.css";
 import { Prisma } from "@prisma/client";
 import CaseFilters from "@/components/admin/CaseFilters";
+import EmptyState, { EmptyStates } from "@/components/dashboard/EmptyState";
 
 export default async function CasesPage({
     searchParams,
@@ -281,23 +282,11 @@ export default async function CasesPage({
             </div>
 
             {cases.length === 0 ? (
-                <div className={styles.empty}>
-                    <div className={styles.emptyIcon}>
-                        <span style={{ fontSize: '3rem' }}>📋</span>
-                    </div>
-                    <h3 className={styles.emptyTitle}>No cases found</h3>
-                    <p className={styles.emptyText}>
-                        {search || status !== "all" || assignedTo !== "all"
-                            ? "Try adjusting your filters to find cases."
-                            : "Get started by creating a new case."}
-                    </p>
-                    {(!search && status === "all" && assignedTo === "all") && (
-                        <Link href="/admin/cases/new" className={styles.emptyAction}>
-                            <span className={styles.btnIcon}>+</span>
-                            Create First Case
-                        </Link>
-                    )}
-                </div>
+                <EmptyState
+                    {...(search || status !== "all" || assignedTo !== "all" || treatmentType !== "all" || country !== "all" || dateFrom || dateTo
+                        ? EmptyStates.noSearchResults
+                        : EmptyStates.noCases('admin'))}
+                />
             ) : (
                 <>
                     <div className={styles.tableContainer}>

@@ -2,6 +2,7 @@ import prisma from "@/lib/prisma";
 import Link from "next/link";
 import styles from "./patients.module.css";
 import { Prisma } from "@prisma/client";
+import EmptyState, { EmptyStates } from "@/components/dashboard/EmptyState";
 
 export default async function PatientsPage({
     searchParams,
@@ -205,23 +206,17 @@ export default async function PatientsPage({
             </div>
 
             {patients.length === 0 ? (
-                <div className={styles.empty}>
-                    <div className={styles.emptyIcon}>
-                        <span style={{ fontSize: '3rem' }}>👥</span>
-                    </div>
-                    <h3 className={styles.emptyTitle}>No patients found</h3>
-                    <p className={styles.emptyText}>
-                        {search
-                            ? "Try adjusting your search to find patients."
-                            : "Get started by creating a new patient."}
-                    </p>
-                    {!search && (
-                        <Link href="/admin/patients/new" className={styles.emptyAction}>
-                            <span className={styles.btnIcon}>+</span>
-                            Create First Patient
-                        </Link>
-                    )}
-                </div>
+                <EmptyState
+                    {...(search
+                        ? EmptyStates.noSearchResults
+                        : {
+                            ...EmptyStates.noPatients,
+                            action: {
+                                label: 'Create First Patient',
+                                href: '/admin/patients/new',
+                            },
+                        })}
+                />
             ) : (
                 <div className={styles.tableContainer}>
                     <div className={styles.tableHeader}>

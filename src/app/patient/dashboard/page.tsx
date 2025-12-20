@@ -10,6 +10,7 @@ import { CaseTimeline } from '@/components/dashboard/CaseTimeline';
 import AppointmentWidget from '@/components/patient/dashboard/AppointmentWidget';
 import MessageWidget from '@/components/patient/dashboard/MessageWidget';
 import NextActionIndicator from '@/components/dashboard/NextActionIndicator';
+import EmptyState, { EmptyStates } from '@/components/dashboard/EmptyState';
 
 import styles from './dashboard.module.css';
 
@@ -193,12 +194,7 @@ export default function PatientDashboard() {
                 </div>
 
                 {cases.length === 0 ? (
-                    <div className={styles.emptyState}>
-                        <p>No cases yet. Start by getting a free treatment plan!</p>
-                        <a href="/get-treatment-plan" className="btn btn-primary">
-                            Get Treatment Plan
-                        </a>
-                    </div>
+                    <EmptyState {...EmptyStates.noCases('patient')} />
                 ) : (
                     <div className={styles.casesTable}>
                         <table>

@@ -5,6 +5,7 @@ import { useSession } from 'next-auth/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import BulkActions from '@/components/hospital/BulkActions';
 import CaseFilters from '@/components/admin/CaseFilters';
+import EmptyState, { EmptyStates } from '@/components/dashboard/EmptyState';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import styles from './cases.module.css';
@@ -127,9 +128,11 @@ export default function HospitalCasesPage() {
 
             {/* Enhanced Cases Table */}
             {cases.length === 0 ? (
-                <div className={styles.emptyState}>
-                    <p className={styles.emptyStateText}>No cases found</p>
-                </div>
+                <EmptyState
+                    {...(searchParams.get('search') || searchParams.get('status') !== 'all' || searchParams.get('treatmentType') !== 'all' || searchParams.get('country') !== 'all'
+                        ? EmptyStates.noSearchResults
+                        : EmptyStates.noCases('hospital'))}
+                />
             ) : (
                 <div className={styles.tableContainer}>
                     <table className={styles.table}>

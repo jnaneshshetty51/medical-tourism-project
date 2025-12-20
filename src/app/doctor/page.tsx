@@ -5,6 +5,7 @@ import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { Calendar, Users, Clock, ClipboardList, ArrowRight, Activity } from "lucide-react";
 import Link from 'next/link';
+import EmptyState, { EmptyStates } from '@/components/dashboard/EmptyState';
 
 export default function DoctorDashboard() {
     const { data: session, status } = useSession();
@@ -93,13 +94,7 @@ export default function DoctorDashboard() {
                 </div>
 
                 {cases.length === 0 ? (
-                    <div className="p-12 text-center">
-                        <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4">
-                            <ClipboardList className="text-slate-300" size={32} />
-                        </div>
-                        <h3 className="text-slate-800 font-medium">No cases assigned</h3>
-                        <p className="text-slate-500 text-sm mt-1">When a hospital assigns you to a case, it will appear here.</p>
-                    </div>
+                    <EmptyState {...EmptyStates.noCases('doctor')} />
                 ) : (
                     <div className="overflow-x-auto">
                         <table className="w-full text-left">
