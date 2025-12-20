@@ -17,6 +17,7 @@ import MonthlyComparisonChart from '@/components/dashboard/charts/MonthlyCompari
 import StaffWorkloadChart from '@/components/dashboard/charts/StaffWorkloadChart';
 import HospitalPerformanceChart from '@/components/dashboard/charts/HospitalPerformanceChart';
 import DoctorPerformanceTable from '@/components/dashboard/charts/DoctorPerformanceTable';
+import RefundsManager from '@/components/admin/RefundsManager';
 import PatientAcquisitionChart from '@/components/dashboard/charts/PatientAcquisitionChart';
 import DestinationDistributionChart from '@/components/dashboard/charts/DestinationDistributionChart';
 import ActivityStream from '@/components/dashboard/ActivityStream';
@@ -762,6 +763,12 @@ export default function AdminDashboard() {
                             )}
                         </div>
                     </WidgetWrapper>
+                );
+            case 'refunds-manager':
+                return (
+                    <div key={widget.id} className={styles.widget} style={{ gridColumn: `span ${widget.w}`, gridRow: `span ${widget.h}` }}>
+                        <RefundsManager />
+                    </div>
                 );
             case 'chart-patient-acquisition':
                 return (

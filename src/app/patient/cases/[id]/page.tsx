@@ -159,10 +159,9 @@ export default function CaseDetail() {
     const [carePlan, setCarePlan] = useState<CarePlanData | null>(null);
     const [savingSection, setSavingSection] = useState<string | null>(null);
     const [showUploadModal, setShowUploadModal] = useState(false);
-    const [showCancelModal, setShowCancelModal] = useState(false);
-    const [cancelReason, setCancelReason] = useState('');
     const [showTranslation, setShowTranslation] = useState(false);
     const [showCancelModal, setShowCancelModal] = useState(false);
+    const [cancelReason, setCancelReason] = useState('');
     const [cancelReason, setCancelReason] = useState('');
 
     const fetchCase = useCallback(async () => {
@@ -306,6 +305,34 @@ export default function CaseDetail() {
         } catch (error) {
             console.error('Error requesting negotiation:', error);
             alert('Failed to request negotiation. Please try again.');
+        }
+    };
+
+    const handleCancelTreatment = async () => {
+        if (!cancelReason.trim()) {
+            alert('Please provide a reason for cancellation.');
+            return;
+        }
+        if (!caseData) return;
+
+        try {
+            const res = await fetch(`/api/patient/cases/${caseData.id}/cancel`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ reason: cancelReason }),
+            });
+
+            if (res.ok) {
+                alert('Treatment cancelled. Refund requests have been submitted for review.');
+                setShowCancelModal(false);
+                fetchCase();
+            } else {
+                const data = await res.json();
+                alert(data.error || 'Failed to cancel treatment.');
+            }
+        } catch (error) {
+            console.error('Error cancelling treatment:', error);
+            alert('An error occurred. Please try again.');
         }
     };
 

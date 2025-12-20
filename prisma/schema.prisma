@@ -2985,6 +2985,60 @@ model CaseHospitalAssignment {
   @@index([status])
 }
 
+// Hospital Performance Metrics for Weighted Routing
+model HospitalPerformanceMetrics {
+  id         String   @id @default(cuid())
+  hospitalId String   @unique
+  hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+
+  // Response Time Metrics (in hours)
+  avgResponseTime        Float   @default(0) // Average time to respond to case assignments
+  avgQuoteResponseTime   Float   @default(0) // Average time to submit quotes
+  avgFirstResponseTime   Float   @default(0) // Average time to first response
+  responseTimeScore      Float   @default(0) // 0-100 score based on response time (lower is better)
+
+  // Acceptance Rate Metrics
+  totalAssignments       Int     @default(0) // Total case assignments received
+  acceptedAssignments    Int     @default(0) // Assignments accepted
+  rejectedAssignments    Int     @default(0) // Assignments rejected
+  acceptanceRate         Float   @default(0) // Percentage of accepted assignments
+  acceptanceRateScore    Float   @default(0) // 0-100 score based on acceptance rate
+
+  // Patient Feedback Metrics
+  totalReviews           Int     @default(0) // Total patient reviews
+  avgRating              Float   @default(0) // Average rating (1-5)
+  avgHospitalRating      Float   @default(0) // Average hospital-specific rating
+  avgServiceRating       Float   @default(0) // Average service rating
+  recommendationRate     Float   @default(0) // Percentage who would recommend
+  feedbackScore          Float   @default(0) // 0-100 score based on patient feedback
+
+  // Quote Quality Metrics
+  totalQuotes            Int     @default(0) // Total quotes submitted
+  acceptedQuotes         Int     @default(0) // Quotes accepted by patients
+  quoteAcceptanceRate    Float   @default(0) // Percentage of quotes accepted
+  avgQuoteCompetitiveness Float  @default(0) // How competitive quotes are (0-100)
+
+  // Overall Performance Score (weighted combination)
+  overallPerformanceScore Float  @default(0) // 0-100 overall score
+  performanceTier        String  @default("STANDARD") // PREMIUM, STANDARD, BASIC, UNDER_REVIEW
+
+  // Time-based tracking
+  lastCalculatedAt       DateTime @default(now())
+  calculationPeriod      String   @default("30d") // Period for calculations (7d, 30d, 90d, all)
+
+  // Performance trends
+  responseTimeTrend      String? // IMPROVING, STABLE, DECLINING
+  acceptanceRateTrend    String?
+  feedbackTrend          String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([hospitalId])
+  @@index([overallPerformanceScore])
+  @@index([performanceTier])
+}
+
 // CMS Models
 
 model Treatment {

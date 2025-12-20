@@ -13,6 +13,7 @@ import DuplicateManager from '@/components/admin/DuplicateManager';
 import CaseCompliance from '@/components/admin/CaseCompliance';
 import MedicalOpinionsSection from '@/components/admin/MedicalOpinionsSection';
 import TravelCoordinationSection from '@/components/admin/TravelCoordinationSection';
+import PerformanceRankedHospitals from '@/components/admin/PerformanceRankedHospitals';
 import ManualActivityLogModal from '@/components/admin/ManualActivityLogModal';
 import { History, Plus, StickyNote } from 'lucide-react';
 
@@ -1007,8 +1008,11 @@ export default function CaseDetailPage() {
                     <div className={styles.section}>
                         <h3 className={styles.sectionTitle}>Hospital Assignments</h3>
                         <p className={styles.description}>
-                            Assign partner hospitals to collaborate on this case. Hospital coordinators will be notified instantly.
+                            Assign partner hospitals to collaborate on this case. Hospitals are ranked by performance (response time, acceptance rate, patient feedback). Hospital coordinators will be notified instantly.
                         </p>
+                        <PerformanceRankedHospitals caseId={params.id as string} onSelectHospital={(hospitalId) => {
+                            setAssignmentForm({ ...assignmentForm, hospitalId });
+                        }} />
                         <form onSubmit={(e) => {
                             e.preventDefault();
                             assignHospital();

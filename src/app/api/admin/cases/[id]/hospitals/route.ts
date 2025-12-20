@@ -7,6 +7,7 @@ import { logCaseHistory } from '@/lib/notifications';
 import { sendEmail } from '@/lib/email';
 import { createNotification } from '@/lib/notificationService';
 import { validatePatientProfile } from '@/lib/profile-validation';
+import { calculateHospitalPerformance } from '@/lib/hospital-performance';
 
 export async function POST(
     request: Request,
@@ -54,6 +55,7 @@ export async function POST(
                         user: true,
                     },
                 },
+                performanceMetrics: true,
             },
         });
 
@@ -101,10 +103,15 @@ export async function POST(
             );
         }
 
+        // Update performance metrics after assignment (async, don't wait)
+        calculateHospitalPerformance(hospitalId, '30d').catch(err => 
+            console.error('Error updating hospital performance:', err)
+        );
+
         await logCaseHistory(
             caseId,
             'HOSPITAL_ASSIGNED',
-            `Assigned to ${hospital.name}${assignment.dueDate ? ` (Due ${new Date(assignment.dueDate).toLocaleDateString()})` : ''}`,
+            `Assigned to ${hospital.name}${assignment.dueDate ? ` (Due ${new Date(assignment.dueDate).toLocaleDateString()})` : ''}${hospital.performanceMetrics ? ` [Performance Score: ${hospital.performanceMetrics.overallPerformanceScore.toFixed(1)}]` : ''}`,
             session.user.email || session.user.id
         );
 
