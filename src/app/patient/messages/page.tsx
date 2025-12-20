@@ -3,6 +3,7 @@
 
 import { ChatWidget } from '@/components/patient/ChatWidget';
 import WhatsAppChatWidget from '@/components/patient/WhatsAppChatWidget';
+import HelpButton from '@/components/patient/HelpButton';
 import { useState, useEffect } from 'react';
 
 
@@ -71,6 +72,12 @@ export default function MessagesPage() {
                     caseTitle={cases.find(c => c.id === selectedCaseId)?.treatmentType || 'Your Case'}
                 />
             )}
+
+            {/* Help Button - Always Available */}
+            <HelpButton 
+                caseId={selectedCaseId || undefined}
+                caseTitle={selectedCaseId ? cases.find(c => c.id === selectedCaseId)?.treatmentType : undefined}
+            />
         </div>
     );
 }

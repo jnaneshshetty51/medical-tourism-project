@@ -145,6 +145,9 @@ export default function PatientCases() {
                     </table>
                 </div>
             )}
+
+            {/* Help Button - Always Available */}
+            <HelpButton />
         </>
     );
 }

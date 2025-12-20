@@ -33,6 +33,7 @@ export default function QuoteActions({
     onDownloadPDF,
     onAskQuestion,
 }: QuoteActionsProps) {
+    const [showAcceptModal, setShowAcceptModal] = useState(false);
     const [showRejectModal, setShowRejectModal] = useState(false);
     const [showRevisionModal, setShowRevisionModal] = useState(false);
     const [showNegotiateModal, setShowNegotiateModal] = useState(false);
@@ -75,6 +76,7 @@ export default function QuoteActions({
         setLoading(true);
         try {
             await onAccept();
+            setShowAcceptModal(false);
         } finally {
             setLoading(false);
         }
@@ -228,8 +230,8 @@ export default function QuoteActions({
                 )}
                 <div className={styles.actions}>
                     <button
-                        onClick={handleAccept}
-                        className={`${styles.button} ${styles.acceptButton}`}
+                        onClick={() => setShowAcceptModal(true)}
+                        className={`${styles.button} ${styles.acceptButton} ${styles.primaryAction}`}
                         disabled={loading}
                     >
                         <CheckCircle className={styles.buttonIcon} />
@@ -303,19 +305,64 @@ export default function QuoteActions({
                 </div>
             </div>
 
+            {/* Accept Confirmation Modal */}
+            {showAcceptModal && (
+                <div className={styles.modalOverlay} onClick={() => setShowAcceptModal(false)}>
+                    <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
+                        <div className={styles.modalHeader}>
+                            <CheckCircle className={styles.modalIcon} style={{ color: '#10b981' }} />
+                            <h3>Accept This Quote?</h3>
+                        </div>
+                        <div className={styles.modalContent}>
+                            <p>By accepting this quote, you are:</p>
+                            <ul className={styles.acceptList}>
+                                <li>Confirming your interest in this treatment option</li>
+                                <li>Agreeing to proceed with the booking process</li>
+                                <li>Committing to make the required payment</li>
+                            </ul>
+                            <div className={styles.warningBox}>
+                                <strong>Next Steps:</strong> After accepting, you'll be redirected to complete your booking payment.
+                            </div>
+                        </div>
+                        <div className={styles.modalActions}>
+                            <button
+                                onClick={() => setShowAcceptModal(false)}
+                                className={styles.cancelButton}
+                                disabled={loading}
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                onClick={handleAccept}
+                                className={`${styles.confirmButton} ${styles.acceptConfirmButton}`}
+                                disabled={loading}
+                            >
+                                {loading ? 'Accepting...' : 'Yes, Accept Quote'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
             {/* Reject Modal */}
             {showRejectModal && (
                 <div className={styles.modalOverlay} onClick={() => setShowRejectModal(false)}>
                     <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-                        <h3>Reject Quote</h3>
-                        <p>Please provide a reason for rejecting this quote (optional):</p>
-                        <textarea
-                            value={rejectReason}
-                            onChange={(e) => setRejectReason(e.target.value)}
-                            placeholder="Enter reason..."
-                            className={styles.textarea}
-                            rows={4}
-                        />
+                        <div className={styles.modalHeader}>
+                            <XCircle className={styles.modalIcon} style={{ color: '#ef4444' }} />
+                            <h3>Reject This Quote?</h3>
+                        </div>
+                        <div className={styles.modalContent}>
+                            <p>Are you sure you want to reject this quote? This action will notify the hospital and our team.</p>
+                            <p>Please provide a reason for rejecting this quote (optional but helpful):</p>
+                            <textarea
+                                value={rejectReason}
+                                onChange={(e) => setRejectReason(e.target.value)}
+                                placeholder="E.g., Price is too high, dates don't work, found another option..."
+                                className={styles.textarea}
+                                rows={4}
+                            />
+                        </div>
                         <div className={styles.modalActions}>
                             <button
                                 onClick={() => {

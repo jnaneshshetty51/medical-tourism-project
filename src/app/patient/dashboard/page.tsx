@@ -11,6 +11,7 @@ import AppointmentWidget from '@/components/patient/dashboard/AppointmentWidget'
 import MessageWidget from '@/components/patient/dashboard/MessageWidget';
 import NextActionIndicator from '@/components/dashboard/NextActionIndicator';
 import EmptyState, { EmptyStates } from '@/components/dashboard/EmptyState';
+import HelpButton from '@/components/patient/HelpButton';
 
 import styles from './dashboard.module.css';
 
@@ -233,6 +234,9 @@ export default function PatientDashboard() {
                     </div>
                 )}
             </div>
+
+            {/* Help Button - Always Available */}
+            <HelpButton />
         </>
     );
 }

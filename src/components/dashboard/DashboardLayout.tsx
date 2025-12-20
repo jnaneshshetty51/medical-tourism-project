@@ -9,6 +9,7 @@ import { Menu, X } from 'lucide-react';
 import styles from './DashboardLayout.module.css';
 import { NotificationCenter } from '@/components/notifications/NotificationCenter';
 import WhatsAppChatWidget from '@/components/patient/WhatsAppChatWidget';
+import HelpButton from '@/components/patient/HelpButton';
 
 interface NavLink {
     href: string;
@@ -124,6 +125,11 @@ export default function DashboardLayout({ children, navLinks, title }: Dashboard
             {/* WhatsApp Chat Widget - Only show in patient portal, but not on messages page (handled there with context) */}
             {pathname?.startsWith('/patient') && !pathname?.startsWith('/patient/messages') && (
                 <WhatsAppChatWidget />
+            )}
+
+            {/* Help Button - Always available in patient portal */}
+            {pathname?.startsWith('/patient') && (
+                <HelpButton />
             )}
         </div>
     );

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Sparkles, TrendingUp, MapPin, DollarSign, Clock, Heart, Star, Download, Share2, ChevronRight } from 'lucide-react';
+import { Sparkles, TrendingUp, MapPin, DollarSign, Clock, Heart, Star, Download, Share2, ChevronRight, FileText } from 'lucide-react';
 import styles from './results.module.css';
 
 interface TreatmentRecommendation {
@@ -140,6 +140,10 @@ export default function TreatmentResultsPage() {
               <Share2 size={18} />
               Share
             </button>
+            <Link href="/get-treatment-plan/enquiry" className={styles.submitButton}>
+              <FileText size={18} />
+              Submit Medical Request
+            </Link>
           </div>
         </div>
       </div>

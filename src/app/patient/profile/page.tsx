@@ -398,6 +398,9 @@ export default function PatientProfilePage() {
                     </button>
                 </div>
             </form>
+
+            {/* Help Button - Always Available */}
+            <HelpButton />
         </>
     );
 }

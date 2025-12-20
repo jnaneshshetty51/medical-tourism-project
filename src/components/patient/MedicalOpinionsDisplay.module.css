@@ -1,0 +1,293 @@
+.container {
+    background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 100%);
+    border: 2px solid #0284c7;
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+}
+
+.header {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.headerIcon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    background: #0284c7;
+    color: white;
+    border-radius: 12px;
+    flex-shrink: 0;
+}
+
+.headerContent {
+    flex: 1;
+}
+
+.title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #0c4a6e;
+    margin: 0 0 0.5rem 0;
+}
+
+.subtitle {
+    font-size: 0.875rem;
+    color: #075985;
+    margin: 0;
+    font-style: italic;
+    line-height: 1.5;
+}
+
+.opinionsList {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.opinionCard {
+    background: white;
+    border-radius: 12px;
+    border: 1px solid #bae6fd;
+    overflow: hidden;
+    transition: all 0.2s;
+}
+
+.opinionCard:hover {
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.15);
+}
+
+.cardHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 1.25rem;
+    cursor: pointer;
+    background: linear-gradient(135deg, #f0f9ff 0%, #ffffff 100%);
+    transition: background 0.2s;
+}
+
+.cardHeader:hover {
+    background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 100%);
+}
+
+.headerLeft {
+    flex: 1;
+}
+
+.providerInfo {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+}
+
+.providerIcon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    background: #dbeafe;
+    color: #1e40af;
+    border-radius: 10px;
+    flex-shrink: 0;
+}
+
+.providerDetails {
+    flex: 1;
+}
+
+.providerName {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.primaryBadge {
+    display: inline-block;
+    padding: 0.125rem 0.5rem;
+    background: #dbeafe;
+    color: #1e40af;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.providerMeta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.specialization,
+.credentials,
+.hospital {
+    font-size: 0.875rem;
+    color: #6b7280;
+    padding: 0.25rem 0.5rem;
+    background: #f3f4f6;
+    border-radius: 6px;
+}
+
+.headerRight {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.75rem;
+}
+
+.metaInfo {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5rem;
+}
+
+.date {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.8125rem;
+    color: #6b7280;
+}
+
+.urgencyBadge {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    border: 1px solid;
+}
+
+.expandButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: #e0f2fe;
+    color: #0284c7;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.expandButton:hover {
+    background: #bae6fd;
+}
+
+.cardContent {
+    padding: 1.25rem;
+    border-top: 1px solid #e5e7eb;
+    background: white;
+}
+
+.section {
+    margin-bottom: 1.5rem;
+}
+
+.section:last-child {
+    margin-bottom: 0;
+}
+
+.sectionTitle {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.sectionContent {
+    background: #f9fafb;
+    padding: 1rem;
+    border-radius: 8px;
+    color: #4b5563;
+    line-height: 1.7;
+    margin: 0;
+}
+
+.paragraph {
+    margin: 0 0 0.75rem 0;
+}
+
+.paragraph:last-child {
+    margin-bottom: 0;
+}
+
+.timelineGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 0.75rem;
+}
+
+.timelineItem {
+    padding: 0.5rem;
+    background: white;
+    border-radius: 6px;
+    border: 1px solid #e5e7eb;
+    font-size: 0.875rem;
+}
+
+.timelineItem strong {
+    color: #111827;
+    margin-right: 0.5rem;
+}
+
+/* CSS Variables for Urgency Colors */
+:root {
+    --urgency-high: #dc2626;
+    --urgency-medium: #f59e0b;
+    --urgency-low: #10b981;
+    --urgency-default: #6b7280;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .container {
+        padding: 1.5rem;
+    }
+
+    .header {
+        flex-direction: column;
+    }
+
+    .cardHeader {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .headerRight {
+        align-items: flex-start;
+        width: 100%;
+    }
+
+    .metaInfo {
+        align-items: flex-start;
+    }
+
+    .timelineGrid {
+        grid-template-columns: 1fr;
+    }
+}
+

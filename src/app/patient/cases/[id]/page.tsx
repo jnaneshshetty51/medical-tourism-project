@@ -11,6 +11,8 @@ import QuoteComparison from '@/components/patient/QuoteComparison';
 import ClinicalOpinionsList from '@/components/patient/ClinicalOpinionsList';
 import QuoteActions from '@/components/patient/QuoteActions';
 import QuoteBreakdown from '@/components/patient/QuoteBreakdown';
+import MedicalOpinionsDisplay from '@/components/patient/MedicalOpinionsDisplay';
+import HospitalProposalsDisplay from '@/components/patient/HospitalProposalsDisplay';
 import CaseComments from '@/components/patient/CaseComments';
 import DocumentUploadModal from '@/components/patient/DocumentUploadModal';
 import { TreatmentTimeline } from '@/components/patient/care/TreatmentTimeline';
@@ -24,6 +26,8 @@ import { DischargeSummary } from '@/components/patient/care/DischargeSummary';
 import { TestResults } from '@/components/patient/care/TestResults';
 import { CarePlanData, FollowUpItem, buildDefaultCarePlan } from '@/lib/carePlan';
 import WhatsAppChatWidget from '@/components/patient/WhatsAppChatWidget';
+import { NextSteps } from '@/components/patient/NextSteps';
+import HelpButton from '@/components/patient/HelpButton';
 import { ExternalLink, Calendar, FileText } from 'lucide-react';
 import styles from './caseDetail.module.css';
 
@@ -525,9 +529,12 @@ export default function CaseDetail() {
                 </div>
             )}
 
+            {/* Next Steps Guidance */}
+            <NextSteps caseData={caseData} />
+
             <div className={styles.grid}>
                 {/* Case Summary */}
-                <div className={styles.card}>
+                <div className={styles.card} id="summary">
                     <h2 className={styles.cardTitle}>Case Summary</h2>
                     <div className={styles.infoGrid}>
                         <div className={styles.infoItem}>
@@ -656,73 +663,7 @@ export default function CaseDetail() {
 
                 {/* Medical Opinions Section - Clinical Advice */}
                 {caseData.medicalOpinions && caseData.medicalOpinions.length > 0 && (
-                    <div className={styles.card} style={{ border: '2px solid #0284c7', background: 'linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 100%)' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
-                            <span style={{ fontSize: '1.5rem' }}>🩺</span>
-                            <h2 className={styles.cardTitle} style={{ color: '#0c4a6e' }}>Medical Opinions & Clinical Assessments</h2>
-                        </div>
-                        <p style={{ fontSize: '0.875rem', color: '#075985', marginBottom: '1rem', fontStyle: 'italic' }}>
-                            <strong>Clinical Advice:</strong> These are medical assessments and treatment recommendations from qualified doctors.
-                            This is separate from commercial pricing quotes shown below.
-                        </p>
-                        {caseData.medicalOpinions.map((opinion: any) => (
-                            <div key={opinion.id} style={{
-                                background: 'white',
-                                padding: '1rem',
-                                borderRadius: '8px',
-                                marginBottom: '1rem',
-                                border: '1px solid #bae6fd'
-                            }}>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', marginBottom: '0.75rem' }}>
-                                    <div>
-                                        <h3 style={{ margin: 0, color: '#111827' }}>
-                                            {opinion.isPrimary && <span style={{
-                                                display: 'inline-block',
-                                                padding: '0.125rem 0.5rem',
-                                                background: '#dbeafe',
-                                                color: '#1e40af',
-                                                borderRadius: '4px',
-                                                fontSize: '0.75rem',
-                                                marginRight: '0.5rem'
-                                            }}>Primary</span>}
-                                            {opinion.providedBy}
-                                        </h3>
-                                        <p style={{ margin: '0.25rem 0 0 0', fontSize: '0.875rem', color: '#6b7280' }}>
-                                            {opinion.credentials && `${opinion.credentials} • `}
-                                            {opinion.specialization}
-                                            {opinion.hospital && ` • ${opinion.hospital.name}`}
-                                        </p>
-                                    </div>
-                                </div>
-                                {opinion.diagnosis && (
-                                    <div style={{ marginBottom: '0.75rem' }}>
-                                        <strong style={{ color: '#374151' }}>Diagnosis:</strong>
-                                        <p style={{ margin: '0.25rem 0 0 0', color: '#4b5563' }}>{opinion.diagnosis}</p>
-                                    </div>
-                                )}
-                                <div style={{ marginBottom: '0.75rem' }}>
-                                    <strong style={{ color: '#374151' }}>Clinical Assessment:</strong>
-                                    <p style={{ margin: '0.25rem 0 0 0', color: '#4b5563', lineHeight: '1.6' }}>{opinion.clinicalAssessment}</p>
-                                </div>
-                                {opinion.treatmentRecommendation && (
-                                    <div style={{ marginBottom: '0.75rem' }}>
-                                        <strong style={{ color: '#374151' }}>Treatment Recommendation:</strong>
-                                        <p style={{ margin: '0.25rem 0 0 0', color: '#4b5563', lineHeight: '1.6' }}>{opinion.treatmentRecommendation}</p>
-                                    </div>
-                                )}
-                                {opinion.urgency && (
-                                    <div style={{
-                                        padding: '0.5rem',
-                                        background: '#fef3c7',
-                                        borderRadius: '6px',
-                                        marginTop: '0.75rem'
-                                    }}>
-                                        <strong style={{ color: '#92400e' }}>Urgency:</strong> {opinion.urgency}
-                                    </div>
-                                )}
-                            </div>
-                        ))}
-                    </div>
+                    <MedicalOpinionsDisplay opinions={caseData.medicalOpinions} />
                 )}
 
                 {/* Medical Information */}
@@ -737,154 +678,42 @@ export default function CaseDetail() {
                 )}
 
                 {/* Quotes Section - Commercial Pricing */}
-                <div className={styles.card} style={{ border: '2px solid #f59e0b', background: 'linear-gradient(135deg, #fef3c7 0%, #fffbeb 100%)' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
-                        <span style={{ fontSize: '1.5rem' }}>💰</span>
-                        <h2 className={styles.cardTitle} style={{ color: '#92400e' }}>Commercial Quotes & Pricing ({caseData.quotes.length})</h2>
-                    </div>
-                    <p style={{ fontSize: '0.875rem', color: '#78350f', marginBottom: '1rem', fontStyle: 'italic' }}>
-                        <strong>Pricing Information:</strong> These are commercial quotations from hospitals with cost estimates.
-                        Medical opinions and clinical assessments are shown above.
-                    </p>
-                    <div className={styles.quotesHeader}>
-                        {caseData.quotes.length > 1 && (
+                {showComparison && caseData.quotes.length > 1 ? (
+                    <div className={styles.card}>
+                        <div className={styles.quotesHeader}>
+                            <h2 className={styles.cardTitle}>Compare Quotes</h2>
                             <button
-                                onClick={() => setShowComparison(!showComparison)}
+                                onClick={() => setShowComparison(false)}
                                 className={styles.toggleButton}
                             >
-                                {showComparison ? 'Hide Comparison' : 'Compare Quotes'}
+                                View Individual Quotes
                             </button>
-                        )}
+                        </div>
+                        <QuoteComparison
+                            quotes={enrichedQuotes}
+                            onSelectQuote={(quoteId) => {
+                                const quote = caseData.quotes.find(q => q.id === quoteId);
+                                if (quote) {
+                                    handleQuoteAccept(quoteId);
+                                }
+                            }}
+                        />
                     </div>
-                    {caseData.quotes.length === 0 ? (
-                        <p className={styles.emptyText}>No quotes yet. Our team is reviewing your case.</p>
-                    ) : (
-                        <>
-                            {showComparison && caseData.quotes.length > 1 ? (
-                                <QuoteComparison
-                                    quotes={enrichedQuotes}
-                                    onSelectQuote={(quoteId) => {
-                                        const quote = caseData.quotes.find(q => q.id === quoteId);
-                                        if (quote) {
-                                            handleQuoteAccept(quoteId);
-                                        }
-                                    }}
-                                />
-                            ) : (
-                                <div className={styles.quotesList}>
-                                    {caseData.quotes.map((quote) => {
-                                        const costText = quote.costMin === quote.costMax
-                                            ? `${quote.currency} ${quote.costMin.toLocaleString()}`
-                                            : `${quote.currency} ${quote.costMin.toLocaleString()} - ${quote.costMax.toLocaleString()}`;
-                                        const isExpired = quote.validUntil && new Date(quote.validUntil) < new Date();
-                                        return (
-                                            <div key={quote.id} className={styles.quoteItem} style={{ borderLeft: '4px solid #f59e0b' }}>
-                                                <div className={styles.quoteHeader}>
-                                                    <div>
-                                                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.25rem' }}>
-                                                            <span style={{ fontSize: '1.25rem' }}>💰</span>
-                                                            <span className={styles.quoteAmount}>{costText}</span>
-                                                            <span style={{ fontSize: '0.75rem', color: '#92400e', fontStyle: 'italic', fontWeight: 500 }}>
-                                                                Commercial Quote
-                                                            </span>
-                                                        </div>
-                                                        {quote.hospital && (
-                                                            <div className={styles.quoteHospital}>
-                                                                {quote.hospital.name}
-                                                                {quote.hospital.city && ` - ${quote.hospital.city}`}
-                                                                {quote.hospital.slug && (
-                                                                    <a
-                                                                        href={`/hospitals/${quote.hospital.slug}`}
-                                                                        target="_blank"
-                                                                        rel="noopener noreferrer"
-                                                                        className={styles.hospitalLink}
-                                                                    >
-                                                                        <ExternalLink className={styles.linkIcon} />
-                                                                        View Hospital Profile
-                                                                    </a>
-                                                                )}
-                                                            </div>
-                                                        )}
-                                                        <div className={styles.quoteBadges}>
-                                                            {quote.isRecommended && (
-                                                                <span className={styles.recommendedBadge}>⭐ Recommended</span>
-                                                            )}
-                                                            {isExpired && (
-                                                                <span className={styles.expiredBadge}>⚠️ Expired</span>
-                                                            )}
-                                                            {quote.validUntil && !isExpired && (
-                                                                <span className={styles.validBadge}>
-                                                                    <Calendar className={styles.badgeIcon} />
-                                                                    Valid until {new Date(quote.validUntil).toLocaleDateString()}
-                                                                </span>
-                                                            )}
-                                                        </div>
-                                                    </div>
-                                                    <span className={styles.quoteDate}>
-                                                        {new Date(quote.createdAt).toLocaleDateString()}
-                                                    </span>
-                                                </div>
-                                                <div className={styles.quoteDetails}>
-                                                    <div><strong>Procedure:</strong> {quote.procedureName}</div>
-                                                    {quote.hospitalStayDays && (
-                                                        <div><strong>Hospital Stay:</strong> {quote.hospitalStayDays} days</div>
-                                                    )}
-                                                    {quote.totalStayDays && (
-                                                        <div><strong>Total Stay:</strong> {quote.totalStayDays} days</div>
-                                                    )}
-                                                    {quote.roomType && (
-                                                        <div><strong>Room Type:</strong> {quote.roomType}</div>
-                                                    )}
-                                                    {quote.notes && (
-                                                        <div className={styles.quoteNotes}>
-                                                            <strong>Notes:</strong> {quote.notes}
-                                                        </div>
-                                                    )}
-                                                </div>
-
-                                                {/* Cost Breakdown */}
-                                                <QuoteBreakdown
-                                                    costMin={quote.costMin}
-                                                    costMax={quote.costMax}
-                                                    currency={quote.currency}
-                                                    costBreakdown={quote.costBreakdown}
-                                                />
-
-                                                {/* Terms & Conditions */}
-                                                {quote.termsAndConditions && (
-                                                    <div className={styles.termsSection}>
-                                                        <div className={styles.termsHeader}>
-                                                            <FileText className={styles.termsIcon} />
-                                                            <strong>Terms & Conditions</strong>
-                                                        </div>
-                                                        <div className={styles.termsContent}>
-                                                            {quote.termsAndConditions}
-                                                        </div>
-                                                    </div>
-                                                )}
-
-                                                <QuoteActions
-                                                    quoteId={quote.id}
-                                                    status={quote.status || 'PENDING'}
-                                                    isPreferred={quote.isPreferred || false}
-                                                    isAlternative={quote.isAlternative || false}
-                                                    onAccept={() => handleQuoteAccept(quote.id)}
-                                                    onReject={(reason) => handleQuoteReject(quote.id, reason)}
-                                                    onRequestRevision={(reason) => handleQuoteRevision(quote.id, reason)}
-                                                    onNegotiate={(reason, amount) => handleQuoteNegotiate(quote.id, reason, amount)}
-                                                    onSelectAsPreferred={() => handleQuoteSelect(quote.id, true, false)}
-                                                    onSelectAsAlternative={() => handleQuoteSelect(quote.id, false, true)}
-                                                    onDownloadPDF={() => handleDownloadPDF(quote.id)}
-                                                    onAskQuestion={() => handleAskQuestion(quote.id)}
-                                                />
-                                            </div>
-                                        );
-                                    })}
-                                </div>
-                            )}
-                        </>
-                    )}
-                </div>
+                ) : (
+                    <HospitalProposalsDisplay
+                        quotes={caseData.quotes}
+                        onAccept={handleQuoteAccept}
+                        onReject={handleQuoteReject}
+                        onRequestRevision={handleQuoteRevision}
+                        onNegotiate={handleQuoteNegotiate}
+                        onSelectAsPreferred={(quoteId) => handleQuoteSelect(quoteId, true, false)}
+                        onSelectAsAlternative={(quoteId) => handleQuoteSelect(quoteId, false, true)}
+                        onDownloadPDF={handleDownloadPDF}
+                        onAskQuestion={handleAskQuestion}
+                        onCompare={() => setShowComparison(true)}
+                        showComparison={showComparison}
+                    />
+                )}
 
                 {/* Documents */}
                 <div className={styles.card}>
@@ -1096,6 +925,12 @@ export default function CaseDetail() {
 
             {/* WhatsApp Widget with Case Context */}
             <WhatsAppChatWidget
+                caseId={caseData.id}
+                caseTitle={`${caseData.treatmentType || 'Treatment'} - ${caseData.destinationCity || 'Destination'}`}
+            />
+
+            {/* Help Button - Always Available */}
+            <HelpButton 
                 caseId={caseData.id}
                 caseTitle={`${caseData.treatmentType || 'Treatment'} - ${caseData.destinationCity || 'Destination'}`}
             />

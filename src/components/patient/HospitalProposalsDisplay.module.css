@@ -1,0 +1,383 @@
+.container {
+    background: linear-gradient(135deg, #fef3c7 0%, #fffbeb 100%);
+    border: 2px solid #f59e0b;
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+}
+
+.header {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.headerIcon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    background: #f59e0b;
+    color: white;
+    border-radius: 12px;
+    flex-shrink: 0;
+}
+
+.headerContent {
+    flex: 1;
+}
+
+.title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #92400e;
+    margin: 0 0 0.5rem 0;
+}
+
+.subtitle {
+    font-size: 0.875rem;
+    color: #78350f;
+    margin: 0;
+    font-style: italic;
+    line-height: 1.5;
+}
+
+.compareButtonContainer {
+    margin-bottom: 1.5rem;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.compareButton {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    background: #f59e0b;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 2px 4px rgba(245, 158, 11, 0.3);
+}
+
+.compareButton:hover {
+    background: #d97706;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(245, 158, 11, 0.4);
+}
+
+.emptyState {
+    padding: 2rem;
+    text-align: center;
+    color: #78350f;
+    background: white;
+    border-radius: 12px;
+    border: 1px solid #fde68a;
+}
+
+.quotesList {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.quoteCard {
+    background: white;
+    border-radius: 12px;
+    border: 1px solid #fde68a;
+    border-left: 4px solid #f59e0b;
+    overflow: hidden;
+    transition: all 0.2s;
+}
+
+.quoteCard:hover {
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.15);
+}
+
+.quoteHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 1.25rem;
+    background: linear-gradient(135deg, #fffbeb 0%, #ffffff 100%);
+    border-bottom: 1px solid #fde68a;
+}
+
+.quoteHeaderLeft {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.costSection {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.costIcon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    background: #fef3c7;
+    color: #92400e;
+    border-radius: 10px;
+    flex-shrink: 0;
+}
+
+.costInfo {
+    flex: 1;
+}
+
+.costAmount {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #92400e;
+    margin-bottom: 0.25rem;
+}
+
+.costLabel {
+    font-size: 0.75rem;
+    color: #78350f;
+    font-style: italic;
+    font-weight: 500;
+}
+
+.hospitalSection {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+}
+
+.hospitalIcon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    background: #fef3c7;
+    color: #92400e;
+    border-radius: 8px;
+    flex-shrink: 0;
+}
+
+.hospitalInfo {
+    flex: 1;
+}
+
+.hospitalName {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 0.25rem;
+}
+
+.hospitalCity {
+    font-size: 0.875rem;
+    color: #6b7280;
+    font-weight: normal;
+}
+
+.hospitalLink {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.8125rem;
+    color: #0284c7;
+    text-decoration: none;
+    margin-top: 0.25rem;
+    transition: color 0.2s;
+}
+
+.hospitalLink:hover {
+    color: #0ea5e9;
+    text-decoration: underline;
+}
+
+.quoteHeaderRight {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.75rem;
+}
+
+.badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: flex-end;
+}
+
+.recommendedBadge,
+.expiredBadge,
+.validBadge {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.375rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.recommendedBadge {
+    background: #d1fae5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+}
+
+.expiredBadge {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+
+.validBadge {
+    background: #dbeafe;
+    color: #1e40af;
+    border: 1px solid #bfdbfe;
+}
+
+.quoteDate {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.8125rem;
+    color: #6b7280;
+}
+
+.quoteDetails {
+    padding: 1.25rem;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.detailsGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.detailItem {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.detailItem strong {
+    font-size: 0.875rem;
+    color: #6b7280;
+    font-weight: 600;
+}
+
+.detailItem span {
+    font-size: 0.9375rem;
+    color: #111827;
+    font-weight: 500;
+}
+
+.notesSection,
+.inclusionsSection,
+.exclusionsSection {
+    margin-top: 1rem;
+    padding: 1rem;
+    background: #f9fafb;
+    border-radius: 8px;
+}
+
+.notesSection strong,
+.inclusionsSection strong,
+.exclusionsSection strong {
+    display: block;
+    font-size: 0.875rem;
+    color: #374151;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+}
+
+.notesSection p {
+    margin: 0;
+    color: #4b5563;
+    line-height: 1.6;
+}
+
+.inclusionsSection ul,
+.exclusionsSection ul {
+    margin: 0;
+    padding-left: 1.25rem;
+    color: #4b5563;
+    line-height: 1.8;
+}
+
+.inclusionsSection li,
+.exclusionsSection li {
+    margin-bottom: 0.25rem;
+}
+
+.termsSection {
+    padding: 1.25rem;
+    border-top: 1px solid #f3f4f6;
+    background: #fef3c7;
+}
+
+.termsHeader {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: #92400e;
+    margin-bottom: 0.75rem;
+}
+
+.termsContent {
+    color: #78350f;
+    line-height: 1.7;
+    font-size: 0.875rem;
+}
+
+.termsContent p {
+    margin: 0 0 0.5rem 0;
+}
+
+.termsContent p:last-child {
+    margin-bottom: 0;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .container {
+        padding: 1.5rem;
+    }
+
+    .header {
+        flex-direction: column;
+    }
+
+    .quoteHeader {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .quoteHeaderRight {
+        align-items: flex-start;
+        width: 100%;
+    }
+
+    .badges {
+        justify-content: flex-start;
+    }
+
+    .detailsGrid {
+        grid-template-columns: 1fr;
+    }
+}
+
