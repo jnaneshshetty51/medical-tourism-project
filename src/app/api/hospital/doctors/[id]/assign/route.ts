@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { prisma } from '@/lib/prisma';
+import prisma from '@/lib/prisma';
 import { validateDoctorForCase } from '@/lib/doctor-validation';
 
 // POST /api/hospital/doctors/[id]/assign - Assign doctor to case
@@ -38,6 +38,35 @@ export async function POST(
       return NextResponse.json(
         { error: 'Doctor already assigned to this case' },
         { status: 400 }
+      );
+    }
+
+    // Check if doctor is verified
+    const doctor = await prisma.doctor.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        name: true,
+        isVerified: true,
+        verificationStatus: true,
+      },
+    });
+
+    if (!doctor) {
+      return NextResponse.json(
+        { error: 'Doctor not found' },
+        { status: 404 }
+      );
+    }
+
+    if (!doctor.isVerified || doctor.verificationStatus !== 'VERIFIED') {
+      return NextResponse.json(
+        {
+          error: 'Doctor must be verified before assignment',
+          code: 'DOCTOR_NOT_VERIFIED',
+          verificationStatus: doctor.verificationStatus,
+        },
+        { status: 403 }
       );
     }
 

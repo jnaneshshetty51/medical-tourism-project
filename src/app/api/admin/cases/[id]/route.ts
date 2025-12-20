@@ -16,7 +16,38 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
             where: { id: caseId },
             include: {
                 patient: true,
-                quotes: true,
+                quotes: {
+                    include: {
+                        hospital: {
+                            select: {
+                                id: true,
+                                name: true,
+                                city: true,
+                            },
+                        },
+                    },
+                },
+                medicalOpinions: {
+                    include: {
+                        doctor: {
+                            select: {
+                                id: true,
+                                name: true,
+                                specialization: true,
+                            },
+                        },
+                        hospital: {
+                            select: {
+                                id: true,
+                                name: true,
+                                city: true,
+                            },
+                        },
+                    },
+                    orderBy: {
+                        createdAt: 'desc',
+                    },
+                },
                 payments: true,
                 notes: true,
                 history: {
@@ -59,6 +90,18 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
                     orderBy: { createdAt: 'desc' }
                 },
                 review: true,
+                travelPlan: true,
+                travelCoordination: {
+                    include: {
+                        hospital: {
+                            select: {
+                                id: true,
+                                name: true,
+                                city: true,
+                            },
+                        },
+                    },
+                },
             },
         });
         if (!caseRecord) return NextResponse.json({ error: 'Case not found' }, { status: 404 });

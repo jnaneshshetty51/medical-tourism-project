@@ -41,6 +41,31 @@ export async function GET(
                         createdAt: 'desc',
                     },
                 },
+                medicalOpinions: {
+                    where: {
+                        status: 'SHARED_WITH_PATIENT',
+                    },
+                    include: {
+                        doctor: {
+                            select: {
+                                id: true,
+                                name: true,
+                                specialization: true,
+                                credentials: true,
+                            },
+                        },
+                        hospital: {
+                            select: {
+                                id: true,
+                                name: true,
+                                city: true,
+                            },
+                        },
+                    },
+                    orderBy: {
+                        createdAt: 'desc',
+                    },
+                },
                 hospitalAssignments: {
                     where: {
                         status: 'APPROVED',
@@ -101,6 +126,18 @@ export async function GET(
                     orderBy: { createdAt: 'desc' }
                 },
                 review: true,
+                travelPlan: true,
+                travelCoordination: {
+                    include: {
+                        hospital: {
+                            select: {
+                                id: true,
+                                name: true,
+                                city: true,
+                            },
+                        },
+                    },
+                },
             },
         });
 

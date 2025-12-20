@@ -43,6 +43,15 @@ export async function GET(request: Request) {
           orderBy: { rating: 'desc' },
           take: 5,
         },
+        verification: {
+          select: {
+            status: true,
+            credentialScore: true,
+            medicalDegreeVerified: true,
+            licenseVerified: true,
+            specializationVerified: true,
+          },
+        },
       },
       orderBy: [
         { isFeatured: 'desc' },
@@ -138,6 +147,9 @@ export async function POST(request: Request) {
         consultationFee,
         maxCasesPerMonth: maxCasesPerMonth || 20,
         isFeatured: isFeatured || false,
+        // New doctors start with PENDING verification status
+        verificationStatus: 'PENDING',
+        isVerified: false,
       },
     });
 

@@ -11,12 +11,20 @@ import StatusBadge from '@/components/dashboard/StatusBadge';
 import { getCaseUnifiedStatus } from '@/lib/case-status';
 import DuplicateManager from '@/components/admin/DuplicateManager';
 import CaseCompliance from '@/components/admin/CaseCompliance';
+import MedicalOpinionsSection from '@/components/admin/MedicalOpinionsSection';
+import TravelCoordinationSection from '@/components/admin/TravelCoordinationSection';
+import ManualActivityLogModal from '@/components/admin/ManualActivityLogModal';
+import { History, Plus, StickyNote } from 'lucide-react';
 
 export default function CaseDetailPage() {
     const params = useParams();
     const [caseData, setCaseData] = useState<any>(null);
     const [loading, setLoading] = useState(true);
     const [activeTab, setActiveTab] = useState('overview');
+    const [showDeclineModal, setShowDeclineModal] = useState(false);
+    const [showLogActivityModal, setShowLogActivityModal] = useState(false);
+    const [declineAssignmentId, setDeclineAssignmentId] = useState<string | null>(null);
+    const [declineReason, setDeclineReason] = useState('');
     const [saving, setSaving] = useState(false);
 
     const [medicalInfo, setMedicalInfo] = useState('');
@@ -310,6 +318,28 @@ export default function CaseDetailPage() {
         }
     };
 
+    const handleDeclineAssignment = async () => {
+        if (!declineAssignmentId) return;
+        try {
+            const res = await fetch(`/api/admin/cases/${params.id}/assignments/${declineAssignmentId}/decline`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ reason: declineReason }),
+            });
+            if (res.ok) {
+                fetchCaseDetails();
+                setShowDeclineModal(false);
+                setDeclineAssignmentId(null);
+                setDeclineReason('');
+            } else {
+                const data = await res.json();
+                alert(data.error || 'Failed to decline assignment');
+            }
+        } catch (error) {
+            console.error('Error declining assignment:', error);
+        }
+    };
+
     if (loading) {
         return (
             <div className={styles.loading}>Loading case details...</div>
@@ -391,7 +421,7 @@ export default function CaseDetailPage() {
             )}
 
             <div className={styles.tabs}>
-                {['overview', 'intervention', 'medical', 'documents', 'notes', 'payments', 'tasks', 'quotes', 'hospitals', 'travel', 'timeline', 'duplicates', 'compliance', ...(caseData.review ? ['feedback'] : [])].map((tab) => (
+                {['overview', 'intervention', 'medical', 'documents', 'notes', 'payments', 'tasks', 'medical-opinions', 'quotes', 'hospitals', 'travel-coordination', 'timeline', 'duplicates', 'compliance', ...(caseData.review ? ['feedback'] : [])].map((tab) => (
                     <button
                         key={tab}
                         className={`${styles.tab} ${activeTab === tab ? styles.activeTab : ''}`}
@@ -811,9 +841,46 @@ export default function CaseDetailPage() {
                     </div>
                 )}
 
+                {activeTab === 'medical-opinions' && (
+                    <div className={styles.section}>
+                        <div style={{
+                            background: 'linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%)',
+                            padding: '1rem',
+                            borderRadius: '8px',
+                            marginBottom: '1.5rem',
+                            border: '2px solid #0284c7'
+                        }}>
+                            <h3 style={{ margin: 0, color: '#0c4a6e', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                                <span>🩺</span>
+                                Medical Opinions & Clinical Assessments
+                            </h3>
+                            <p style={{ margin: '0.5rem 0 0 0', color: '#075985', fontSize: '0.875rem' }}>
+                                <strong>Clinical Advice:</strong> These are medical assessments and treatment recommendations from qualified doctors.
+                                This is separate from commercial pricing quotes below.
+                            </p>
+                        </div>
+                        <MedicalOpinionsSection caseId={params.id as string} />
+                    </div>
+                )}
+
                 {activeTab === 'quotes' && (
                     <div className={styles.section}>
-                        <h3 className={styles.sectionTitle}>Quotes</h3>
+                        <div style={{
+                            background: 'linear-gradient(135deg, #fef3c7 0%, #fde68a 100%)',
+                            padding: '1rem',
+                            borderRadius: '8px',
+                            marginBottom: '1.5rem',
+                            border: '2px solid #f59e0b'
+                        }}>
+                            <h3 style={{ margin: 0, color: '#92400e', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                                <span>💰</span>
+                                Commercial Quotes & Pricing
+                            </h3>
+                            <p style={{ margin: '0.5rem 0 0 0', color: '#78350f', fontSize: '0.875rem' }}>
+                                <strong>Pricing Information:</strong> These are commercial quotations from hospitals with cost estimates.
+                                Medical opinions and clinical assessments are shown in the "Medical Opinions" tab above.
+                            </p>
+                        </div>
 
                         <form onSubmit={generateQuote} className={styles.section} style={{ background: '#f8f9fa', marginBottom: '2rem' }}>
                             <h4 style={{ marginBottom: '1rem' }}>Generate New Quote</h4>
@@ -870,14 +937,23 @@ export default function CaseDetailPage() {
 
                         <div className={styles.list}>
                             {caseData.quotes?.map((quote: any) => (
-                                <div key={quote.id} className={styles.listItem}>
+                                <div key={quote.id} className={styles.listItem} style={{ borderLeft: '4px solid #f59e0b', background: '#fffbeb' }}>
                                     <div style={{ flex: 1 }}>
-                                        <strong>{quote.procedureName}</strong> at {quote.hospital?.name}
-                                        <div className={styles.itemMeta}>
-                                            {quote.currency} {quote.costMin} - {quote.costMax} •
-                                            <span className={quote.moderationStatus === 'APPROVED' ? 'text-green-600' : quote.moderationStatus === 'SUBMITTED' ? 'text-amber-600' : 'text-slate-500'}>
-                                                Mod Status: {quote.moderationStatus}
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.25rem' }}>
+                                            <span style={{ fontSize: '1.25rem' }}>💰</span>
+                                            <strong>{quote.procedureName}</strong>
+                                            <span style={{ fontSize: '0.75rem', color: '#92400e', fontStyle: 'italic', fontWeight: 500 }}>
+                                                (Commercial Quote)
                                             </span>
+                                        </div>
+                                        <div style={{ marginLeft: '1.75rem' }}>
+                                            <div className={styles.itemMeta}>
+                                                Hospital: {quote.hospital?.name || 'N/A'} •
+                                                {quote.currency} {quote.costMin} - {quote.costMax} •
+                                                <span className={quote.moderationStatus === 'APPROVED' ? 'text-green-600' : quote.moderationStatus === 'SUBMITTED' ? 'text-amber-600' : 'text-slate-500'}>
+                                                    Mod Status: {quote.moderationStatus}
+                                                </span>
+                                            </div>
                                         </div>
                                     </div>
                                     <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
@@ -1064,12 +1140,12 @@ export default function CaseDetailPage() {
                             Review and manage potential duplicate cases. Similar cases from the same patient are automatically detected.
                         </p>
                         {caseData.isDuplicate && (
-                            <div style={{ 
-                                padding: '1rem', 
-                                background: '#fef3c7', 
-                                border: '1px solid #fde68a', 
-                                borderRadius: '8px', 
-                                marginBottom: '1rem' 
+                            <div style={{
+                                padding: '1rem',
+                                background: '#fef3c7',
+                                border: '1px solid #fde68a',
+                                borderRadius: '8px',
+                                marginBottom: '1rem'
                             }}>
                                 <strong>⚠️ This case is marked as a duplicate</strong>
                                 {caseData.originalCaseId && (
@@ -1084,8 +1160,8 @@ export default function CaseDetailPage() {
                                 )}
                             </div>
                         )}
-                        <DuplicateManager 
-                            caseId={params.id as string} 
+                        <DuplicateManager
+                            caseId={params.id as string}
                             onMergeComplete={fetchCaseDetails}
                         />
                     </div>
@@ -1102,6 +1178,16 @@ export default function CaseDetailPage() {
                             destinationCountry={caseData.destinationCountry}
                             treatmentType={caseData.treatmentType}
                         />
+                    </div>
+                )}
+
+                {activeTab === 'travel-coordination' && (
+                    <div className={styles.section}>
+                        <h3 className={styles.sectionTitle}>Travel & Logistics Coordination</h3>
+                        <p className={styles.description}>
+                            Manage visa, flight, hotel, and airport pickup arrangements. This is automatically initiated when a patient accepts a quote.
+                        </p>
+                        <TravelCoordinationSection caseId={params.id as string} />
                     </div>
                 )}
             </div>

@@ -176,10 +176,11 @@ model Case {
   duplicateScore        Float?  // Similarity score (0-100) indicating how similar this case is to the original
   duplicateReason       String? // Reason why this case was flagged as duplicate
 
-  quotes   Quote[]
-  payments Payment[]
-  notes    CaseNote[]
-  tasks    CaseTask[]
+  quotes          Quote[]
+  medicalOpinions MedicalOpinion[]
+  payments        Payment[]
+  notes           CaseNote[]
+  tasks           CaseTask[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1286,6 +1287,8 @@ model CaseHistory {
   createdAt DateTime @default(now())
 }
 
+// Commercial Quote - Pricing information from hospitals (separate from medical opinions)
+// Medical opinions (clinical advice) are stored in MedicalOpinion model
 model Quote {
   id     String @id @default(cuid())
   caseId String
@@ -1356,6 +1359,61 @@ model Quote {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+// Medical Opinion - Clinical Assessment from Doctors (separate from commercial quotes)
+model MedicalOpinion {
+  id        String   @id @default(cuid())
+  caseId    String
+  case      Case     @relation(fields: [caseId], references: [id], onDelete: Cascade)
+
+  // Doctor/Medical Professional Information
+  doctorId      String? // Optional: specific doctor who provided opinion
+  doctor        Doctor? @relation(fields: [doctorId], references: [id])
+  hospitalId    String? // Optional: hospital where doctor practices
+  hospital      Hospital? @relation(fields: [hospitalId], references: [id])
+  providedBy    String   // Name of doctor/medical professional
+  credentials   String?  // Doctor's credentials and qualifications
+  specialization String? // Medical specialization
+
+  // Clinical Assessment Content
+  clinicalAssessment String // Detailed clinical assessment and medical opinion
+  diagnosis          String? // Doctor's diagnosis
+  treatmentRecommendation String? // Recommended treatment approach
+  treatmentPlan      String? // Detailed treatment plan (JSON or text)
+  risksAndBenefits   String? // Risks and benefits analysis
+  alternatives       String? // Alternative treatment options
+  urgency            String? // URGENT, MODERATE, ROUTINE
+  estimatedDuration  String? // Estimated treatment duration
+  recoveryTime       String? // Expected recovery time
+
+  // Medical Documentation
+  supportingDocuments String? // JSON array of document references
+  testRecommendations String? // Recommended tests or evaluations
+  preTreatmentRequirements String? // Pre-treatment requirements
+
+  // Status and Moderation
+  status          String @default("DRAFT") // DRAFT, SUBMITTED, APPROVED, REJECTED, SHARED_WITH_PATIENT
+  moderationStatus String @default("PENDING") // PENDING, APPROVED, REJECTED, REVISION_REQUESTED
+  moderationNotes String? // Admin notes on moderation
+  approvedBy      String? // Admin who approved
+  approvedAt      DateTime?
+  sharedWithPatientAt DateTime? // When shared with patient
+
+  // Metadata
+  isPrimary       Boolean @default(false) // Primary/leading medical opinion
+  isSecondOpinion Boolean @default(false) // Marked as second opinion
+  language        String @default("en") // Language of the opinion
+  version         Int    @default(1) // Version number for revisions
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([caseId])
+  @@index([doctorId])
+  @@index([hospitalId])
+  @@index([status])
+  @@index([moderationStatus])
 }
 
 model Payment {
@@ -1812,10 +1870,23 @@ model Doctor {
   isFeatured   Boolean @default(false)
   displayOrder Int     @default(0)
 
+  // Verification & Approval Status
+  verificationStatus String @default("PENDING") // PENDING, UNDER_REVIEW, VERIFIED, REJECTED, REVISION_REQUESTED
+  isVerified         Boolean @default(false) // Quick check - true only when verificationStatus === "VERIFIED"
+  verifiedAt         DateTime?
+  verifiedBy         String? // Admin user ID who verified
+  verificationNotes   String? // Admin notes on verification
+  rejectionReason    String? // Reason if rejected
+
+  // Verification Documents (JSON array)
+  verificationDocuments String? // [{type: "LICENSE", url: "...", uploadedAt: "...", verified: true/false}, ...]
+
   // Relations
   availability    DoctorAvailability[]
   caseAssignments CaseAssignment[]
   testimonials    DoctorTestimonial[]
+  medicalOpinions MedicalOpinion[]
+  verification    DoctorVerification?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1824,6 +1895,51 @@ model Doctor {
   @@index([specialization])
   @@index([isAvailable])
   @@index([isActive])
+  @@index([verificationStatus])
+  @@index([isVerified])
+}
+
+// Doctor Verification & Credential Tracking
+model DoctorVerification {
+  id       String  @id @default(cuid())
+  doctorId String  @unique
+  doctor   Doctor  @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+
+  // Credential Verification Status
+  medicalDegreeVerified    Boolean @default(false)
+  licenseVerified           Boolean @default(false)
+  licenseNumber             String?
+  licenseIssuingAuthority   String?
+  licenseExpiryDate          DateTime?
+  specializationVerified     Boolean @default(false)
+  certificationsVerified     Boolean @default(false)
+  experienceVerified         Boolean @default(false)
+  backgroundCheckCompleted   Boolean @default(false)
+  malpracticeInsuranceVerified Boolean @default(false)
+
+  // Verification Documents
+  medicalDegreeDocument     String? // URL to document
+  licenseDocument           String? // URL to license copy
+  certificationDocuments    String? // JSON array of certification document URLs
+  backgroundCheckDocument   String? // URL to background check report
+  malpracticeInsuranceDocument String? // URL to insurance certificate
+
+  // Admin Review Details
+  reviewedBy        String? // Admin user ID
+  reviewedAt        DateTime?
+  reviewNotes       String? // Detailed review notes
+  credentialScore    Int?    // 0-100 score based on verification completeness
+
+  // Status
+  status            String @default("PENDING") // PENDING, UNDER_REVIEW, VERIFIED, REJECTED
+  verificationDate   DateTime? // When fully verified
+  expiryDate         DateTime? // When verification expires (if applicable)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([doctorId])
+  @@index([status])
 }
 
 model DoctorAvailability {
@@ -2563,11 +2679,22 @@ model Refund {
 
   amount          Float
   reason          String?
-  status          String // PENDING, PROCESSED, FAILED
+  status          String // PENDING, PROCESSED, FAILED, REJECTED
   gatewayRefundId String?
+  refundType      String @default("FULL") // FULL, PARTIAL
+
+  // Tracking
+  requestedBy String?
+  processedBy String?
+
+  rejectionReason String?
+  notes           String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([paymentId])
+  @@index([status])
 }
 
 model Campaign {
@@ -2931,6 +3058,7 @@ model Hospital {
 
   treatments               Treatment[]
   quotes                   Quote[]
+  medicalOpinions          MedicalOpinion[]
   hospitalMembers          HospitalUser[]
   caseAssignments          CaseHospitalAssignment[]
   quoteTemplates           QuoteTemplate[]

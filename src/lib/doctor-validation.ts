@@ -24,6 +24,16 @@ export async function validateDoctorForCase(doctorId: string, caseId: string): P
         return { isValid: false, error: 'Doctor not found', code: 'DOCTOR_NOT_FOUND' };
     }
 
+    // 0. Verification Check (MANDATORY)
+    if (!doctor.isVerified || doctor.verificationStatus !== 'VERIFIED') {
+        return {
+            isValid: false,
+            error: 'Doctor must be verified by admin before assignment to cases',
+            code: 'DOCTOR_NOT_VERIFIED',
+            verificationStatus: doctor.verificationStatus,
+        };
+    }
+
     // 1. Availability Check
     if (!doctor.isAvailable || !doctor.isActive) {
         return {

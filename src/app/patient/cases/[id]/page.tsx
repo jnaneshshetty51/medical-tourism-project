@@ -159,7 +159,11 @@ export default function CaseDetail() {
     const [carePlan, setCarePlan] = useState<CarePlanData | null>(null);
     const [savingSection, setSavingSection] = useState<string | null>(null);
     const [showUploadModal, setShowUploadModal] = useState(false);
+    const [showCancelModal, setShowCancelModal] = useState(false);
+    const [cancelReason, setCancelReason] = useState('');
     const [showTranslation, setShowTranslation] = useState(false);
+    const [showCancelModal, setShowCancelModal] = useState(false);
+    const [cancelReason, setCancelReason] = useState('');
 
     const fetchCase = useCallback(async () => {
         try {
@@ -449,6 +453,50 @@ export default function CaseDetail() {
                 </div>
             )}
 
+            {/* Cancellation Call-to-Action */}
+            {caseData.status !== 'COMPLETED' && caseData.status !== 'CANCELLED_BY_PATIENT' && (
+                <div className="mb-6 flex justify-end">
+                    <button
+                        onClick={() => setShowCancelModal(true)}
+                        className="text-red-600 font-medium hover:text-red-700 text-sm underline"
+                    >
+                        Cancel Treatment
+                    </button>
+                </div>
+            )}
+
+            {/* Cancelled Status Banner */}
+            {caseData.status === 'CANCELLED_BY_PATIENT' && (
+                <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-6 shadow-sm">
+                    <h2 className="text-xl font-bold text-red-700">Treatment Cancelled</h2>
+                    <p className="mt-1 text-red-600">
+                        You have cancelled this treatment. Our team is reviewing any eligible refunds.
+                    </p>
+                </div>
+            )}
+
+            {/* Cancellation Call-to-Action */}
+            {caseData.status !== 'COMPLETED' && caseData.status !== 'CANCELLED_BY_PATIENT' && (
+                <div className="mb-6 flex justify-end">
+                    <button
+                        onClick={() => setShowCancelModal(true)}
+                        className="text-red-600 font-medium hover:text-red-700 text-sm underline"
+                    >
+                        Cancel Treatment
+                    </button>
+                </div>
+            )}
+
+            {/* Cancelled Status Banner */}
+            {caseData.status === 'CANCELLED_BY_PATIENT' && (
+                <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-6 shadow-sm">
+                    <h2 className="text-xl font-bold text-red-700">Treatment Cancelled</h2>
+                    <p className="mt-1 text-red-600">
+                        You have cancelled this treatment. Our team is reviewing any eligible refunds.
+                    </p>
+                </div>
+            )}
+
             <div className={styles.grid}>
                 {/* Case Summary */}
                 <div className={styles.card}>
@@ -477,6 +525,99 @@ export default function CaseDetail() {
                     </div>
                 </div>
 
+                {/* Travel & Logistics Coordination */}
+                {(caseData.travelPlan || caseData.travelCoordination) && (
+                    <div className={styles.card} style={{ border: '2px solid #10b981', background: 'linear-gradient(135deg, #d1fae5 0%, #ecfdf5 100%)' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
+                            <span style={{ fontSize: '1.5rem' }}>✈️</span>
+                            <h2 className={styles.cardTitle} style={{ color: '#065f46' }}>Travel & Logistics Coordination</h2>
+                        </div>
+                        <p style={{ fontSize: '0.875rem', color: '#047857', marginBottom: '1rem', fontStyle: 'italic' }}>
+                            Your travel arrangements are being coordinated. Updates will appear here as they are confirmed.
+                        </p>
+
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', marginBottom: '1.5rem' }}>
+                            {caseData.travelPlan && (
+                                <>
+                                    <div style={{ background: 'white', padding: '1rem', borderRadius: '8px', border: '1px solid #a7f3d0' }}>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
+                                            <span>📋</span>
+                                            <strong style={{ fontSize: '0.875rem', color: '#065f46' }}>Visa Status</strong>
+                                        </div>
+                                        <div style={{ fontSize: '1rem', fontWeight: 600, color: caseData.travelPlan.visaStatus === 'APPROVED' ? '#10b981' : caseData.travelPlan.visaStatus === 'IN_PROGRESS' ? '#f59e0b' : '#6b7280' }}>
+                                            {caseData.travelPlan.visaStatus || 'Pending'}
+                                        </div>
+                                    </div>
+
+                                    <div style={{ background: 'white', padding: '1rem', borderRadius: '8px', border: '1px solid #a7f3d0' }}>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
+                                            <span>✈️</span>
+                                            <strong style={{ fontSize: '0.875rem', color: '#065f46' }}>Flight Status</strong>
+                                        </div>
+                                        <div style={{ fontSize: '1rem', fontWeight: 600, color: caseData.travelPlan.flightStatus === 'BOOKED' ? '#10b981' : caseData.travelPlan.flightStatus === 'REQUESTED' ? '#f59e0b' : '#6b7280' }}>
+                                            {caseData.travelPlan.flightStatus === 'NOT_BOOKED' ? 'Not Booked' : caseData.travelPlan.flightStatus || 'Pending'}
+                                        </div>
+                                    </div>
+
+                                    <div style={{ background: 'white', padding: '1rem', borderRadius: '8px', border: '1px solid #a7f3d0' }}>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
+                                            <span>🏨</span>
+                                            <strong style={{ fontSize: '0.875rem', color: '#065f46' }}>Hotel Status</strong>
+                                        </div>
+                                        <div style={{ fontSize: '1rem', fontWeight: 600, color: caseData.travelPlan.hotelStatus === 'BOOKED' ? '#10b981' : caseData.travelPlan.hotelStatus === 'REQUESTED' ? '#f59e0b' : '#6b7280' }}>
+                                            {caseData.travelPlan.hotelStatus === 'NOT_BOOKED' ? 'Not Booked' : caseData.travelPlan.hotelStatus || 'Pending'}
+                                        </div>
+                                    </div>
+
+                                    <div style={{ background: 'white', padding: '1rem', borderRadius: '8px', border: '1px solid #a7f3d0' }}>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
+                                            <span>🚗</span>
+                                            <strong style={{ fontSize: '0.875rem', color: '#065f46' }}>Pickup Status</strong>
+                                        </div>
+                                        <div style={{ fontSize: '1rem', fontWeight: 600, color: caseData.travelPlan.airportPickupStatus === 'SCHEDULED' || caseData.travelPlan.airportPickupStatus === 'CONFIRMED' ? '#10b981' : '#6b7280' }}>
+                                            {caseData.travelPlan.airportPickupStatus === 'NOT_SCHEDULED' ? 'Not Scheduled' : caseData.travelPlan.airportPickupStatus || 'Pending'}
+                                        </div>
+                                    </div>
+                                </>
+                            )}
+                        </div>
+
+                        {caseData.travelCoordination && (
+                            <div style={{ background: 'white', padding: '1rem', borderRadius: '8px', border: '1px solid #a7f3d0' }}>
+                                <h3 style={{ margin: '0 0 1rem 0', color: '#065f46', fontSize: '1rem' }}>Travel Details</h3>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                                    {caseData.travelCoordination.arrivalDate && (
+                                        <div>
+                                            <strong style={{ color: '#047857' }}>Arrival Date:</strong>{' '}
+                                            {new Date(caseData.travelCoordination.arrivalDate).toLocaleDateString()}
+                                            {caseData.travelCoordination.arrivalFlightNo && ` • Flight: ${caseData.travelCoordination.arrivalFlightNo}`}
+                                            {caseData.travelCoordination.arrivalAirport && ` • Airport: ${caseData.travelCoordination.arrivalAirport}`}
+                                        </div>
+                                    )}
+                                    {caseData.travelCoordination.hotelName && (
+                                        <div>
+                                            <strong style={{ color: '#047857' }}>Hotel:</strong> {caseData.travelCoordination.hotelName}
+                                            {caseData.travelCoordination.hotelCheckIn && ` • Check-in: ${new Date(caseData.travelCoordination.hotelCheckIn).toLocaleDateString()}`}
+                                            {caseData.travelCoordination.hotelCheckOut && ` • Check-out: ${new Date(caseData.travelCoordination.hotelCheckOut).toLocaleDateString()}`}
+                                        </div>
+                                    )}
+                                    {caseData.travelCoordination.pickupArranged && caseData.travelCoordination.pickupDriver && (
+                                        <div>
+                                            <strong style={{ color: '#047857' }}>Airport Pickup:</strong> Arranged • Driver: {caseData.travelCoordination.pickupDriver}
+                                        </div>
+                                    )}
+                                    {caseData.travelCoordination.visaStatus && (
+                                        <div>
+                                            <strong style={{ color: '#047857' }}>Visa:</strong> {caseData.travelCoordination.visaStatus}
+                                            {caseData.travelCoordination.visaApprovalDate && ` • Approved: ${new Date(caseData.travelCoordination.visaApprovalDate).toLocaleDateString()}`}
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                )}
+
                 {/* Case Timeline */}
                 {caseData.history && caseData.history.length > 0 && (
                     <div className={styles.card}>
@@ -485,15 +626,75 @@ export default function CaseDetail() {
                     </div>
                 )}
 
-                {/* Clinical Opinions Section */}
-                {caseData.hospitalAssignments && caseData.hospitalAssignments.length > 0 && (
-                    <ClinicalOpinionsList
-                        assignments={caseData.hospitalAssignments}
-                        onViewQuote={(hospitalId) => {
-                            // Logic to look up quote and maybe scroll (future enhancement)
-                            console.log('View quote for hospital:', hospitalId);
-                        }}
-                    />
+                {/* Medical Opinions Section - Clinical Advice */}
+                {caseData.medicalOpinions && caseData.medicalOpinions.length > 0 && (
+                    <div className={styles.card} style={{ border: '2px solid #0284c7', background: 'linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 100%)' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
+                            <span style={{ fontSize: '1.5rem' }}>🩺</span>
+                            <h2 className={styles.cardTitle} style={{ color: '#0c4a6e' }}>Medical Opinions & Clinical Assessments</h2>
+                        </div>
+                        <p style={{ fontSize: '0.875rem', color: '#075985', marginBottom: '1rem', fontStyle: 'italic' }}>
+                            <strong>Clinical Advice:</strong> These are medical assessments and treatment recommendations from qualified doctors.
+                            This is separate from commercial pricing quotes shown below.
+                        </p>
+                        {caseData.medicalOpinions.map((opinion: any) => (
+                            <div key={opinion.id} style={{
+                                background: 'white',
+                                padding: '1rem',
+                                borderRadius: '8px',
+                                marginBottom: '1rem',
+                                border: '1px solid #bae6fd'
+                            }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', marginBottom: '0.75rem' }}>
+                                    <div>
+                                        <h3 style={{ margin: 0, color: '#111827' }}>
+                                            {opinion.isPrimary && <span style={{
+                                                display: 'inline-block',
+                                                padding: '0.125rem 0.5rem',
+                                                background: '#dbeafe',
+                                                color: '#1e40af',
+                                                borderRadius: '4px',
+                                                fontSize: '0.75rem',
+                                                marginRight: '0.5rem'
+                                            }}>Primary</span>}
+                                            {opinion.providedBy}
+                                        </h3>
+                                        <p style={{ margin: '0.25rem 0 0 0', fontSize: '0.875rem', color: '#6b7280' }}>
+                                            {opinion.credentials && `${opinion.credentials} • `}
+                                            {opinion.specialization}
+                                            {opinion.hospital && ` • ${opinion.hospital.name}`}
+                                        </p>
+                                    </div>
+                                </div>
+                                {opinion.diagnosis && (
+                                    <div style={{ marginBottom: '0.75rem' }}>
+                                        <strong style={{ color: '#374151' }}>Diagnosis:</strong>
+                                        <p style={{ margin: '0.25rem 0 0 0', color: '#4b5563' }}>{opinion.diagnosis}</p>
+                                    </div>
+                                )}
+                                <div style={{ marginBottom: '0.75rem' }}>
+                                    <strong style={{ color: '#374151' }}>Clinical Assessment:</strong>
+                                    <p style={{ margin: '0.25rem 0 0 0', color: '#4b5563', lineHeight: '1.6' }}>{opinion.clinicalAssessment}</p>
+                                </div>
+                                {opinion.treatmentRecommendation && (
+                                    <div style={{ marginBottom: '0.75rem' }}>
+                                        <strong style={{ color: '#374151' }}>Treatment Recommendation:</strong>
+                                        <p style={{ margin: '0.25rem 0 0 0', color: '#4b5563', lineHeight: '1.6' }}>{opinion.treatmentRecommendation}</p>
+                                    </div>
+                                )}
+                                {opinion.urgency && (
+                                    <div style={{
+                                        padding: '0.5rem',
+                                        background: '#fef3c7',
+                                        borderRadius: '6px',
+                                        marginTop: '0.75rem'
+                                    }}>
+                                        <strong style={{ color: '#92400e' }}>Urgency:</strong> {opinion.urgency}
+                                    </div>
+                                )}
+                            </div>
+                        ))}
+                    </div>
                 )}
 
                 {/* Medical Information */}
@@ -507,10 +708,17 @@ export default function CaseDetail() {
                     </div>
                 )}
 
-                {/* Quotes Section */}
-                <div className={styles.card}>
+                {/* Quotes Section - Commercial Pricing */}
+                <div className={styles.card} style={{ border: '2px solid #f59e0b', background: 'linear-gradient(135deg, #fef3c7 0%, #fffbeb 100%)' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
+                        <span style={{ fontSize: '1.5rem' }}>💰</span>
+                        <h2 className={styles.cardTitle} style={{ color: '#92400e' }}>Commercial Quotes & Pricing ({caseData.quotes.length})</h2>
+                    </div>
+                    <p style={{ fontSize: '0.875rem', color: '#78350f', marginBottom: '1rem', fontStyle: 'italic' }}>
+                        <strong>Pricing Information:</strong> These are commercial quotations from hospitals with cost estimates.
+                        Medical opinions and clinical assessments are shown above.
+                    </p>
                     <div className={styles.quotesHeader}>
-                        <h2 className={styles.cardTitle}>Quotes ({caseData.quotes.length})</h2>
                         {caseData.quotes.length > 1 && (
                             <button
                                 onClick={() => setShowComparison(!showComparison)}
@@ -542,10 +750,16 @@ export default function CaseDetail() {
                                             : `${quote.currency} ${quote.costMin.toLocaleString()} - ${quote.costMax.toLocaleString()}`;
                                         const isExpired = quote.validUntil && new Date(quote.validUntil) < new Date();
                                         return (
-                                            <div key={quote.id} className={styles.quoteItem}>
+                                            <div key={quote.id} className={styles.quoteItem} style={{ borderLeft: '4px solid #f59e0b' }}>
                                                 <div className={styles.quoteHeader}>
                                                     <div>
-                                                        <span className={styles.quoteAmount}>{costText}</span>
+                                                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.25rem' }}>
+                                                            <span style={{ fontSize: '1.25rem' }}>💰</span>
+                                                            <span className={styles.quoteAmount}>{costText}</span>
+                                                            <span style={{ fontSize: '0.75rem', color: '#92400e', fontStyle: 'italic', fontWeight: 500 }}>
+                                                                Commercial Quote
+                                                            </span>
+                                                        </div>
                                                         {quote.hospital && (
                                                             <div className={styles.quoteHospital}>
                                                                 {quote.hospital.name}
@@ -857,6 +1071,78 @@ export default function CaseDetail() {
                 caseId={caseData.id}
                 caseTitle={`${caseData.treatmentType || 'Treatment'} - ${caseData.destinationCity || 'Destination'}`}
             />
+            {showCancelModal && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+                    <div className="bg-white rounded-2xl shadow-xl w-full max-w-md p-6 animate-in fade-in zoom-in-95 duration-200">
+                        <h3 className="text-xl font-bold text-gray-900 mb-2">Cancel Treatment?</h3>
+                        <p className="text-sm text-gray-500 mb-4">
+                            Are you sure you want to cancel your treatment? This will trigger a refund review process for any payments made.
+                        </p>
+
+                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                            Reason for Cancellation
+                        </label>
+                        <textarea
+                            className="w-full p-3 border border-gray-200 rounded-xl mb-4 text-sm focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none"
+                            rows={3}
+                            placeholder="Please tell us why you are cancelling..."
+                            value={cancelReason}
+                            onChange={(e) => setCancelReason(e.target.value)}
+                        />
+
+                        <div className="flex gap-3 justify-end">
+                            <button
+                                onClick={() => setShowCancelModal(false)}
+                                className="px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 rounded-lg transition-colors"
+                            >
+                                Go Back
+                            </button>
+                            <button
+                                onClick={handleCancelTreatment}
+                                className="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg shadow-sm transition-colors"
+                            >
+                                Confirm Cancellation
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+            {showCancelModal && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+                    <div className="bg-white rounded-2xl shadow-xl w-full max-w-md p-6 animate-in fade-in zoom-in-95 duration-200">
+                        <h3 className="text-xl font-bold text-gray-900 mb-2">Cancel Treatment?</h3>
+                        <p className="text-sm text-gray-500 mb-4">
+                            Are you sure you want to cancel your treatment? This will trigger a refund review process for any payments made.
+                        </p>
+
+                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                            Reason for Cancellation
+                        </label>
+                        <textarea
+                            className="w-full p-3 border border-gray-200 rounded-xl mb-4 text-sm focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none"
+                            rows={3}
+                            placeholder="Please tell us why you are cancelling..."
+                            value={cancelReason}
+                            onChange={(e) => setCancelReason(e.target.value)}
+                        />
+
+                        <div className="flex gap-3 justify-end">
+                            <button
+                                onClick={() => setShowCancelModal(false)}
+                                className="px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 rounded-lg transition-colors"
+                            >
+                                Go Back
+                            </button>
+                            <button
+                                onClick={handleCancelTreatment}
+                                className="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg shadow-sm transition-colors"
+                            >
+                                Confirm Cancellation
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </>
     );
 }

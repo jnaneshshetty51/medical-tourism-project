@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { sendEmail } from '@/lib/email';
+import { handoffToTravelCoordination } from '@/lib/travel-handoff';
 
 export async function POST(
     request: Request,
@@ -183,44 +184,6 @@ export async function POST(
                 });
             }
 
-            // Trigger Automated Workflow Tasks (Visa, Travel, Logistics)
-            const dueDate = (days: number) => {
-                const date = new Date();
-                date.setDate(date.getDate() + days);
-                return date;
-            };
-
-            const workflowTasks = [
-                {
-                    title: 'Visa Assistance & Documentation',
-                    notes: `Initiate visa support for patient travel to ${quote.case.destinationCity || 'destination'}. Request medical invitation from ${quote.hospital?.name || 'hospital'}.`,
-                    dueDate: dueDate(7),
-                },
-                {
-                    title: 'Flight Coordination',
-                    notes: `Coordinate flight options and travel dates for patient.`,
-                    dueDate: dueDate(10),
-                },
-                {
-                    title: 'Accommodation & Hotel Booking',
-                    notes: `Arrange proximity stay near ${quote.hospital?.name || 'hospital'}.`,
-                    dueDate: dueDate(12),
-                }
-            ];
-
-            for (const task of workflowTasks) {
-                await tx.caseTask.create({
-                    data: {
-                        caseId: quote.caseId,
-                        title: task.title,
-                        notes: task.notes,
-                        dueDate: task.dueDate,
-                        assignedToId: quote.case.assignedTo?.id || null, // Auto-assign to the staff managing the case
-                        status: 'PENDING'
-                    }
-                });
-            }
-
             return { updatedQuote, paymentToCollect: paymentRecord };
         });
 
@@ -265,16 +228,59 @@ export async function POST(
                     <p>${quote.case.patient?.name || 'Patient'} accepted the quote for <strong>${quote.procedureName}</strong>.</p>
                     <p>Case ID: ${quote.caseId}</p>
                     <p>${paymentToCollect ? 'Booking advance has been generated and is pending payment.' : 'No payment was generated automatically.'}</p>
+                    <p><strong>Travel coordination has been automatically initiated.</strong> Please review and update travel/logistics details in the admin dashboard.</p>
                 `
             ).catch((err) => console.error('Failed to notify staff about quote acceptance:', err));
+        }
+
+        // Automatically hand off to travel/logistics coordination
+        let travelHandoffResult = null;
+        if (quote.hospitalId) {
+            try {
+                travelHandoffResult = await handoffToTravelCoordination({
+                    caseId: quote.caseId,
+                    hospitalId: quote.hospitalId,
+                    destinationCity: quote.case.destinationCity || null,
+                    destinationCountry: quote.case.destinationCountry || null,
+                    patientId: quote.case.patientId,
+                    quoteId: id,
+                });
+
+                if (travelHandoffResult.success) {
+                    // Send notification to patient about travel coordination
+                    if (patientEmail) {
+                        sendEmail(
+                            patientEmail,
+                            'Travel & Logistics Coordination Started',
+                            `
+                                <p>Hi ${quote.case.patient?.name || 'there'},</p>
+                                <p>Great news! We've automatically initiated your travel and logistics coordination.</p>
+                                <p><strong>What happens next:</strong></p>
+                                <ul>
+                                    <li>📋 <strong>Visa Assistance:</strong> Our team will help you with visa application and documentation</li>
+                                    <li>✈️ <strong>Flight Coordination:</strong> We'll coordinate flight options and travel dates</li>
+                                    <li>🏨 <strong>Hotel Booking:</strong> We'll arrange accommodation near your hospital</li>
+                                    <li>🚗 <strong>Airport Pickup:</strong> We'll arrange airport pickup service</li>
+                                </ul>
+                                <p>You can track all travel coordination updates in your patient dashboard. Our team will keep you updated as we finalize each detail.</p>
+                                <p>— AstraVeda Global Care Travel Team</p>
+                            `
+                        ).catch((err) => console.error('Failed to send travel coordination email:', err));
+                    }
+                }
+            } catch (error) {
+                console.error('Error in travel coordination handoff:', error);
+                // Don't fail the quote acceptance if travel handoff fails
+            }
         }
 
         return NextResponse.json({
             quote: updatedQuote,
             nextPaymentId: paymentToCollect?.id || null,
+            travelCoordinationInitiated: travelHandoffResult?.success || false,
             message: paymentToCollect
-                ? 'Quote accepted! We created your booking payment—redirecting you to complete it now.'
-                : 'Quote accepted! Our care team will share the next steps shortly.',
+                ? 'Quote accepted! We created your booking payment—redirecting you to complete it now. Travel coordination has been initiated automatically.'
+                : 'Quote accepted! Travel coordination has been initiated automatically. Our care team will share the next steps shortly.',
         });
     } catch (error) {
         console.error('Error accepting quote:', error);

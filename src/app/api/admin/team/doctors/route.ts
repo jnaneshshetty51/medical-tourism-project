@@ -26,11 +26,27 @@ export async function GET(request: Request) {
       where.isAvailable = isAvailable === 'true';
     }
 
+    // For assignable doctors, only show verified ones
+    const onlyVerified = searchParams.get('onlyVerified') === 'true';
+    if (onlyVerified) {
+      where.isVerified = true;
+      where.verificationStatus = 'VERIFIED';
+    }
+
     const doctors = await prisma.doctor.findMany({
       where,
       include: {
         hospital: {
           select: { id: true, name: true },
+        },
+        verification: {
+          select: {
+            status: true,
+            credentialScore: true,
+            medicalDegreeVerified: true,
+            licenseVerified: true,
+            specializationVerified: true,
+          },
         },
       },
       orderBy: [
