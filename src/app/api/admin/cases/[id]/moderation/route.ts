@@ -45,22 +45,43 @@ export async function POST(
             const updated = await prisma.quote.update({
                 where: { id: targetId },
                 data: { moderationStatus } as any,
-                include: { hospital: true }
+            }
             });
 
-            await logCaseHistory(
-                caseId,
-                `QUOTE_MODERATION_${moderationStatus}`,
-                `Quote for ${updated.procedureName} from ${updated.hospital?.name || 'Hospital'} was ${moderationStatus.toLowerCase()}${reason ? `: ${reason}` : ''}`,
-                'Internal Admin'
-            );
+        await logCaseHistory(
+            caseId,
+            `QUOTE_MODERATION_${moderationStatus}`,
+            `Quote for ${updated.procedureName} from ${updated.hospital?.name || 'Hospital'} was ${moderationStatus.toLowerCase()}${reason ? `: ${reason}` : ''}`,
+            'Internal Admin'
+        );
 
-            return NextResponse.json({ success: true, quote: updated });
+        // Send notification to hospital if approved or rejected
+        if (action === 'APPROVE' || action === 'REJECT') {
+            try {
+                const { notifyAdminQuoteAction } = await import('@/lib/notificationService');
+
+                // Notify all hospital team members
+                if (updated.hospital?.team) {
+                    for (const member of updated.hospital.team) {
+                        await notifyAdminQuoteAction(
+                            updated.id,
+                            member.userId,
+                            action === 'APPROVE' ? 'APPROVED' : 'REJECTED',
+                            reason
+                        );
+                    }
+                }
+            } catch (notifError) {
+                console.error('Error sending moderation notification:', notifError);
+            }
         }
 
-        return NextResponse.json({ error: 'Invalid type' }, { status: 400 });
-    } catch (error) {
-        console.error('Error in moderation API', error);
-        return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+        return NextResponse.json({ success: true, quote: updated });
     }
+
+        return NextResponse.json({ error: 'Invalid type' }, { status: 400 });
+} catch (error) {
+    console.error('Error in moderation API', error);
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+}
 }

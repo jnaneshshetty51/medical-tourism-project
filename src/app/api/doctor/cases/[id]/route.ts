@@ -5,6 +5,7 @@ import prisma from '@/lib/prisma';
 import { logCaseHistory } from '@/lib/notifications';
 import { getUnifiedTimeline } from '@/lib/timeline-utils';
 import { maskEmail, maskPhone, shouldRevealContactInfo } from '@/lib/privacy';
+import { sanitizeCaseForDoctor } from '@/lib/doctor-data-filter';
 
 export async function GET(
     request: Request,
@@ -28,6 +29,7 @@ export async function GET(
         }
 
         // Verify doctor is assigned to this case
+        // IMPORTANT: Only fetch clinical data, exclude pricing/quotes/travel
         const assignment = await prisma.caseAssignment.findFirst({
             where: { caseId, doctorId: doctor.id },
             include: {
@@ -57,18 +59,9 @@ export async function GET(
                         },
                         history: {
                             orderBy: { createdAt: 'desc' },
-                            take: 20,
+                            take: 50, // Get more history for clinical context
                         },
-                        payments: {
-                            orderBy: { createdAt: 'desc' },
-                        },
-                        hospitalAssignments: {
-                            include: {
-                                hospital: {
-                                    select: { name: true }
-                                }
-                            }
-                        }
+                        // Explicitly exclude: quotes, payments, travelPlan, travelCoordination, hospitalAssignments
                     },
                 },
             },
@@ -78,39 +71,47 @@ export async function GET(
             return NextResponse.json({ error: 'Access denied or assignment not found' }, { status: 403 });
         }
 
-        // Fetch payments for consultation status
+        // Fetch payments ONLY to check consultation payment status (not amount/details)
         const payments = await prisma.payment.findMany({
             where: {
                 caseId,
                 status: 'SUCCESS',
                 type: { in: ['service_fee', 'booking_advance'] }
-            }
+            },
+            select: {
+                id: true, // Only need to know if payment exists, not amount
+                status: true,
+            },
         });
 
         const isConsultationPaid = payments.length > 0;
 
-        // Fetch hospital assignment for moderation status
+        // Fetch hospital assignment for moderation status (only status, not pricing)
         const hospitalAssignment = await prisma.caseHospitalAssignment.findFirst({
             where: { caseId, hospitalId: doctor.hospitalId },
+            select: {
+                status: true,
+                medicalOpinion: true,
+                treatmentPlan: true,
+                // Explicitly exclude: quote, pricing, commercial data
+            },
         });
 
         const shouldReveal = shouldRevealContactInfo(assignment.case.status, isConsultationPaid);
 
-        const result = {
-            id: assignment.case.id,
-            status: assignment.case.status,
-            treatmentType: assignment.case.treatmentType,
-            medicalInfo: assignment.case.medicalInfo ? JSON.parse(assignment.case.medicalInfo) : null,
+        // Build case data with only clinical information
+        const caseData = {
+            ...assignment.case,
             patient: {
                 ...assignment.case.patient,
                 email: shouldReveal ? assignment.case.patient.email : maskEmail(assignment.case.patient.email),
                 phone: shouldReveal ? assignment.case.patient.phone : maskPhone(assignment.case.patient.phone),
             },
             isConsultationPaid,
-            hospitalAssignmentStatus: (hospitalAssignment as any)?.status || 'PENDING',
+            hospitalAssignmentStatus: hospitalAssignment?.status || 'PENDING',
             hospitalMedicalInfo: {
-                opinion: (hospitalAssignment as any)?.medicalOpinion,
-                plan: (hospitalAssignment as any)?.treatmentPlan,
+                opinion: hospitalAssignment?.medicalOpinion || null,
+                plan: hospitalAssignment?.treatmentPlan || null,
             },
             assignment: {
                 role: assignment.role,
@@ -118,13 +119,13 @@ export async function GET(
                 notes: assignment.notes,
                 assignedAt: assignment.assignedAt,
             },
-            history: assignment.case.history,
-            documents: assignment.case.files,
-            messages: assignment.case.messages,
-            unifiedTimeline: getUnifiedTimeline(assignment.case, 'DOCTOR')
+            unifiedTimeline: getUnifiedTimeline(assignment.case, 'DOCTOR'),
         };
 
-        return NextResponse.json({ case: result });
+        // Sanitize to ensure no commercial data leaks through
+        const sanitizedCase = sanitizeCaseForDoctor(caseData, isConsultationPaid);
+
+        return NextResponse.json({ case: sanitizedCase });
     } catch (error: any) {
         console.error('Error fetching doctor case detail:', error);
         return NextResponse.json(
@@ -191,6 +192,30 @@ export async function POST(
             `Dr. ${doctor.name} submitted a medical opinion and treatment plan`,
             doctor.hospital.name
         );
+
+        // Send notifications to patient and admin
+        try {
+            const { notifyDoctorOpinionSubmitted } = await import('@/lib/notificationService');
+
+            const caseData = await prisma.case.findUnique({
+                where: { id: caseId },
+                select: {
+                    patient: { select: { id: true } },
+                    assignedTo: { select: { id: true } },
+                },
+            });
+
+            if (caseData?.patient?.id) {
+                await notifyDoctorOpinionSubmitted(
+                    caseId,
+                    caseData.patient.id,
+                    caseData.assignedTo?.id || null,
+                    doctor.name || 'Doctor'
+                );
+            }
+        } catch (notifError) {
+            console.error('Error sending notifications:', notifError);
+        }
 
         return NextResponse.json({
             success: true,

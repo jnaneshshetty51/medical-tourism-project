@@ -23,13 +23,75 @@ export async function GET(req: Request) {
         const { searchParams } = new URL(req.url);
         const limit = parseInt(searchParams.get('limit') || '50');
         const status = searchParams.get('status');
+        const search = searchParams.get('search');
+        const treatmentType = searchParams.get('treatmentType');
+        const country = searchParams.get('country');
+        const dateFrom = searchParams.get('dateFrom');
+        const dateTo = searchParams.get('dateTo');
 
         const where: any = {
             hospitalId: hospitalUser.hospitalId,
         };
 
-        if (status) {
+        if (status && status !== 'all') {
             where.status = status;
+        }
+
+        // Build case filters
+        const caseWhere: any = {};
+
+        if (treatmentType && treatmentType !== 'all') {
+            caseWhere.treatmentType = { contains: treatmentType, mode: 'insensitive' };
+        }
+
+        if (country && country !== 'all') {
+            caseWhere.OR = [
+                { destinationCity: { contains: country, mode: 'insensitive' } },
+                { destinationCountry: { contains: country, mode: 'insensitive' } },
+            ];
+        }
+
+        if (dateFrom || dateTo) {
+            caseWhere.createdAt = {};
+            if (dateFrom) {
+                caseWhere.createdAt.gte = new Date(dateFrom);
+            }
+            if (dateTo) {
+                const toDate = new Date(dateTo);
+                toDate.setHours(23, 59, 59, 999);
+                caseWhere.createdAt.lte = toDate;
+            }
+        }
+
+        if (search) {
+            const searchConditions = [
+                { id: { contains: search, mode: 'insensitive' } },
+                { treatmentType: { contains: search, mode: 'insensitive' } },
+                { destinationCity: { contains: search, mode: 'insensitive' } },
+                {
+                    patient: {
+                        OR: [
+                            { name: { contains: search, mode: 'insensitive' } },
+                            { email: { contains: search, mode: 'insensitive' } },
+                        ],
+                    },
+                },
+            ];
+
+            if (caseWhere.OR) {
+                caseWhere.AND = [
+                    { OR: caseWhere.OR },
+                    { OR: searchConditions },
+                ];
+                delete caseWhere.OR;
+            } else {
+                caseWhere.OR = searchConditions;
+            }
+        }
+
+        // Apply case filters if any
+        if (Object.keys(caseWhere).length > 0) {
+            where.case = caseWhere;
         }
 
         const assignments = await prisma.caseHospitalAssignment.findMany({

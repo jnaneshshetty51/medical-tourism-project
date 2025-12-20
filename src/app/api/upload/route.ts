@@ -64,7 +64,9 @@ export async function POST(request: NextRequest) {
         const allowedTypes = ALLOWED_TYPES[bucketType];
         if (!validateFileType(file.type, allowedTypes)) {
             return NextResponse.json(
-                { error: 'File type not allowed' },
+                { 
+                    error: `File type "${file.type}" is not allowed. Allowed types: ${allowedTypes.join(', ')}` 
+                },
                 { status: 400 }
             );
         }
@@ -97,8 +99,12 @@ export async function POST(request: NextRequest) {
         });
     } catch (error) {
         console.error('Error uploading file:', error);
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
         return NextResponse.json(
-            { error: 'Failed to upload file' },
+            { 
+                error: `Failed to upload file: ${errorMessage}`,
+                details: process.env.NODE_ENV === 'development' ? errorMessage : undefined
+            },
             { status: 500 }
         );
     }

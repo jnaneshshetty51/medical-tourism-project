@@ -128,6 +128,7 @@ export default function DoctorCaseDetailPage() {
                     <span className="px-3 py-1 rounded-full text-sm font-semibold bg-blue-50 text-blue-700 border border-blue-100">
                         Role: {caseData.assignment.role}
                     </span>
+                    {/* Consultation payment status - shown for clinical workflow only, no pricing details */}
                     <div className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold border ${caseData.isConsultationPaid ? 'bg-green-50 text-green-700 border-green-100' : 'bg-amber-50 text-amber-700 border-amber-100'}`}>
                         {caseData.isConsultationPaid ? <CheckCircle2 size={14} /> : <Clock size={14} />}
                         {caseData.isConsultationPaid ? 'Consultation Paid' : 'Payment Pending'}

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
+import { sanitizeCaseListForDoctor } from '@/lib/doctor-data-filter';
 
 export async function GET() {
     try {
@@ -40,17 +41,30 @@ export async function GET() {
         });
 
         // Flatten the response for easier consumption in the dashboard
+        // IMPORTANT: Only include clinical data, exclude pricing/quotes/travel
         const cases = assignments.map(a => ({
             assignmentId: a.id,
             role: a.role,
             assignmentStatus: a.status,
             assignedAt: a.assignedAt,
             notes: a.notes,
-            ...a.case,
-            hospitalName: doctor.hospital.name,
+            id: a.case.id,
+            status: a.case.status,
+            treatmentType: a.case.treatmentType,
+            referenceNumber: a.case.referenceNumber,
+            createdAt: a.case.createdAt,
+            updatedAt: a.case.updatedAt,
+            patient: {
+                name: a.case.patient?.name || 'Unknown Patient',
+                country: a.case.patient?.country || null,
+            },
+            // Explicitly exclude: quotes, payments, travelPlan, travelCoordination, hospitalAssignments
         }));
 
-        return NextResponse.json({ cases });
+        // Sanitize to ensure no commercial data leaks through
+        const sanitizedCases = sanitizeCaseListForDoctor(cases);
+
+        return NextResponse.json({ cases: sanitizedCases });
     } catch (error: any) {
         console.error('Error fetching doctor cases:', error);
         return NextResponse.json(

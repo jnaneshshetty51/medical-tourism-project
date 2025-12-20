@@ -2,8 +2,9 @@
 
 import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import BulkActions from '@/components/hospital/BulkActions';
+import CaseFilters from '@/components/admin/CaseFilters';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import styles from './cases.module.css';
@@ -11,9 +12,9 @@ import styles from './cases.module.css';
 export default function HospitalCasesPage() {
     const { data: session, status } = useSession();
     const router = useRouter();
+    const searchParams = useSearchParams();
     const [cases, setCases] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
-    const [filter, setFilter] = useState<string>('all');
     const [selectedCases, setSelectedCases] = useState<Set<string>>(new Set());
 
     useEffect(() => {
@@ -27,14 +28,28 @@ export default function HospitalCasesPage() {
         } else if (status === 'authenticated') {
             router.push('/');
         }
-    }, [status, session, router, filter]);
+    }, [status, session, router, searchParams]);
 
     const fetchCases = async () => {
         try {
+            setLoading(true);
             const params = new URLSearchParams();
-            if (filter !== 'all') {
-                params.append('status', filter);
-            }
+            
+            // Get all filter params from URL
+            const statusParam = searchParams.get('status');
+            const searchParam = searchParams.get('search');
+            const treatmentTypeParam = searchParams.get('treatmentType');
+            const countryParam = searchParams.get('country');
+            const dateFromParam = searchParams.get('dateFrom');
+            const dateToParam = searchParams.get('dateTo');
+            
+            if (statusParam && statusParam !== 'all') params.append('status', statusParam);
+            if (searchParam) params.append('search', searchParam);
+            if (treatmentTypeParam && treatmentTypeParam !== 'all') params.append('treatmentType', treatmentTypeParam);
+            if (countryParam && countryParam !== 'all') params.append('country', countryParam);
+            if (dateFromParam) params.append('dateFrom', dateFromParam);
+            if (dateToParam) params.append('dateTo', dateToParam);
+            
             const res = await fetch(`/api/hospital/cases?${params.toString()}`);
             if (res.ok) {
                 const data = await res.json();
@@ -67,20 +82,8 @@ export default function HospitalCasesPage() {
                 </p>
             </div>
 
-            {/* Enhanced Filter Tabs */}
-            <div className={styles.filterContainer}>
-                <div className={styles.filterTabs}>
-                    {['all', 'PENDING', 'SUBMITTED', 'APPROVED', 'COMPLETED'].map((status) => (
-                        <button
-                            key={status}
-                            onClick={() => setFilter(status)}
-                            className={`${styles.filterTab} ${filter === status ? styles.active : ''}`}
-                        >
-                            {status.charAt(0) + status.slice(1).toLowerCase()}
-                        </button>
-                    ))}
-                </div>
-            </div>
+            {/* Enhanced Filters */}
+            <CaseFilters showAssignedTo={false} />
 
             {/* Bulk Actions */}
             {cases.length > 0 && (

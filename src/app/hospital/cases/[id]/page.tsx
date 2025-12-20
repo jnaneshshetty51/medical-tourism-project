@@ -10,6 +10,8 @@ import FileUpload from '@/components/FileUpload';
 import { CaseTimeline } from '@/components/dashboard/CaseTimeline';
 import { UnifiedTimeline } from '@/components/dashboard/UnifiedTimeline';
 import { Paperclip, X, Search, Download, FileText, Image as ImageIcon, Save } from 'lucide-react';
+import CaseTabs from '@/components/hospital/CaseTabs';
+import OverviewTab from '@/components/hospital/OverviewTab';
 
 interface CaseMessage {
     id: string;
@@ -180,6 +182,7 @@ export default function HospitalCaseDetailPage() {
     const [showDeclineModal, setShowDeclineModal] = useState(false);
     const [declineReason, setDeclineReason] = useState('');
     const [declining, setDeclining] = useState(false);
+    const [activeTab, setActiveTab] = useState('overview');
 
     // Clinical Team State
     const [assignments, setAssignments] = useState<CaseAssignment[]>([]);
@@ -689,6 +692,7 @@ export default function HospitalCaseDetailPage() {
 
     return (
         <>
+            {/* Header Card */}
             <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
                 <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                     <div>
@@ -708,512 +712,468 @@ export default function HospitalCaseDetailPage() {
                                 {statusUpdating ? 'Marking...' : 'Complete Treatment'}
                             </button>
                         )}
-                        {caseDetail.assignment?.status === 'PENDING' && (
-                            <button
-                                onClick={() => setShowDeclineModal(true)}
-                                className="inline-flex items-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-2 text-sm font-semibold text-red-600 hover:bg-red-50 transition-colors shadow-sm"
-                            >
-                                <X className="h-4 w-4" />
-                                Decline Case
-                            </button>
-                        )}
                         {assignmentBadge}
                     </div>
                 </div>
-                <div className="grid gap-4 md:grid-cols-3">
-                    <InfoTile label="Narrative" value={caseDetail.patientNarrative || 'Awaiting details'} />
-                    <InfoTile label="Admin notes" value={caseDetail.adminNotes || '—'} />
-                    <InfoTile
-                        label="Diagnostics"
-                        value={
-                            caseDetail.requiredDiagnostics.length
-                                ? caseDetail.requiredDiagnostics.map((diag) => `${diag.name} (${diag.status})`).join(', ')
-                                : 'No diagnostics requested'
-                        }
-                    />
-                </div>
-                {caseDetail.assignment && (
-                    <div className="grid gap-4 md:grid-cols-3">
-                        <InfoTile
-                            label="Assignment instructions"
-                            value={caseDetail.assignment.instructions || 'No instructions provided yet.'}
-                        />
-                        <InfoTile
-                            label="Assignment due"
-                            value={
-                                caseDetail.assignment.dueDate
-                                    ? new Date(caseDetail.assignment.dueDate).toLocaleString()
-                                    : 'Not defined'
-                            }
-                        />
-                        <InfoTile label="Assignment status" value={caseDetail.assignment.status || 'PENDING'} />
-                    </div>
-                )}
-                {caseDetail.review && (
-                    <div className="mt-4 rounded-xl border border-emerald-100 bg-emerald-50/50 p-4">
-                        <div className="flex items-center gap-2 mb-2">
-                            <span className="text-xl">🌟</span>
-                            <h3 className="font-semibold text-emerald-900">Patient Feedback</h3>
-                        </div>
-                        <div className="grid gap-4 md:grid-cols-2">
-                            <div>
-                                <p className="text-sm text-emerald-700 font-medium">Hospital Rating</p>
-                                <div className="flex gap-1 mt-1">
-                                    {[1, 2, 3, 4, 5].map((star) => (
-                                        <span key={star} className={star <= caseDetail.review.ratingHospital ? 'text-emerald-500' : 'text-emerald-200'}>
-                                            ★
-                                        </span>
-                                    ))}
-                                </div>
-                            </div>
-                            <div>
-                                <p className="text-sm text-emerald-700 font-medium">Service Rating</p>
-                                <div className="flex gap-1 mt-1">
-                                    {[1, 2, 3, 4, 5].map((star) => (
-                                        <span key={star} className={star <= caseDetail.review.ratingService ? 'text-emerald-500' : 'text-emerald-200'}>
-                                            ★
-                                        </span>
-                                    ))}
-                                </div>
-                            </div>
-                        </div>
-                        {caseDetail.review.comment && (
-                            <div className="mt-3">
-                                <p className="text-sm text-emerald-700 font-medium">Patient Comments</p>
-                                <p className="mt-1 text-sm text-gray-700 italic">"{caseDetail.review.comment}"</p>
-                            </div>
-                        )}
-                    </div>
-                )}
             </div>
 
-            <div className="grid gap-6 lg:grid-cols-3">
-                <section className="lg:col-span-2 space-y-6">
-                    <QuoteBuilder
-                        form={quoteForm}
-                        setForm={setQuoteForm}
-                        quotes={quotes}
-                        saving={quoteSaving}
-                        templates={quoteTemplates}
-                        onSaveDraft={() => handleQuoteSubmit('DRAFT')}
-                        onSubmit={() => handleQuoteSubmit('SUBMITTED')}
-                        onApplyTemplate={handleApplyTemplate}
-                        onSaveAsTemplate={() => setShowTemplateModal(true)}
-                    />
+            {/* Tab Navigation */}
+            <div className="mb-6">
+                <CaseTabs activeTab={activeTab} onTabChange={setActiveTab} />
+            </div>
 
-                    <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-                        <div className="flex items-center justify-between mb-4">
-                            <h2 className="text-lg font-semibold text-gray-900">Document Exchange</h2>
+            {/* Tab Content */}
+            {activeTab === 'overview' && (
+                <OverviewTab
+                    caseDetail={caseDetail}
+                    onDecline={() => setShowDeclineModal(true)}
+                    onComplete={handleCompleteTreatment}
+                    statusUpdating={statusUpdating}
+                    assignmentBadge={assignmentBadge}
+                />
+            )}
+
+            {activeTab === 'quote' && (
+
+                <QuoteBuilder
+                    form={quoteForm}
+                    setForm={setQuoteForm}
+                    quotes={quotes}
+                    saving={quoteSaving}
+                    templates={quoteTemplates}
+                    onSaveDraft={() => handleQuoteSubmit('DRAFT')}
+                    onSubmit={() => handleQuoteSubmit('SUBMITTED')}
+                    onApplyTemplate={handleApplyTemplate}
+                    onSaveAsTemplate={() => setShowTemplateModal(true)}
+                />
+            )}
+
+            {activeTab === 'documents' && (
+                <div className="p-6 rounded-2xl border border-gray-200 bg-white shadow-sm">
+                    <div className="flex items-center justify-between mb-4">
+                        <h2 className="text-lg font-semibold text-gray-900">Document Exchange</h2>
+                    </div>
+                    <FileUpload onUploadComplete={handleDocumentUpload} />
+                    <div className="mt-6 space-y-4">
+                        {documents.length === 0 && (
+                            <p className="text-sm text-gray-500">No hospital documents uploaded yet.</p>
+                        )}
+                        {documents.map((doc) => (
+                            <div key={doc.id} className="flex flex-col gap-2 rounded-xl border border-gray-100 p-4 md:flex-row md:items-center md:justify-between">
+                                <div>
+                                    <p className="font-medium text-gray-900">{doc.name}</p>
+                                    <p className="text-sm text-gray-500">
+                                        Uploaded {new Date(doc.createdAt).toLocaleString()}
+                                    </p>
+                                </div>
+                                <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-4">
+                                    <label className="flex items-center gap-2 text-sm text-gray-600">
+                                        <input
+                                            type="checkbox"
+                                            checked={doc.visibleToPatient}
+                                            disabled={doc.scope !== 'HOSPITAL_UPLOAD'}
+                                            onChange={(event) =>
+                                                doc.scope === 'HOSPITAL_UPLOAD' &&
+                                                toggleDocumentVisibility(doc.id, event.target.checked)
+                                            }
+                                            className="accent-blue-600"
+                                        />
+                                        Share with patient
+                                        {doc.scope !== 'HOSPITAL_UPLOAD' && (
+                                            <span className="text-xs text-gray-400">(managed by admin)</span>
+                                        )}
+                                    </label>
+                                    <a
+                                        href={doc.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="text-sm font-medium text-blue-600"
+                                    >
+                                        View
+                                    </a>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
+
+            {activeTab === 'communication' && (
+
+                <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+                    <div className="flex items-center justify-between mb-4">
+                        <h2 className="text-lg font-semibold text-gray-900">Secure Messaging</h2>
+                        <div className="flex items-center gap-2">
+                            <button
+                                onClick={() => handleExportConversation('json')}
+                                className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg"
+                                title="Export as JSON"
+                            >
+                                <Download className="w-4 h-4" />
+                            </button>
+                            <button
+                                onClick={() => handleExportConversation('csv')}
+                                className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg"
+                                title="Export as CSV"
+                            >
+                                <FileText className="w-4 h-4" />
+                            </button>
                         </div>
-                        <FileUpload onUploadComplete={handleDocumentUpload} />
-                        <div className="mt-6 space-y-4">
-                            {documents.length === 0 && (
-                                <p className="text-sm text-gray-500">No hospital documents uploaded yet.</p>
-                            )}
-                            {documents.map((doc) => (
-                                <div key={doc.id} className="flex flex-col gap-2 rounded-xl border border-gray-100 p-4 md:flex-row md:items-center md:justify-between">
-                                    <div>
-                                        <p className="font-medium text-gray-900">{doc.name}</p>
-                                        <p className="text-sm text-gray-500">
-                                            Uploaded {new Date(doc.createdAt).toLocaleString()}
-                                        </p>
+                    </div>
+
+                    {/* Message Search */}
+                    <div className="mb-4 relative">
+                        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                        <input
+                            type="text"
+                            placeholder="Search messages..."
+                            value={messageSearchTerm}
+                            onChange={(e) => setMessageSearchTerm(e.target.value)}
+                            className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                        />
+                    </div>
+
+                    <div className="space-y-4 max-h-[400px] overflow-y-auto pr-2">
+                        {filteredMessages.length === 0 && (
+                            <p className="text-sm text-gray-500">
+                                {messageSearchTerm ? 'No messages match your search.' : 'No messages in this thread yet.'}
+                            </p>
+                        )}
+                        {filteredMessages.map((message) => {
+                            const messageAttachments = parseAttachments(message.attachments);
+                            return (
+                                <div key={message.id} className="rounded-xl bg-gray-50 p-3">
+                                    <p className="text-sm text-gray-900">{message.content}</p>
+
+                                    {/* Display attachments */}
+                                    {messageAttachments.length > 0 && (
+                                        <div className="mt-2 space-y-1">
+                                            {messageAttachments.map((att: any, idx: number) => (
+                                                <a
+                                                    key={idx}
+                                                    href={att.url}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="flex items-center gap-2 text-xs text-blue-600 hover:text-blue-700 p-2 bg-white rounded border border-gray-200"
+                                                >
+                                                    {getFileIcon(att.type)}
+                                                    <span className="flex-1 truncate">{att.name}</span>
+                                                    <span className="text-gray-500">{formatFileSize(att.size)}</span>
+                                                </a>
+                                            ))}
+                                        </div>
+                                    )}
+
+                                    <p className="mt-2 text-xs text-gray-500">
+                                        {message.sender.name || message.sender.email} •{' '}
+                                        {new Date(message.createdAt).toLocaleString()}
+                                    </p>
+                                </div>
+                            );
+                        })}
+                    </div>
+
+                    {/* Attachments Preview */}
+                    {attachments.length > 0 && (
+                        <div className="mt-4 space-y-2">
+                            {attachments.map((att, idx) => (
+                                <div key={idx} className="flex items-center gap-2 p-2 bg-blue-50 rounded-lg border border-blue-200">
+                                    <div className="flex items-center gap-2 flex-1">
+                                        {getFileIcon(att.type)}
+                                        <span className="text-sm text-gray-700 truncate">{att.name}</span>
+                                        <span className="text-xs text-gray-500">{formatFileSize(att.size)}</span>
                                     </div>
-                                    <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-4">
-                                        <label className="flex items-center gap-2 text-sm text-gray-600">
-                                            <input
-                                                type="checkbox"
-                                                checked={doc.visibleToPatient}
-                                                disabled={doc.scope !== 'HOSPITAL_UPLOAD'}
-                                                onChange={(event) =>
-                                                    doc.scope === 'HOSPITAL_UPLOAD' &&
-                                                    toggleDocumentVisibility(doc.id, event.target.checked)
-                                                }
-                                                className="accent-blue-600"
-                                            />
-                                            Share with patient
-                                            {doc.scope !== 'HOSPITAL_UPLOAD' && (
-                                                <span className="text-xs text-gray-400">(managed by admin)</span>
-                                            )}
-                                        </label>
-                                        <a
-                                            href={doc.url}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="text-sm font-medium text-blue-600"
-                                        >
-                                            View
-                                        </a>
-                                    </div>
+                                    <button
+                                        onClick={() => removeAttachment(idx)}
+                                        className="p-1 text-red-600 hover:bg-red-100 rounded"
+                                    >
+                                        <X className="w-4 h-4" />
+                                    </button>
                                 </div>
                             ))}
                         </div>
-                    </div>
+                    )}
 
-                    <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-                        <h2 className="text-lg font-semibold text-gray-900 mb-4">Case Timeline</h2>
-                        {caseDetail.history && caseDetail.history.length > 0 ? (
-                            <UnifiedTimeline events={caseDetail.unifiedTimeline} />
-                        ) : (
-                            <p className="text-sm text-gray-500">No activity logged yet.</p>
-                        )}
-                    </div>
-                </section>
-
-                <section className="space-y-6">
-                    <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-                        <div className="flex items-center justify-between mb-4">
-                            <h2 className="text-lg font-semibold text-gray-900">Secure Messaging</h2>
-                            <div className="flex items-center gap-2">
-                                <button
-                                    onClick={() => handleExportConversation('json')}
-                                    className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg"
-                                    title="Export as JSON"
-                                >
-                                    <Download className="w-4 h-4" />
-                                </button>
-                                <button
-                                    onClick={() => handleExportConversation('csv')}
-                                    className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg"
-                                    title="Export as CSV"
-                                >
-                                    <FileText className="w-4 h-4" />
-                                </button>
-                            </div>
-                        </div>
-
-                        {/* Message Search */}
-                        <div className="mb-4 relative">
-                            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-                            <input
-                                type="text"
-                                placeholder="Search messages..."
-                                value={messageSearchTerm}
-                                onChange={(e) => setMessageSearchTerm(e.target.value)}
-                                className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
-                            />
-                        </div>
-
-                        <div className="space-y-4 max-h-[400px] overflow-y-auto pr-2">
-                            {filteredMessages.length === 0 && (
-                                <p className="text-sm text-gray-500">
-                                    {messageSearchTerm ? 'No messages match your search.' : 'No messages in this thread yet.'}
-                                </p>
-                            )}
-                            {filteredMessages.map((message) => {
-                                const messageAttachments = parseAttachments(message.attachments);
-                                return (
-                                    <div key={message.id} className="rounded-xl bg-gray-50 p-3">
-                                        <p className="text-sm text-gray-900">{message.content}</p>
-
-                                        {/* Display attachments */}
-                                        {messageAttachments.length > 0 && (
-                                            <div className="mt-2 space-y-1">
-                                                {messageAttachments.map((att: any, idx: number) => (
-                                                    <a
-                                                        key={idx}
-                                                        href={att.url}
-                                                        target="_blank"
-                                                        rel="noopener noreferrer"
-                                                        className="flex items-center gap-2 text-xs text-blue-600 hover:text-blue-700 p-2 bg-white rounded border border-gray-200"
-                                                    >
-                                                        {getFileIcon(att.type)}
-                                                        <span className="flex-1 truncate">{att.name}</span>
-                                                        <span className="text-gray-500">{formatFileSize(att.size)}</span>
-                                                    </a>
-                                                ))}
-                                            </div>
-                                        )}
-
-                                        <p className="mt-2 text-xs text-gray-500">
-                                            {message.sender.name || message.sender.email} •{' '}
-                                            {new Date(message.createdAt).toLocaleString()}
-                                        </p>
-                                    </div>
-                                );
-                            })}
-                        </div>
-
-                        {/* Attachments Preview */}
-                        {attachments.length > 0 && (
-                            <div className="mt-4 space-y-2">
-                                {attachments.map((att, idx) => (
-                                    <div key={idx} className="flex items-center gap-2 p-2 bg-blue-50 rounded-lg border border-blue-200">
-                                        <div className="flex items-center gap-2 flex-1">
-                                            {getFileIcon(att.type)}
-                                            <span className="text-sm text-gray-700 truncate">{att.name}</span>
-                                            <span className="text-xs text-gray-500">{formatFileSize(att.size)}</span>
-                                        </div>
-                                        <button
-                                            onClick={() => removeAttachment(idx)}
-                                            className="p-1 text-red-600 hover:bg-red-100 rounded"
-                                        >
-                                            <X className="w-4 h-4" />
-                                        </button>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-
-                        <div className="mt-4 space-y-2">
-                            <textarea
-                                className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
-                                rows={3}
-                                placeholder="Share updates or ask clarifications..."
-                                value={messageInput}
-                                onChange={(event) => setMessageInput(event.target.value)}
-                                onKeyDown={(e) => {
-                                    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
-                                        handleMessageSend();
-                                    }
-                                }}
-                            />
-                            <div className="flex items-center gap-2">
-                                <label className="flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 cursor-pointer text-sm text-gray-700">
-                                    <Paperclip className="w-4 h-4" />
-                                    Attach File
-                                    <input
-                                        type="file"
-                                        className="hidden"
-                                        onChange={handleFileAttachment}
-                                        disabled={uploadingAttachment}
-                                        accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx,.txt"
-                                    />
-                                </label>
-                                <button
-                                    onClick={handleMessageSend}
-                                    disabled={messageSending || (!messageInput.trim() && attachments.length === 0)}
-                                    className="flex-1 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
-                                >
-                                    {messageSending ? 'Sending…' : 'Send update'}
-                                </button>
-                            </div>
-                            {uploadingAttachment && (
-                                <p className="text-xs text-gray-500">Uploading attachment...</p>
-                            )}
-                        </div>
-                    </div>
-
-                    <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-                        <div className="flex items-center justify-between mb-4">
-                            <h2 className="text-lg font-semibold text-gray-900">Clinical Team</h2>
-                        </div>
-
-                        <div className="space-y-4">
-                            {/* Assign Doctor Form */}
-                            <div className="p-4 bg-gray-50 rounded-xl border border-gray-100 mb-6">
-                                <p className="text-sm font-semibold text-gray-900 mb-3">Assign Clinical Staff</p>
-                                <div className="grid gap-4 md:grid-cols-2 mb-4">
-                                    <label className="flex flex-col gap-1 text-xs text-gray-500">
-                                        Doctor
-                                        <select
-                                            value={assignmentForm.doctorId}
-                                            onChange={(e) => setAssignmentForm({ ...assignmentForm, doctorId: e.target.value })}
-                                            className="mt-1 block w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-                                        >
-                                            <option value="">Select Doctor</option>
-                                            {availableDoctors.map((doc) => (
-                                                <option key={doc.id} value={doc.id}>
-                                                    {doc.title} {doc.name} - {doc.specialization}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </label>
-                                    <label className="flex flex-col gap-1 text-xs text-gray-500">
-                                        Role
-                                        <select
-                                            value={assignmentForm.role}
-                                            onChange={(e) => setAssignmentForm({ ...assignmentForm, role: e.target.value })}
-                                            className="mt-1 block w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-                                        >
-                                            <option value="PRIMARY">Primary Physician</option>
-                                            <option value="SURGEON">Surgeon</option>
-                                            <option value="CONSULTANT">Consultant</option>
-                                            <option value="ASSISTANT">Assistant</option>
-                                        </select>
-                                    </label>
-                                </div>
-                                <div className="mb-4">
-                                    <label className="flex flex-col gap-1 text-xs text-gray-500">
-                                        Notes
-                                        <input
-                                            type="text"
-                                            placeholder="Internal notes for this assignment..."
-                                            value={assignmentForm.notes}
-                                            onChange={(e) => setAssignmentForm({ ...assignmentForm, notes: e.target.value })}
-                                            className="mt-1 block w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-                                        />
-                                    </label>
-                                </div>
-
-                                {assignmentError && (
-                                    <div className={`mb-4 p-3 rounded-lg text-xs flex flex-col gap-1 ${assignmentError.code === 'SPECIALTY_MISMATCH'
-                                        ? 'bg-amber-50 text-amber-700 border border-amber-200'
-                                        : 'bg-red-50 text-red-700 border border-red-200'
-                                        }`}>
-                                        <div className="flex items-center gap-2 font-bold uppercase tracking-wider">
-                                            <span>{assignmentError.code === 'SPECIALTY_MISMATCH' ? '⚠️ Specialty Mismatch' : '🚫 Assignment Restricted'}</span>
-                                        </div>
-                                        <p>{assignmentError.message}</p>
-                                        {assignmentError.code === 'WORKLOAD_EXCEEDED' && (
-                                            <p className="mt-1 font-semibold">Current: {assignmentError.current} / Limit: {assignmentError.limit}</p>
-                                        )}
-                                    </div>
-                                )}
-
-                                <button
-                                    onClick={handleAssignDoctor}
-                                    disabled={assigningDoctor || !assignmentForm.doctorId}
-                                    className="w-full rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
-                                >
-                                    {assigningDoctor ? 'Assigning...' : 'Add to Team'}
-                                </button>
-                            </div>
-
-                            {/* Current Assignments */}
-                            <div>
-                                <p className="text-sm font-semibold text-gray-900 mb-3">Current Assignments</p>
-                                {assignments.length === 0 ? (
-                                    <p className="text-sm text-gray-500">No doctors assigned yet.</p>
-                                ) : (
-                                    <div className="space-y-3">
-                                        {assignments.map((a) => (
-                                            <div key={a.id} className="flex items-center justify-between p-3 bg-white rounded-xl border border-gray-100">
-                                                <div>
-                                                    <p className="font-medium text-gray-900">
-                                                        {a.doctor.title} {a.doctor.name}
-                                                    </p>
-                                                    <p className="text-xs text-gray-500">
-                                                        {a.role} • {a.doctor.specialization}
-                                                    </p>
-                                                    {a.notes && <p className="text-xs text-gray-400 italic mt-1">{a.notes}</p>}
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                    </div>
-                </section>
-            </div>
-
-            {/* Decline Case Modal */}
-            {showDeclineModal && (
-                <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4">
-                    <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-                        <div className="mb-4 flex items-center justify-between">
-                            <h3 className="text-xl font-bold text-gray-900">Decline Assignment</h3>
+                    <div className="mt-4 space-y-2">
+                        <textarea
+                            className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                            rows={3}
+                            placeholder="Share updates or ask clarifications..."
+                            value={messageInput}
+                            onChange={(event) => setMessageInput(event.target.value)}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+                                    handleMessageSend();
+                                }
+                            }}
+                        />
+                        <div className="flex items-center gap-2">
+                            <label className="flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 cursor-pointer text-sm text-gray-700">
+                                <Paperclip className="w-4 h-4" />
+                                Attach File
+                                <input
+                                    type="file"
+                                    className="hidden"
+                                    onChange={handleFileAttachment}
+                                    disabled={uploadingAttachment}
+                                    accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx,.txt"
+                                />
+                            </label>
                             <button
-                                onClick={() => setShowDeclineModal(false)}
-                                className="text-gray-400 hover:text-gray-600"
+                                onClick={handleMessageSend}
+                                disabled={messageSending || (!messageInput.trim() && attachments.length === 0)}
+                                className="flex-1 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
                             >
-                                <X className="h-6 w-6" />
+                                {messageSending ? 'Sending…' : 'Send update'}
                             </button>
                         </div>
-                        <p className="mb-4 text-sm text-gray-600">
-                            Please provide a reason for declining this assignment. This information will be shared with the Admin team to help them re-assign the case.
-                        </p>
-                        <div className="space-y-4">
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Reason for Declining
-                                </label>
-                                <textarea
-                                    value={declineReason}
-                                    onChange={(e) => setDeclineReason(e.target.value)}
-                                    placeholder="e.g., Doctor unavailable, Specialist mismatch, etc."
-                                    className="w-full h-32 rounded-xl border border-gray-300 p-3 focus:border-red-500 focus:ring-1 focus:ring-red-500"
-                                />
-                            </div>
-                            <div className="flex gap-3 pt-2">
-                                <button
-                                    onClick={() => setShowDeclineModal(false)}
-                                    className="flex-1 rounded-xl border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
-                                >
-                                    Cancel
-                                </button>
-                                <button
-                                    onClick={handleDeclineCase}
-                                    disabled={declining || !declineReason.trim()}
-                                    className="flex-1 rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
-                                >
-                                    {declining ? 'Declining...' : 'Confirm Decline'}
-                                </button>
-                            </div>
-                        </div>
+                        {uploadingAttachment && (
+                            <p className="text-xs text-gray-500">Uploading attachment...</p>
+                        )}
                     </div>
                 </div>
             )}
 
-            {/* Save Template Modal */}
-            {showTemplateModal && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-                    <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
-                        <div className="p-6">
-                            <div className="flex items-center justify-between mb-4">
-                                <h2 className="text-xl font-bold text-gray-900">Save as Template</h2>
-                                <button
-                                    onClick={() => {
-                                        setShowTemplateModal(false);
-                                        setTemplateName('');
-                                    }}
-                                    className="text-gray-400 hover:text-gray-600"
-                                >
-                                    <X className="w-6 h-6" />
-                                </button>
+            {activeTab === 'team' && (
+                <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+                    <div className="flex items-center justify-between mb-4">
+                        <h2 className="text-lg font-semibold text-gray-900">Clinical Team</h2>
+                    </div>
+
+                    <div className="space-y-4">
+                        {/* Assign Doctor Form */}
+                        <div className="p-4 bg-gray-50 rounded-xl border border-gray-100 mb-6">
+                            <p className="text-sm font-semibold text-gray-900 mb-3">Assign Clinical Staff</p>
+                            <div className="grid gap-4 md:grid-cols-2 mb-4">
+                                <label className="flex flex-col gap-1 text-xs text-gray-500">
+                                    Doctor
+                                    <select
+                                        value={assignmentForm.doctorId}
+                                        onChange={(e) => setAssignmentForm({ ...assignmentForm, doctorId: e.target.value })}
+                                        className="mt-1 block w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                                    >
+                                        <option value="">Select Doctor</option>
+                                        {availableDoctors.map((doc) => (
+                                            <option key={doc.id} value={doc.id}>
+                                                {doc.title} {doc.name} - {doc.specialization}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </label>
+                                <label className="flex flex-col gap-1 text-xs text-gray-500">
+                                    Role
+                                    <select
+                                        value={assignmentForm.role}
+                                        onChange={(e) => setAssignmentForm({ ...assignmentForm, role: e.target.value })}
+                                        className="mt-1 block w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                                    >
+                                        <option value="PRIMARY">Primary Physician</option>
+                                        <option value="SURGEON">Surgeon</option>
+                                        <option value="CONSULTANT">Consultant</option>
+                                        <option value="ASSISTANT">Assistant</option>
+                                    </select>
+                                </label>
                             </div>
-                            <div className="space-y-4">
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                                        Template Name *
-                                    </label>
+                            <div className="mb-4">
+                                <label className="flex flex-col gap-1 text-xs text-gray-500">
+                                    Notes
                                     <input
                                         type="text"
-                                        value={templateName}
-                                        onChange={(e) => setTemplateName(e.target.value)}
-                                        placeholder="e.g., Heart Surgery - Standard"
-                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
-                                        autoFocus
+                                        placeholder="Internal notes for this assignment..."
+                                        value={assignmentForm.notes}
+                                        onChange={(e) => setAssignmentForm({ ...assignmentForm, notes: e.target.value })}
+                                        className="mt-1 block w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
                                     />
-                                </div>
-                                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                                    <p className="text-sm text-blue-800">
-                                        This will save the current quote form as a reusable template. You can apply it to future quotes to speed up the process.
-                                    </p>
-                                </div>
-                                <div className="flex gap-3 pt-4">
-                                    <button
-                                        onClick={handleSaveAsTemplate}
-                                        disabled={savingTemplate || !templateName.trim()}
-                                        className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-                                    >
-                                        {savingTemplate ? (
-                                            <>
-                                                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                                                Saving...
-                                            </>
-                                        ) : (
-                                            <>
-                                                <Save className="w-4 h-4" />
-                                                Save Template
-                                            </>
-                                        )}
-                                    </button>
-                                    <button
-                                        onClick={() => {
-                                            setShowTemplateModal(false);
-                                            setTemplateName('');
-                                        }}
-                                        className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300"
-                                    >
-                                        Cancel
-                                    </button>
-                                </div>
+                                </label>
                             </div>
+
+                            {assignmentError && (
+                                <div className={`mb-4 p-3 rounded-lg text-xs flex flex-col gap-1 ${assignmentError.code === 'SPECIALTY_MISMATCH'
+                                    ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                                    : 'bg-red-50 text-red-700 border border-red-200'
+                                    }`}>
+                                    <div className="flex items-center gap-2 font-bold uppercase tracking-wider">
+                                        <span>{assignmentError.code === 'SPECIALTY_MISMATCH' ? '⚠️ Specialty Mismatch' : '🚫 Assignment Restricted'}</span>
+                                    </div>
+                                    <p>{assignmentError.message}</p>
+                                    {assignmentError.code === 'WORKLOAD_EXCEEDED' && (
+                                        <p className="mt-1 font-semibold">Current: {assignmentError.current} / Limit: {assignmentError.limit}</p>
+                                    )}
+                                </div>
+                            )}
+
+                            <button
+                                onClick={handleAssignDoctor}
+                                disabled={assigningDoctor || !assignmentForm.doctorId}
+                                className="w-full rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+                            >
+                                {assigningDoctor ? 'Assigning...' : 'Add to Team'}
+                            </button>
+                        </div>
+
+                        {/* Current Assignments */}
+                        <div>
+                            <p className="text-sm font-semibold text-gray-900 mb-3">Current Assignments</p>
+                            {assignments.length === 0 ? (
+                                <p className="text-sm text-gray-500">No doctors assigned yet.</p>
+                            ) : (
+                                <div className="space-y-3">
+                                    {assignments.map((a) => (
+                                        <div key={a.id} className="flex items-center justify-between p-3 bg-white rounded-xl border border-gray-100">
+                                            <div>
+                                                <p className="font-medium text-gray-900">
+                                                    {a.doctor.title} {a.doctor.name}
+                                                </p>
+                                                <p className="text-xs text-gray-500">
+                                                    {a.role} • {a.doctor.specialization}
+                                                </p>
+                                                {a.notes && <p className="text-xs text-gray-400 italic mt-1">{a.notes}</p>}
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
                         </div>
                     </div>
                 </div>
+                </div >
+            )
+}
+
+{
+    activeTab === 'timeline' && (
+        <div className="p-6 rounded-2xl border border-gray-200 bg-white shadow-sm">
+            <h2 className="text-lg font-semibold text-gray-900 mb-4">Case Timeline</h2>
+            {caseDetail.history && caseDetail.history.length > 0 ? (
+                <UnifiedTimeline events={caseDetail.unifiedTimeline} />
+            ) : (
+                <p className="text-sm text-gray-500">No activity logged yet.</p>
             )}
+        </div>
+    )
+}
+
+{/* Decline Case Modal */ }
+{
+    showDeclineModal && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4">
+            <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+                <div className="mb-4 flex items-center justify-between">
+                    <h3 className="text-xl font-bold text-gray-900">Decline Assignment</h3>
+                    <button
+                        onClick={() => setShowDeclineModal(false)}
+                        className="text-gray-400 hover:text-gray-600"
+                    >
+                        <X className="h-6 w-6" />
+                    </button>
+                </div>
+                <p className="mb-4 text-sm text-gray-600">
+                    Please provide a reason for declining this assignment. This information will be shared with the Admin team to help them re-assign the case.
+                </p>
+                <div className="space-y-4">
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                            Reason for Declining
+                        </label>
+                        <textarea
+                            value={declineReason}
+                            onChange={(e) => setDeclineReason(e.target.value)}
+                            placeholder="e.g., Doctor unavailable, Specialist mismatch, etc."
+                            className="w-full h-32 rounded-xl border border-gray-300 p-3 focus:border-red-500 focus:ring-1 focus:ring-red-500"
+                        />
+                    </div>
+                    <div className="flex gap-3 pt-2">
+                        <button
+                            onClick={() => setShowDeclineModal(false)}
+                            className="flex-1 rounded-xl border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            onClick={handleDeclineCase}
+                            disabled={declining || !declineReason.trim()}
+                            className="flex-1 rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+                        >
+                            {declining ? 'Declining...' : 'Confirm Decline'}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    )
+}
+
+{/* Save Template Modal */ }
+{
+    showTemplateModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
+                <div className="p-6">
+                    <div className="flex items-center justify-between mb-4">
+                        <h2 className="text-xl font-bold text-gray-900">Save as Template</h2>
+                        <button
+                            onClick={() => {
+                                setShowTemplateModal(false);
+                                setTemplateName('');
+                            }}
+                            className="text-gray-400 hover:text-gray-600"
+                        >
+                            <X className="w-6 h-6" />
+                        </button>
+                    </div>
+                    <div className="space-y-4">
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                                Template Name *
+                            </label>
+                            <input
+                                type="text"
+                                value={templateName}
+                                onChange={(e) => setTemplateName(e.target.value)}
+                                placeholder="e.g., Heart Surgery - Standard"
+                                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+                                autoFocus
+                            />
+                        </div>
+                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                            <p className="text-sm text-blue-800">
+                                This will save the current quote form as a reusable template. You can apply it to future quotes to speed up the process.
+                            </p>
+                        </div>
+                        <div className="flex gap-3 pt-4">
+                            <button
+                                onClick={handleSaveAsTemplate}
+                                disabled={savingTemplate || !templateName.trim()}
+                                className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                            >
+                                {savingTemplate ? (
+                                    <>
+                                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                                        Saving...
+                                    </>
+                                ) : (
+                                    <>
+                                        <Save className="w-4 h-4" />
+                                        Save Template
+                                    </>
+                                )}
+                            </button>
+                            <button
+                                onClick={() => {
+                                    setShowTemplateModal(false);
+                                    setTemplateName('');
+                                }}
+                                className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300"
+                            >
+                                Cancel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    )
+}
         </>
     );
 }

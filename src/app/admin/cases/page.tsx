@@ -2,6 +2,7 @@ import prisma from "@/lib/prisma";
 import Link from "next/link";
 import styles from "./cases.module.css";
 import { Prisma } from "@prisma/client";
+import CaseFilters from "@/components/admin/CaseFilters";
 
 export default async function CasesPage({
     searchParams,
@@ -12,6 +13,10 @@ export default async function CasesPage({
     const search = typeof params.search === "string" ? params.search : "";
     const status = typeof params.status === "string" ? params.status : "all";
     const assignedTo = typeof params.assignedTo === "string" ? params.assignedTo : "all";
+    const treatmentType = typeof params.treatmentType === "string" ? params.treatmentType : "all";
+    const country = typeof params.country === "string" ? params.country : "all";
+    const dateFrom = typeof params.dateFrom === "string" ? params.dateFrom : "";
+    const dateTo = typeof params.dateTo === "string" ? params.dateTo : "";
     const page = typeof params.page === "string" ? parseInt(params.page) : 1;
     const limit = 10;
     const skip = (page - 1) * limit;
@@ -26,20 +31,61 @@ export default async function CasesPage({
         where.assignedToId = assignedTo;
     }
 
-    if (search) {
+    if (treatmentType !== "all") {
+        where.treatmentType = { contains: treatmentType, mode: 'insensitive' };
+    }
+
+    if (country !== "all") {
         where.OR = [
-            { id: { contains: search } },
-            { treatmentType: { contains: search } },
-            { destinationCity: { contains: search } },
+            { destinationCity: { contains: country, mode: 'insensitive' } },
+            { destinationCountry: { contains: country, mode: 'insensitive' } },
+            {
+                patient: {
+                    country: { contains: country, mode: 'insensitive' },
+                },
+            },
+        ];
+    }
+
+    // Date range filter
+    if (dateFrom || dateTo) {
+        where.createdAt = {};
+        if (dateFrom) {
+            where.createdAt.gte = new Date(dateFrom);
+        }
+        if (dateTo) {
+            const toDate = new Date(dateTo);
+            toDate.setHours(23, 59, 59, 999); // End of day
+            where.createdAt.lte = toDate;
+        }
+    }
+
+    if (search) {
+        // Combine with existing OR if country filter is active
+        const searchConditions = [
+            { id: { contains: search, mode: 'insensitive' } },
+            { treatmentType: { contains: search, mode: 'insensitive' } },
+            { destinationCity: { contains: search, mode: 'insensitive' } },
             {
                 patient: {
                     OR: [
-                        { name: { contains: search } },
-                        { email: { contains: search } },
+                        { name: { contains: search, mode: 'insensitive' } },
+                        { email: { contains: search, mode: 'insensitive' } },
                     ],
                 },
             },
         ];
+
+        if (where.OR) {
+            // If country filter already has OR, combine them with AND
+            where.AND = [
+                { OR: where.OR },
+                { OR: searchConditions },
+            ];
+            delete where.OR;
+        } else {
+            where.OR = searchConditions;
+        }
     }
 
     // Fetch data in parallel
@@ -209,53 +255,7 @@ export default async function CasesPage({
             </div>
 
             {/* Filters Section */}
-            <div className={styles.filtersCard}>
-                <form className={styles.searchForm}>
-                    <div className={styles.searchWrapper}>
-                        <span className={styles.searchIcon}>🔍</span>
-                        <input
-                            type="text"
-                            name="search"
-                            placeholder="Search by ID, treatment, patient, or city..."
-                            defaultValue={search}
-                            className={styles.searchInput}
-                        />
-                    </div>
-                    <div className={styles.filterWrapper}>
-                        <span className={styles.filterIcon}>📊</span>
-                        <select
-                            name="status"
-                            defaultValue={status}
-                            className={styles.filterSelect}
-                        >
-                            <option value="all">All Statuses</option>
-                            <option value="PENDING_REVIEW">Pending Review</option>
-                            <option value="NEW">New</option>
-                            <option value="QUOTE_SHARED">Quote Shared</option>
-                            <option value="IN_PROGRESS">In Progress</option>
-                            <option value="CLOSED">Closed</option>
-                        </select>
-                    </div>
-                    <div className={styles.filterWrapper}>
-                        <span className={styles.filterIcon}>👥</span>
-                        <select
-                            name="assignedTo"
-                            defaultValue={assignedTo}
-                            className={styles.filterSelect}
-                        >
-                            <option value="all">All Staff</option>
-                            {staffUsers.map((user) => (
-                                <option key={user.id} value={user.id}>
-                                    {user.name || "Unknown"}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-                    <button type="submit" className={styles.filterBtn}>
-                        <span className={styles.btnIcon}>🔽</span>
-                        Apply Filters
-                    </button>
-                </form>
+            <CaseFilters staffUsers={staffUsers} showAssignedTo={true} />
 
                 <div className={styles.quickFilters}>
                     {statusFilters.map((s) => {

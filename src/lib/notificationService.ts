@@ -31,9 +31,49 @@ export async function createNotification(data: NotificationData) {
       },
     });
 
-    // TODO: Send push notification if user has push enabled
-    // TODO: Send email if user has email enabled
-    // TODO: Send SMS if urgent and SMS enabled
+    // Send email for HIGH or URGENT priority notifications
+    if (data.priority === 'HIGH' || data.priority === 'URGENT') {
+      try {
+        const user = await prisma.user.findUnique({
+          where: { id: data.userId },
+          select: { email: true },
+        });
+
+        if (user?.email) {
+          const { sendEmail } = await import('@/lib/email');
+          const baseUrl = process.env.NEXTAUTH_URL || 'http://localhost:3000';
+
+          await sendEmail(
+            user.email,
+            data.title,
+            `
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+              <div style="background-color: #4F46E5; color: white; padding: 20px; text-align: center;">
+                <h1 style="margin: 0; font-size: 24px;">${data.title}</h1>
+              </div>
+              <div style="padding: 30px; background-color: #f9fafb;">
+                <p style="font-size: 16px; color: #374151; line-height: 1.6;">${data.message}</p>
+                ${data.link ? `
+                  <div style="text-align: center; margin-top: 30px;">
+                    <a href="${baseUrl}${data.link}" 
+                       style="background-color: #4F46E5; color: white; padding: 12px 30px; text-decoration: none; border-radius: 6px; display: inline-block; font-weight: 600;">
+                      View Details
+                    </a>
+                  </div>
+                ` : ''}
+              </div>
+              <div style="padding: 20px; text-align: center; color: #6b7280; font-size: 12px;">
+                <p>This is an automated notification from AstraVeda Global Care</p>
+              </div>
+            </div>
+            `
+          );
+        }
+      } catch (emailError) {
+        console.error('Error sending email notification:', emailError);
+        // Don't throw - notification was created successfully
+      }
+    }
 
     return notification;
   } catch (error) {
@@ -246,5 +286,93 @@ export async function notifyCaseRejectionGracefully(caseId: string, patientUserI
     priority: 'NORMAL',
     category: 'CASE_UPDATE',
     metadata: { caseId },
+  });
+}
+
+/**
+ * Trigger notifications when doctor submits medical opinion
+ */
+export async function notifyDoctorOpinionSubmitted(
+  caseId: string,
+  patientUserId: string,
+  adminUserId: string | null,
+  doctorName: string
+) {
+  // Notify patient
+  await createNotification({
+    userId: patientUserId,
+    type: 'MEDICAL_OPINION',
+    title: 'Medical Opinion Received',
+    message: `Dr. ${doctorName} has submitted a medical opinion for your case`,
+    link: `/patient/cases/${caseId}`,
+    priority: 'HIGH',
+    category: 'MEDICAL_OPINION',
+    metadata: { caseId, doctorName },
+  });
+
+  // Notify assigned admin if exists
+  if (adminUserId) {
+    await createNotification({
+      userId: adminUserId,
+      type: 'MEDICAL_OPINION',
+      title: 'Doctor Opinion Pending Review',
+      message: `Dr. ${doctorName} submitted a medical opinion for moderation`,
+      link: `/admin/cases/${caseId}`,
+      priority: 'HIGH',
+      category: 'MEDICAL_OPINION',
+      metadata: { caseId, doctorName },
+    });
+  }
+}
+
+/**
+ * Trigger notifications when admin approves/rejects a quote
+ */
+export async function notifyAdminQuoteAction(
+  quoteId: string,
+  hospitalUserId: string,
+  action: 'APPROVED' | 'REJECTED',
+  reason?: string
+) {
+  const emoji = action === 'APPROVED' ? '✅' : '❌';
+  const title = `Quote ${action === 'APPROVED' ? 'Approved' : 'Rejected'}`;
+  const message = action === 'APPROVED'
+    ? 'Admin has approved your quote. It is now visible to the patient.'
+    : `Admin rejected your quote.${reason ? ` Reason: ${reason}` : ''}`;
+
+  await createNotification({
+    userId: hospitalUserId,
+    type: 'QUOTE',
+    title: `${emoji} ${title}`,
+    message,
+    link: `/hospital/quotes`,
+    priority: 'HIGH',
+    category: 'QUOTE_UPDATE',
+    metadata: { quoteId, action, reason },
+  });
+}
+
+/**
+ * Trigger notifications when admin sends a message
+ */
+export async function notifyAdminMessage(
+  caseId: string,
+  recipientUserId: string,
+  recipientRole: 'PATIENT' | 'HOSPITAL',
+  messagePreview: string
+) {
+  const link = recipientRole === 'PATIENT'
+    ? `/patient/cases/${caseId}`
+    : `/hospital/cases/${caseId}`;
+
+  await createNotification({
+    userId: recipientUserId,
+    type: 'MESSAGE',
+    title: 'New Message from Admin',
+    message: messagePreview.substring(0, 200),
+    link,
+    priority: 'HIGH',
+    category: 'MESSAGE',
+    metadata: { caseId, senderRole: 'ADMIN' },
   });
 }
