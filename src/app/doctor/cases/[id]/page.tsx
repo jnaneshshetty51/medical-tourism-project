@@ -115,7 +115,7 @@ export default function DoctorCaseDetailPage() {
                     </Link>
                     <div>
                         <h1 className="text-2xl font-bold text-slate-800">Case Details</h1>
-                        <p className="text-slate-500 text-sm">Case ID: {caseData.id.slice(0, 12)}</p>
+                        <p className="text-slate-500 text-sm">Case ID: {caseData.referenceNumber || caseData.id.slice(0, 8).toUpperCase()}</p>
                     </div>
                 </div>
                 <div className="flex items-center gap-3">

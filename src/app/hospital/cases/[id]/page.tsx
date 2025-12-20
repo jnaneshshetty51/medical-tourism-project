@@ -72,6 +72,7 @@ interface Quote {
 
 interface CaseDetail {
     id: string;
+    referenceNumber?: string;
     status: string;
     treatmentType: string | null;
     destinationCity: string | null;
@@ -694,6 +695,7 @@ export default function HospitalCaseDetailPage() {
                         <p className="text-sm text-gray-500">Patient</p>
                         <p className="text-lg font-semibold text-gray-900">{caseDetail.patient.name}</p>
                         <p className="text-sm text-gray-500">{caseDetail.patient.email}</p>
+                        <p className="text-xs text-gray-400 mt-1">Case ID: {caseDetail.referenceNumber || caseDetail.id.slice(0, 8).toUpperCase()}</p>
                     </div>
                     <div className="flex items-center gap-3">
                         <StatusBadge status={getCaseUnifiedStatus(caseDetail)} />

@@ -133,6 +133,7 @@ model Patient {
 
 model Case {
   id     String  @id @default(cuid())
+  referenceNumber String? @unique // Human-readable ID e.g., CASE-2024-ABC12
   status String  @default("NEW") // NEW, QUOTE_SHARED, IN_PROGRESS, CLOSED
   source String? // Website, WhatsApp, Referral, Partner
 

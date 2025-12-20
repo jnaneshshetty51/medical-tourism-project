@@ -82,6 +82,7 @@ interface CaseDocument {
 
 interface CaseData {
     id: string;
+    referenceNumber?: string;
     status: string;
     treatmentType: string;
     destinationCity: string;
@@ -453,7 +454,7 @@ export default function CaseDetail() {
 
             <div className={styles.pageHeader}>
                 <div>
-                    <h1 className={styles.pageTitle}>Case #{caseData.id.slice(0, 8)}</h1>
+                    <h1 className={styles.pageTitle}>Case #{caseData.referenceNumber || caseData.id.slice(0, 8).toUpperCase()}</h1>
                     <p className={styles.pageDescription}>
                         Created on {new Date(caseData.createdAt).toLocaleDateString()}
                     </p>

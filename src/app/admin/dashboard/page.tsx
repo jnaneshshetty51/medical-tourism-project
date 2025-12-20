@@ -7,6 +7,7 @@ import { arrayMove, SortableContext, sortableKeyboardCoordinates, rectSortingStr
 import { Grid3x3, Layout, TrendingUp, Calendar, RefreshCw } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import StatCard from '@/components/dashboard/StatCard';
+import NextActionIndicator from '@/components/dashboard/NextActionIndicator';
 import TimeRangeFilter, { TimeRange } from '@/components/dashboard/TimeRangeFilter';
 import RevenueTrendChart from '@/components/dashboard/charts/RevenueTrendChart';
 import CaseStatusFunnel from '@/components/dashboard/charts/CaseStatusFunnel';
@@ -27,6 +28,7 @@ import PeriodComparison from '@/components/dashboard/PeriodComparison';
 import ExportMenu from '@/components/dashboard/ExportMenu';
 import ScheduledReports from '@/components/dashboard/ScheduledReports';
 import WidgetWrapper from '@/components/dashboard/WidgetWrapper';
+import DailyTaskList from '@/components/admin/DailyTaskList';
 import WidgetSelector from '@/components/dashboard/WidgetSelector';
 import WidgetSettings from '@/components/dashboard/WidgetSettings';
 import KPIDetailModal from '@/components/dashboard/KPIDetailModal';
@@ -54,6 +56,7 @@ export default function AdminDashboard() {
     const [refreshingWidgets, setRefreshingWidgets] = useState<Set<string>>(new Set());
     const [selectedKPI, setSelectedKPI] = useState<{ id: string; title: string; value: string | number } | null>(null);
     const [refreshing, setRefreshing] = useState(false);
+    const [nextActions, setNextActions] = useState<any[]>([]);
 
     // Redirect if not authenticated or not admin
     useEffect(() => {
@@ -83,8 +86,21 @@ export default function AdminDashboard() {
             setWidgetOrder(visible.map((w) => w.id));
             fetchDashboardData();
             fetchChartData();
+            fetchNextActions();
         }
     }, [timeRange, customStartDate, customEndDate, session]);
+
+    const fetchNextActions = async () => {
+        try {
+            const res = await fetch('/api/admin/dashboard/next-actions');
+            if (res.ok) {
+                const data = await res.json();
+                setNextActions(data.actions || []);
+            }
+        } catch (error) {
+            console.error('Error fetching next actions:', error);
+        }
+    };
 
     const fetchDashboardData = async () => {
         setLoading(true);
@@ -855,6 +871,18 @@ export default function AdminDashboard() {
                         <AlertsCenter autoRefresh={true} refreshInterval={30000} />
                     </WidgetWrapper>
                 );
+            case 'daily-task-list':
+                return (
+                    <WidgetWrapper
+                        id={widgetId}
+                        title="Daily Task List"
+                        onRefresh={() => handleWidgetRefresh(widgetId)}
+                        onSettings={() => setSettingsWidgetId(widgetId)}
+                        refreshing={isRefreshing}
+                    >
+                        <DailyTaskList autoRefresh={true} refreshInterval={60000} />
+                    </WidgetWrapper>
+                );
             default:
                 return null;
         }
@@ -878,6 +906,9 @@ export default function AdminDashboard() {
                     <h1>Dashboard</h1>
                     <p>Welcome back, here's what's happening today.</p>
                 </div>
+                {nextActions.length > 0 && (
+                    <NextActionIndicator actions={nextActions} role={session?.user?.role === 'SUPER_ADMIN' ? 'ADMIN' : 'STAFF'} />
+                )}
                 <div className={styles.loading} style={{ color: '#ef4444' }}>
                     {data?.error || 'Failed to load dashboard data. Please try again.'}
                 </div>
@@ -945,6 +976,11 @@ export default function AdminDashboard() {
                         />
                     </div>
                 </div>
+
+                {/* Next Action Indicator */}
+                {nextActions.length > 0 && (
+                    <NextActionIndicator actions={nextActions} role={session?.user?.role === 'SUPER_ADMIN' ? 'ADMIN' : 'STAFF'} />
+                )}
 
                 <SortableContext items={widgetOrder} strategy={rectSortingStrategy}>
                     <div className={styles.widgetsGrid}>

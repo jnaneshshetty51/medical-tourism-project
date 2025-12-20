@@ -57,6 +57,7 @@ export const DEFAULT_WIDGETS: WidgetConfig[] = [
     { id: 'activity-stream', visible: true, order: 34 },
     { id: 'quick-actions', visible: true, order: 35 },
     { id: 'alerts-center', visible: true, order: 36 },
+    { id: 'daily-task-list', visible: true, order: 37 }, // Daily task list widget
 ];
 
 export function getWidgetPreferences(): DashboardLayout {

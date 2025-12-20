@@ -14,6 +14,7 @@ import CaseCompliance from '@/components/admin/CaseCompliance';
 import MedicalOpinionsSection from '@/components/admin/MedicalOpinionsSection';
 import TravelCoordinationSection from '@/components/admin/TravelCoordinationSection';
 import PerformanceRankedHospitals from '@/components/admin/PerformanceRankedHospitals';
+import CaseExportButton from '@/components/admin/CaseExportButton';
 import ManualActivityLogModal from '@/components/admin/ManualActivityLogModal';
 import { History, Plus, StickyNote } from 'lucide-react';
 
@@ -358,6 +359,9 @@ export default function CaseDetailPage() {
             <div className={styles.header}>
                 <div className={styles.title}>
                     <h1>{caseData.patient?.name}</h1>
+                    <p className="text-sm text-gray-500 mb-1">
+                        Case ID: {caseData.referenceNumber || caseData.id.slice(0, 8).toUpperCase()}
+                    </p>
                     <p className={styles.subtitle}>
                         {caseData.treatmentType} • {caseData.destinationCity}
                     </p>
@@ -421,16 +425,19 @@ export default function CaseDetailPage() {
                 </div>
             )}
 
-            <div className={styles.tabs}>
-                {['overview', 'intervention', 'medical', 'documents', 'notes', 'payments', 'tasks', 'medical-opinions', 'quotes', 'hospitals', 'travel-coordination', 'timeline', 'duplicates', 'compliance', ...(caseData.review ? ['feedback'] : [])].map((tab) => (
-                    <button
-                        key={tab}
-                        className={`${styles.tab} ${activeTab === tab ? styles.activeTab : ''}`}
-                        onClick={() => setActiveTab(tab)}
-                    >
-                        {tab.charAt(0).toUpperCase() + tab.slice(1)}
-                    </button>
-                ))}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', gap: '1rem' }}>
+                <div className={styles.tabs} style={{ flex: 1 }}>
+                    {['overview', 'intervention', 'medical', 'documents', 'notes', 'payments', 'tasks', 'medical-opinions', 'quotes', 'hospitals', 'travel-coordination', 'timeline', 'duplicates', 'compliance', ...(caseData.review ? ['feedback'] : [])].map((tab) => (
+                        <button
+                            key={tab}
+                            className={`${styles.tab} ${activeTab === tab ? styles.activeTab : ''}`}
+                            onClick={() => setActiveTab(tab)}
+                        >
+                            {tab.charAt(0).toUpperCase() + tab.slice(1)}
+                        </button>
+                    ))}
+                </div>
+                <CaseExportButton caseId={params.id as string} />
             </div>
 
             <div className={styles.content}>

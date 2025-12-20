@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { isAdmin } from '@/lib/admin-utils';
 import prisma from '@/lib/prisma';
+import { generateCaseReference } from '@/lib/case-utils';
 
 export async function GET(request: Request) {
     try {
@@ -95,6 +96,7 @@ export async function POST(request: Request) {
                 destinationCity,
                 medicalInfo: medicalInfo ? JSON.stringify(medicalInfo) : null,
                 status: status || 'NEW',
+                referenceNumber: generateCaseReference(),
             },
             include: {
                 patient: {

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import styles from './dashboard.module.css';
 import ScheduleWidget from '@/components/hospital/dashboard/ScheduleWidget';
 import TaskWidget from '@/components/hospital/dashboard/TaskWidget';
+import NextActionIndicator from '@/components/dashboard/NextActionIndicator';
 
 
 interface DashboardStats {
@@ -64,11 +65,25 @@ export default function HospitalDashboardPage() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [recentActivities, setRecentActivities] = useState<RecentActivity[]>([]);
   const [loading, setLoading] = useState(true);
+  const [nextActions, setNextActions] = useState<any[]>([]);
   const router = useRouter();
 
   useEffect(() => {
     fetchDashboardData();
+    fetchNextActions();
   }, []);
+
+  const fetchNextActions = async () => {
+    try {
+      const res = await fetch('/api/hospital/dashboard/next-actions');
+      if (res.ok) {
+        const data = await res.json();
+        setNextActions(data.actions || []);
+      }
+    } catch (error) {
+      console.error('Error fetching next actions:', error);
+    }
+  };
 
   const fetchDashboardData = async () => {
     try {
@@ -120,6 +135,15 @@ export default function HospitalDashboardPage() {
               <h1 className={styles.title}>Hospital Dashboard</h1>
               <p className={styles.subtitle}>Welcome back! Here's your overview</p>
             </div>
+          </div>
+
+          {/* Next Action Indicator */}
+          {nextActions.length > 0 && (
+            <NextActionIndicator actions={nextActions} role="HOSPITAL" />
+          )}
+
+          <div className={styles.header}>
+            <div>
             <div className={styles.headerActions}>
               <button className={styles.actionButton} onClick={() => navigateTo('/hospital/cases/new')}>
                 + New Case

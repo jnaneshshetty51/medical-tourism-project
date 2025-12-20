@@ -9,6 +9,7 @@ import StatusBadge from '@/components/dashboard/StatusBadge';
 import { CaseTimeline } from '@/components/dashboard/CaseTimeline';
 import AppointmentWidget from '@/components/patient/dashboard/AppointmentWidget';
 import MessageWidget from '@/components/patient/dashboard/MessageWidget';
+import NextActionIndicator from '@/components/dashboard/NextActionIndicator';
 
 import styles from './dashboard.module.css';
 
@@ -44,6 +45,7 @@ export default function PatientDashboard() {
     const [cases, setCases] = useState<Case[]>([]);
     const [stats, setStats] = useState<Stats | null>(null);
     const [loading, setLoading] = useState(true);
+    const [nextActions, setNextActions] = useState<any[]>([]);
 
     useEffect(() => {
         if (status === 'unauthenticated') {
@@ -53,8 +55,21 @@ export default function PatientDashboard() {
 
         if (status === 'authenticated') {
             fetchCases();
+            fetchNextActions();
         }
     }, [status, router]);
+
+    const fetchNextActions = async () => {
+        try {
+            const res = await fetch('/api/patient/dashboard/next-actions');
+            if (res.ok) {
+                const data = await res.json();
+                setNextActions(data.actions || []);
+            }
+        } catch (error) {
+            console.error('Error fetching next actions:', error);
+        }
+    };
 
     const fetchCases = async () => {
         try {
@@ -104,6 +119,11 @@ export default function PatientDashboard() {
                     Here's an overview of your medical treatment journey with AstraVeda Global Care.
                 </p>
             </div>
+
+            {/* Next Action Indicator */}
+            {nextActions.length > 0 && (
+                <NextActionIndicator actions={nextActions} role="PATIENT" />
+            )}
 
             {/* Stats Grid */}
             <div className={styles.statsGrid}>
