@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { AlertTriangle, TrendingUp, Clock, ChevronRight } from 'lucide-react';
+import { AlertTriangle, TrendingUp, Clock, ChevronRight, CheckCircle } from 'lucide-react';
+import EmptyState from '@/components/dashboard/EmptyState';
 
 interface Stats {
     expiringSoon: number;
@@ -108,8 +109,13 @@ export default function TaskWidget() {
                 </div>
 
                 {!hasUrgentItems && hotLeads.length === 0 && (
-                    <div className="text-center text-green-600 text-sm py-4 flex items-center justify-center gap-2">
-                        <span>✨ All caught up!</span>
+                    <div className="h-full flex items-center justify-center py-4">
+                        <EmptyState
+                            icon={<CheckCircle size={32} className="text-green-500" />}
+                            title="All Caught Up!"
+                            description="You have no urgent tasks or overdue follow-ups. Great job staying on top of everything! New urgent items will appear here as they come up."
+                            variant="success"
+                        />
                     </div>
                 )}
             </div>

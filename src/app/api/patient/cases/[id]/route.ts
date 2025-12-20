@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
+import { verifyApiRouteAccess, verifyResourceOwnership, isPatientRole } from '@/lib/rbac';
 import prisma from '@/lib/prisma';
 import { getUnifiedTimeline } from '@/lib/timeline-utils';
 
@@ -11,8 +12,18 @@ export async function GET(
     try {
         const session = await getServerSession(authOptions);
 
-        if (!session || !session.user) {
-            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+        // Verify API route access
+        const accessCheck = verifyApiRouteAccess('/api/patient', session);
+        if (!accessCheck.allowed) {
+            return accessCheck.error!;
+        }
+
+        // Verify user is a patient
+        if (!isPatientRole(session?.user?.role)) {
+            return NextResponse.json(
+                { error: 'Forbidden - Patient access required' },
+                { status: 403 }
+            );
         }
 
         const { id } = await params;

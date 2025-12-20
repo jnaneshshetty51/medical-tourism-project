@@ -192,6 +192,15 @@
     text-align: center;
 }
 
+.emptyStateWrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 300px;
+    padding: 2rem;
+    width: 100%;
+}
+
 .error {
     color: #ef4444;
 }

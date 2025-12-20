@@ -490,6 +490,14 @@
     gap: var(--premium-space-3);
 }
 
+.emptyStateWrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 200px;
+    padding: var(--premium-space-6);
+}
+
 .activityItem {
     display: flex;
     align-items: flex-start;

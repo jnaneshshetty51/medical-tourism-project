@@ -13,6 +13,7 @@ import {
     Clock,
     User,
 } from 'lucide-react';
+import EmptyState from './EmptyState';
 import styles from './ActivityStream.module.css';
 
 interface Activity {
@@ -213,7 +214,14 @@ export default function ActivityStream({ limit = 50, autoRefresh = true }: Activ
 
             <div className={styles.activities}>
                 {activities.length === 0 ? (
-                    <div className={styles.empty}>No recent activities</div>
+                    <div className={styles.emptyStateWrapper}>
+                        <EmptyState
+                            icon={<Activity size={32} className="text-gray-400" />}
+                            title="No Recent Activities"
+                            description="System activities and case updates will appear here in real-time. Activities include case creation, payments, quotes, appointments, and status changes."
+                            variant="info"
+                        />
+                    </div>
                 ) : (
                     activities.map((activity) => (
                         <div key={activity.id} className={styles.activityItem}>

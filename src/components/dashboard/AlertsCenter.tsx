@@ -14,6 +14,7 @@ import {
     ExternalLink,
     RefreshCw,
 } from 'lucide-react';
+import EmptyState from './EmptyState';
 import styles from './AlertsCenter.module.css';
 
 interface Alert {
@@ -206,14 +207,17 @@ export default function AlertsCenter({
             {/* Alerts List */}
             <div className={styles.alertsList}>
                 {filteredAlerts.length === 0 ? (
-                    <div className={styles.empty}>
-                        <CheckCircle2 className="w-12 h-12 text-green-500 mb-2" />
-                        <p>No alerts to display</p>
-                        <p className={styles.emptySubtext}>
-                            {filter !== 'all'
-                                ? `No ${filter} severity alerts`
-                                : 'All clear! No alerts at this time.'}
-                        </p>
+                    <div className={styles.emptyStateWrapper}>
+                        <EmptyState
+                            icon={<CheckCircle2 size={32} className="text-green-500" />}
+                            title={filter !== 'all' ? `No ${filter} Severity Alerts` : 'All Clear!'}
+                            description={
+                                filter !== 'all'
+                                    ? `You have no ${filter} severity alerts at this time. Alerts will appear here when issues require your attention.`
+                                    : 'No alerts requiring attention at this time. The system will notify you when there are overdue payments, pending travel requests, unassigned cases, or other items that need action.'
+                            }
+                            variant="success"
+                        />
                     </div>
                 ) : (
                     filteredAlerts.map((alert) => (

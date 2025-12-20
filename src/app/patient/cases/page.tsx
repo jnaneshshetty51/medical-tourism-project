@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 
 import StatusBadge from '@/components/dashboard/StatusBadge';
+import EmptyState, { EmptyStates } from '@/components/dashboard/EmptyState';
 
 import styles from './cases.module.css';
 
@@ -102,12 +103,9 @@ export default function PatientCases() {
 
             {/* Cases Table */}
             {filteredCases.length === 0 ? (
-                <div className={styles.emptyState}>
-                    <p>No cases found.</p>
-                    <a href="/get-treatment-plan" className="btn btn-primary">
-                        Get Treatment Plan
-                    </a>
-                </div>
+                <EmptyState
+                    {...EmptyStates.noCases('patient')}
+                />
             ) : (
                 <div className={styles.casesTable}>
                     <table>

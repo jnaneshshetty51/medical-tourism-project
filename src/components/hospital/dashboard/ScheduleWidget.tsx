@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { Calendar, Clock, User, AlertCircle } from 'lucide-react';
+import EmptyState from '@/components/dashboard/EmptyState';
 
 interface Booking {
     id: string;
@@ -63,9 +64,18 @@ export default function ScheduleWidget() {
 
             <div className="flex-1 overflow-y-auto space-y-3">
                 {bookings.length === 0 ? (
-                    <div className="h-full flex flex-col items-center justify-center text-center text-gray-500 py-4">
-                        <Calendar className="w-10 h-10 text-gray-300 mb-2" />
-                        <p className="text-sm">No bookings scheduled for today</p>
+                    <div className="h-full flex items-center justify-center py-4">
+                        <EmptyState
+                            icon={<Calendar size={32} className="text-gray-400" />}
+                            title="No Bookings Today"
+                            description="You have no scheduled appointments or procedures for today. Bookings will appear here once cases are confirmed and scheduled."
+                            action={{
+                                label: "View Calendar",
+                                href: "/hospital/calendar",
+                                icon: <Calendar size={16} />,
+                            }}
+                            variant="info"
+                        />
                     </div>
                 ) : (
                     bookings.map((booking) => (

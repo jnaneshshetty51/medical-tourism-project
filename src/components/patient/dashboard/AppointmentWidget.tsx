@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { Calendar, Video, MapPin, Clock } from 'lucide-react';
-import EmptyState, { EmptyStates } from '@/components/dashboard/EmptyState';
+import EmptyState from '@/components/dashboard/EmptyState';
 
 interface Appointment {
     id: string;
@@ -63,11 +63,16 @@ export default function AppointmentWidget() {
 
             <div className="flex-1 overflow-y-auto space-y-3">
                 {appointments.length === 0 ? (
-                    <div className="py-4">
+                    <div className="h-full flex items-center justify-center py-4">
                         <EmptyState
-                            icon={<Calendar size={32} />}
+                            icon={<Calendar size={32} className="text-gray-400" />}
                             title="No Appointments Scheduled"
-                            description="Upcoming appointments and consultations will appear here. Schedule appointments from case detail pages or contact your care team."
+                            description="Upcoming appointments and consultations will appear here. Schedule appointments from case detail pages or contact your care team to book a consultation."
+                            action={{
+                                label: "View All Appointments",
+                                href: "/patient/appointments",
+                                icon: <Calendar size={16} />,
+                            }}
                             variant="info"
                         />
                     </div>

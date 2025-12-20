@@ -5,9 +5,10 @@ import { uploadFile, generateFileName } from '@/lib/storage';
 import { sendEmail } from '@/lib/email';
 import { shouldFlagAsDuplicate } from '@/lib/duplicate-detection';
 import { applyComplianceRulesToCase, getCountryCodeFromCity } from '@/lib/compliance-engine';
+import { validateCaseSubmission, type CaseSubmissionData } from '@/lib/case-validation';
 
 export async function submitEnquiry(formData: FormData) {
-    const rawData = {
+    const rawData: CaseSubmissionData = {
         fullName: formData.get('fullName') as string,
         email: formData.get('email') as string,
         whatsapp: formData.get('whatsapp') as string,
@@ -27,6 +28,16 @@ export async function submitEnquiry(formData: FormData) {
         medications: formData.get('medications') as string,
         allergies: formData.get('allergies') as string,
     };
+
+    // Validate mandatory fields before processing
+    const validation = validateCaseSubmission(rawData);
+    if (!validation.valid) {
+        return {
+            success: false,
+            error: 'Validation failed',
+            validationErrors: validation.errors,
+        };
+    }
 
     try {
         // Check if user exists

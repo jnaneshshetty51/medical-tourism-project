@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import styles from './dashboard.module.css';
 import ScheduleWidget from '@/components/hospital/dashboard/ScheduleWidget';
 import TaskWidget from '@/components/hospital/dashboard/TaskWidget';
+import EmptyState, { EmptyStates } from '@/components/dashboard/EmptyState';
 import NextActionIndicator from '@/components/dashboard/NextActionIndicator';
 
 
@@ -310,17 +311,28 @@ export default function HospitalDashboardPage() {
           {/* Recent Activity */}
           <div className={styles.recentActivity}>
             <h2>🕐 Recent Activity</h2>
-            <div className={styles.activityList}>
-              {recentActivities.map((activity) => (
-                <div key={activity.id} className={styles.activityItem}>
-                  <span className={styles.activityIcon}>{activity.icon}</span>
-                  <div className={styles.activityContent}>
-                    <div className={styles.activityMessage}>{activity.message}</div>
-                    <div className={styles.activityTime}>{activity.timestamp}</div>
+            {recentActivities.length === 0 ? (
+              <div className={styles.emptyStateWrapper}>
+                <EmptyState
+                  icon={<span style={{ fontSize: '2rem' }}>📋</span>}
+                  title="No Recent Activity"
+                  description="Recent activities such as new leads, quote acceptances, case updates, and payments will appear here. Activity updates in real-time as your hospital processes cases."
+                  variant="info"
+                />
+              </div>
+            ) : (
+              <div className={styles.activityList}>
+                {recentActivities.map((activity) => (
+                  <div key={activity.id} className={styles.activityItem}>
+                    <span className={styles.activityIcon}>{activity.icon}</span>
+                    <div className={styles.activityContent}>
+                      <div className={styles.activityMessage}>{activity.message}</div>
+                      <div className={styles.activityTime}>{activity.timestamp}</div>
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
         </>
       )}

@@ -3,6 +3,7 @@
 import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import { saveToSession, restoreFromSession, clearSession } from '@/lib/autosave';
 import styles from './cases-new.module.css';
 
 interface Patient {
@@ -26,6 +27,59 @@ function NewCaseForm() {
     const [medicalInfo, setMedicalInfo] = useState('');
     const [status, setStatus] = useState('NEW');
     const [error, setError] = useState('');
+
+    const STORAGE_KEY = 'admin-new-case-draft';
+
+    // Restore saved form data on mount
+    useEffect(() => {
+        const saved = restoreFromSession<{
+            patientId: string;
+            treatmentType: string;
+            destinationCity: string;
+            medicalInfo: string;
+            status: string;
+        }>(STORAGE_KEY);
+        
+        if (saved) {
+            if (saved.patientId && !initialPatientId) setPatientId(saved.patientId);
+            if (saved.treatmentType) setTreatmentType(saved.treatmentType);
+            if (saved.destinationCity) setDestinationCity(saved.destinationCity);
+            if (saved.medicalInfo) setMedicalInfo(saved.medicalInfo);
+            if (saved.status) setStatus(saved.status);
+        }
+    }, []);
+
+    // Autosave form data whenever it changes
+    useEffect(() => {
+        const formData = {
+            patientId,
+            treatmentType,
+            destinationCity,
+            medicalInfo,
+            status,
+        };
+        
+        // Only save if there's meaningful data
+        if (patientId || treatmentType || destinationCity || medicalInfo) {
+            saveToSession(STORAGE_KEY, formData);
+        }
+    }, [patientId, treatmentType, destinationCity, medicalInfo, status]);
+
+    // Warn before leaving with unsaved changes
+    useEffect(() => {
+        const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+            if (patientId || treatmentType || destinationCity || medicalInfo) {
+                e.preventDefault();
+                e.returnValue = 'You have unsaved form data. Are you sure you want to leave?';
+                return e.returnValue;
+            }
+        };
+
+        window.addEventListener('beforeunload', handleBeforeUnload);
+        return () => {
+            window.removeEventListener('beforeunload', handleBeforeUnload);
+        };
+    }, [patientId, treatmentType, destinationCity, medicalInfo]);
 
     // Fetch patients on mount
     useEffect(() => {
@@ -78,6 +132,8 @@ function NewCaseForm() {
             }
 
             const data = await res.json();
+            // Clear draft after successful submission
+            clearSession(STORAGE_KEY);
             router.push(`/admin/cases/${data.case.id}`);
             router.refresh();
         } catch (err) {

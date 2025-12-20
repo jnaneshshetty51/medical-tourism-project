@@ -1,13 +1,29 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
+import { verifyApiRouteAccess, isDoctorRole } from '@/lib/rbac';
 import prisma from '@/lib/prisma';
 import { sanitizeCaseListForDoctor } from '@/lib/doctor-data-filter';
 
 export async function GET() {
     try {
         const session = await getServerSession(authOptions);
-        if (!session?.user?.id || session.user.role !== 'DOCTOR') {
+
+        // Verify API route access
+        const accessCheck = verifyApiRouteAccess('/api/doctor', session);
+        if (!accessCheck.allowed) {
+            return accessCheck.error!;
+        }
+
+        // Verify user is a doctor
+        if (!isDoctorRole(session?.user?.role)) {
+            return NextResponse.json(
+                { error: 'Forbidden - Doctor access required' },
+                { status: 403 }
+            );
+        }
+
+        if (!session?.user?.id) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
         }
 

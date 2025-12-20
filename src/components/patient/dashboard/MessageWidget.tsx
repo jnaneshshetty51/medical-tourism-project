@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { MessageSquare, User } from 'lucide-react';
-import EmptyState, { EmptyStates } from '@/components/dashboard/EmptyState';
+import EmptyState from '@/components/dashboard/EmptyState';
 
 interface Message {
     id: string;
@@ -52,9 +52,13 @@ export default function MessageWidget({ caseId }: MessageWidgetProps) {
 
     if (!caseId) {
         return (
-            <div className="bg-white rounded-lg shadow p-6 h-full flex flex-col items-center justify-center text-center text-gray-500">
-                <MessageSquare className="w-8 h-8 text-gray-300 mb-2" />
-                <p className="text-sm">Select a case to view messages</p>
+            <div className="bg-white rounded-lg shadow p-6 h-full flex items-center justify-center">
+                <EmptyState
+                    icon={<MessageSquare size={32} className="text-gray-400" />}
+                    title="No Case Selected"
+                    description="Select a case from your dashboard to view messages and communicate with your care team."
+                    variant="info"
+                />
             </div>
         );
     }
@@ -79,11 +83,16 @@ export default function MessageWidget({ caseId }: MessageWidgetProps) {
 
             <div className="flex-1 overflow-y-auto space-y-3">
                 {messages.length === 0 ? (
-                    <div className="py-4">
+                    <div className="h-full flex items-center justify-center py-4">
                         <EmptyState
-                            icon={<MessageSquare size={32} />}
+                            icon={<MessageSquare size={32} className="text-gray-400" />}
                             title="No Messages Yet"
-                            description="Messages from your care team will appear here. You can also send messages directly from your case pages."
+                            description="Messages from your care team will appear here. You can send messages directly from your case detail page to ask questions or provide updates."
+                            action={{
+                                label: "Go to Case",
+                                href: `/patient/cases/${caseId}`,
+                                icon: <MessageSquare size={16} />,
+                            }}
                             variant="info"
                         />
                     </div>

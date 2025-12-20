@@ -16,6 +16,7 @@ import TravelCoordinationSection from '@/components/admin/TravelCoordinationSect
 import PerformanceRankedHospitals from '@/components/admin/PerformanceRankedHospitals';
 import CaseExportButton from '@/components/admin/CaseExportButton';
 import ManualActivityLogModal from '@/components/admin/ManualActivityLogModal';
+import AdminMessaging from '@/components/admin/AdminMessaging';
 import { History, Plus, StickyNote } from 'lucide-react';
 
 export default function CaseDetailPage() {
@@ -427,7 +428,7 @@ export default function CaseDetailPage() {
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', gap: '1rem' }}>
                 <div className={styles.tabs} style={{ flex: 1 }}>
-                    {['overview', 'intervention', 'medical', 'documents', 'notes', 'payments', 'tasks', 'medical-opinions', 'quotes', 'hospitals', 'travel-coordination', 'timeline', 'duplicates', 'compliance', ...(caseData.review ? ['feedback'] : [])].map((tab) => (
+                    {['overview', 'messages', 'intervention', 'medical', 'documents', 'notes', 'payments', 'tasks', 'medical-opinions', 'quotes', 'hospitals', 'travel-coordination', 'timeline', 'duplicates', 'compliance', ...(caseData.review ? ['feedback'] : [])].map((tab) => (
                         <button
                             key={tab}
                             className={`${styles.tab} ${activeTab === tab ? styles.activeTab : ''}`}
@@ -441,6 +442,18 @@ export default function CaseDetailPage() {
             </div>
 
             <div className={styles.content}>
+                {activeTab === 'messages' && caseData && (
+                    <div className={styles.tabContent}>
+                        <AdminMessaging
+                            recipientId={caseData.patientId}
+                            recipientType="PATIENT"
+                            recipientName={caseData.patient?.name || caseData.patient?.email}
+                            caseId={caseData.id}
+                            onMessageSent={() => fetchCaseDetails()}
+                        />
+                    </div>
+                )}
+
                 {activeTab === 'intervention' && (
                     <div className={styles.section}>
                         <h3 className={styles.sectionTitle}>Admin Intervention & Dispute Resolution</h3>

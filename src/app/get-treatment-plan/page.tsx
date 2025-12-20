@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { ChevronLeft, ChevronRight, Check, Sparkles, Heart, Clock, MapPin, DollarSign } from 'lucide-react';
+import { saveToSession, restoreFromSession, clearSession } from '@/lib/autosave';
 import styles from './quiz.module.css';
 
 interface QuizAnswer {
@@ -147,6 +148,43 @@ export default function TreatmentPlanQuiz() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showResults, setShowResults] = useState(false);
 
+  const STORAGE_KEY = 'treatment-plan-quiz-draft';
+
+  // Restore saved progress on mount
+  useEffect(() => {
+    const saved = restoreFromSession<{ currentStep: number; answers: QuizAnswer[] }>(STORAGE_KEY);
+    if (saved) {
+      setCurrentStep(saved.currentStep || 0);
+      setAnswers(saved.answers || []);
+    }
+  }, []);
+
+  // Autosave progress whenever answers or step changes
+  useEffect(() => {
+    if (answers.length > 0 || currentStep > 0) {
+      saveToSession(STORAGE_KEY, {
+        currentStep,
+        answers,
+      });
+    }
+  }, [currentStep, answers]);
+
+  // Warn before leaving with unsaved progress
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (answers.length > 0) {
+        e.preventDefault();
+        e.returnValue = 'You have unsaved quiz progress. Are you sure you want to leave?';
+        return e.returnValue;
+      }
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+    };
+  }, [answers]);
+
   const currentQuestion = QUIZ_QUESTIONS[currentStep];
   const progress = ((currentStep + 1) / QUIZ_QUESTIONS.length) * 100;
 
@@ -227,6 +265,8 @@ export default function TreatmentPlanQuiz() {
         const data = await response.json();
         // Store results in sessionStorage
         sessionStorage.setItem('quiz-results', JSON.stringify(data));
+        // Clear draft after successful submission
+        clearSession(STORAGE_KEY);
         setShowResults(true);
         router.push('/get-treatment-plan/results');
       }

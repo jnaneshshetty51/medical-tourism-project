@@ -132,7 +132,49 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
         const body = await request.json();
         const { status, assignedToId, medicalInfo, ...rest } = body;
         const updateData: any = { ...rest };
-        if (status) updateData.status = status;
+
+        // Validate status transition if status is being changed
+        if (status) {
+            const { canTransitionStatus, getValidNextStatuses } = await import('@/lib/case-status-validation');
+
+            // Fetch current case to get current status
+            const currentCase = await prisma.case.findUnique({
+                where: { id: caseId },
+                select: { status: true },
+            });
+
+            if (!currentCase) {
+                return NextResponse.json({ error: 'Case not found' }, { status: 404 });
+            }
+
+            // Validate the status transition
+            const validation = canTransitionStatus(
+                currentCase.status as any,
+                status,
+                session.user.role as any
+            );
+
+            if (!validation.allowed) {
+                const allowedStatuses = getValidNextStatuses(
+                    currentCase.status as any,
+                    session.user.role as any
+                );
+
+                return NextResponse.json(
+                    {
+                        error: 'Status transition not allowed',
+                        reason: validation.reason,
+                        currentStatus: currentCase.status,
+                        attemptedStatus: status,
+                        allowedStatuses,
+                    },
+                    { status: 403 }
+                );
+            }
+
+            updateData.status = status;
+        }
+
         if (assignedToId) updateData.assignedToId = assignedToId;
         if (medicalInfo) updateData.medicalInfo = JSON.stringify(medicalInfo);
         const updatedCase = await prisma.case.update({

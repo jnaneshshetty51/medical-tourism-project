@@ -5,6 +5,7 @@ import { isSuperAdmin } from '@/lib/admin-utils';
 import prisma from '@/lib/prisma';
 import { Prisma } from '@prisma/client';
 import bcrypt from 'bcryptjs';
+import { createVerificationToken, sendAdminWelcomeEmail } from '@/lib/auth-utils';
 
 export async function GET(request: Request) {
     try {
@@ -100,7 +101,7 @@ export async function POST(request: Request) {
         // Hash password
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        // Create the user
+        // Create the user (email not verified yet)
         const user = await prisma.user.create({
             data: {
                 name,
@@ -108,6 +109,7 @@ export async function POST(request: Request) {
                 password: hashedPassword,
                 role: role as 'SUPER_ADMIN' | 'STAFF',
                 phone: phone || null,
+                emailVerified: null, // Require email verification
             },
             include: {
                 _count: {
@@ -119,10 +121,25 @@ export async function POST(request: Request) {
             },
         });
 
+        // Generate verification token
+        const token = await createVerificationToken(email, 'email');
+
+        // Send welcome email with verification link
+        try {
+            await sendAdminWelcomeEmail(email, name, token, role);
+        } catch (emailError) {
+            console.error('Error sending welcome email:', emailError);
+            // Don't fail user creation if email fails, but log it
+        }
+
         // Remove password from response
         const { password: _, ...userWithoutPassword } = user;
 
-        return NextResponse.json({ user: userWithoutPassword }, { status: 201 });
+        return NextResponse.json({
+            user: userWithoutPassword,
+            requiresVerification: true,
+            message: 'Admin user created successfully. Verification email sent.'
+        }, { status: 201 });
     } catch (error) {
         console.error('Error creating user:', error);
         return NextResponse.json(
