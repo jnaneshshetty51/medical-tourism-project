@@ -80,7 +80,8 @@ export async function GET(request: Request) {
             caseSources,
             staffAssignments,
             hospitalStats,
-            monthlyData
+            monthlyData,
+            doctorAssignmentsData
         ] = await Promise.all([
             // Payments for revenue trend
             prisma.payment.findMany({
@@ -152,14 +153,18 @@ export async function GET(request: Request) {
                 },
                 _count: { assignedToId: true }
             }),
-            // Hospital performance
             prisma.caseHospitalAssignment.findMany({
                 where: { createdAt: { gte: startDate, lte: endDate } },
                 include: {
                     hospital: { select: { name: true } },
                     case: {
                         select: {
-                            quotes: { select: { id: true } }
+                            status: true,
+                            quotes: {
+                                select: { id: true, createdAt: true },
+                                orderBy: { createdAt: 'asc' },
+                                take: 1
+                            }
                         }
                     }
                 }
@@ -275,7 +280,6 @@ export async function GET(request: Request) {
         );
 
         // Hospital performance
-        // Hospital performance - Enhanced with Response Time & Conversion
         const hospitalPerformanceMap = new Map<string, {
             cases: number;
             quotes: number;
@@ -301,36 +305,33 @@ export async function GET(request: Request) {
             stats.cases += 1;
             stats.quotes += assignment.case.quotes.length;
 
-            // Calculate Response Time (Assignment -> First Quote)
+            // Response Time (Assignment -> First Quote)
             if (assignment.case.quotes.length > 0) {
-                // Use first quote creation time as response time proxy
-                // Note: In real app, we'd find the specific quote for this hospital
-                // For now, roughly estimating based on available data
-                const firstQuote = assignment.case.quotes[0]; // Simplified: simplified assumption
-                // Ideally we query quotes with hospitalId, but here we just avail specific quotes count.
-                // Let's rely on the fact that if quotes exist, there was a response.
-                // We need timestamps. Let's start basic:
-                stats.responseCount++;
+                const firstQuote = assignment.case.quotes[0];
+                const responseHours = (firstQuote.createdAt.getTime() - assignment.createdAt.getTime()) / (1000 * 60 * 60);
+                if (responseHours >= 0) {
+                    stats.totalResponseTime += responseHours;
+                    stats.responseCount++;
+                }
             }
 
-            // Check conversion (TREATMENT_SCHEDULED or BOOKED or COMPLETED)
-            // assignment.case is typed from query above. We need to check status.
-            // The query above select quotes IDs. We need status in hospitalStats query?
-            // Let's check line 156. It includes case { quotes }. 
-            // We need case status to calculate conversion.
+            // Conversion (Treatment Scheduled+)
+            const convertedStatuses = ['TREATMENT_SCHEDULED', 'BOOKED', 'COMPLETED', 'CLOSED'];
+            if (convertedStatuses.includes(assignment.case.status)) {
+                stats.conversions++;
+            }
         });
 
-        // Refetching hospital stats with needed fields to be precise
-        // Optimizing: Let's use the data we have or adjust the query in step 1 if needed.
-        // Actually, let's just use what's available and add calculated fields.
-        // For real response time, we need createdAt of assignment and createdAt of quote.
-        // Let's fix the query first in a separate edit if needed, or better, let's just add the logic assuming we have data or fix it.
-
-        // Wait, I can't easily change the query in the same multi-replace if the lines are far apart and context is tricky.
-        // Let's simplify: We will calculate Doctor Performance first which is new.
+        const hospitalPerformance = Array.from(hospitalPerformanceMap.values()).map(h => ({
+            name: h.name,
+            cases: h.cases,
+            quotes: h.quotes,
+            avgResponseTime: h.responseCount > 0 ? Math.round(h.totalResponseTime / h.responseCount) : 0, // In hours
+            conversionRate: h.cases > 0 ? Math.round((h.conversions / h.cases) * 100) : 0
+        }));
 
         // Doctor Performance
-        const doctorStats = new Map<string, {
+        const doctorStatsMap = new Map<string, {
             name: string;
             hospital: string;
             cases: number;
@@ -338,13 +339,45 @@ export async function GET(request: Request) {
             responseCount: number;
         }>();
 
-        const doctorAssignments = results[10] as any[]; // results index shifted.
-        // Wait, 'results' is destuctured. I added it at the end of the Promise.all array.
-        // TypeScript might complain about destructuring if I don't update the var name.
-        // The destructuring was: [payments, cases, ..., monthlyData] = await Promise.all(...)
-        // I need to update the destructuring to include doctorAssignments.
+        const doctorAssignments = doctorAssignmentsData as any[];
 
-        // Let's rewrite the logic block to be clean.
+        doctorAssignments.forEach(assignment => {
+            const doctorName = assignment.doctor?.name || 'Unknown';
+            const hospitalName = assignment.doctor?.hospital?.name || 'Unknown';
+            const key = `${doctorName}-${hospitalName}`;
+
+            if (!doctorStatsMap.has(key)) {
+                doctorStatsMap.set(key, {
+                    name: doctorName,
+                    hospital: hospitalName,
+                    cases: 0,
+                    totalResponseTime: 0,
+                    responseCount: 0
+                });
+            }
+
+            const stats = doctorStatsMap.get(key)!;
+            stats.cases++;
+
+            // Check for medical opinion submission
+            const relatedHospitalAssignment = assignment.case.hospitalAssignments[0];
+            if (relatedHospitalAssignment && relatedHospitalAssignment.updatedAt) {
+                if (relatedHospitalAssignment.updatedAt) {
+                    const responseH = (new Date(relatedHospitalAssignment.updatedAt).getTime() - new Date((assignment as any).createdAt).getTime()) / (1000 * 60 * 60);
+                    if (responseH >= 0 && responseH < 1000) { // Filter outliers
+                        stats.totalResponseTime += responseH;
+                        stats.responseCount++;
+                    }
+                }
+            }
+        });
+
+        const doctorPerformance = Array.from(doctorStatsMap.values()).map(d => ({
+            name: d.name,
+            hospital: d.hospital,
+            cases: d.cases,
+            avgResponseTime: d.responseCount > 0 ? Math.round(d.totalResponseTime / d.responseCount) : 0
+        })).sort((a, b) => b.cases - a.cases).slice(0, 10); // Top 10 by volume
 
         // Patient acquisition source
         const patientAcquisitionSource = caseSources.map(s => ({
@@ -362,7 +395,15 @@ export async function GET(request: Request) {
             monthlyComparison,
             staffWorkload,
             hospitalPerformance,
-            patientAcquisitionSource
+            patientAcquisitionSource,
+            doctorPerformance,
+            enrichedFunnel: {
+                funnel: quoteConversionFunnel,
+                dropOffs: [
+                    { stage: 'Quotes Shared > Accepted', rate: totalQuotes > 0 ? Math.round(((totalQuotes - acceptedQuotes) / totalQuotes) * 100) : 0 },
+                    { stage: 'Accepted > Treatment', rate: 0 } // Placeholder for future logic
+                ]
+            }
         });
     } catch (error) {
         console.error('Error fetching chart data:', error);

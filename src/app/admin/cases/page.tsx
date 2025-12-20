@@ -91,6 +91,12 @@ export default async function CasesPage({
     // Build export URL
     const exportUrl = `/api/admin/cases/export?search=${search}&status=${status}&assignedTo=${assignedTo}`;
 
+    // Add duplicate filter to where clause if needed
+    const showDuplicates = typeof params.duplicates === "string" && params.duplicates === "true";
+    if (showDuplicates) {
+        where.isDuplicate = true;
+    }
+
     const statusFilters = [
         { value: "all", label: "All", tone: styles.toneNeutral },
         { value: "PENDING_REVIEW", label: "Pending Review", tone: styles.toneWarning },
@@ -257,13 +263,20 @@ export default async function CasesPage({
                         return (
                             <Link
                                 key={s.value}
-                                href={`/admin/cases?status=${s.value}&search=${search}&assignedTo=${assignedTo}`}
+                                href={`/admin/cases?status=${s.value}&search=${search}&assignedTo=${assignedTo}&duplicates=${showDuplicates}`}
                                 className={`${styles.quickFilter} ${isActive ? styles.activeQuickFilter : ''} ${s.tone}`}
                             >
                                 {s.label}
                             </Link>
                         );
                     })}
+                    <Link
+                        href={`/admin/cases?status=${status}&search=${search}&assignedTo=${assignedTo}&duplicates=${!showDuplicates}`}
+                        className={`${styles.quickFilter} ${showDuplicates ? styles.activeQuickFilter : ''}`}
+                        style={{ backgroundColor: showDuplicates ? '#fef3c7' : 'transparent', color: showDuplicates ? '#92400e' : '#6b7280' }}
+                    >
+                        🔄 {showDuplicates ? 'Hide' : 'Show'} Duplicates
+                    </Link>
                 </div>
             </div>
 
@@ -313,6 +326,11 @@ export default async function CasesPage({
                                             <div className={styles.caseId}>
                                                 <span className={styles.caseIdIcon}>📄</span>
                                                 #{c.id.slice(0, 8)}
+                                                {c.isDuplicate && (
+                                                    <span className={styles.duplicateBadge} title={`Duplicate of case ${c.originalCaseId?.slice(0, 8)}`}>
+                                                        🔄 Duplicate
+                                                    </span>
+                                                )}
                                             </div>
                                         </td>
                                         <td>

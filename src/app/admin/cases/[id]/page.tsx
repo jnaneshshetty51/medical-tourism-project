@@ -9,6 +9,7 @@ import { CaseTimeline } from '@/components/dashboard/CaseTimeline';
 import { UnifiedTimeline } from '@/components/dashboard/UnifiedTimeline';
 import StatusBadge from '@/components/dashboard/StatusBadge';
 import { getCaseUnifiedStatus } from '@/lib/case-status';
+import DuplicateManager from '@/components/admin/DuplicateManager';
 
 export default function CaseDetailPage() {
     const params = useParams();
@@ -389,7 +390,7 @@ export default function CaseDetailPage() {
             )}
 
             <div className={styles.tabs}>
-                {['overview', 'intervention', 'medical', 'documents', 'notes', 'payments', 'tasks', 'quotes', 'hospitals', 'travel', 'timeline', ...(caseData.review ? ['feedback'] : [])].map((tab) => (
+                {['overview', 'intervention', 'medical', 'documents', 'notes', 'payments', 'tasks', 'quotes', 'hospitals', 'travel', 'timeline', 'duplicates', ...(caseData.review ? ['feedback'] : [])].map((tab) => (
                     <button
                         key={tab}
                         className={`${styles.tab} ${activeTab === tab ? styles.activeTab : ''}`}
@@ -1052,6 +1053,40 @@ export default function CaseDetailPage() {
                                 <p style={{ color: '#64748b' }}>No hospitals assigned yet.</p>
                             )}
                         </div>
+                    </div>
+                )}
+
+                {activeTab === 'duplicates' && (
+                    <div className={styles.section}>
+                        <h3 className={styles.sectionTitle}>Duplicate Case Detection</h3>
+                        <p className={styles.description}>
+                            Review and manage potential duplicate cases. Similar cases from the same patient are automatically detected.
+                        </p>
+                        {caseData.isDuplicate && (
+                            <div style={{ 
+                                padding: '1rem', 
+                                background: '#fef3c7', 
+                                border: '1px solid #fde68a', 
+                                borderRadius: '8px', 
+                                marginBottom: '1rem' 
+                            }}>
+                                <strong>⚠️ This case is marked as a duplicate</strong>
+                                {caseData.originalCaseId && (
+                                    <p style={{ marginTop: '0.5rem', marginBottom: 0 }}>
+                                        Original case: <a href={`/admin/cases/${caseData.originalCaseId}`} style={{ color: '#92400e', textDecoration: 'underline' }}>#{caseData.originalCaseId.slice(0, 8)}</a>
+                                    </p>
+                                )}
+                                {caseData.duplicateReason && (
+                                    <p style={{ marginTop: '0.5rem', marginBottom: 0, fontSize: '0.875rem' }}>
+                                        Reason: {caseData.duplicateReason}
+                                    </p>
+                                )}
+                            </div>
+                        )}
+                        <DuplicateManager 
+                            caseId={params.id as string} 
+                            onMergeComplete={fetchCaseDetails}
+                        />
                     </div>
                 )}
             </div>

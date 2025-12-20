@@ -3,6 +3,7 @@
 import prisma from '@/lib/prisma';
 import { uploadFile, generateFileName } from '@/lib/storage';
 import { sendEmail } from '@/lib/email';
+import { shouldFlagAsDuplicate } from '@/lib/duplicate-detection';
 
 export async function submitEnquiry(formData: FormData) {
     const rawData = {
@@ -87,6 +88,22 @@ export async function submitEnquiry(formData: FormData) {
             });
         }
 
+        // Check for duplicate cases before creating
+        const duplicateCheck = await shouldFlagAsDuplicate(
+            {
+                patientId: user.id,
+                treatmentType: rawData.treatmentType,
+                destinationCity: rawData.preferredDestination,
+                medicalInfo: JSON.stringify({
+                    diagnosis: rawData.diagnosis,
+                    duration: rawData.duration,
+                    travelTiming: rawData.travelTiming,
+                    packageType: rawData.packageType,
+                }),
+            },
+            70 // threshold for auto-flagging
+        );
+
         // Create Case first (needed for document references)
         const newCase = await prisma.case.create({
             data: {
@@ -101,8 +118,49 @@ export async function submitEnquiry(formData: FormData) {
                     travelTiming: rawData.travelTiming,
                     packageType: rawData.packageType,
                 }),
+                // Flag as duplicate if detected
+                isDuplicate: duplicateCheck.isDuplicate,
+                originalCaseId: duplicateCheck.originalCaseId || null,
+                duplicateScore: duplicateCheck.score || null,
+                duplicateReason: duplicateCheck.reason || null,
             },
         });
+
+        // If duplicate detected, add a note to the original case
+        if (duplicateCheck.isDuplicate && duplicateCheck.originalCaseId) {
+            try {
+                const originalCase = await prisma.case.findUnique({
+                    where: { id: duplicateCheck.originalCaseId },
+                });
+
+                if (originalCase) {
+                    const duplicateNote = `[AUTO-DETECTED DUPLICATE] Similar case ${newCase.id} was created on ${new Date().toISOString()}. Similarity score: ${duplicateCheck.score}%. Reasons: ${duplicateCheck.reason}`;
+                    const updatedNotes = originalCase.internalNotes
+                        ? `${originalCase.internalNotes}\n\n${duplicateNote}`
+                        : duplicateNote;
+
+                    await prisma.case.update({
+                        where: { id: duplicateCheck.originalCaseId },
+                        data: {
+                            internalNotes: updatedNotes,
+                        },
+                    });
+
+                    // Create history entry
+                    await prisma.caseHistory.create({
+                        data: {
+                            caseId: duplicateCheck.originalCaseId,
+                            action: 'DUPLICATE_DETECTED',
+                            details: `Potential duplicate case ${newCase.id} detected automatically`,
+                            performedBy: 'system',
+                        },
+                    });
+                }
+            } catch (error) {
+                // Log error but don't fail case creation
+                console.error('Error updating original case with duplicate info:', error);
+            }
+        }
 
         // Handle file uploads
         const files = formData.getAll('files') as File[];

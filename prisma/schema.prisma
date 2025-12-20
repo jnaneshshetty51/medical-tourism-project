@@ -167,6 +167,14 @@ model Case {
   disputeCategory       String? // PAYMENT, CLINICAL, LOGISTICS, SERVICE
   disputeNotes          String?
 
+  // Duplicate Detection
+  isDuplicate           Boolean @default(false)
+  originalCaseId        String? // Reference to the original case if this is a duplicate
+  originalCase          Case?   @relation("CaseDuplicates", fields: [originalCaseId], references: [id])
+  duplicateCases        Case[]  @relation("CaseDuplicates")
+  duplicateScore        Float?  // Similarity score (0-100) indicating how similar this case is to the original
+  duplicateReason       String? // Reason why this case was flagged as duplicate
+
   quotes   Quote[]
   payments Payment[]
   notes    CaseNote[]

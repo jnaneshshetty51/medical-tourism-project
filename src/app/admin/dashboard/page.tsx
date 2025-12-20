@@ -16,6 +16,7 @@ import QuoteConversionFunnel from '@/components/dashboard/charts/QuoteConversion
 import MonthlyComparisonChart from '@/components/dashboard/charts/MonthlyComparisonChart';
 import StaffWorkloadChart from '@/components/dashboard/charts/StaffWorkloadChart';
 import HospitalPerformanceChart from '@/components/dashboard/charts/HospitalPerformanceChart';
+import DoctorPerformanceTable from '@/components/dashboard/charts/DoctorPerformanceTable';
 import PatientAcquisitionChart from '@/components/dashboard/charts/PatientAcquisitionChart';
 import DestinationDistributionChart from '@/components/dashboard/charts/DestinationDistributionChart';
 import ActivityStream from '@/components/dashboard/ActivityStream';
@@ -739,6 +740,25 @@ export default function AdminDashboard() {
                                 <div className="flex items-center justify-center h-64 text-gray-500">Loading...</div>
                             ) : (
                                 <HospitalPerformanceChart data={chartData?.hospitalPerformance || []} />
+                            )}
+                        </div>
+                    </WidgetWrapper>
+                );
+            case 'chart-doctor-performance':
+                return (
+                    <WidgetWrapper
+                        id={widgetId}
+                        title="Doctor Performance"
+                        onRefresh={() => handleWidgetRefresh(widgetId)}
+                        onSettings={() => setSettingsWidgetId(widgetId)}
+                        refreshing={isRefreshing}
+                    >
+                        <div className={styles.chartCard}>
+                            <div className={styles.chartTitle}>Doctor Performance</div>
+                            {chartsLoading ? (
+                                <div className="flex items-center justify-center h-64 text-gray-500">Loading...</div>
+                            ) : (
+                                <DoctorPerformanceTable data={chartData?.doctorPerformance || []} />
                             )}
                         </div>
                     </WidgetWrapper>

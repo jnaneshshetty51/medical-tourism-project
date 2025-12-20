@@ -1,12 +1,24 @@
 'use client';
 
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import {
+    ComposedChart,
+    Bar,
+    Line,
+    XAxis,
+    YAxis,
+    CartesianGrid,
+    Tooltip,
+    Legend,
+    ResponsiveContainer
+} from 'recharts';
 
 interface HospitalPerformanceChartProps {
     data: Array<{
         name: string;
         cases: number;
         quotes: number;
+        avgResponseTime?: number;
+        conversionRate?: number;
     }>;
 }
 
@@ -24,22 +36,39 @@ export default function HospitalPerformanceChart({ data }: HospitalPerformanceCh
 
     return (
         <ResponsiveContainer width="100%" height={300}>
-            <BarChart data={displayData}>
-                <CartesianGrid strokeDasharray="3 3" />
+            <ComposedChart data={displayData}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} />
                 <XAxis
                     dataKey="name"
-                    tick={{ fontSize: 12 }}
+                    tick={{ fontSize: 11 }}
                     angle={-45}
                     textAnchor="end"
-                    height={100}
+                    interval={0}
+                    height={80}
                 />
-                <YAxis tick={{ fontSize: 12 }} />
-                <Tooltip />
+                <YAxis yAxisId="left" tick={{ fontSize: 12 }} label={{ value: 'Cases', angle: -90, position: 'insideLeft' }} />
+                <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 12 }} label={{ value: 'Avg Response (Hrs)', angle: 90, position: 'insideRight' }} />
+                <Tooltip
+                    content={({ active, payload, label }) => {
+                        if (active && payload && payload.length) {
+                            const d = payload[0].payload;
+                            return (
+                                <div className="bg-white p-3 border border-slate-200 shadow-lg rounded-lg text-sm">
+                                    <p className="font-bold mb-2">{d.name}</p>
+                                    <p className="text-emerald-700">Cases: {d.cases}</p>
+                                    <p className="text-emerald-600">Quotes: {d.quotes}</p>
+                                    <p className="text-amber-600">Avg Response: {d.avgResponseTime}h</p>
+                                    <p className="text-blue-600">Conversion: {d.conversionRate}%</p>
+                                </div>
+                            );
+                        }
+                        return null;
+                    }}
+                />
                 <Legend />
-                <Bar dataKey="cases" fill="#11766e" name="Cases" />
-                <Bar dataKey="quotes" fill="#10b981" name="Quotes" />
-            </BarChart>
+                <Bar yAxisId="left" dataKey="cases" fill="#11766e" name="Cases" barSize={30} radius={[4, 4, 0, 0]} />
+                <Line yAxisId="right" type="monotone" dataKey="avgResponseTime" stroke="#f59e0b" name="Response Time (h)" strokeWidth={2} dot={{ r: 4 }} />
+            </ComposedChart>
         </ResponsiveContainer>
     );
 }
-

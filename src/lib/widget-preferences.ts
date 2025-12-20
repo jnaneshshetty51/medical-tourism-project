@@ -48,7 +48,8 @@ export const DEFAULT_WIDGETS: WidgetConfig[] = [
     { id: 'chart-monthly-comparison', visible: true, order: 27 },
     { id: 'chart-staff-workload', visible: true, order: 28 },
     { id: 'chart-hospital-performance', visible: true, order: 29 },
-    { id: 'chart-patient-acquisition', visible: true, order: 30 },
+    { id: 'chart-doctor-performance', visible: true, order: 30 },
+    { id: 'chart-patient-acquisition', visible: true, order: 31 },
     // Other widgets
     { id: 'period-comparison', visible: true, order: 31 },
     { id: 'export-menu', visible: true, order: 32 },
