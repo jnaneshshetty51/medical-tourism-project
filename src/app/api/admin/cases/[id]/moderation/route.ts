@@ -45,7 +45,17 @@ export async function POST(
             const updated = await prisma.quote.update({
                 where: { id: targetId },
                 data: { moderationStatus } as any,
-            }
+                include: {
+                    hospital: {
+                        select: { name: true },
+                    },
+                    case: {
+                        select: {
+                            patientId: true,
+                            treatmentType: true,
+                        },
+                    },
+                },
             });
 
         await logCaseHistory(
@@ -73,6 +83,30 @@ export async function POST(
                 }
             } catch (notifError) {
                 console.error('Error sending moderation notification:', notifError);
+            }
+        }
+
+        // Notify patient when quote is approved and shared
+        if (action === 'APPROVE' && updated.case?.patientId) {
+            try {
+                const { createNotification } = await import('@/lib/notificationService');
+                await createNotification({
+                    userId: updated.case.patientId,
+                    type: 'QUOTE',
+                    title: '💰 New Quote Available',
+                    message: `A quote for ${updated.procedureName}${updated.hospital?.name ? ` from ${updated.hospital.name}` : ''} has been approved and is now available for review.`,
+                    link: `/patient/cases/${caseId}`,
+                    priority: 'HIGH',
+                    category: 'QUOTE_UPDATE',
+                    metadata: {
+                        quoteId: updated.id,
+                        caseId,
+                        hospitalId: updated.hospitalId,
+                        action: 'approved',
+                    },
+                });
+            } catch (notifError) {
+                console.error('Error creating patient notification:', notifError);
             }
         }
 

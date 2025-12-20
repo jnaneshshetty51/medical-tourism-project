@@ -4,6 +4,7 @@ import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { sendEmail } from '@/lib/email';
 import { handoffToTravelCoordination } from '@/lib/travel-handoff';
+import { createNotification } from '@/lib/notificationService';
 
 export async function POST(
     request: Request,
@@ -187,6 +188,27 @@ export async function POST(
             return { updatedQuote, paymentToCollect: paymentRecord };
         });
 
+        // Create in-app notification for patient
+        try {
+            await createNotification({
+                userId: quote.case.patientId,
+                type: 'QUOTE',
+                title: '✅ Quote Accepted Successfully',
+                message: `You've accepted the quote for ${quote.procedureName}${quote.hospital?.name ? ` at ${quote.hospital.name}` : ''}. ${paymentToCollect ? `Please complete the booking payment of ${quote.currency} ${paymentToCollect.amount.toFixed(2)}.` : 'Our team will contact you with next steps.'}`,
+                link: paymentToCollect ? `/patient/payments?paymentId=${paymentToCollect.id}` : `/patient/cases/${quote.caseId}`,
+                priority: 'HIGH',
+                category: 'QUOTE_UPDATE',
+                metadata: {
+                    quoteId: id,
+                    caseId: quote.caseId,
+                    action: 'accepted',
+                    paymentId: paymentToCollect?.id || null,
+                },
+            });
+        } catch (notifError) {
+            console.error('Error creating quote acceptance notification:', notifError);
+        }
+
         // Notify patient via email
         const patientEmail = quote.case.patient?.email;
         if (patientEmail) {
@@ -220,17 +242,39 @@ export async function POST(
         }
 
         // Notify assigned staff if any
-        if (quote.case.assignedTo?.email) {
-            sendEmail(
-                quote.case.assignedTo.email,
-                `Patient accepted quote for ${quote.procedureName}`,
-                `
-                    <p>${quote.case.patient?.name || 'Patient'} accepted the quote for <strong>${quote.procedureName}</strong>.</p>
-                    <p>Case ID: ${quote.caseId}</p>
-                    <p>${paymentToCollect ? 'Booking advance has been generated and is pending payment.' : 'No payment was generated automatically.'}</p>
-                    <p><strong>Travel coordination has been automatically initiated.</strong> Please review and update travel/logistics details in the admin dashboard.</p>
-                `
-            ).catch((err) => console.error('Failed to notify staff about quote acceptance:', err));
+        if (quote.case.assignedTo?.id) {
+            try {
+                await createNotification({
+                    userId: quote.case.assignedTo.id,
+                    type: 'QUOTE',
+                    title: '✅ Patient Accepted Quote',
+                    message: `${quote.case.patient?.name || 'Patient'} accepted the quote for ${quote.procedureName}${quote.hospital?.name ? ` at ${quote.hospital.name}` : ''}. ${paymentToCollect ? 'Booking advance payment is pending.' : 'No payment was generated.'} Travel coordination has been automatically initiated.`,
+                    link: `/admin/cases/${quote.caseId}`,
+                    priority: 'HIGH',
+                    category: 'QUOTE_UPDATE',
+                    metadata: {
+                        quoteId: id,
+                        caseId: quote.caseId,
+                        patientId: quote.case.patientId,
+                        action: 'accepted',
+                    },
+                });
+            } catch (notifError) {
+                console.error('Error creating staff notification:', notifError);
+            }
+
+            if (quote.case.assignedTo?.email) {
+                sendEmail(
+                    quote.case.assignedTo.email,
+                    `Patient accepted quote for ${quote.procedureName}`,
+                    `
+                        <p>${quote.case.patient?.name || 'Patient'} accepted the quote for <strong>${quote.procedureName}</strong>.</p>
+                        <p>Case ID: ${quote.caseId}</p>
+                        <p>${paymentToCollect ? 'Booking advance has been generated and is pending payment.' : 'No payment was generated automatically.'}</p>
+                        <p><strong>Travel coordination has been automatically initiated.</strong> Please review and update travel/logistics details in the admin dashboard.</p>
+                    `
+                ).catch((err) => console.error('Failed to notify staff about quote acceptance:', err));
+            }
         }
 
         // Automatically hand off to travel/logistics coordination

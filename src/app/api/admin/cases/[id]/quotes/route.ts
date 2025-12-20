@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { isAdmin } from '@/lib/admin-utils';
 import prisma from '@/lib/prisma';
+import { createNotification } from '@/lib/notificationService';
 
 export async function POST(
     request: Request,
@@ -42,16 +43,45 @@ export async function POST(
                 inclusions,
                 exclusions,
                 isRecommended: isRecommended || false,
+                status: 'APPROVED', // Admin-created quotes are automatically approved
+                moderationStatus: 'APPROVED',
             },
             include: {
                 hospital: {
                     select: { name: true }
-                }
+                },
+                case: {
+                    select: {
+                        patientId: true,
+                        treatmentType: true,
+                    },
+                },
             }
         });
 
-        // If this is the first quote, maybe update case status to QUOTE_SHARED?
-        // For now, let's leave status update manual or separate.
+        // Notify patient about new quote
+        try {
+            if (quote.case?.patientId) {
+                await createNotification({
+                    userId: quote.case.patientId,
+                    type: 'QUOTE',
+                    title: '💰 New Quote Available',
+                    message: `A new quote for ${quote.procedureName}${quote.hospital?.name ? ` from ${quote.hospital.name}` : ''} has been shared with you. ${quote.isRecommended ? '⭐ This quote is recommended by our team.' : ''}`,
+                    link: `/patient/cases/${caseId}`,
+                    priority: 'HIGH',
+                    category: 'QUOTE_UPDATE',
+                    metadata: {
+                        quoteId: quote.id,
+                        caseId,
+                        hospitalId,
+                        action: 'shared',
+                        isRecommended: quote.isRecommended,
+                    },
+                });
+            }
+        } catch (notifError) {
+            console.error('Error creating quote notification:', notifError);
+        }
 
         return NextResponse.json({ quote });
     } catch (error) {

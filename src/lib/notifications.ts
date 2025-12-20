@@ -51,8 +51,29 @@ export async function updateCaseStatus(
         performedBy
     );
 
-    // Notify patient
+    // Notify patient via in-app notification and email
     if (oldCase?.patientId) {
+        try {
+            const { createNotification } = await import('@/lib/notificationService');
+            await createNotification({
+                userId: oldCase.patientId,
+                type: 'CASE',
+                title: '📋 Case Status Updated',
+                message: `Your case status has been updated from ${oldCase.status} to ${status}.`,
+                link: `/patient/cases/${caseId}`,
+                priority: 'HIGH',
+                category: 'CASE_UPDATE',
+                metadata: {
+                    caseId,
+                    oldStatus: oldCase.status,
+                    newStatus: status,
+                },
+            });
+        } catch (notifError) {
+            console.error('Error creating case status notification:', notifError);
+        }
+
+        // Also send email
         await notifyUser(
             oldCase.patientId,
             'EMAIL',

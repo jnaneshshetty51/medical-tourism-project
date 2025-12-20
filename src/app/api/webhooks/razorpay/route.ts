@@ -4,6 +4,7 @@ import prisma from '@/lib/prisma';
 import crypto from 'crypto';
 import { sendEmail } from '@/lib/email';
 import { triggerWebhook } from '@/lib/webhooks';
+import { createNotification } from '@/lib/notificationService';
 
 export async function POST(request: Request) {
     try {
@@ -185,6 +186,29 @@ async function handlePaymentCaptured(paymentEntity: any) {
             });
         }
 
+        // Create in-app notification for patient
+        try {
+            const finalPaidAmount = isPartialPayment ? paidAmount : (updatedPayment.amount || payment.amount);
+            await createNotification({
+                userId: payment.case.patientId,
+                type: 'PAYMENT',
+                title: '✅ Payment Confirmed',
+                message: `Your payment of ${payment.currency} ${finalPaidAmount.toFixed(2)}${isPartialPayment ? ` (partial payment, remaining balance: ${payment.currency} ${remainingAmount.toFixed(2)})` : ''} has been successfully processed. ${payment.label || payment.description || 'Treatment payment'}`,
+                link: `/patient/payments?paymentId=${payment.id}`,
+                priority: 'HIGH',
+                category: 'PAYMENT',
+                metadata: {
+                    paymentId: payment.id,
+                    amount: finalPaidAmount,
+                    currency: payment.currency,
+                    isPartial: isPartialPayment,
+                    remainingAmount: isPartialPayment ? remainingAmount : null,
+                },
+            });
+        } catch (notifError) {
+            console.error('Error creating payment notification:', notifError);
+        }
+
         // Send payment confirmation email
         try {
             const user = payment.case.patient;
@@ -299,6 +323,27 @@ async function handlePaymentFailed(paymentEntity: any) {
                 gatewayId: razorpayPaymentId,
             },
         });
+
+        // Create in-app notification for payment failure
+        try {
+            await createNotification({
+                userId: payment.case.patientId,
+                type: 'PAYMENT',
+                title: '❌ Payment Failed',
+                message: `Your payment of ${payment.currency} ${payment.amount.toFixed(2)} could not be processed. ${paymentEntity.error_description || 'Please try again or contact support.'}`,
+                link: `/patient/payments?paymentId=${payment.id}`,
+                priority: 'HIGH',
+                category: 'PAYMENT',
+                metadata: {
+                    paymentId: payment.id,
+                    amount: payment.amount,
+                    currency: payment.currency,
+                    error: paymentEntity.error_description || 'Payment processing failed',
+                },
+            });
+        } catch (notifError) {
+            console.error('Error creating payment failure notification:', notifError);
+        }
 
         // Send failure notification email
         try {

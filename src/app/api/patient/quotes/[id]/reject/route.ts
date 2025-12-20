@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
+import { createNotification } from '@/lib/notificationService';
 
 export async function POST(
     request: Request,
@@ -53,6 +54,27 @@ export async function POST(
                 performedBy: session.user.id,
             },
         });
+
+        // Create notification for patient
+        try {
+            await createNotification({
+                userId: quote.case.patientId,
+                type: 'QUOTE',
+                title: 'Quote Rejected',
+                message: `You've rejected a quote. ${reason ? `Reason: ${reason}` : 'You can review other available quotes or request new ones.'}`,
+                link: `/patient/cases/${quote.caseId}`,
+                priority: 'NORMAL',
+                category: 'QUOTE_UPDATE',
+                metadata: {
+                    quoteId: id,
+                    caseId: quote.caseId,
+                    action: 'rejected',
+                    reason: reason || null,
+                },
+            });
+        } catch (notifError) {
+            console.error('Error creating quote rejection notification:', notifError);
+        }
 
         return NextResponse.json({ quote: updatedQuote });
     } catch (error) {

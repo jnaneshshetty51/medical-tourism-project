@@ -146,6 +146,36 @@ export async function POST(
             membership.hospital.name
         );
 
+        // Notify patient when quote is submitted (approved by admin)
+        if (status === 'SUBMITTED') {
+            try {
+                const caseData = await prisma.case.findUnique({
+                    where: { id: caseId },
+                    select: { patientId: true, treatmentType: true },
+                });
+
+                if (caseData?.patientId) {
+                    await createNotification({
+                        userId: caseData.patientId,
+                        type: 'QUOTE',
+                        title: '💰 New Quote Available',
+                        message: `A new quote for ${caseData.treatmentType || 'your treatment'} has been shared with you. Review and compare options in your dashboard.`,
+                        link: `/patient/cases/${caseId}`,
+                        priority: 'HIGH',
+                        category: 'QUOTE_UPDATE',
+                        metadata: {
+                            quoteId: quote.id,
+                            caseId,
+                            hospitalId,
+                            action: 'shared',
+                        },
+                    });
+                }
+            } catch (notifError) {
+                console.error('Error creating quote notification:', notifError);
+            }
+        }
+
         return NextResponse.json({ quote });
     } catch (error) {
         console.error('Error upserting hospital quote', error);
