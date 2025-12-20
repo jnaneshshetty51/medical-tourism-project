@@ -42,6 +42,7 @@ export default function PatientProfilePage() {
         address: '',
         emergencyContact: '',
         emergencyPhone: '',
+        currentPassword: '',
         password: '',
         confirmPassword: '',
         emailEnabled: true,
@@ -125,8 +126,35 @@ export default function PatientProfilePage() {
                 preferredLanguage: formData.preferredLanguage,
             };
 
+            // Handle password change separately to trigger session invalidation
             if (formData.password) {
-                updateData.password = formData.password;
+                if (!formData.currentPassword) {
+                    alert('Please enter your current password to change it');
+                    setSaving(false);
+                    return;
+                }
+
+                // First change password (this will invalidate sessions)
+                const passwordRes = await fetch('/api/auth/change-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        currentPassword: formData.currentPassword,
+                        newPassword: formData.password,
+                    }),
+                });
+
+                if (!passwordRes.ok) {
+                    const passwordData = await passwordRes.json();
+                    alert(passwordData.error || 'Failed to change password');
+                    setSaving(false);
+                    return;
+                }
+
+                // Password changed successfully, user will need to log in again
+                alert('Password changed successfully. You will be logged out for security.');
+                window.location.href = '/login?passwordChanged=true';
+                return;
             }
 
             const res = await fetch('/api/patient/profile', {
@@ -291,12 +319,21 @@ export default function PatientProfilePage() {
                     <h2 className={styles.sectionTitle}>Change Password</h2>
                     <div className={styles.formGrid}>
                         <div className={styles.formGroup}>
+                            <label>Current Password</label>
+                            <input
+                                type="password"
+                                value={formData.currentPassword}
+                                onChange={(e) => setFormData({ ...formData, currentPassword: e.target.value })}
+                                placeholder="Enter your current password"
+                            />
+                        </div>
+                        <div className={styles.formGroup}>
                             <label>New Password</label>
                             <input
                                 type="password"
                                 value={formData.password}
                                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                                placeholder="Leave blank to keep current password"
+                                placeholder="Enter new password"
                             />
                         </div>
                         <div className={styles.formGroup}>
@@ -305,7 +342,7 @@ export default function PatientProfilePage() {
                                 type="password"
                                 value={formData.confirmPassword}
                                 onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
-                                placeholder="Leave blank to keep current password"
+                                placeholder="Confirm new password"
                             />
                         </div>
                     </div>

@@ -12,6 +12,7 @@ import WelcomeModal from "@/components/onboarding/WelcomeModal";
 import OnboardingTooltip from "@/components/onboarding/OnboardingTooltip";
 import OnboardingProgress from "@/components/onboarding/OnboardingProgress";
 import ToastProvider from "@/components/notifications/ToastProvider";
+import SessionTimeoutHandler from "@/components/SessionTimeoutHandler";
 
 
 
@@ -49,6 +50,7 @@ export default function RootLayout({
                             <OnboardingTooltip />
                             <OnboardingProgress />
                             <ToastProvider />
+                            <SessionTimeoutHandler />
                         </OnboardingProvider>
                     </LanguageProvider>
                 </AuthProvider>

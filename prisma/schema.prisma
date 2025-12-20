@@ -38,6 +38,7 @@ model User {
   passportCopyUrl         String?
   notificationPreferences String? // JSON string for notification preferences
   preferredLanguage       String  @default("en")
+  passwordChangedAt       DateTime? // Track when password was last changed for session invalidation
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

@@ -24,5 +24,7 @@ declare module "next-auth/jwt" {
         emailVerified?: Date | null;
         profileCompleted?: boolean;
         preferredLanguage?: string;
+        passwordChangedAt?: number | null; // Timestamp of password change
+        iat?: number; // Issued at time
     }
 }

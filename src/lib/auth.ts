@@ -10,6 +10,8 @@ export const authOptions: NextAuthOptions = {
     adapter: PrismaAdapter(prisma),
     session: {
         strategy: "jwt",
+        maxAge: 30 * 24 * 60 * 60, // 30 days
+        updateAge: 24 * 60 * 60, // Update session every 24 hours
     },
     secret: process.env.NEXTAUTH_SECRET || (() => {
         if (process.env.NODE_ENV === 'production') {
@@ -37,6 +39,15 @@ export const authOptions: NextAuthOptions = {
                     where: {
                         email: credentials.email,
                     },
+                    select: {
+                        id: true,
+                        email: true,
+                        name: true,
+                        role: true,
+                        password: true,
+                        emailVerified: true,
+                        passwordChangedAt: true,
+                    },
                 });
 
                 if (!user || !user.password) {
@@ -63,6 +74,7 @@ export const authOptions: NextAuthOptions = {
                     name: user.name,
                     role: user.role,
                     emailVerified: user.emailVerified,
+                    passwordChangedAt: user.passwordChangedAt,
                 };
             },
         }),
@@ -89,29 +101,83 @@ export const authOptions: NextAuthOptions = {
             return true;
         },
         async session({ session, token }) {
+            // If token is null, session is invalid (password changed)
+            if (!token) {
+                return null as any;
+            }
+
             if (token && session.user) {
                 session.user.id = token.id as string;
                 session.user.role = token.role as string;
                 session.user.emailVerified = token.emailVerified as Date | null;
                 session.user.profileCompleted = token.profileCompleted as boolean;
                 session.user.preferredLanguage = token.preferredLanguage as string;
+
+                // Verify password hasn't changed since token was issued
+                if (token.id) {
+                    const dbUser = await prisma.user.findUnique({
+                        where: { id: token.id as string },
+                        select: { passwordChangedAt: true },
+                    });
+
+                    const tokenPasswordChangedAt = token.passwordChangedAt as number | null;
+                    const userPasswordChangedAt = dbUser?.passwordChangedAt?.getTime() || null;
+
+                    // If password was changed after token was issued, invalidate session
+                    if (userPasswordChangedAt && tokenPasswordChangedAt) {
+                        if (userPasswordChangedAt > tokenPasswordChangedAt) {
+                            return null as any; // Force re-authentication
+                        }
+                    } else if (userPasswordChangedAt && !tokenPasswordChangedAt) {
+                        // User changed password but token doesn't have timestamp
+                        return null as any;
+                    }
+                }
             }
             return session;
         },
-        async jwt({ token, user, account }) {
+        async jwt({ token, user, account, trigger }) {
+            // On sign in, add user data to token
             if (user) {
                 token.id = user.id;
                 token.role = user.role;
                 token.emailVerified = user.emailVerified;
+                token.passwordChangedAt = (user as any).passwordChangedAt?.getTime() || null;
+                token.iat = Math.floor(Date.now() / 1000); // Issued at time
 
                 // Fetch profile completion status & language
                 const dbUser = await prisma.user.findUnique({
                     where: { id: user.id },
-                    select: { profileCompleted: true, preferredLanguage: true },
+                    select: { 
+                        profileCompleted: true, 
+                        preferredLanguage: true,
+                        passwordChangedAt: true,
+                    },
                 });
                 token.profileCompleted = dbUser?.profileCompleted || false;
                 token.preferredLanguage = dbUser?.preferredLanguage || 'en';
+                token.passwordChangedAt = dbUser?.passwordChangedAt?.getTime() || null;
             }
+
+            // On session update, check if password was changed
+            if (trigger === 'update' && token.id) {
+                const dbUser = await prisma.user.findUnique({
+                    where: { id: token.id as string },
+                    select: { passwordChangedAt: true },
+                });
+
+                const currentPasswordChangedAt = dbUser?.passwordChangedAt?.getTime() || null;
+                const tokenPasswordChangedAt = token.passwordChangedAt as number | null;
+
+                // If password was changed after token was issued, invalidate session
+                if (currentPasswordChangedAt && tokenPasswordChangedAt) {
+                    if (currentPasswordChangedAt > tokenPasswordChangedAt) {
+                        // Password was changed, invalidate token
+                        return null as any; // This will force re-authentication
+                    }
+                }
+            }
+
             return token;
         },
     },
