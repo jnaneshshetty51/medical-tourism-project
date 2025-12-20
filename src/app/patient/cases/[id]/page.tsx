@@ -8,6 +8,7 @@ import { getCaseUnifiedStatus } from '@/lib/case-status';
 import { CaseTimeline } from '@/components/dashboard/CaseTimeline';
 import { UnifiedTimeline } from '@/components/dashboard/UnifiedTimeline';
 import QuoteComparison from '@/components/patient/QuoteComparison';
+import ClinicalOpinionsList from '@/components/patient/ClinicalOpinionsList';
 import QuoteActions from '@/components/patient/QuoteActions';
 import QuoteBreakdown from '@/components/patient/QuoteBreakdown';
 import CaseComments from '@/components/patient/CaseComments';
@@ -484,41 +485,15 @@ export default function CaseDetail() {
                     </div>
                 )}
 
-                {/* Clinical Expert Reviews */}
+                {/* Clinical Opinions Section */}
                 {caseData.hospitalAssignments && caseData.hospitalAssignments.length > 0 && (
-                    <div className={styles.card} style={{ borderLeft: '4px solid #3b82f6' }}>
-                        <h2 className={styles.cardTitle} style={{ color: '#1e40af' }}>Clinical Expert Reviews</h2>
-                        <div className="space-y-6">
-                            {caseData.hospitalAssignments.map((assignment, idx) => (
-                                <div key={idx} className="bg-blue-50/50 p-6 rounded-2xl border border-blue-100">
-                                    <div className="flex items-center gap-2 mb-4">
-                                        <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold text-sm">
-                                            {assignment.hospital.name.charAt(0)}
-                                        </div>
-                                        <div>
-                                            <h3 className="font-bold text-slate-900">{assignment.hospital.name}</h3>
-                                            <p className="text-xs text-slate-500">{assignment.hospital.city}</p>
-                                        </div>
-                                    </div>
-
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                        <div className="space-y-2">
-                                            <h4 className="text-xs font-bold text-blue-800 uppercase tracking-wider">Medical Opinion</h4>
-                                            <p className="text-sm text-slate-700 leading-relaxed font-medium">
-                                                {assignment.medicalOpinion || 'Review in progress...'}
-                                            </p>
-                                        </div>
-                                        <div className="space-y-2">
-                                            <h4 className="text-xs font-bold text-blue-800 uppercase tracking-wider">Treatment Plan</h4>
-                                            <p className="text-sm text-slate-700 leading-relaxed font-medium">
-                                                {assignment.treatmentPlan || 'Details forthcoming...'}
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
+                    <ClinicalOpinionsList
+                        assignments={caseData.hospitalAssignments}
+                        onViewQuote={(hospitalId) => {
+                            // Logic to look up quote and maybe scroll (future enhancement)
+                            console.log('View quote for hospital:', hospitalId);
+                        }}
+                    />
                 )}
 
                 {/* Medical Information */}

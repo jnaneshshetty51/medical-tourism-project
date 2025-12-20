@@ -144,6 +144,7 @@ model Case {
 
   treatmentType   String?
   destinationCity String?
+  destinationCountry String? // Country code (e.g., "IN", "US", "UK") for compliance rules
 
   medicalInfo           String? // Case-specific medical info overrides (JSON string)
   documents             String? // Array of document objects { name, url, type, uploadedBy, visibleToPatient } (JSON string)
@@ -209,6 +210,7 @@ model Case {
   travelCoordination  TravelCoordination?
   surveys             Survey[]
   translations        CaseTranslation[]
+  compliance          CaseCompliance[]
 
   @@index([patientId])
   @@index([status])
@@ -3855,6 +3857,92 @@ model QuickReply {
 
   @@index([category])
   @@index([isActive])
+}
+
+// Country Compliance Rules System
+model CountryComplianceRule {
+  id                String   @id @default(cuid())
+  countryCode       String   // ISO 3166-1 alpha-2 country code (e.g., "IN", "US", "UK", "AE")
+  countryName       String   // Full country name
+  isActive          Boolean  @default(true)
+  
+  // Document Requirements
+  requiredDocuments String   // JSON array of required document types
+  // Format: [{ type: "PASSPORT", description: "Valid passport with 6 months validity", mandatory: true }, ...]
+  
+  // Consent Forms
+  consentForms      String?  // JSON array of required consent forms
+  // Format: [{ name: "Medical Consent", templateId: "xxx", mandatory: true, language: "en" }, ...]
+  
+  // Legal Disclaimers
+  legalDisclaimers  String?  // JSON array of legal disclaimers
+  // Format: [{ title: "Medical Tourism Disclaimer", content: "...", mustAcknowledge: true }, ...]
+  
+  // Treatment-Specific Rules
+  treatmentRules    String?  // JSON object mapping treatment types to specific requirements
+  // Format: { "cardiac": { additionalDocs: [...], specialConsents: [...] }, ... }
+  
+  // Hospital/Doctor Requirements
+  hospitalRequirements String? // JSON array of requirements for hospitals
+  doctorRequirements   String? // JSON array of requirements for doctors
+  
+  // Regulatory Information
+  regulatoryBody     String?  // Name of regulatory body (e.g., "MCI", "NMC")
+  regulatoryWebsite  String?  // URL to regulatory body website
+  licenseRequirements String? // JSON array of license requirements
+  
+  // Additional Notes
+  notes              String?  // Additional compliance notes
+  lastUpdated        DateTime? // When rules were last reviewed/updated
+  
+  // Metadata
+  createdById        String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  
+  createdBy          User?    @relation(fields: [createdById], references: [id])
+  appliedToCases      CaseCompliance[]
+  
+  @@unique([countryCode])
+  @@index([countryCode])
+  @@index([isActive])
+}
+
+model CaseCompliance {
+  id                    String   @id @default(cuid())
+  caseId                String
+  case                  Case     @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  complianceRuleId      String
+  complianceRule        CountryComplianceRule @relation(fields: [complianceRuleId], references: [id])
+  
+  // Compliance Status
+  status                String   @default("PENDING") // PENDING, IN_PROGRESS, COMPLIANT, NON_COMPLIANT, WAIVED
+  complianceScore       Float?   // 0-100 score based on requirements met
+  
+  // Document Compliance
+  documentsSubmitted    String?  // JSON array of submitted document IDs
+  documentsRequired     String?  // JSON array of required document types
+  documentsMissing      String?  // JSON array of missing document types
+  
+  // Consent Compliance
+  consentsSigned        String?  // JSON array of signed consent form IDs
+  consentsRequired      String?  // JSON array of required consent forms
+  consentsMissing       String?  // JSON array of missing consent forms
+  
+  // Legal Disclaimers
+  disclaimersAcknowledged String? // JSON array of acknowledged disclaimers
+  
+  // Compliance Notes
+  notes                 String?  // Admin notes on compliance
+  lastReviewedAt        DateTime?
+  lastReviewedBy        String?
+  
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  
+  @@unique([caseId, complianceRuleId])
+  @@index([caseId])
+  @@index([status])
 }
 
 // Also add these relations to the User model:

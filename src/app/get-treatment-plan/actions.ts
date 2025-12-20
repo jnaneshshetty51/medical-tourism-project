@@ -4,6 +4,7 @@ import prisma from '@/lib/prisma';
 import { uploadFile, generateFileName } from '@/lib/storage';
 import { sendEmail } from '@/lib/email';
 import { shouldFlagAsDuplicate } from '@/lib/duplicate-detection';
+import { applyComplianceRulesToCase, getCountryCodeFromCity } from '@/lib/compliance-engine';
 
 export async function submitEnquiry(formData: FormData) {
     const rawData = {
@@ -160,6 +161,33 @@ export async function submitEnquiry(formData: FormData) {
                 // Log error but don't fail case creation
                 console.error('Error updating original case with duplicate info:', error);
             }
+        }
+
+        // Apply country-specific compliance rules automatically
+        try {
+            const countryCode = getCountryCodeFromCity(rawData.preferredDestination);
+            if (countryCode) {
+                const complianceResult = await applyComplianceRulesToCase(
+                    newCase.id,
+                    countryCode,
+                    rawData.treatmentType
+                );
+                
+                if (complianceResult.success) {
+                    // Create history entry for compliance application
+                    await prisma.caseHistory.create({
+                        data: {
+                            caseId: newCase.id,
+                            action: 'COMPLIANCE_RULES_APPLIED',
+                            details: `Country-specific compliance rules applied for ${countryCode}`,
+                            performedBy: 'system',
+                        },
+                    });
+                }
+            }
+        } catch (error) {
+            // Log error but don't fail case creation
+            console.error('Error applying compliance rules:', error);
         }
 
         // Handle file uploads

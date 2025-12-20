@@ -10,6 +10,7 @@ import { UnifiedTimeline } from '@/components/dashboard/UnifiedTimeline';
 import StatusBadge from '@/components/dashboard/StatusBadge';
 import { getCaseUnifiedStatus } from '@/lib/case-status';
 import DuplicateManager from '@/components/admin/DuplicateManager';
+import CaseCompliance from '@/components/admin/CaseCompliance';
 
 export default function CaseDetailPage() {
     const params = useParams();
@@ -390,7 +391,7 @@ export default function CaseDetailPage() {
             )}
 
             <div className={styles.tabs}>
-                {['overview', 'intervention', 'medical', 'documents', 'notes', 'payments', 'tasks', 'quotes', 'hospitals', 'travel', 'timeline', 'duplicates', ...(caseData.review ? ['feedback'] : [])].map((tab) => (
+                {['overview', 'intervention', 'medical', 'documents', 'notes', 'payments', 'tasks', 'quotes', 'hospitals', 'travel', 'timeline', 'duplicates', 'compliance', ...(caseData.review ? ['feedback'] : [])].map((tab) => (
                     <button
                         key={tab}
                         className={`${styles.tab} ${activeTab === tab ? styles.activeTab : ''}`}
@@ -1086,6 +1087,20 @@ export default function CaseDetailPage() {
                         <DuplicateManager 
                             caseId={params.id as string} 
                             onMergeComplete={fetchCaseDetails}
+                        />
+                    </div>
+                )}
+
+                {activeTab === 'compliance' && (
+                    <div className={styles.section}>
+                        <h3 className={styles.sectionTitle}>Compliance Requirements</h3>
+                        <p className={styles.description}>
+                            Country-specific compliance rules, required documents, consent forms, and legal disclaimers.
+                        </p>
+                        <CaseCompliance
+                            caseId={params.id as string}
+                            destinationCountry={caseData.destinationCountry}
+                            treatmentType={caseData.treatmentType}
                         />
                     </div>
                 )}
