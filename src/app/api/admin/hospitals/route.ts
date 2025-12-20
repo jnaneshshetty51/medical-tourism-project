@@ -11,13 +11,53 @@ export async function GET() {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
         }
 
-        const hospitals = await prisma.hospital.findMany({
+        const hospitalsData = await prisma.hospital.findMany({
             orderBy: { name: 'asc' },
             include: {
                 destination: {
                     select: { name: true }
+                },
+                quotes: {
+                    where: { status: 'ACCEPTED' },
+                    include: {
+                        case: {
+                            include: {
+                                review: true
+                            }
+                        }
+                    }
+                },
+                _count: {
+                    select: {
+                        quotes: true,
+                        caseAssignments: true
+                    }
                 }
             }
+        });
+
+        const hospitals = hospitalsData.map((h: any) => {
+            const reviews = h.quotes
+                .map((q: any) => q.case.review)
+                .filter((r: any) => !!r);
+
+            const avgRating = reviews.length > 0
+                ? reviews.reduce((acc: number, r: any) => acc + r.ratingHospital, 0) / reviews.length
+                : null;
+
+            return {
+                id: h.id,
+                name: h.name,
+                city: h.city,
+                isPartner: h.isPartner,
+                destination: h.destination,
+                _count: {
+                    quotes: h._count?.quotes || 0,
+                    treatments: h._count?.caseAssignments || 0
+                },
+                averageRating: avgRating,
+                reviewCount: reviews.length
+            };
         });
 
         return NextResponse.json({ hospitals });

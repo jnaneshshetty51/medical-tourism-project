@@ -59,6 +59,16 @@ export async function POST(
             return NextResponse.json({ error: 'Message content required' }, { status: 400 });
         }
 
+        const caseRecord = await prisma.case.findUnique({
+            where: { id: caseId }
+        }) as any;
+
+        if (caseRecord?.isCommunicationPaused) {
+            return NextResponse.json({
+                error: 'Communication is currently paused by administrator. No new messages can be sent.'
+            }, { status: 403 });
+        }
+
         await ensureCaseAccess(caseId, hospitalId);
 
         const message = await prisma.message.create({

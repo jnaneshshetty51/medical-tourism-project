@@ -6,6 +6,9 @@ import styles from '../cases.module.css';
 import { DocumentUploader } from '@/components/documents/DocumentUploader';
 import { DocumentList } from '@/components/documents/DocumentList';
 import { CaseTimeline } from '@/components/dashboard/CaseTimeline';
+import { UnifiedTimeline } from '@/components/dashboard/UnifiedTimeline';
+import StatusBadge from '@/components/dashboard/StatusBadge';
+import { getCaseUnifiedStatus } from '@/lib/case-status';
 
 export default function CaseDetailPage() {
     const params = useParams();
@@ -41,6 +44,7 @@ export default function CaseDetailPage() {
         dueDate: ''
     });
     const [assigning, setAssigning] = useState(false);
+    const [moderating, setModerating] = useState<string | null>(null);
 
     useEffect(() => {
         if (params.id) {
@@ -241,6 +245,69 @@ export default function CaseDetailPage() {
         }
     };
 
+    const handleToggleOverride = async (override: boolean) => {
+        if (!caseData?.patientId) return;
+        try {
+            const res = await fetch(`/api/admin/users/${caseData.patientId}/override`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ override }),
+            });
+            if (res.ok) {
+                fetchCaseDetails();
+            } else {
+                const data = await res.json();
+                alert(data.error || 'Failed to toggle override');
+            }
+        } catch (error) {
+            console.error('Error in override toggle:', error);
+        }
+    };
+
+    const handleModerate = async (type: 'ASSIGNMENT' | 'QUOTE', targetId: string, action: 'APPROVE' | 'REJECT' | 'REVISE', reason?: string) => {
+        setModerating(targetId);
+        try {
+            const res = await fetch(`/api/admin/cases/${params.id}/moderation`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ type, targetId, action, reason }),
+            });
+            if (res.ok) {
+                fetchCaseDetails();
+            } else {
+                const data = await res.json();
+                alert(data.error || 'Moderation failed');
+            }
+        } catch (error) {
+            console.error('Error in moderation:', error);
+        } finally {
+            setModerating(null);
+        }
+    };
+
+    const handleIntervention = async (action: string, data: any) => {
+        if (!confirm(`Are you sure you want to proceed with: ${action}?`)) return;
+        setSaving(true);
+        try {
+            const res = await fetch(`/api/admin/cases/${params.id}/intervention`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action, ...data }),
+            });
+            if (res.ok) {
+                fetchCaseDetails();
+                alert('Action executed successfully');
+            } else {
+                const err = await res.json();
+                alert(err.error || 'Intervention failed');
+            }
+        } catch (error) {
+            console.error('Error in intervention:', error);
+        } finally {
+            setSaving(false);
+        }
+    };
+
     if (loading) {
         return (
             <div className={styles.loading}>Loading case details...</div>
@@ -261,8 +328,14 @@ export default function CaseDetailPage() {
                     <p className={styles.subtitle}>
                         {caseData.treatmentType} • {caseData.destinationCity}
                     </p>
+                    <div style={{ marginTop: '0.5rem' }}>
+                        <StatusBadge status={getCaseUnifiedStatus(caseData)} />
+                    </div>
                 </div>
-                <div>
+                {caseData.profileValidation?.isOverridden && (
+                    <span className={styles.overriddenBadge}>Admin Overridden</span>
+                )}
+                <div className={styles.headerControls}>
                     <select
                         value={caseData.status}
                         onChange={(e) => handleStatusChange(e.target.value)}
@@ -277,8 +350,46 @@ export default function CaseDetailPage() {
                 </div>
             </div>
 
+            {/* Profile Completeness Warning */}
+            {caseData.profileValidation && !caseData.profileValidation.isValid && (
+                <div className={styles.profileWarning}>
+                    <div className={styles.profileWarningHeader}>
+                        <div className={styles.warningTitle}>
+                            <span className={styles.warningIcon}>⚠️</span>
+                            Incomplete Patient Profile
+                        </div>
+                        {caseData.profileValidation.isOverridden && (
+                            <span className={styles.overriddenBadge}>Requirements Bypassed by Admin</span>
+                        )}
+                    </div>
+                    <div className={styles.warningContent}>
+                        This patient's profile is missing mandatory information.
+                        <strong> Hospital assignment is restricted</strong> until these requirements are met.
+                    </div>
+                    <div className={styles.missingList}>
+                        {caseData.profileValidation.missingFields.map((field: string) => (
+                            <span key={field} className={styles.missingTag}>
+                                {field}
+                            </span>
+                        ))}
+                    </div>
+                    <div className={styles.overrideSection}>
+                        <label className={`${styles.overrideToggle} ${caseData.profileValidation.isOverridden ? styles.overrideActive : ''}`}>
+                            <input
+                                type="checkbox"
+                                className={styles.toggleInput}
+                                checked={caseData.profileValidation.isOverridden}
+                                onChange={(e) => handleToggleOverride(e.target.checked)}
+                            />
+                            <span className={styles.toggleSwitch}></span>
+                            Admin Override (Bypass Restrictions)
+                        </label>
+                    </div>
+                </div>
+            )}
+
             <div className={styles.tabs}>
-                {['overview', 'medical', 'documents', 'notes', 'payments', 'tasks', 'quotes', 'hospitals', 'travel', 'timeline'].map((tab) => (
+                {['overview', 'intervention', 'medical', 'documents', 'notes', 'payments', 'tasks', 'quotes', 'hospitals', 'travel', 'timeline', ...(caseData.review ? ['feedback'] : [])].map((tab) => (
                     <button
                         key={tab}
                         className={`${styles.tab} ${activeTab === tab ? styles.activeTab : ''}`}
@@ -290,7 +401,103 @@ export default function CaseDetailPage() {
             </div>
 
             <div className={styles.content}>
-                {activeTab === 'overview' && (
+                {activeTab === 'intervention' && (
+                    <div className={styles.section}>
+                        <h3 className={styles.sectionTitle}>Admin Intervention & Dispute Resolution</h3>
+
+                        <div className={styles.interventionGrid}>
+                            <div className={styles.interventionCard}>
+                                <h4>Communication Control</h4>
+                                <p>Temporarily pause or resume messaging between all parties.</p>
+                                <button
+                                    className={caseData.isCommunicationPaused ? styles.btnSuccess : styles.btnDanger}
+                                    onClick={() => handleIntervention(caseData.isCommunicationPaused ? 'RESUME_COMM' : 'PAUSE_COMM', {})}
+                                >
+                                    {caseData.isCommunicationPaused ? '▶️ Resume Communication' : '⏸️ Pause Communication'}
+                                </button>
+                                {caseData.isCommunicationPaused && (
+                                    <p className={styles.interventionWarning}>Communications are currently PAUSED.</p>
+                                )}
+                            </div>
+
+                            <div className={styles.interventionCard}>
+                                <h4>Dispute Management</h4>
+                                <p>Flag case as being in dispute or resolve an active dispute.</p>
+                                <div className={styles.formGroup}>
+                                    <label>Dispute Category</label>
+                                    <select id="disputeCategory" className={styles.select}>
+                                        <option value="PAYMENT">Payment Issue</option>
+                                        <option value="CLINICAL">Clinical Quality</option>
+                                        <option value="SERVICE">Service Standards</option>
+                                        <option value="LOGISTICS">Travel/Logistics</option>
+                                    </select>
+                                </div>
+                                <div className={styles.formGroup}>
+                                    <label>Resolution Notes</label>
+                                    <textarea id="disputeNotes" className={styles.textarea} placeholder="Summary of dispute or resolution..."></textarea>
+                                </div>
+                                <div className={styles.btnGroup}>
+                                    <button
+                                        className={styles.secondaryBtn}
+                                        onClick={() => {
+                                            const cat = (document.getElementById('disputeCategory') as HTMLSelectElement).value;
+                                            const notes = (document.getElementById('disputeNotes') as HTMLTextAreaElement).value;
+                                            handleIntervention('OPEN_DISPUTE', { category: cat, notes });
+                                        }}
+                                    >
+                                        ⚠️ Open Dispute
+                                    </button>
+                                    <button
+                                        className={styles.primaryBtn}
+                                        onClick={() => {
+                                            const notes = (document.getElementById('disputeNotes') as HTMLTextAreaElement).value;
+                                            handleIntervention('RESOLVE_DISPUTE', { notes });
+                                        }}
+                                    >
+                                        ✅ Mark Resolved
+                                    </button>
+                                </div>
+                                <div className={styles.statusDisplay}>
+                                    Current Status: <strong>{caseData.disputeStatus}</strong>
+                                    {caseData.disputeCategory && <div>Category: {caseData.disputeCategory}</div>}
+                                </div>
+                            </div>
+
+                            <div className={styles.interventionCard}>
+                                <h4>Assignment Management</h4>
+                                <p>View and manage hospital/doctor links with override capability.</p>
+                                <div className={styles.assignmentList}>
+                                    <h5>Hospitals</h5>
+                                    {caseData.hospitalAssignments?.map((a: any) => (
+                                        <div key={a.id} className={styles.assignmentItem}>
+                                            <span>{a.hospital?.name} ({a.status})</span>
+                                            <button
+                                                className={styles.textBtnDanger}
+                                                onClick={() => handleIntervention('REMOVE_HOSPITAL', { targetId: a.id })}
+                                            >
+                                                Remove
+                                            </button>
+                                        </div>
+                                    ))}
+                                    <h5>Doctors</h5>
+                                    {caseData.caseAssignments?.map((a: any) => (
+                                        <div key={a.id} className={styles.assignmentItem}>
+                                            <span>{a.doctor?.name} ({a.role})</span>
+                                            <button
+                                                className={styles.textBtnDanger}
+                                                onClick={() => handleIntervention('REMOVE_DOCTOR', { targetId: a.id })}
+                                            >
+                                                Remove
+                                            </button>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {activeTab === 'medical' && (
                     <div className={styles.section}>
                         <h3 className={styles.sectionTitle}>Case Information</h3>
                         <div className={styles.grid}>
@@ -347,10 +554,48 @@ export default function CaseDetailPage() {
                 {activeTab === 'timeline' && (
                     <div className={styles.section}>
                         <h3 className={styles.sectionTitle}>Case Timeline</h3>
-                        {caseData.history && caseData.history.length > 0 ? (
-                            <CaseTimeline history={caseData.history} />
-                        ) : (
-                            <p className={styles.empty}>No events logged yet.</p>
+                        <UnifiedTimeline events={caseData.unifiedTimeline} />
+                    </div>
+                )}
+
+                {activeTab === 'feedback' && caseData.review && (
+                    <div className={styles.section}>
+                        <h3 className={styles.sectionTitle}>Patient Feedback</h3>
+                        <div className={styles.grid}>
+                            <div className={styles.field}>
+                                <span className={styles.label}>Hospital Rating</span>
+                                <div className={styles.value} style={{ fontSize: '1.2rem', color: '#eab308' }}>
+                                    {'★'.repeat(caseData.review.ratingHospital)}{'☆'.repeat(5 - caseData.review.ratingHospital)}
+                                    <span style={{ fontSize: '0.9rem', color: '#666', marginLeft: '0.5rem' }}>
+                                        ({caseData.review.ratingHospital}/5)
+                                    </span>
+                                </div>
+                            </div>
+                            <div className={styles.field}>
+                                <span className={styles.label}>Service Rating</span>
+                                <div className={styles.value} style={{ fontSize: '1.2rem', color: '#eab308' }}>
+                                    {'★'.repeat(caseData.review.ratingService)}{'☆'.repeat(5 - caseData.review.ratingService)}
+                                    <span style={{ fontSize: '0.9rem', color: '#666', marginLeft: '0.5rem' }}>
+                                        ({caseData.review.ratingService}/5)
+                                    </span>
+                                </div>
+                            </div>
+                            <div className={styles.field}>
+                                <span className={styles.label}>Would Recommend</span>
+                                <div className={styles.value}>{caseData.review.wouldRecommend ? '✅ Yes' : '❌ No'}</div>
+                            </div>
+                            <div className={styles.field}>
+                                <span className={styles.label}>Consent to Publish</span>
+                                <div className={styles.value}>{caseData.review.consentToPublish ? '✅ Granted' : '🔒 Private'}</div>
+                            </div>
+                        </div>
+                        {caseData.review.comment && (
+                            <div className={styles.field} style={{ marginTop: '1.5rem' }}>
+                                <span className={styles.label}>Patient Comment</span>
+                                <div className={styles.value} style={{ fontStyle: 'italic', padding: '1rem', background: '#f8fafc', borderRadius: '8px', marginTop: '0.5rem' }}>
+                                    "{caseData.review.comment}"
+                                </div>
+                            </div>
                         )}
                     </div>
                 )}
@@ -448,27 +693,60 @@ export default function CaseDetailPage() {
                             </button>
                         </form>
 
-                        <div className={styles.list} style={{ marginTop: '2rem' }}>
+                        {/* Financial Summary Breakdown */}
+                        {caseData.payments && caseData.payments.length > 0 && (
+                            <div className={styles.grid} style={{ marginBottom: '1.5rem', background: '#f0f4f8', padding: '1rem', borderRadius: '8px' }}>
+                                <div className={styles.formGroup}>
+                                    <label className={styles.label}>Total Received</label>
+                                    <div className={styles.value} style={{ fontSize: '1.2rem', color: '#059669' }}>
+                                        USD {caseData.payments.filter((p: any) => p.status === 'PAID' || p.status === 'SUCCESS').reduce((sum: number, p: any) => sum + p.amount, 0).toFixed(2)}
+                                    </div>
+                                </div>
+                                <div className={styles.formGroup}>
+                                    <label className={styles.label}>Platform Commission</label>
+                                    <div className={styles.value} style={{ fontSize: '1.2rem', color: '#7c3aed' }}>
+                                        USD {caseData.payments.filter((p: any) => p.status === 'PAID' || p.status === 'SUCCESS').reduce((sum: number, p: any) => sum + (p.platformFee || 0), 0).toFixed(2)}
+                                    </div>
+                                </div>
+                                <div className={styles.formGroup}>
+                                    <label className={styles.label}>Hospital Net Share</label>
+                                    <div className={styles.value} style={{ fontSize: '1.2rem', color: '#2563eb' }}>
+                                        USD {caseData.payments.filter((p: any) => p.status === 'PAID' || p.status === 'SUCCESS').reduce((sum: number, p: any) => sum + (p.hospitalShare || 0), 0).toFixed(2)}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        <div className={styles.list}>
                             {caseData.payments?.map((payment: any) => (
-                                <div key={payment.id} className={styles.listItem}>
-                                    <div>
-                                        <strong>{payment.label}</strong> ({payment.type})
-                                        <div className={styles.itemMeta}>Status: {payment.status}</div>
-                                    </div>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                                        <div className={styles.value}>
-                                            {payment.currency} {payment.amount}
+                                <div key={payment.id} className={styles.listItem} style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '0.5rem' }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center' }}>
+                                        <div>
+                                            <strong>{payment.label}</strong> ({payment.type})
+                                            <div className={styles.itemMeta}>Status: {payment.status}</div>
                                         </div>
-                                        {payment.status === 'PENDING' && (
-                                            <button
-                                                className={styles.btn}
-                                                style={{ fontSize: '0.8rem', padding: '0.25rem 0.5rem' }}
-                                                onClick={() => simulatePayment(payment.id)}
-                                            >
-                                                Simulate Pay
-                                            </button>
-                                        )}
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                                            <div className={styles.value} style={{ fontSize: '1.1rem' }}>
+                                                {payment.currency} {payment.amount}
+                                            </div>
+                                            {payment.status === 'PENDING' && (
+                                                <button
+                                                    className={styles.btn}
+                                                    style={{ fontSize: '0.8rem', padding: '0.25rem 0.5rem' }}
+                                                    onClick={() => simulatePayment(payment.id)}
+                                                >
+                                                    Simulate Pay
+                                                </button>
+                                            )}
+                                        </div>
                                     </div>
+
+                                    {(payment.status === 'PAID' || payment.status === 'SUCCESS') && (
+                                        <div style={{ display: 'flex', gap: '1.5rem', fontSize: '0.85rem', color: '#64748b', borderTop: '1px solid #f1f5f9', paddingTop: '0.5rem', width: '100%' }}>
+                                            <span><strong>Commission (7%):</strong> {payment.currency} {(payment.platformFee || 0).toFixed(2)}</span>
+                                            <span><strong>Hospital Share:</strong> {payment.currency} {(payment.hospitalShare || 0).toFixed(2)}</span>
+                                        </div>
+                                    )}
                                 </div>
                             ))}
                             {(!caseData.payments || caseData.payments.length === 0) && (
@@ -591,13 +869,38 @@ export default function CaseDetailPage() {
                         <div className={styles.list}>
                             {caseData.quotes?.map((quote: any) => (
                                 <div key={quote.id} className={styles.listItem}>
-                                    <div>
+                                    <div style={{ flex: 1 }}>
                                         <strong>{quote.procedureName}</strong> at {quote.hospital?.name}
                                         <div className={styles.itemMeta}>
-                                            {quote.currency} {quote.costMin} - {quote.costMax}
+                                            {quote.currency} {quote.costMin} - {quote.costMax} •
+                                            <span className={quote.moderationStatus === 'APPROVED' ? 'text-green-600' : quote.moderationStatus === 'SUBMITTED' ? 'text-amber-600' : 'text-slate-500'}>
+                                                Mod Status: {quote.moderationStatus}
+                                            </span>
                                         </div>
                                     </div>
-                                    {quote.isRecommended && <span>⭐ Recommended</span>}
+                                    <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                                        {quote.moderationStatus === 'SUBMITTED' && (
+                                            <>
+                                                <button
+                                                    className={styles.saveBtn}
+                                                    style={{ padding: '0.25rem 0.75rem', fontSize: '0.75rem', backgroundColor: '#059669' }}
+                                                    onClick={() => handleModerate('QUOTE', quote.id, 'APPROVE')}
+                                                    disabled={moderating === quote.id}
+                                                >
+                                                    Approve
+                                                </button>
+                                                <button
+                                                    className={styles.saveBtn}
+                                                    style={{ padding: '0.25rem 0.75rem', fontSize: '0.75rem', backgroundColor: '#dc2626' }}
+                                                    onClick={() => handleModerate('QUOTE', quote.id, 'REJECT')}
+                                                    disabled={moderating === quote.id}
+                                                >
+                                                    Reject
+                                                </button>
+                                            </>
+                                        )}
+                                        {quote.isRecommended && <span>⭐ Recommended</span>}
+                                    </div>
                                 </div>
                             ))}
                             {(!caseData.quotes || caseData.quotes.length === 0) && (
@@ -673,20 +976,76 @@ export default function CaseDetailPage() {
                         <div className={styles.list} style={{ marginTop: '2rem' }}>
                             {caseData.hospitalAssignments?.length ? (
                                 caseData.hospitalAssignments.map((assignment: any) => (
-                                    <div key={assignment.id} className={styles.listItem}>
-                                        <div>
-                                            <strong>{assignment.hospital?.name}</strong>
-                                            <div className={styles.itemMeta}>
-                                                Status: {assignment.status}
-                                                {assignment.dueDate && ` • Due ${new Date(assignment.dueDate).toLocaleDateString()}`}
+                                    <div key={assignment.id} className={styles.listItem} style={{ flexDirection: 'column', alignItems: 'stretch', gap: '1rem' }}>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                                            <div>
+                                                <strong style={{ color: assignment.status === 'REJECTED' ? '#ef4444' : 'inherit' }}>
+                                                    {assignment.hospital?.name}
+                                                    {assignment.status === 'REJECTED' && ' (Declined)'}
+                                                </strong>
+                                                <div className={styles.itemMeta}>
+                                                    Status: <span style={{ fontWeight: 'bold', color: assignment.status === 'REJECTED' ? '#ef4444' : 'inherit' }}>{assignment.status}</span>
+                                                    {assignment.dueDate && ` • Due ${new Date(assignment.dueDate).toLocaleDateString()}`}
+                                                </div>
                                             </div>
-                                            {assignment.instructions && (
-                                                <p style={{ marginTop: '0.25rem', color: '#475569' }}>{assignment.instructions}</p>
-                                            )}
+                                            <div className={styles.itemMeta}>
+                                                Assigned {new Date(assignment.createdAt).toLocaleString()}
+                                            </div>
                                         </div>
-                                        <div className={styles.itemMeta}>
-                                            Assigned {new Date(assignment.createdAt).toLocaleString()}
-                                        </div>
+
+                                        {assignment.status === 'REJECTED' && (
+                                            <div style={{ backgroundColor: '#fef2f2', padding: '1rem', borderRadius: '8px', border: '1px solid #fee2e2' }}>
+                                                <h4 style={{ fontSize: '0.8rem', fontWeight: 'bold', color: '#991b1b', textTransform: 'uppercase', marginBottom: '0.25rem' }}>Reason for Rejection</h4>
+                                                <p style={{ fontSize: '0.9rem', color: '#b91c1c' }}>{assignment.rejectionReason || 'No reason provided.'}</p>
+                                                <div style={{ marginTop: '1rem' }}>
+                                                    <p style={{ fontSize: '0.8rem', color: '#7f1d1d', fontStyle: 'italic' }}>Re-assignment to another partner is recommended.</p>
+                                                </div>
+                                            </div>
+                                        )}
+
+                                        {(assignment.medicalOpinion || assignment.treatmentPlan) && (
+                                            <div style={{ backgroundColor: '#f8fafc', padding: '1rem', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                                                {assignment.medicalOpinion && (
+                                                    <div style={{ marginBottom: '0.75rem' }}>
+                                                        <h4 style={{ fontSize: '0.8rem', fontWeight: 'bold', color: '#64748b', textTransform: 'uppercase', marginBottom: '0.25rem' }}>Medical Opinion</h4>
+                                                        <p style={{ fontSize: '0.9rem', color: '#1e293b' }}>{assignment.medicalOpinion}</p>
+                                                    </div>
+                                                )}
+                                                {assignment.treatmentPlan && (
+                                                    <div>
+                                                        <h4 style={{ fontSize: '0.8rem', fontWeight: 'bold', color: '#64748b', textTransform: 'uppercase', marginBottom: '0.25rem' }}>Treatment Plan</h4>
+                                                        <p style={{ fontSize: '0.9rem', color: '#1e293b' }}>{assignment.treatmentPlan}</p>
+                                                    </div>
+                                                )}
+
+                                                {assignment.status === 'SUBMITTED' && (
+                                                    <div style={{ marginTop: '1rem', display: 'flex', gap: '0.5rem' }}>
+                                                        <button
+                                                            className={styles.saveBtn}
+                                                            style={{ padding: '0.4rem 1rem', fontSize: '0.8rem', backgroundColor: '#059669' }}
+                                                            onClick={() => handleModerate('ASSIGNMENT', assignment.id, 'APPROVE')}
+                                                            disabled={moderating === assignment.id}
+                                                        >
+                                                            Approve Response
+                                                        </button>
+                                                        <button
+                                                            className={styles.saveBtn}
+                                                            style={{ padding: '0.4rem 1rem', fontSize: '0.8rem', backgroundColor: '#dc2626' }}
+                                                            onClick={() => handleModerate('ASSIGNMENT', assignment.id, 'REJECT')}
+                                                            disabled={moderating === assignment.id}
+                                                        >
+                                                            Reject Response
+                                                        </button>
+                                                    </div>
+                                                )}
+                                            </div>
+                                        )}
+
+                                        {assignment.instructions && (
+                                            <p style={{ marginTop: '0.25rem', color: '#475569', fontStyle: 'italic', fontSize: '0.85rem' }}>
+                                                Instructions: {assignment.instructions}
+                                            </p>
+                                        )}
                                     </div>
                                 ))
                             ) : (

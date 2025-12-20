@@ -91,6 +91,9 @@ export function DocumentUploader({ caseId, onUploadComplete, disabled = false }:
                     <option value="OTHER">Other</option>
                 </select>
             </div>
+            <p className="text-[11px] text-gray-500 italic">
+                Note: Uploading a file with an existing name or in a critical category will automatically create a new version.
+            </p>
 
             <div
                 {...getRootProps()}

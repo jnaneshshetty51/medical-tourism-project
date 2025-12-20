@@ -94,6 +94,7 @@ export const authOptions: NextAuthOptions = {
                 session.user.role = token.role as string;
                 session.user.emailVerified = token.emailVerified as Date | null;
                 session.user.profileCompleted = token.profileCompleted as boolean;
+                session.user.preferredLanguage = token.preferredLanguage as string;
             }
             return session;
         },
@@ -102,13 +103,14 @@ export const authOptions: NextAuthOptions = {
                 token.id = user.id;
                 token.role = user.role;
                 token.emailVerified = user.emailVerified;
-                
-                // Fetch profile completion status
+
+                // Fetch profile completion status & language
                 const dbUser = await prisma.user.findUnique({
                     where: { id: user.id },
-                    select: { profileCompleted: true },
+                    select: { profileCompleted: true, preferredLanguage: true },
                 });
                 token.profileCompleted = dbUser?.profileCompleted || false;
+                token.preferredLanguage = dbUser?.preferredLanguage || 'en';
             }
             return token;
         },

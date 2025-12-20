@@ -7,6 +7,7 @@ declare module "next-auth" {
             role: string;
             emailVerified?: Date | null;
             profileCompleted?: boolean;
+            preferredLanguage?: string;
         } & DefaultSession["user"];
     }
 
@@ -22,5 +23,6 @@ declare module "next-auth/jwt" {
         role: string;
         emailVerified?: Date | null;
         profileCompleted?: boolean;
+        preferredLanguage?: string;
     }
 }

@@ -242,7 +242,90 @@ export async function GET(request: Request) {
             });
         });
 
-        // 7. SLA violations (cases without response for 24+ hours)
+        // 7. Hospital Assignment SLA Breaches (Pendings past due date)
+        const breachedHospitalAssignments = await prisma.caseHospitalAssignment.findMany({
+            where: {
+                status: 'PENDING',
+                dueDate: {
+                    lt: now,
+                },
+            },
+            include: {
+                hospital: { select: { name: true } },
+                case: {
+                    include: {
+                        patient: { select: { name: true } },
+                    },
+                },
+            },
+            take: 10,
+        });
+
+        breachedHospitalAssignments.forEach((assignment) => {
+            const hoursOverdue = Math.floor(
+                (now.getTime() - (assignment.dueDate?.getTime() || 0)) / (1000 * 60 * 60)
+            );
+            alerts.push({
+                id: `hospital-sla-breach-${assignment.id}`,
+                type: 'HOSPITAL_SLA_BREACH',
+                severity: 'high',
+                title: 'Hospital SLA Breach',
+                message: `${assignment.hospital?.name} has exceeded response SLA by ${hoursOverdue} hours`,
+                timestamp: assignment.dueDate || assignment.createdAt,
+                metadata: {
+                    assignmentId: assignment.id,
+                    caseId: assignment.caseId,
+                    hospitalName: assignment.hospital?.name,
+                    patientName: assignment.case?.patient?.name,
+                    hoursOverdue,
+                },
+                actionUrl: `/admin/cases/${assignment.caseId}`,
+            });
+        });
+
+        // 8. Doctor Assignment SLA Breaches (Assigned/Accepted past due date)
+        const breachedDoctorAssignments = await prisma.caseAssignment.findMany({
+            where: {
+                status: { in: ['ASSIGNED', 'ACCEPTED'] },
+                // @ts-ignore - Prisma field freshly added
+                dueDate: {
+                    lt: now,
+                },
+            },
+            include: {
+                doctor: { select: { name: true } },
+                case: {
+                    include: {
+                        patient: { select: { name: true } },
+                    },
+                },
+            },
+            take: 10,
+        });
+
+        breachedDoctorAssignments.forEach((assignment: any) => {
+            const hoursOverdue = Math.floor(
+                (now.getTime() - (assignment.dueDate?.getTime() || 0)) / (1000 * 60 * 60)
+            );
+            alerts.push({
+                id: `doctor-sla-breach-${assignment.id}`,
+                type: 'DOCTOR_SLA_BREACH',
+                severity: 'high',
+                title: 'Doctor SLA Breach',
+                message: `Dr. ${assignment.doctor?.name} has exceeded opinion SLA by ${hoursOverdue} hours`,
+                timestamp: assignment.dueDate || assignment.assignedAt,
+                metadata: {
+                    assignmentId: assignment.id,
+                    caseId: assignment.caseId,
+                    doctorName: assignment.doctor?.name,
+                    patientName: assignment.case?.patient?.name,
+                    hoursOverdue,
+                },
+                actionUrl: `/admin/cases/${assignment.caseId}`,
+            });
+        });
+
+        // 9. SLA violations (cases without response for 24+ hours)
         const casesWithoutResponse = await prisma.case.findMany({
             where: {
                 status: {
@@ -298,19 +381,12 @@ export async function GET(request: Request) {
             }
         });
 
-        // 8. System alerts (placeholder for future system-level alerts)
-        // This could include things like:
-        // - Low storage space
-        // - API rate limits
-        // - Integration failures
-        // For now, we'll add a placeholder that can be extended
-
         // Sort alerts by severity (high > medium > info) and then by timestamp
         const severityOrder: Record<string, number> = { high: 0, medium: 1, info: 2 };
         alerts.sort((a, b) => {
             const severityDiff = severityOrder[a.severity] - severityOrder[b.severity];
             if (severityDiff !== 0) return severityDiff;
-            return new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime();
+            return new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime();
         });
 
         // Count alerts by type

@@ -3,6 +3,8 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { deriveHospitalSla, requireHospitalSession } from '@/lib/hospital';
+import { getUnifiedTimeline } from '@/lib/timeline-utils';
+import { maskEmail, maskPhone, shouldRevealContactInfo } from '@/lib/privacy';
 
 export async function GET(
     request: Request,
@@ -51,8 +53,14 @@ export async function GET(
                 },
                 hospitalAssignments: {
                     where: { hospitalId },
+                    include: {
+                        hospital: { select: { name: true } }
+                    },
                     orderBy: { createdAt: 'desc' },
                     take: 1,
+                },
+                payments: {
+                    orderBy: { createdAt: 'desc' },
                 },
                 messages: {
                     orderBy: { createdAt: 'asc' },
@@ -62,6 +70,7 @@ export async function GET(
                         },
                     },
                 },
+                review: true,
             },
         });
 
@@ -76,6 +85,8 @@ export async function GET(
         });
         const medicalInfo = safeParse(caseRecord.medicalInfo);
         const diagnostics = extractDiagnostics(caseRecord.preTreatmentChecklist);
+
+        const shouldReveal = shouldRevealContactInfo(caseRecord.status);
 
         return NextResponse.json({
             case: {
@@ -96,11 +107,17 @@ export async function GET(
                         createdAt: assignment.createdAt,
                     }
                     : null,
-                patient: caseRecord.patient,
+                patient: {
+                    ...caseRecord.patient,
+                    email: shouldReveal ? caseRecord.patient.email : maskEmail(caseRecord.patient.email),
+                    phone: shouldReveal ? caseRecord.patient.phone : maskPhone(caseRecord.patient.phone),
+                },
                 quotes: caseRecord.quotes,
                 documents: caseRecord.files,
                 history: caseRecord.history,
                 messages: caseRecord.messages,
+                unifiedTimeline: getUnifiedTimeline(caseRecord, 'HOSPITAL'),
+                review: caseRecord.review,
             },
         });
     } catch (error) {

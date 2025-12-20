@@ -69,11 +69,24 @@ export async function GET(req: Request) {
             .filter((p) => p.status === 'PENDING')
             .reduce((sum, p) => sum + p.amount, 0);
 
+        // Calculate total due from accepted quotes
+        const acceptedQuotes = await prisma.quote.findMany({
+            where: {
+                case: { patientId: session.user?.id },
+                status: 'ACCEPTED'
+            }
+        });
+
+        const totalDue = acceptedQuotes.reduce((sum, q) => sum + (q.costMin || q.costMax || 0), 0);
+        const remainingBalance = Math.max(0, totalDue - totalPaid);
+
         return NextResponse.json({
             payments,
             summary: {
                 total: payments.length,
                 totalPaid,
+                totalDue,
+                remainingBalance,
                 pendingAmount,
                 successful: payments.filter((p) => p.status === 'SUCCESS').length,
                 pending: payments.filter((p) => p.status === 'PENDING').length,

@@ -4,8 +4,11 @@ import { Dispatch, SetStateAction, useCallback, useEffect, useMemo, useState } f
 import { useParams, useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { hospitalNavLinks } from '@/lib/hospitalNav';
+import StatusBadge from '@/components/dashboard/StatusBadge';
+import { getCaseUnifiedStatus } from '@/lib/case-status';
 import FileUpload from '@/components/FileUpload';
 import { CaseTimeline } from '@/components/dashboard/CaseTimeline';
+import { UnifiedTimeline } from '@/components/dashboard/UnifiedTimeline';
 import { Paperclip, X, Search, Download, FileText, Image as ImageIcon, Save } from 'lucide-react';
 
 interface CaseMessage {
@@ -103,6 +106,8 @@ interface CaseDetail {
         dueDate: string | null;
         createdAt: string;
     } | null;
+    review?: any | null;
+    unifiedTimeline: any[];
 }
 
 interface QuoteFormState {
@@ -158,6 +163,7 @@ export default function HospitalCaseDetailPage() {
     const [messages, setMessages] = useState<CaseMessage[]>([]);
     const [quotes, setQuotes] = useState<Quote[]>([]);
     const [quoteForm, setQuoteForm] = useState<QuoteFormState>(defaultQuoteForm);
+    const [statusUpdating, setStatusUpdating] = useState(false);
     const [quoteSaving, setQuoteSaving] = useState(false);
     const [quoteTemplates, setQuoteTemplates] = useState<any[]>([]);
     const [showTemplateModal, setShowTemplateModal] = useState(false);
@@ -170,6 +176,9 @@ export default function HospitalCaseDetailPage() {
     const [messageSearchTerm, setMessageSearchTerm] = useState('');
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [showDeclineModal, setShowDeclineModal] = useState(false);
+    const [declineReason, setDeclineReason] = useState('');
+    const [declining, setDeclining] = useState(false);
 
     // Clinical Team State
     const [assignments, setAssignments] = useState<CaseAssignment[]>([]);
@@ -180,6 +189,12 @@ export default function HospitalCaseDetailPage() {
         role: 'PRIMARY',
         notes: '',
     });
+    const [assignmentError, setAssignmentError] = useState<{
+        message: string;
+        code?: string;
+        limit?: number;
+        current?: number;
+    } | null>(null);
 
     useEffect(() => {
         if (sessionStatus === 'unauthenticated') {
@@ -241,23 +256,29 @@ export default function HospitalCaseDetailPage() {
     const handleAssignDoctor = async () => {
         if (!params?.id || !assignmentForm.doctorId) return;
         setAssigningDoctor(true);
+        setAssignmentError(null);
         try {
             const res = await fetch(`/api/hospital/cases/${params.id}/assignments`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(assignmentForm),
             });
+            const data = await res.json();
             if (res.ok) {
                 setAssignmentForm({ doctorId: '', role: 'PRIMARY', notes: '' });
                 await fetchAssignments();
                 alert('Doctor assigned successfully');
             } else {
-                const data = await res.json();
-                alert(data.error || 'Failed to assign doctor');
+                setAssignmentError({
+                    message: data.error || 'Failed to assign doctor',
+                    code: data.code,
+                    limit: data.limit,
+                    current: data.current
+                });
             }
         } catch (error) {
             console.error('Error assigning doctor:', error);
-            alert('An error occurred while assigning the doctor');
+            setAssignmentError({ message: 'An error occurred while assigning the doctor' });
         } finally {
             setAssigningDoctor(false);
         }
@@ -380,6 +401,54 @@ export default function HospitalCaseDetailPage() {
             alert(err.message || 'Failed to save quote');
         } finally {
             setQuoteSaving(false);
+        }
+    };
+
+    const handleCompleteTreatment = async () => {
+        if (!params?.id || !confirm('Are you sure you want to mark this treatment as completed? This will notify the patient to provide feedback.')) return;
+        setStatusUpdating(true);
+        try {
+            const res = await fetch(`/api/hospital/cases/${params.id}/status`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status: 'COMPLETED' }),
+            });
+            if (!res.ok) {
+                const payload = await res.json().catch(() => ({}));
+                throw new Error(payload.error || 'Failed to update status');
+            }
+            await fetchCase();
+            alert('Treatment marked as completed.');
+        } catch (err: any) {
+            alert(err.message || 'Failed to update status');
+        } finally {
+            setStatusUpdating(false);
+        }
+    };
+
+    const handleDeclineCase = async () => {
+        if (!params?.id || !declineReason.trim()) return;
+        setDeclining(true);
+        try {
+            const res = await fetch(`/api/hospital/cases/${params.id}/decline`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ reason: declineReason }),
+            });
+            if (res.ok) {
+                setShowDeclineModal(false);
+                setDeclineReason('');
+                alert('Case declined gracefully. Admin has been notified.');
+                router.push('/hospital/cases');
+            } else {
+                const data = await res.json();
+                alert(data.error || 'Failed to decline case');
+            }
+        } catch (error) {
+            console.error('Error declining case:', error);
+            alert('An error occurred while declining the case');
+        } finally {
+            setDeclining(false);
         }
     };
 
@@ -626,7 +695,28 @@ export default function HospitalCaseDetailPage() {
                         <p className="text-lg font-semibold text-gray-900">{caseDetail.patient.name}</p>
                         <p className="text-sm text-gray-500">{caseDetail.patient.email}</p>
                     </div>
-                    {assignmentBadge}
+                    <div className="flex items-center gap-3">
+                        <StatusBadge status={getCaseUnifiedStatus(caseDetail)} />
+                        {(caseDetail.status === 'IN_PROGRESS' || caseDetail.status === 'TRAVEL_BOOKED') && (
+                            <button
+                                onClick={handleCompleteTreatment}
+                                disabled={statusUpdating}
+                                className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-primary-dark disabled:opacity-50 transition-colors"
+                            >
+                                {statusUpdating ? 'Marking...' : 'Complete Treatment'}
+                            </button>
+                        )}
+                        {caseDetail.assignment?.status === 'PENDING' && (
+                            <button
+                                onClick={() => setShowDeclineModal(true)}
+                                className="inline-flex items-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-2 text-sm font-semibold text-red-600 hover:bg-red-50 transition-colors shadow-sm"
+                            >
+                                <X className="h-4 w-4" />
+                                Decline Case
+                            </button>
+                        )}
+                        {assignmentBadge}
+                    </div>
                 </div>
                 <div className="grid gap-4 md:grid-cols-3">
                     <InfoTile label="Narrative" value={caseDetail.patientNarrative || 'Awaiting details'} />
@@ -655,6 +745,42 @@ export default function HospitalCaseDetailPage() {
                             }
                         />
                         <InfoTile label="Assignment status" value={caseDetail.assignment.status || 'PENDING'} />
+                    </div>
+                )}
+                {caseDetail.review && (
+                    <div className="mt-4 rounded-xl border border-emerald-100 bg-emerald-50/50 p-4">
+                        <div className="flex items-center gap-2 mb-2">
+                            <span className="text-xl">🌟</span>
+                            <h3 className="font-semibold text-emerald-900">Patient Feedback</h3>
+                        </div>
+                        <div className="grid gap-4 md:grid-cols-2">
+                            <div>
+                                <p className="text-sm text-emerald-700 font-medium">Hospital Rating</p>
+                                <div className="flex gap-1 mt-1">
+                                    {[1, 2, 3, 4, 5].map((star) => (
+                                        <span key={star} className={star <= caseDetail.review.ratingHospital ? 'text-emerald-500' : 'text-emerald-200'}>
+                                            ★
+                                        </span>
+                                    ))}
+                                </div>
+                            </div>
+                            <div>
+                                <p className="text-sm text-emerald-700 font-medium">Service Rating</p>
+                                <div className="flex gap-1 mt-1">
+                                    {[1, 2, 3, 4, 5].map((star) => (
+                                        <span key={star} className={star <= caseDetail.review.ratingService ? 'text-emerald-500' : 'text-emerald-200'}>
+                                            ★
+                                        </span>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                        {caseDetail.review.comment && (
+                            <div className="mt-3">
+                                <p className="text-sm text-emerald-700 font-medium">Patient Comments</p>
+                                <p className="mt-1 text-sm text-gray-700 italic">"{caseDetail.review.comment}"</p>
+                            </div>
+                        )}
                     </div>
                 )}
             </div>
@@ -724,7 +850,7 @@ export default function HospitalCaseDetailPage() {
                     <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
                         <h2 className="text-lg font-semibold text-gray-900 mb-4">Case Timeline</h2>
                         {caseDetail.history && caseDetail.history.length > 0 ? (
-                            <CaseTimeline history={caseDetail.history} />
+                            <UnifiedTimeline events={caseDetail.unifiedTimeline} />
                         ) : (
                             <p className="text-sm text-gray-500">No activity logged yet.</p>
                         )}
@@ -916,6 +1042,22 @@ export default function HospitalCaseDetailPage() {
                                         />
                                     </label>
                                 </div>
+
+                                {assignmentError && (
+                                    <div className={`mb-4 p-3 rounded-lg text-xs flex flex-col gap-1 ${assignmentError.code === 'SPECIALTY_MISMATCH'
+                                        ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                                        : 'bg-red-50 text-red-700 border border-red-200'
+                                        }`}>
+                                        <div className="flex items-center gap-2 font-bold uppercase tracking-wider">
+                                            <span>{assignmentError.code === 'SPECIALTY_MISMATCH' ? '⚠️ Specialty Mismatch' : '🚫 Assignment Restricted'}</span>
+                                        </div>
+                                        <p>{assignmentError.message}</p>
+                                        {assignmentError.code === 'WORKLOAD_EXCEEDED' && (
+                                            <p className="mt-1 font-semibold">Current: {assignmentError.current} / Limit: {assignmentError.limit}</p>
+                                        )}
+                                    </div>
+                                )}
+
                                 <button
                                     onClick={handleAssignDoctor}
                                     disabled={assigningDoctor || !assignmentForm.doctorId}
@@ -952,6 +1094,54 @@ export default function HospitalCaseDetailPage() {
                     </div>
                 </section>
             </div>
+
+            {/* Decline Case Modal */}
+            {showDeclineModal && (
+                <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4">
+                    <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+                        <div className="mb-4 flex items-center justify-between">
+                            <h3 className="text-xl font-bold text-gray-900">Decline Assignment</h3>
+                            <button
+                                onClick={() => setShowDeclineModal(false)}
+                                className="text-gray-400 hover:text-gray-600"
+                            >
+                                <X className="h-6 w-6" />
+                            </button>
+                        </div>
+                        <p className="mb-4 text-sm text-gray-600">
+                            Please provide a reason for declining this assignment. This information will be shared with the Admin team to help them re-assign the case.
+                        </p>
+                        <div className="space-y-4">
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Reason for Declining
+                                </label>
+                                <textarea
+                                    value={declineReason}
+                                    onChange={(e) => setDeclineReason(e.target.value)}
+                                    placeholder="e.g., Doctor unavailable, Specialist mismatch, etc."
+                                    className="w-full h-32 rounded-xl border border-gray-300 p-3 focus:border-red-500 focus:ring-1 focus:ring-red-500"
+                                />
+                            </div>
+                            <div className="flex gap-3 pt-2">
+                                <button
+                                    onClick={() => setShowDeclineModal(false)}
+                                    className="flex-1 rounded-xl border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    onClick={handleDeclineCase}
+                                    disabled={declining || !declineReason.trim()}
+                                    className="flex-1 rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+                                >
+                                    {declining ? 'Declining...' : 'Confirm Decline'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {/* Save Template Modal */}
             {showTemplateModal && (

@@ -144,6 +144,29 @@
     height: 1rem;
 }
 
+.ratingContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+}
+
+.ratingValue {
+    font-weight: 600;
+    color: #eab308;
+    font-size: 0.9rem;
+}
+
+.reviewCount {
+    font-size: 0.7rem;
+    color: var(--text-secondary);
+}
+
+.noRating {
+    color: #9ca3af;
+    font-style: italic;
+    font-size: 0.8rem;
+}
+
 @media (prefers-color-scheme: dark) {
     .container {
         background: rgba(30, 30, 30, 0.4);

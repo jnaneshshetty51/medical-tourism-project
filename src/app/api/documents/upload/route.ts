@@ -24,14 +24,41 @@ export async function POST(req: Request) {
         // Ideally check if user is assigned to case or is admin
 
         // Versioning Logic
+        const versioningCategories = ['TREATMENT_PLAN', 'MEDICAL_REPORT', 'PASSPORT', 'VISA'];
+
+        // Find existing latest document with same name OR same category (for critical docs)
         const existingDocs = await prisma.document.findMany({
-            where: { caseId, name, isLatest: true },
+            where: {
+                caseId,
+                isLatest: true,
+                OR: [
+                    { name },
+                    {
+                        AND: [
+                            { category: category },
+                            { category: { in: versioningCategories } }
+                        ]
+                    }
+                ]
+            },
+            orderBy: { version: 'desc' }
         });
 
         if (existingDocs.length > 0) {
-            // Mark old as not latest
+            // Mark all matching old docs as not latest
             await prisma.document.updateMany({
-                where: { caseId, name },
+                where: {
+                    caseId,
+                    OR: [
+                        { name: name },
+                        {
+                            AND: [
+                                { category: category },
+                                { category: { in: versioningCategories } }
+                            ]
+                        }
+                    ]
+                },
                 data: { isLatest: false },
             });
         }

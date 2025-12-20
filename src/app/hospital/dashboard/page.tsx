@@ -42,6 +42,12 @@ interface DashboardStats {
     available: number;
     booked: number;
   };
+  quality: {
+    score: number;
+    hospitalAverage: number;
+    serviceAverage: number;
+    responses: number;
+  };
 }
 
 interface RecentActivity {
@@ -83,6 +89,7 @@ export default function HospitalDashboardPage() {
         revenue: { total: 1850000, pending: 320000, received: 1530000, currency: 'USD' },
         nps: { score: 68, responses: 145, trend: 'up' },
         capacity: { utilization: 78, available: 22, booked: 78 },
+        quality: { score: 4.8, hospitalAverage: 4.9, serviceAverage: 4.7, responses: 24 },
       });
       setRecentActivities([
         { id: '1', type: 'LEAD', message: 'New lead from USA for cardiac surgery', timestamp: '5 min ago', icon: '🎯' },
@@ -198,6 +205,23 @@ export default function HospitalDashboardPage() {
                 </span>
                 <span className={`${styles.trend} ${stats?.nps.trend === 'up' ? styles.up : styles.down}`}>
                   {stats?.nps.trend === 'up' ? '↑' : '↓'} Trending
+                </span>
+              </div>
+            </div>
+
+            {/* Patient Rating */}
+            <div className={styles.metricCard} onClick={() => navigateTo('/hospital/analytics')}>
+              <div className={styles.metricHeader}>
+                <span className={styles.metricIcon}>⭐</span>
+                <span className={styles.metricLabel}>Patient Rating</span>
+              </div>
+              <div className={styles.metricValue}>{stats?.quality.score || '0.0'}</div>
+              <div className={styles.metricBreakdown}>
+                <span className={styles.success}>
+                  {stats?.quality.responses} Reviews
+                </span>
+                <span className={styles.info}>
+                  H: {stats?.quality.hospitalAverage} | S: {stats?.quality.serviceAverage}
                 </span>
               </div>
             </div>

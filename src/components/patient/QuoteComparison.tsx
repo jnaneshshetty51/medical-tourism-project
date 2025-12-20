@@ -3,6 +3,16 @@
 import { useState } from 'react';
 import styles from './QuoteComparison.module.css';
 
+interface Doctor {
+    id: string;
+    name: string;
+    specialization: string;
+    photoUrl?: string | null;
+    yearsExperience?: number | null;
+    medicalDegree?: string | null;
+    role?: string;
+}
+
 interface Quote {
     id: string;
     procedureName: string;
@@ -28,6 +38,11 @@ interface Quote {
     isAlternative?: boolean;
     status?: string;
     createdAt: string;
+
+    // New clinical fields
+    medicalOpinion?: string | null;
+    treatmentPlan?: string | null;
+    doctors?: Doctor[];
 }
 
 interface QuoteComparisonProps {
@@ -185,6 +200,72 @@ export default function QuoteComparison({ quotes, onSelectQuote }: QuoteComparis
                     </thead>
                     <tbody>
                         <tr>
+                            <td className={styles.featureLabel}>Procedure</td>
+                            {quotesToCompare.map(quote => (
+                                <td key={quote.id}>{quote.procedureName}</td>
+                            ))}
+                        </tr>
+
+                        {/* Clinical Section Header */}
+                        <tr style={{ backgroundColor: '#f1f5f9' }}>
+                            <td colSpan={quotesToCompare.length + 1} style={{ padding: '0.5rem 1rem', fontWeight: '800', fontSize: '0.75rem', color: '#475569', textTransform: 'uppercase', borderBottom: '2px solid #e2e8f0' }}>
+                                Clinical Perspective
+                            </td>
+                        </tr>
+
+                        {quotesToCompare.some(q => q.medicalOpinion) && (
+                            <tr>
+                                <td className={styles.featureLabel}>Medical Opinion</td>
+                                {quotesToCompare.map(quote => (
+                                    <td key={quote.id} className={styles.notes}>
+                                        {quote.medicalOpinion || 'N/A'}
+                                    </td>
+                                ))}
+                            </tr>
+                        )}
+                        {quotesToCompare.some(q => q.treatmentPlan) && (
+                            <tr>
+                                <td className={styles.featureLabel}>Treatment Plan</td>
+                                {quotesToCompare.map(quote => (
+                                    <td key={quote.id} className={styles.notes}>
+                                        {quote.treatmentPlan || 'N/A'}
+                                    </td>
+                                ))}
+                            </tr>
+                        )}
+                        {quotesToCompare.some(q => q.doctors && q.doctors.length > 0) && (
+                            <tr>
+                                <td className={styles.featureLabel}>Clinical Team</td>
+                                {quotesToCompare.map(quote => (
+                                    <td key={quote.id}>
+                                        {quote.doctors && quote.doctors.length > 0 ? (
+                                            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                                                {quote.doctors.map((doc, idx) => (
+                                                    <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                                                        {doc.photoUrl && (
+                                                            <img src={doc.photoUrl} alt={doc.name} style={{ width: '24px', height: '24px', borderRadius: '50%', objectFit: 'cover' }} />
+                                                        )}
+                                                        <div>
+                                                            <div style={{ fontWeight: '600', fontSize: '0.8rem' }}>{doc.name}</div>
+                                                            <div style={{ fontSize: '0.7rem', color: '#64748b' }}>{doc.specialization}</div>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        ) : 'N/A'}
+                                    </td>
+                                ))}
+                            </tr>
+                        )}
+
+                        {/* Logistics Section Header */}
+                        <tr style={{ backgroundColor: '#f1f5f9' }}>
+                            <td colSpan={quotesToCompare.length + 1} style={{ padding: '0.5rem 1rem', fontWeight: '800', fontSize: '0.75rem', color: '#475569', textTransform: 'uppercase', borderBottom: '2px solid #e2e8f0' }}>
+                                Financials & Logistics
+                            </td>
+                        </tr>
+
+                        <tr>
                             <td className={styles.featureLabel}>Cost</td>
                             {quotesToCompare.map(quote => (
                                 <td key={quote.id}>
@@ -194,12 +275,6 @@ export default function QuoteComparison({ quotes, onSelectQuote }: QuoteComparis
                                             : `${quote.costMin.toLocaleString()} - ${quote.costMax.toLocaleString()}`}
                                     </strong>
                                 </td>
-                            ))}
-                        </tr>
-                        <tr>
-                            <td className={styles.featureLabel}>Procedure</td>
-                            {quotesToCompare.map(quote => (
-                                <td key={quote.id}>{quote.procedureName}</td>
                             ))}
                         </tr>
                         {quotesToCompare.some(q => q.hospital) && (

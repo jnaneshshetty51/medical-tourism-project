@@ -28,10 +28,16 @@ model User {
   emergencyPhone   String?
 
   // Security & Profile
-  twoFactorEnabled        Boolean @default(false)
+  twoFactorEnabled        Boolean   @default(false)
   twoFactorSecret         String?
-  profileCompleted        Boolean @default(false)
+  profileCompleted        Boolean   @default(false)
+  profileOverride         Boolean   @default(false)
+  phoneVerified           DateTime?
+  passportNumber          String?
+  passportExpiry          DateTime?
+  passportCopyUrl         String?
   notificationPreferences String? // JSON string for notification preferences
+  preferredLanguage       String  @default("en")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -154,6 +160,12 @@ model Case {
   recoveryProgress      String? // JSON progress tracking
   dischargeSummary      String? // JSON summary + docs
   testResults           String? // JSON list of lab/test results
+  
+  // Admin Intervention & Dispute Resolution
+  isCommunicationPaused Boolean @default(false)
+  disputeStatus         String  @default("NONE") // NONE, OPEN, RESOLVED
+  disputeCategory       String? // PAYMENT, CLINICAL, LOGISTICS, SERVICE
+  disputeNotes          String?
 
   quotes   Quote[]
   payments Payment[]
@@ -188,9 +200,21 @@ model Case {
   caseAssignments     CaseAssignment[]
   travelCoordination  TravelCoordination?
   surveys             Survey[]
+  translations        CaseTranslation[]
 
   @@index([patientId])
   @@index([status])
+}
+
+model CaseTranslation {
+  id        String   @id @default(cuid())
+  caseId    String
+  language  String // e.g., "ar", "fr", "hi"
+  content   String // JSON string containing translated care plan parts
+  updatedAt DateTime @updatedAt
+  case      Case     @relation(fields: [caseId], references: [id], onDelete: Cascade)
+
+  @@unique([caseId, language])
 }
 
 model CaseReview {
@@ -1311,6 +1335,7 @@ model Quote {
 
   // Patient actions
   status                String    @default("PENDING") // PENDING, ACCEPTED, REJECTED
+  moderationStatus      String    @default("PENDING") // PENDING, SUBMITTED, APPROVED, REJECTED
   revisionRequested     Boolean   @default(false)
   revisionRequestReason String?
   acceptedAt            DateTime?
@@ -1833,6 +1858,7 @@ model CaseAssignment {
   role       String   @default("PRIMARY") // PRIMARY, ASSISTANT, CONSULTANT
   assignedAt DateTime @default(now())
   assignedBy String // User ID who assigned
+  dueDate    DateTime?
 
   // Status
   status      String    @default("ASSIGNED") // ASSIGNED, ACCEPTED, DECLINED, COMPLETED
@@ -2802,9 +2828,13 @@ model CaseHospitalAssignment {
   caseId       String
   hospitalId   String
   status       String    @default("PENDING") // PENDING, SUBMITTED, APPROVED, REJECTED
+  rejectionReason String?
   instructions String?
   dueDate      DateTime?
   createdById  String?
+
+  medicalOpinion String?
+  treatmentPlan  String?
 
   case      Case     @relation(fields: [caseId], references: [id], onDelete: Cascade)
   hospital  Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)

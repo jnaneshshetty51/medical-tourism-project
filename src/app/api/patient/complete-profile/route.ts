@@ -24,6 +24,9 @@ export async function POST(req: Request) {
             address,
             emergencyContact,
             emergencyPhone,
+            passportNumber,
+            passportExpiry,
+            passportCopyUrl,
         } = body;
 
         // Update user profile
@@ -38,6 +41,9 @@ export async function POST(req: Request) {
                 address: address || null,
                 emergencyContact: emergencyContact || null,
                 emergencyPhone: emergencyPhone || null,
+                passportNumber: passportNumber || null,
+                passportExpiry: passportExpiry ? new Date(passportExpiry) : null,
+                passportCopyUrl: passportCopyUrl || null,
                 profileCompleted: true,
             },
         });
@@ -94,6 +100,7 @@ export async function POST(req: Request) {
                         source: 'WEBSITE_PROFILE',
                         status: 'NEW',
                         hospitalId: undefined, // Platform Lead
+                        createdBy: session.user.id,
                         notes: `Profile completed. Home Country: ${country}. Preferred Destination: ${destination}`
                     }
                 });

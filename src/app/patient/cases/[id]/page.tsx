@@ -4,7 +4,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import StatusBadge from '@/components/dashboard/StatusBadge';
+import { getCaseUnifiedStatus } from '@/lib/case-status';
 import { CaseTimeline } from '@/components/dashboard/CaseTimeline';
+import { UnifiedTimeline } from '@/components/dashboard/UnifiedTimeline';
 import QuoteComparison from '@/components/patient/QuoteComparison';
 import QuoteActions from '@/components/patient/QuoteActions';
 import QuoteBreakdown from '@/components/patient/QuoteBreakdown';
@@ -96,6 +98,7 @@ interface CaseData {
     dischargeSummary?: string | null;
     testResults?: string | null;
     files?: CaseDocument[];
+    translatedCarePlan?: any;
     patient: {
         user: {
             id: string;
@@ -104,9 +107,33 @@ interface CaseData {
         };
     };
     quotes: Quote[];
+    hospitalAssignments?: {
+        medicalOpinion?: string;
+        treatmentPlan?: string;
+        hospital: {
+            id: string;
+            name: string;
+            city: string;
+            gallery?: string;
+        }
+    }[];
+    caseAssignments?: {
+        doctor: {
+            id: string;
+            name: string;
+            specialization: string;
+            photoUrl?: string;
+            hospitalId: string;
+            yearsExperience?: number;
+            medicalDegree?: string;
+        }
+        role: string;
+    }[];
     payments: any[];
     notes: Comment[];
     history?: HistoryEvent[];
+    review?: any | null;
+    unifiedTimeline: any[];
 }
 
 const carePlanFieldMap: Record<keyof CarePlanData, keyof CaseData> = {
@@ -131,6 +158,7 @@ export default function CaseDetail() {
     const [carePlan, setCarePlan] = useState<CarePlanData | null>(null);
     const [savingSection, setSavingSection] = useState<string | null>(null);
     const [showUploadModal, setShowUploadModal] = useState(false);
+    const [showTranslation, setShowTranslation] = useState(false);
 
     const fetchCase = useCallback(async () => {
         try {
@@ -139,6 +167,10 @@ export default function CaseDetail() {
                 const data = await res.json();
                 setCaseData(data.case);
                 setCarePlan(buildDefaultCarePlan(data.case));
+                if (data.case.translatedCarePlan) {
+                    setShowTranslation(true);
+                    setCarePlan(data.case.translatedCarePlan);
+                }
             } else if (res.status === 404) {
                 router.push('/patient/cases');
             }
@@ -339,6 +371,25 @@ export default function CaseDetail() {
         );
     }
 
+    // Enrich quotes with clinical info and doctors for comparison
+    const enrichedQuotes = caseData.quotes.map(quote => {
+        const hospitalId = quote.hospital?.id;
+        const assignment = caseData.hospitalAssignments?.find(ha => ha.hospital.id === hospitalId);
+        const doctors = caseData.caseAssignments
+            ?.filter(ca => ca.doctor.hospitalId === hospitalId)
+            ?.map(ca => ({
+                ...ca.doctor,
+                role: ca.role
+            })) || [];
+
+        return {
+            ...quote,
+            medicalOpinion: assignment?.medicalOpinion,
+            treatmentPlan: assignment?.treatmentPlan,
+            doctors: doctors
+        };
+    });
+
     const medicalInfo = caseData.medicalInfo ? JSON.parse(caseData.medicalInfo) : {};
     let legacyDocuments: any[] = [];
     if (caseData.documents) {
@@ -375,8 +426,27 @@ export default function CaseDetail() {
                         Created on {new Date(caseData.createdAt).toLocaleDateString()}
                     </p>
                 </div>
-                <StatusBadge status={caseData.status} />
+                <StatusBadge status={getCaseUnifiedStatus(caseData)} />
             </div>
+
+            {caseData.status === 'COMPLETED' && !caseData.review && (
+                <div className="mb-6 rounded-2xl border border-primary-light bg-primary-dark/5 p-6 shadow-sm">
+                    <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                        <div>
+                            <h2 className="text-xl font-bold text-primary-dark">Treatment Completed! 🌟</h2>
+                            <p className="mt-1 text-gray-700">
+                                Your hospital has marked your treatment as completed. Please share your feedback to help us improve and officially close your case.
+                            </p>
+                        </div>
+                        <a
+                            href="/patient/post-treatment"
+                            className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 font-semibold text-white shadow-md hover:bg-primary-dark transition-all"
+                        >
+                            Share Feedback
+                        </a>
+                    </div>
+                </div>
+            )}
 
             <div className={styles.grid}>
                 {/* Case Summary */}
@@ -394,7 +464,7 @@ export default function CaseDetail() {
                         <div className={styles.infoItem}>
                             <span className={styles.infoLabel}>Status</span>
                             <span className={styles.infoValue}>
-                                <StatusBadge status={caseData.status} />
+                                <StatusBadge status={getCaseUnifiedStatus(caseData)} />
                             </span>
                         </div>
                         <div className={styles.infoItem}>
@@ -410,7 +480,44 @@ export default function CaseDetail() {
                 {caseData.history && caseData.history.length > 0 && (
                     <div className={styles.card}>
                         <h2 className={styles.cardTitle}>Case Timeline</h2>
-                        <CaseTimeline history={caseData.history} />
+                        <UnifiedTimeline events={caseData.unifiedTimeline} />
+                    </div>
+                )}
+
+                {/* Clinical Expert Reviews */}
+                {caseData.hospitalAssignments && caseData.hospitalAssignments.length > 0 && (
+                    <div className={styles.card} style={{ borderLeft: '4px solid #3b82f6' }}>
+                        <h2 className={styles.cardTitle} style={{ color: '#1e40af' }}>Clinical Expert Reviews</h2>
+                        <div className="space-y-6">
+                            {caseData.hospitalAssignments.map((assignment, idx) => (
+                                <div key={idx} className="bg-blue-50/50 p-6 rounded-2xl border border-blue-100">
+                                    <div className="flex items-center gap-2 mb-4">
+                                        <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold text-sm">
+                                            {assignment.hospital.name.charAt(0)}
+                                        </div>
+                                        <div>
+                                            <h3 className="font-bold text-slate-900">{assignment.hospital.name}</h3>
+                                            <p className="text-xs text-slate-500">{assignment.hospital.city}</p>
+                                        </div>
+                                    </div>
+
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                        <div className="space-y-2">
+                                            <h4 className="text-xs font-bold text-blue-800 uppercase tracking-wider">Medical Opinion</h4>
+                                            <p className="text-sm text-slate-700 leading-relaxed font-medium">
+                                                {assignment.medicalOpinion || 'Review in progress...'}
+                                            </p>
+                                        </div>
+                                        <div className="space-y-2">
+                                            <h4 className="text-xs font-bold text-blue-800 uppercase tracking-wider">Treatment Plan</h4>
+                                            <p className="text-sm text-slate-700 leading-relaxed font-medium">
+                                                {assignment.treatmentPlan || 'Details forthcoming...'}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
                     </div>
                 )}
 
@@ -444,7 +551,7 @@ export default function CaseDetail() {
                         <>
                             {showComparison && caseData.quotes.length > 1 ? (
                                 <QuoteComparison
-                                    quotes={caseData.quotes}
+                                    quotes={enrichedQuotes}
                                     onSelectQuote={(quoteId) => {
                                         const quote = caseData.quotes.find(q => q.id === quoteId);
                                         if (quote) {
@@ -605,6 +712,37 @@ export default function CaseDetail() {
 
                 {carePlan && (
                     <>
+                        <div className="flex justify-between items-center mb-4 px-2">
+                            <h2 className="text-xl font-bold text-slate-900">Treatment & Care Plan</h2>
+                            {caseData?.translatedCarePlan && (
+                                <button
+                                    onClick={() => {
+                                        const next = !showTranslation;
+                                        setShowTranslation(next);
+                                        if (next) {
+                                            setCarePlan(caseData.translatedCarePlan);
+                                        } else {
+                                            setCarePlan(buildDefaultCarePlan(caseData));
+                                        }
+                                    }}
+                                    className="px-4 py-2 text-sm font-medium rounded-xl border border-blue-200 bg-white text-blue-600 hover:bg-blue-50 transition-colors shadow-sm flex items-center gap-2"
+                                >
+                                    <span>🌐</span>
+                                    {showTranslation ? 'View English Original' : 'View Native Translation'}
+                                </button>
+                            )}
+                        </div>
+
+                        {showTranslation && caseData?.translatedCarePlan?.disclaimer && (
+                            <div className="mb-6 mx-2 p-4 bg-amber-50 border border-amber-100 rounded-2xl flex items-start gap-3">
+                                <span className="text-lg">ℹ️</span>
+                                <div>
+                                    <p className="text-sm font-medium text-amber-900">AI-Generated Summary</p>
+                                    <p className="text-xs text-amber-700/80 leading-relaxed">{caseData.translatedCarePlan.disclaimer}</p>
+                                </div>
+                            </div>
+                        )}
+
                         <div className={styles.card}>
                             <div className={styles.sectionHeader}>
                                 <h2 className={styles.cardTitle}>Treatment Timeline</h2>

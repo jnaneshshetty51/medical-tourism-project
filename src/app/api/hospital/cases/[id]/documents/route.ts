@@ -27,6 +27,7 @@ export async function GET(
             where: {
                 caseId,
                 visibleToHospital: true,
+                isLatest: true,
             },
             orderBy: { createdAt: 'desc' },
         });
@@ -70,6 +71,45 @@ export async function POST(
 
         await ensureCaseAccess(caseId, hospitalId);
 
+        // Versioning Logic
+        const versioningCategories = ['TREATMENT_PLAN', 'MEDICAL_REPORT', 'PASSPORT', 'VISA'];
+        const existingDocs = await prisma.document.findMany({
+            where: {
+                caseId,
+                isLatest: true,
+                OR: [
+                    { name: name },
+                    {
+                        AND: [
+                            { category: category },
+                            { category: { in: versioningCategories } }
+                        ]
+                    }
+                ]
+            },
+            orderBy: { version: 'desc' }
+        });
+
+        if (existingDocs.length > 0) {
+            await prisma.document.updateMany({
+                where: {
+                    caseId,
+                    OR: [
+                        { name: name },
+                        {
+                            AND: [
+                                { category: category },
+                                { category: { in: versioningCategories } }
+                            ]
+                        }
+                    ]
+                },
+                data: { isLatest: false },
+            });
+        }
+
+        const version = existingDocs.length > 0 ? existingDocs[0].version + 1 : 1;
+
         const document = await prisma.document.create({
             data: {
                 caseId,
@@ -78,6 +118,8 @@ export async function POST(
                 type: type || 'application/octet-stream',
                 size,
                 category: category || 'HOSPITAL_UPLOAD',
+                version,
+                isLatest: true,
                 uploadedBy: membership.hospital.name,
                 scope: 'HOSPITAL_UPLOAD',
                 visibleToPatient,

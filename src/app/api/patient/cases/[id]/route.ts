@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
+import { getUnifiedTimeline } from '@/lib/timeline-utils';
 
 export async function GET(
     request: Request,
@@ -23,6 +24,9 @@ export async function GET(
             include: {
                 patient: true,
                 quotes: {
+                    where: {
+                        moderationStatus: 'APPROVED',
+                    } as any,
                     include: {
                         hospital: {
                             select: {
@@ -37,12 +41,43 @@ export async function GET(
                         createdAt: 'desc',
                     },
                 },
+                hospitalAssignments: {
+                    where: {
+                        status: 'APPROVED',
+                    },
+                    include: {
+                        hospital: {
+                            select: {
+                                id: true,
+                                name: true,
+                                city: true,
+                                gallery: true,
+                            }
+                        }
+                    }
+                },
+                caseAssignments: {
+                    include: {
+                        doctor: {
+                            select: {
+                                id: true,
+                                name: true,
+                                specialization: true,
+                                photoUrl: true,
+                                hospitalId: true,
+                                yearsExperience: true,
+                                medicalDegree: true,
+                            }
+                        }
+                    }
+                },
                 payments: {
                     orderBy: {
                         createdAt: 'desc',
                     },
                 },
                 files: {
+                    where: { isLatest: true },
                     orderBy: {
                         createdAt: 'desc',
                     },
@@ -57,6 +92,15 @@ export async function GET(
                         createdAt: 'desc',
                     },
                 },
+                messages: {
+                    include: {
+                        sender: {
+                            select: { id: true, name: true, role: true }
+                        }
+                    },
+                    orderBy: { createdAt: 'desc' }
+                },
+                review: true,
             },
         });
 
@@ -69,7 +113,26 @@ export async function GET(
             return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
         }
 
-        return NextResponse.json({ case: caseData });
+        const result = {
+            ...caseData,
+            unifiedTimeline: getUnifiedTimeline(caseData, 'PATIENT')
+        };
+
+        // Add Translations if needed
+        const preferredLanguage = session.user.preferredLanguage || 'en';
+        if (preferredLanguage !== 'en') {
+            try {
+                const { getOrGenerateTranslation } = await import('@/lib/translation');
+                const translations = await getOrGenerateTranslation(caseData.id, preferredLanguage);
+                if (translations) {
+                    (result as any).translatedCarePlan = translations;
+                }
+            } catch (err) {
+                console.error('Translation failed', err);
+            }
+        }
+
+        return NextResponse.json({ case: result });
     } catch (error) {
         console.error('Error fetching case:', error);
         return NextResponse.json(

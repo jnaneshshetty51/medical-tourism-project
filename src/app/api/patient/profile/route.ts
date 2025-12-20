@@ -29,6 +29,7 @@ export async function GET() {
                 twoFactorEnabled: true,
                 profileCompleted: true,
                 notificationPreferences: true,
+                preferredLanguage: true,
                 patientProfile: {
                     select: {
                         age: true,
@@ -74,6 +75,7 @@ export async function PATCH(request: Request) {
             emergencyPhone,
             password,
             notificationPreferences,
+            preferredLanguage,
         } = body;
 
         const updateData: any = {};
@@ -96,6 +98,10 @@ export async function PATCH(request: Request) {
             updateData.notificationPreferences = JSON.stringify(notificationPreferences);
         }
 
+        if (preferredLanguage) {
+            updateData.preferredLanguage = preferredLanguage;
+        }
+
         const user = await prisma.user.update({
             where: { id: session.user.id },
             data: updateData,
@@ -111,6 +117,7 @@ export async function PATCH(request: Request) {
                 address: true,
                 emergencyContact: true,
                 emergencyPhone: true,
+                preferredLanguage: true,
             },
         });
 
@@ -135,6 +142,7 @@ export async function PATCH(request: Request) {
         );
     }
 }
+
 
 
 

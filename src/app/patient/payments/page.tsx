@@ -280,7 +280,7 @@ export default function PaymentsPage() {
 
                 {/* Summary Cards */}
                 {summary && (
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                    <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-6">
                         <div className="bg-white p-4 rounded-lg shadow border border-gray-200">
                             <div className="flex items-center justify-between">
                                 <div>
@@ -295,12 +295,23 @@ export default function PaymentsPage() {
                         <div className="bg-white p-4 rounded-lg shadow border border-gray-200">
                             <div className="flex items-center justify-between">
                                 <div>
-                                    <p className="text-sm text-gray-500">Pending</p>
-                                    <p className="text-2xl font-bold text-gray-900">
-                                        ${summary.pendingAmount.toFixed(2)}
+                                    <p className="text-sm text-gray-500">Remaining Balance</p>
+                                    <p className="text-2xl font-bold text-blue-600">
+                                        ${summary.remainingBalance.toFixed(2)}
                                     </p>
                                 </div>
-                                <Clock className="w-8 h-8 text-yellow-500" />
+                                <Clock className="w-8 h-8 text-blue-500" />
+                            </div>
+                        </div>
+                        <div className="bg-white p-4 rounded-lg shadow border border-gray-200">
+                            <div className="flex items-center justify-between">
+                                <div>
+                                    <p className="text-sm text-gray-500">Total Treatment Cost</p>
+                                    <p className="text-2xl font-bold text-gray-900">
+                                        ${summary.totalDue.toFixed(2)}
+                                    </p>
+                                </div>
+                                <TrendingUp className="w-8 h-8 text-purple-500" />
                             </div>
                         </div>
                         <div className="bg-white p-4 rounded-lg shadow border border-gray-200">
@@ -309,16 +320,16 @@ export default function PaymentsPage() {
                                     <p className="text-sm text-gray-500">Successful</p>
                                     <p className="text-2xl font-bold text-gray-900">{summary.successful}</p>
                                 </div>
-                                <CheckCircle className="w-8 h-8 text-green-500" />
+                                <CheckCircle className="w-8 h-8 text-green-600" />
                             </div>
                         </div>
                         <div className="bg-white p-4 rounded-lg shadow border border-gray-200">
                             <div className="flex items-center justify-between">
                                 <div>
-                                    <p className="text-sm text-gray-500">Total Payments</p>
-                                    <p className="text-2xl font-bold text-gray-900">{summary.total}</p>
+                                    <p className="text-sm text-gray-500">Pending</p>
+                                    <p className="text-2xl font-bold text-gray-900">{summary.pending}</p>
                                 </div>
-                                <TrendingUp className="w-8 h-8 text-blue-500" />
+                                <AlertCircle className="w-8 h-8 text-amber-500" />
                             </div>
                         </div>
                     </div>

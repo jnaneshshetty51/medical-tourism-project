@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { requireHospitalSession, ensureCaseAccess } from '@/lib/hospital';
+import { validateDoctorForCase } from '@/lib/doctor-validation';
 
 export async function GET(
     request: Request,
@@ -69,6 +70,17 @@ export async function POST(
             return NextResponse.json({ error: 'Doctor not found in your hospital' }, { status: 404 });
         }
 
+        // Perform logic-based validation
+        const validation = await validateDoctorForCase(doctorId, caseId);
+        if (!validation.isValid) {
+            return NextResponse.json({
+                error: validation.error,
+                code: validation.code,
+                limit: validation.limit,
+                current: validation.current
+            }, { status: 400 });
+        }
+
         const assignment = await prisma.caseAssignment.create({
             data: {
                 caseId,
@@ -76,6 +88,7 @@ export async function POST(
                 role: role || 'PRIMARY',
                 notes,
                 assignedBy: session?.user?.id || 'unknown',
+                dueDate: new Date(Date.now() + 12 * 60 * 60 * 1000), // Default 12h SLA
             },
             include: {
                 doctor: {

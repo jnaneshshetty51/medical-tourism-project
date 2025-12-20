@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { validateDoctorForCase } from '@/lib/doctor-validation';
 
 // POST /api/hospital/doctors/[id]/assign - Assign doctor to case
 export async function POST(
@@ -38,6 +39,17 @@ export async function POST(
         { error: 'Doctor already assigned to this case' },
         { status: 400 }
       );
+    }
+
+    // Perform logic-based validation
+    const validation = await validateDoctorForCase(id, caseId);
+    if (!validation.isValid) {
+      return NextResponse.json({
+        error: validation.error,
+        code: validation.code,
+        limit: validation.limit,
+        current: validation.current
+      }, { status: 400 });
     }
 
     const assignment = await prisma.caseAssignment.create({

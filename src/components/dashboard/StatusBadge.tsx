@@ -1,43 +1,27 @@
 import styles from './StatusBadge.module.css';
-
-type CaseStatus =
-    | 'NEW'
-    | 'REVIEW'
-    | 'QUOTE_SHARED'
-    | 'PATIENT_SELECTED'
-    | 'PAYMENT_PENDING'
-    | 'PAID'
-    | 'TRAVEL_BOOKED'
-    | 'ADMITTED'
-    | 'DISCHARGED'
-    | 'COMPLETED'
-    | 'CLOSED';
+import { UnifiedStatus, STATUS_METADATA } from '@/lib/case-status';
 
 interface StatusBadgeProps {
-    status: string;
+    status: string | UnifiedStatus;
 }
 
-const statusLabels: Record<string, string> = {
-    NEW: 'New',
-    REVIEW: 'Under Review',
-    QUOTE_SHARED: 'Quote Shared',
-    PATIENT_SELECTED: 'Selected',
-    PAYMENT_PENDING: 'Payment Pending',
-    PAID: 'Paid',
-    TRAVEL_BOOKED: 'Travel Booked',
-    ADMITTED: 'Admitted',
-    DISCHARGED: 'Discharged',
-    COMPLETED: 'Completed',
-    CLOSED: 'Closed',
-};
-
 export default function StatusBadge({ status }: StatusBadgeProps) {
-    const normalizedStatus = status.toLowerCase().replace(/_/g, '_');
-    const label = statusLabels[status] || status;
+    const metadata = STATUS_METADATA[status as UnifiedStatus];
+
+    // Fallback for legacy statuses or unknown
+    if (!metadata) {
+        const normalizedLegacy = status.toLowerCase().replace(/_/g, '_');
+        return (
+            <span className={`${styles.statusBadge} ${styles[normalizedLegacy] || styles.default}`}>
+                {status.replace(/_/g, ' ')}
+            </span>
+        );
+    }
 
     return (
-        <span className={`${styles.statusBadge} ${styles[normalizedStatus]}`}>
-            {label}
+        <span className={`${styles.statusBadge} ${styles[metadata.variant]}`}>
+            {metadata.icon && <span className="mr-1">{metadata.icon}</span>}
+            {metadata.label}
         </span>
     );
 }

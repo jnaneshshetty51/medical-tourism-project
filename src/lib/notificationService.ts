@@ -232,3 +232,19 @@ export async function notifyTaskDue(
     metadata: { taskId },
   });
 }
+
+/**
+ * Trigger graceful notifications for case rejection (hospital declined)
+ */
+export async function notifyCaseRejectionGracefully(caseId: string, patientUserId: string) {
+  await createNotification({
+    userId: patientUserId,
+    type: 'CASE',
+    title: 'Case Review Update',
+    message: 'We are currently reviewing your case with additional specialists to ensure the best possible care plan.',
+    link: `/patient/cases/${caseId}`,
+    priority: 'NORMAL',
+    category: 'CASE_UPDATE',
+    metadata: { caseId },
+  });
+}

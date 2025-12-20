@@ -88,6 +88,8 @@ export async function POST(
         await ensureCaseAccess(caseId, hospitalId);
 
         let quote;
+        const moderationStatus = status === 'SUBMITTED' ? 'SUBMITTED' : 'PENDING';
+
         if (quoteId) {
             const existingQuote = await prisma.quote.findUnique({ where: { id: quoteId } });
             if (!existingQuote || existingQuote.hospitalId !== hospitalId) {
@@ -110,6 +112,7 @@ export async function POST(
                     validUntil: validUntil ? new Date(validUntil) : null,
                     termsAndConditions,
                     status,
+                    moderationStatus,
                 },
             });
         } else {
@@ -131,6 +134,7 @@ export async function POST(
                     validUntil: validUntil ? new Date(validUntil) : null,
                     termsAndConditions,
                     status,
+                    moderationStatus,
                 },
             });
         }
@@ -148,4 +152,3 @@ export async function POST(
         return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
     }
 }
-

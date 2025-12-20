@@ -48,16 +48,44 @@ export async function POST(request: Request) {
         const storedFileName = generateFileName(file.name);
         const uploaded = await uploadFile('documents', storedFileName, buffer, file.type);
 
-        const existingDocsCount = await prisma.document.count({
-            where: { caseId, name: file.name, isLatest: true },
+        const versioningCategories = ['TREATMENT_PLAN', 'MEDICAL_REPORT', 'PASSPORT', 'VISA'];
+
+        const existingDocs = await prisma.document.findMany({
+            where: {
+                caseId,
+                isLatest: true,
+                OR: [
+                    { name: file.name },
+                    {
+                        AND: [
+                            { category: category },
+                            { category: { in: versioningCategories } }
+                        ]
+                    }
+                ]
+            },
+            orderBy: { version: 'desc' }
         });
 
-        if (existingDocsCount > 0) {
+        if (existingDocs.length > 0) {
             await prisma.document.updateMany({
-                where: { caseId, name: file.name },
+                where: {
+                    caseId,
+                    OR: [
+                        { name: file.name },
+                        {
+                            AND: [
+                                { category: category },
+                                { category: { in: versioningCategories } }
+                            ]
+                        }
+                    ]
+                },
                 data: { isLatest: false },
             });
         }
+
+        const version = existingDocs.length > 0 ? existingDocs[0].version + 1 : 1;
 
         const document = await prisma.document.create({
             data: {
@@ -67,7 +95,7 @@ export async function POST(request: Request) {
                 type: file.type,
                 size: buffer.length,
                 category,
-                version: existingDocsCount + 1,
+                version,
                 isLatest: true,
                 uploadedBy: session.user.email ?? session.user.id,
             },

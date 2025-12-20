@@ -23,6 +23,7 @@ interface UserProfile {
         smsEnabled: boolean;
         inAppEnabled: boolean;
     };
+    preferredLanguage: string;
 }
 
 export default function PatientProfilePage() {
@@ -47,6 +48,7 @@ export default function PatientProfilePage() {
         pushEnabled: true,
         smsEnabled: false,
         inAppEnabled: true,
+        preferredLanguage: 'en',
     });
 
     useEffect(() => {
@@ -84,6 +86,7 @@ export default function PatientProfilePage() {
                     pushEnabled: user.notificationPreference?.pushEnabled ?? true,
                     smsEnabled: user.notificationPreference?.smsEnabled ?? false,
                     inAppEnabled: user.notificationPreference?.inAppEnabled ?? true,
+                    preferredLanguage: user.preferredLanguage || 'en',
                 });
             }
         } catch (error) {
@@ -119,6 +122,7 @@ export default function PatientProfilePage() {
                     smsEnabled: formData.smsEnabled,
                     inAppEnabled: formData.inAppEnabled,
                 },
+                preferredLanguage: formData.preferredLanguage,
             };
 
             if (formData.password) {
@@ -241,6 +245,21 @@ export default function PatientProfilePage() {
                                 rows={3}
                             />
                         </div>
+                        <div className={styles.formGroup}>
+                            <label>Preferred Language</label>
+                            <select
+                                value={formData.preferredLanguage}
+                                onChange={(e) => setFormData({ ...formData, preferredLanguage: e.target.value })}
+                            >
+                                <option value="en">English (Official Clinical)</option>
+                                <option value="ar">Arabic (العربية)</option>
+                                <option value="fr">French (Français)</option>
+                                <option value="hi">Hindi (हिन्दी)</option>
+                                <option value="es">Spanish (Español)</option>
+                                <option value="ru">Russian (Русский)</option>
+                            </select>
+                            <small className={styles.helpText}>Dynamic medical summaries will be translated to this language</small>
+                        </div>
                     </div>
                 </div>
 
@@ -345,6 +364,7 @@ export default function PatientProfilePage() {
         </>
     );
 }
+
 
 
 

@@ -51,6 +51,45 @@ export async function POST(
             return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
         }
 
+        // Versioning Logic
+        const versioningCategories = ['TREATMENT_PLAN', 'MEDICAL_REPORT', 'PASSPORT', 'VISA'];
+        const existingDocs = await prisma.document.findMany({
+            where: {
+                caseId,
+                isLatest: true,
+                OR: [
+                    { name: name },
+                    {
+                        AND: [
+                            { category: category },
+                            { category: { in: versioningCategories } }
+                        ]
+                    }
+                ]
+            },
+            orderBy: { version: 'desc' }
+        });
+
+        if (existingDocs.length > 0) {
+            await prisma.document.updateMany({
+                where: {
+                    caseId,
+                    OR: [
+                        { name: name },
+                        {
+                            AND: [
+                                { category: category },
+                                { category: { in: versioningCategories } }
+                            ]
+                        }
+                    ]
+                },
+                data: { isLatest: false },
+            });
+        }
+
+        const version = existingDocs.length > 0 ? existingDocs[0].version + 1 : 1;
+
         const document = await prisma.document.create({
             data: {
                 caseId,
@@ -59,10 +98,12 @@ export async function POST(
                 type,
                 size,
                 category,
+                version,
+                isLatest: true,
                 uploadedBy: session.user.id,
-                visibleToPatient: true, // Patient uploads are always visible to themselves
-                visibleToAdmin: true, // Admin can see all documents
-                scope: 'PATIENT_UPLOAD', // Mark as patient-uploaded document
+                visibleToPatient: true,
+                visibleToAdmin: true,
+                scope: 'PATIENT_UPLOAD',
             },
         });
 

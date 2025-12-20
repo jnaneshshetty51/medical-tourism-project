@@ -6,6 +6,7 @@ import prisma from '@/lib/prisma';
 import { logCaseHistory } from '@/lib/notifications';
 import { sendEmail } from '@/lib/email';
 import { createNotification } from '@/lib/notificationService';
+import { validatePatientProfile } from '@/lib/profile-validation';
 
 export async function POST(
     request: Request,
@@ -18,6 +19,26 @@ export async function POST(
         }
 
         const { id: caseId } = await params;
+
+        // Check profile completeness before assignment
+        const caseRecord = await prisma.case.findUnique({
+            where: { id: caseId },
+            select: { id: true, treatmentType: true, status: true, patientId: true },
+        });
+
+        if (!caseRecord) {
+            return NextResponse.json({ error: 'Case not found' }, { status: 404 });
+        }
+
+        const validation = await validatePatientProfile(caseRecord.patientId, caseId);
+        if (!validation.isValid) {
+            return NextResponse.json({
+                error: 'Incomplete Patient Profile',
+                details: validation.missingFields,
+                code: 'PROFILE_INCOMPLETE'
+            }, { status: 400 });
+        }
+
         const body = await request.json();
         const { hospitalId, instructions, dueDate } = body;
 
@@ -40,12 +61,12 @@ export async function POST(
             return NextResponse.json({ error: 'Hospital not found' }, { status: 404 });
         }
 
-        const caseRecord = await prisma.case.findUnique({
+        const caseWithAssignments = await prisma.case.findUnique({
             where: { id: caseId },
             select: { id: true, treatmentType: true, status: true },
         });
 
-        if (!caseRecord) {
+        if (!caseWithAssignments) {
             return NextResponse.json({ error: 'Case not found' }, { status: 404 });
         }
 
@@ -54,7 +75,7 @@ export async function POST(
                 caseId,
                 hospitalId,
                 instructions,
-                dueDate: dueDate ? new Date(dueDate) : null,
+                dueDate: dueDate ? new Date(dueDate) : new Date(Date.now() + 24 * 60 * 60 * 1000), // Default 24h SLA
                 createdById: session.user.id,
             },
             include: {

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
+import { maskEmail } from '@/lib/privacy';
 
 export async function GET(req: Request) {
     try {
@@ -66,7 +67,7 @@ export async function GET(req: Request) {
             treatmentType: assignment.case.treatmentType,
             destinationCity: assignment.case.destinationCity,
             patientName: assignment.case.patient?.name,
-            patientEmail: assignment.case.patient?.email,
+            patientEmail: maskEmail(assignment.case.patient?.email), // Masked by default in list view
             hospitalName: assignment.hospital.name,
             instructions: assignment.instructions,
             dueDate: assignment.dueDate,

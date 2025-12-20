@@ -13,6 +13,8 @@ interface Hospital {
         treatments?: number;
         quotes?: number;
     };
+    averageRating?: number | null;
+    reviewCount?: number;
 }
 
 interface HospitalTableProps {
@@ -29,6 +31,7 @@ export default function HospitalTable({ hospitals, onDelete }: HospitalTableProp
                         <th>Name</th>
                         <th>City</th>
                         <th>Destination</th>
+                        <th>Quality</th>
                         <th>Status</th>
                         <th>Actions</th>
                     </tr>
@@ -44,6 +47,20 @@ export default function HospitalTable({ hospitals, onDelete }: HospitalTableProp
                             </td>
                             <td>{h.city || '-'}</td>
                             <td>{h.destination?.name || '-'}</td>
+                            <td>
+                                {h.averageRating ? (
+                                    <div className={styles.ratingContainer}>
+                                        <span className={styles.ratingValue}>
+                                            ⭐ {h.averageRating.toFixed(1)}
+                                        </span>
+                                        <span className={styles.reviewCount}>
+                                            ({h.reviewCount} reviews)
+                                        </span>
+                                    </div>
+                                ) : (
+                                    <span className={styles.noRating}>No ratings</span>
+                                )}
+                            </td>
                             <td className={styles.status}>
                                 {h._count?.treatments && h._count.treatments > 0 && (
                                     <span className={styles.treatmentBadge}>💊 {h._count.treatments}</span>

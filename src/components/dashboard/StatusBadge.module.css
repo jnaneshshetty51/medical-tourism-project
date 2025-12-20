@@ -7,8 +7,40 @@
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
+    gap: 0.25rem;
 }
 
+.statusBadge.default {
+    background: #f3f4f6;
+    color: #4b5563;
+}
+
+.statusBadge.info {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.statusBadge.warning {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.statusBadge.success {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.statusBadge.danger {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.statusBadge.purple {
+    background: #f3e8ff;
+    color: #6b21a8;
+}
+
+/* Legacy support */
 .statusBadge.new {
     background: #dbeafe;
     color: #1e40af;

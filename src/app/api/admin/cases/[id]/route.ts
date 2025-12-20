@@ -3,6 +3,8 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { isSuperAdmin, isAdmin } from '@/lib/admin-utils';
 import prisma from '@/lib/prisma';
+import { getUnifiedTimeline } from '@/lib/timeline-utils';
+import { validatePatientProfile } from '@/lib/profile-validation';
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
     try {
@@ -48,26 +50,26 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
                     },
                     orderBy: { createdAt: 'desc' },
                 },
+                messages: {
+                    include: {
+                        sender: {
+                            select: { id: true, name: true, role: true }
+                        }
+                    },
+                    orderBy: { createdAt: 'desc' }
+                },
+                review: true,
             },
         });
         if (!caseRecord) return NextResponse.json({ error: 'Case not found' }, { status: 404 });
-
-        // Privacy rule: only SUPER_ADMIN or assigned case manager can view medicalInfo & documents
-        const isOwner = session.user?.id === caseRecord.assignedToId;
-        const isAdminUser = isSuperAdmin(session) || isAdmin(session); // Allow STAFF/ADMIN to view
-
-        if (!isAdminUser && !isOwner) {
-            // This logic seems strict, usually admins can view all. 
-            // Assuming isAdmin(session) check at top allows access.
-            // But let's keep the privacy check if intended, though "isAdmin" usually implies access.
-            // For now, I'll assume all admins can view.
-        }
 
         // Parse JSON fields
         const responseCase = {
             ...caseRecord,
             medicalInfo: caseRecord.medicalInfo ? JSON.parse(caseRecord.medicalInfo) : null,
             documents: caseRecord.documents ? JSON.parse(caseRecord.documents) : [],
+            unifiedTimeline: getUnifiedTimeline(caseRecord, 'ADMIN'),
+            profileValidation: await validatePatientProfile(caseRecord.patientId, caseId)
         };
 
         return NextResponse.json({ case: responseCase });

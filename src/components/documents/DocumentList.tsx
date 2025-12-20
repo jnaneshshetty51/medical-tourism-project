@@ -1,8 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { FileText, Share2, Eye, Download } from 'lucide-react';
+import { FileText, Share2, Eye, Download, History } from 'lucide-react';
 import { SecureShareModal } from './SecureShareModal';
+import { DocumentHistoryModal } from './DocumentHistoryModal';
 
 interface Document {
     id: string;
@@ -22,11 +23,17 @@ interface DocumentListProps {
 
 export function DocumentList({ documents }: DocumentListProps) {
     const [shareModalOpen, setShareModalOpen] = useState(false);
+    const [historyModalOpen, setHistoryModalOpen] = useState(false);
     const [selectedDocId, setSelectedDocId] = useState<string | null>(null);
 
     const handleShare = (id: string) => {
         setSelectedDocId(id);
         setShareModalOpen(true);
+    };
+
+    const handleHistory = (id: string) => {
+        setSelectedDocId(id);
+        setHistoryModalOpen(true);
     };
 
     const handlePreview = (url: string) => {
@@ -41,9 +48,16 @@ export function DocumentList({ documents }: DocumentListProps) {
                         <div className="px-4 py-4 flex items-center sm:px-6">
                             <div className="min-w-0 flex-1 sm:flex sm:items-center sm:justify-between">
                                 <div className="truncate">
-                                    <div className="flex text-sm">
+                                    <div className="flex text-sm items-center">
                                         <p className="font-medium text-primary truncate">{doc.name}</p>
-                                        <p className="ml-1 flex-shrink-0 font-normal text-gray-500">v{doc.version}</p>
+                                        <button
+                                            onClick={() => handleHistory(doc.id)}
+                                            className="ml-2 px-1.5 py-0.5 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded text-[10px] font-bold flex items-center gap-1 transition-colors"
+                                            title="View Version History"
+                                        >
+                                            v{doc.version}
+                                            <History className="w-3 h-3" />
+                                        </button>
                                     </div>
                                     <div className="mt-2 flex">
                                         <div className="flex items-center text-sm text-gray-500">
@@ -79,11 +93,18 @@ export function DocumentList({ documents }: DocumentListProps) {
             </ul>
 
             {selectedDocId && (
-                <SecureShareModal
-                    documentId={selectedDocId}
-                    isOpen={shareModalOpen}
-                    onClose={() => setShareModalOpen(false)}
-                />
+                <>
+                    <SecureShareModal
+                        documentId={selectedDocId}
+                        isOpen={shareModalOpen}
+                        onClose={() => setShareModalOpen(false)}
+                    />
+                    <DocumentHistoryModal
+                        documentId={selectedDocId}
+                        isOpen={historyModalOpen}
+                        onClose={() => setHistoryModalOpen(false)}
+                    />
+                </>
             )}
         </div>
     );

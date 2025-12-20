@@ -35,6 +35,7 @@ export async function GET(request: Request) {
       paymentsData,
       npsData,
       capacityData,
+      reviewsData,
       recentActivities,
     ] = await Promise.all([
       // Cases stats - Get cases through hospital assignments
@@ -71,6 +72,11 @@ export async function GET(request: Request) {
       prisma.treatmentCapacity.findMany({
         where: { hospitalId },
         select: { monthlyCapacity: true, currentMonth: true },
+      }),
+      // Case Reviews for Quality Score
+      prisma.caseReview.findMany({
+        where: { caseId: { in: hospitalCaseIds } },
+        select: { ratingHospital: true, ratingService: true },
       }),
       // Recent activities (last 10)
       getRecentActivities(hospitalId, hospitalCaseIds),
@@ -146,6 +152,21 @@ export async function GET(request: Request) {
       booked: bookedCapacity,
     };
 
+    // Calculate quality stats
+    const avgHospitalRating = reviewsData.length > 0
+      ? reviewsData.reduce((sum, r) => sum + r.ratingHospital, 0) / reviewsData.length
+      : 0;
+    const avgServiceRating = reviewsData.length > 0
+      ? reviewsData.reduce((sum, r) => sum + r.ratingService, 0) / reviewsData.length
+      : 0;
+
+    const qualityStats = {
+      score: Number(((avgHospitalRating + avgServiceRating) / 2).toFixed(1)),
+      hospitalAverage: Number(avgHospitalRating.toFixed(1)),
+      serviceAverage: Number(avgServiceRating.toFixed(1)),
+      responses: reviewsData.length,
+    };
+
     return NextResponse.json({
       stats: {
         cases: casesStats,
@@ -154,6 +175,7 @@ export async function GET(request: Request) {
         revenue: revenueStats,
         nps: npsStats,
         capacity: capacityStats,
+        quality: qualityStats,
       },
       recentActivities,
     });
@@ -226,7 +248,7 @@ async function getRecentActivities(hospitalId: string, hospitalCaseIds: string[]
 
     // Recent payments - Get payments for hospital's cases
     const recentPayments = await prisma.payment.findMany({
-      where: { 
+      where: {
         caseId: { in: hospitalCaseIds },
         status: 'PAID'
       },

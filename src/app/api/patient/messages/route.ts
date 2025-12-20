@@ -113,14 +113,26 @@ export async function POST(req: Request) {
                     select: { id: true, name: true, email: true },
                 },
             },
-        });
+        }) as any;
 
         if (!caseRecord) {
             return NextResponse.json({ error: 'Case not found' }, { status: 404 });
         }
 
-        if (caseRecord.patientId !== session.user?.id && caseRecord.assignedToId !== session.user?.id) {
-            return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+        if (caseRecord.isCommunicationPaused) {
+            return NextResponse.json({
+                error: 'Communication is currently paused by administrator. No new messages can be sent.'
+            }, { status: 403 });
+        }
+
+        if (caseRecord.patientId === session.user?.id) {
+            // Patient can send messages
+        } else if (caseRecord.assignedToId === session.user?.id) {
+            // Assigned Admin can send messages
+        } else if (session.user?.role === 'SUPER_ADMIN' || session.user?.role === 'STAFF') {
+            // Any admin/staff can override and participate in moderation
+        } else {
+            return NextResponse.json({ error: 'Direct unmoderated communication is restricted. All patient communication must be through an assigned administrator.' }, { status: 403 });
         }
 
         const message = await prisma.message.create({

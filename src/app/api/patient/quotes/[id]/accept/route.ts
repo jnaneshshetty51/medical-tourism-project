@@ -183,6 +183,44 @@ export async function POST(
                 });
             }
 
+            // Trigger Automated Workflow Tasks (Visa, Travel, Logistics)
+            const dueDate = (days: number) => {
+                const date = new Date();
+                date.setDate(date.getDate() + days);
+                return date;
+            };
+
+            const workflowTasks = [
+                {
+                    title: 'Visa Assistance & Documentation',
+                    notes: `Initiate visa support for patient travel to ${quote.case.destinationCity || 'destination'}. Request medical invitation from ${quote.hospital?.name || 'hospital'}.`,
+                    dueDate: dueDate(7),
+                },
+                {
+                    title: 'Flight Coordination',
+                    notes: `Coordinate flight options and travel dates for patient.`,
+                    dueDate: dueDate(10),
+                },
+                {
+                    title: 'Accommodation & Hotel Booking',
+                    notes: `Arrange proximity stay near ${quote.hospital?.name || 'hospital'}.`,
+                    dueDate: dueDate(12),
+                }
+            ];
+
+            for (const task of workflowTasks) {
+                await tx.caseTask.create({
+                    data: {
+                        caseId: quote.caseId,
+                        title: task.title,
+                        notes: task.notes,
+                        dueDate: task.dueDate,
+                        assignedToId: quote.case.assignedTo?.id || null, // Auto-assign to the staff managing the case
+                        status: 'PENDING'
+                    }
+                });
+            }
+
             return { updatedQuote, paymentToCollect: paymentRecord };
         });
 

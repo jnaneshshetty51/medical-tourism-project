@@ -6,9 +6,12 @@ import { useRouter, useParams } from "next/navigation";
 import {
     Calendar, Users, Clock, ClipboardList, ArrowLeft,
     FileText, User, MapPin, Globe, History, MessageSquare,
-    Info, ExternalLink, Download
+    Info, ExternalLink, Download, Send, CheckCircle2, AlertCircle
 } from "lucide-react";
 import Link from 'next/link';
+import StatusBadge from '@/components/dashboard/StatusBadge';
+import { getCaseUnifiedStatus } from '@/lib/case-status';
+import { UnifiedTimeline } from '@/components/dashboard/UnifiedTimeline';
 
 export default function DoctorCaseDetailPage() {
     const { data: session, status } = useSession();
@@ -16,7 +19,11 @@ export default function DoctorCaseDetailPage() {
     const params = useParams();
     const [caseData, setCaseData] = useState<any>(null);
     const [loading, setLoading] = useState(true);
+    const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [medicalOpinion, setMedicalOpinion] = useState("");
+    const [treatmentPlan, setTreatmentPlan] = useState("");
+    const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
     useEffect(() => {
         if (status === 'unauthenticated') {
@@ -37,6 +44,9 @@ export default function DoctorCaseDetailPage() {
             if (res.ok) {
                 const data = await res.json();
                 setCaseData(data.case);
+                // Pre-fill fields with existing medical opinion/plan if available
+                setMedicalOpinion(data.case.hospitalMedicalInfo?.opinion || "");
+                setTreatmentPlan(data.case.hospitalMedicalInfo?.plan || "");
             } else {
                 const data = await res.json();
                 setError(data.error || 'Failed to fetch case details');
@@ -46,6 +56,30 @@ export default function DoctorCaseDetailPage() {
             setError('An error occurred while fetching case details');
         } finally {
             setLoading(false);
+        }
+    };
+
+    const handleSubmitOpinion = async () => {
+        setSubmitting(true);
+        setError(null);
+        setSuccessMsg(null);
+        try {
+            const res = await fetch(`/api/doctor/cases/${params.id}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ medicalOpinion, treatmentPlan }),
+            });
+            if (res.ok) {
+                setSuccessMsg("Clinical response submitted for Admin review.");
+                fetchCaseDetail(); // Refresh to show updated status
+            } else {
+                const data = await res.json();
+                setError(data.error || "Failed to submit response");
+            }
+        } catch (err) {
+            setError("An error occurred during submission");
+        } finally {
+            setSubmitting(false);
         }
     };
 
@@ -86,14 +120,19 @@ export default function DoctorCaseDetailPage() {
                 </div>
                 <div className="flex items-center gap-3">
                     <span className={`px-3 py-1 rounded-full text-sm font-semibold border ${caseData.assignment.status === 'ACCEPTED' ? 'bg-green-50 text-green-700 border-green-100' :
-                            caseData.assignment.status === 'ASSIGNED' ? 'bg-amber-50 text-amber-700 border-amber-100' :
-                                'bg-slate-50 text-slate-700 border-slate-100'
+                        caseData.assignment.status === 'ASSIGNED' ? 'bg-amber-50 text-amber-700 border-amber-100' :
+                            'bg-slate-50 text-slate-700 border-slate-100'
                         }`}>
                         {caseData.assignment.status}
                     </span>
                     <span className="px-3 py-1 rounded-full text-sm font-semibold bg-blue-50 text-blue-700 border border-blue-100">
                         Role: {caseData.assignment.role}
                     </span>
+                    <div className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold border ${caseData.isConsultationPaid ? 'bg-green-50 text-green-700 border-green-100' : 'bg-amber-50 text-amber-700 border-amber-100'}`}>
+                        {caseData.isConsultationPaid ? <CheckCircle2 size={14} /> : <Clock size={14} />}
+                        {caseData.isConsultationPaid ? 'Consultation Paid' : 'Payment Pending'}
+                    </div>
+                    <StatusBadge status={getCaseUnifiedStatus(caseData)} />
                 </div>
             </div>
 
@@ -175,6 +214,78 @@ export default function DoctorCaseDetailPage() {
                             <p className="text-sm text-slate-500 text-center py-6 bg-slate-50 rounded-xl border border-dashed border-slate-200">No documents uploaded for this case yet.</p>
                         )}
                     </div>
+
+                    {/* Clinical Response Form */}
+                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 ring-2 ring-blue-50">
+                        <div className="flex items-center justify-between mb-4">
+                            <h2 className="text-lg font-semibold text-slate-800 flex items-center gap-2">
+                                <ClipboardList size={20} className="text-blue-600" /> Clinical Response
+                            </h2>
+                            {caseData.hospitalAssignmentStatus === 'SUBMITTED' && (
+                                <span className="flex items-center gap-1.5 text-amber-600 text-xs font-bold bg-amber-50 px-2.5 py-1 rounded-full border border-amber-100">
+                                    <Clock size={12} /> Pending Admin Review
+                                </span>
+                            )}
+                            {caseData.hospitalAssignmentStatus === 'APPROVED' && (
+                                <span className="flex items-center gap-1.5 text-green-600 text-xs font-bold bg-green-50 px-2.5 py-1 rounded-full border border-green-100">
+                                    <CheckCircle2 size={12} /> Approved & Visible to Patient
+                                </span>
+                            )}
+                        </div>
+
+                        <p className="text-sm text-slate-500 mb-6">
+                            Provide your clinical assessment and proposed treatment plan. Once submitted, it will be reviewed by the Admin team before being shared with the patient.
+                        </p>
+
+                        <div className="space-y-6">
+                            <div>
+                                <label className="block text-sm font-bold text-slate-700 mb-2">Medical Opinion / Diagnosis</label>
+                                <textarea
+                                    value={medicalOpinion}
+                                    onChange={(e) => setMedicalOpinion(e.target.value)}
+                                    placeholder="Enter your clinical summary, diagnosis, and medical advice..."
+                                    className="w-full min-h-[150px] p-4 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-50 text-sm transition-all"
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-bold text-slate-700 mb-2">Proposed Treatment Plan</label>
+                                <textarea
+                                    value={treatmentPlan}
+                                    onChange={(e) => setTreatmentPlan(e.target.value)}
+                                    placeholder="Outline the recommended procedures, timeline, and recovery expectations..."
+                                    className="w-full min-h-[150px] p-4 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-50 text-sm transition-all"
+                                />
+                            </div>
+
+                            {error && (
+                                <div className="p-4 bg-red-50 text-red-700 text-sm rounded-xl flex items-center gap-3 border border-red-100">
+                                    <AlertCircle size={18} /> {error}
+                                </div>
+                            )}
+
+                            {successMsg && (
+                                <div className="p-4 bg-green-50 text-green-700 text-sm rounded-xl flex items-center gap-3 border border-green-100">
+                                    <CheckCircle2 size={18} /> {successMsg}
+                                </div>
+                            )}
+
+                            <div className="flex justify-end">
+                                <button
+                                    onClick={handleSubmitOpinion}
+                                    disabled={submitting || !medicalOpinion || !treatmentPlan}
+                                    className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white px-8 py-3 rounded-xl font-bold shadow-lg shadow-blue-200 transition-all active:scale-95"
+                                >
+                                    {submitting ? (
+                                        <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                                    ) : (
+                                        <Send size={18} />
+                                    )}
+                                    {caseData.hospitalAssignmentStatus === 'SUBMITTED' ? 'Update Submission' : 'Submit Clinical Response'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 {/* Sidebar Info */}
@@ -190,15 +301,9 @@ export default function DoctorCaseDetailPage() {
                                 </p>
                             </div>
                             <div className="pt-4 border-t border-slate-50">
-                                <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-tight mb-2">Internal History</h3>
-                                <div className="space-y-3">
-                                    {caseData.history?.slice(0, 3).map((h: any) => (
-                                        <div key={h.id} className="relative pl-4 border-l-2 border-slate-100">
-                                            <div className="absolute -left-[5px] top-1 w-2 h-2 rounded-full bg-slate-300"></div>
-                                            <p className="text-xs font-medium text-slate-700">{h.action}</p>
-                                            <p className="text-[10px] text-slate-400">{new Date(h.createdAt).toLocaleDateString()}</p>
-                                        </div>
-                                    ))}
+                                <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-tight mb-4">Case Activity</h3>
+                                <div className="max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
+                                    <UnifiedTimeline events={caseData.unifiedTimeline} />
                                 </div>
                             </div>
                         </div>

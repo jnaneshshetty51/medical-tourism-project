@@ -1,0 +1,174 @@
+.container {
+    padding: 2rem;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.header {
+    margin-bottom: 2rem;
+}
+
+.header h1 {
+    font-size: 1.875rem;
+    color: #111827;
+    margin-bottom: 0.5rem;
+}
+
+.header p {
+    color: #6b7280;
+    font-size: 1rem;
+}
+
+.filters {
+    display: flex;
+    gap: 1.5rem;
+    background: #f9fafb;
+    padding: 1.5rem;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+    margin-bottom: 2rem;
+}
+
+.filterGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.filterGroup label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #374151;
+}
+
+.select {
+    padding: 0.5rem 2rem 0.5rem 0.75rem;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    background-color: #fff;
+}
+
+.tableWrapper {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.table th {
+    background: #f9fafb;
+    padding: 0.75rem 1rem;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: #6b7280;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.table td {
+    padding: 1rem;
+    border-bottom: 1px solid #f3f4f6;
+    font-size: 0.875rem;
+    vertical-align: top;
+}
+
+.timestamp {
+    white-space: nowrap;
+    color: #6b7280;
+    font-family: inherit;
+}
+
+.userName {
+    font-weight: 600;
+    color: #111827;
+}
+
+.userEmail {
+    font-size: 0.75rem;
+    color: #6b7280;
+}
+
+.actionBadge {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+/* Action specific colors */
+.PAUSE_COMM {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.RESUME_COMM {
+    background: #f0fdf4;
+    color: #16a34a;
+}
+
+.OPEN_DISPUTE {
+    background: #fff7ed;
+    color: #9a3412;
+}
+
+.RESOLVE_DISPUTE {
+    background: #f0fdf4;
+    color: #16a34a;
+}
+
+.REMOVE_HOSPITAL {
+    background: #f3f4f6;
+    color: #374151;
+}
+
+.REMOVE_DOCTOR {
+    background: #f3f4f6;
+    color: #374151;
+}
+
+.truncate {
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #6b7280;
+    font-size: 0.75rem;
+}
+
+.detailsText {
+    max-width: 400px;
+}
+
+.jsonText {
+    background: #f9fafb;
+    padding: 0.5rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    color: #4b5563;
+    margin: 0;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+}
+
+.empty {
+    text-align: center;
+    padding: 3rem !important;
+    color: #6b7280;
+}
+
+.loading {
+    text-align: center;
+    padding: 4rem;
+    color: #6b7280;
+}
