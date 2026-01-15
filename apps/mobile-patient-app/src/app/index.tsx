@@ -21,7 +21,7 @@ export default function Index() {
       try {
         // Check auth status
         await checkAuth();
-        
+
         // Check onboarding status
         const seen = await AsyncStorage.getItem(HAS_SEEN_ONBOARDING_KEY);
         setHasSeenOnboarding(!!seen);
@@ -50,7 +50,7 @@ export default function Index() {
 
   // Authenticated user - go to dashboard
   if (isAuthenticated) {
-    return <Redirect href="/(tabs)/dashboard" />;
+    return <Redirect href="/(tabs)/journey" />;
   }
 
   // Not authenticated - go to entry point

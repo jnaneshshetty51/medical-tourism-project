@@ -17,7 +17,7 @@ import CaseManagerWidget from '@components/dashboard/CaseManagerWidget';
 import HospitalWidget from '@components/dashboard/HospitalWidget';
 import NotificationWidget from '@components/dashboard/NotificationWidget';
 import { useTheme } from '@contexts/ThemeContext';
-import { theme as Theme } from '@theme';
+import { theme as Theme, colors as Colors } from '@theme';
 
 // Services
 import { dashboardService } from '@services/api/dashboard';
@@ -172,7 +172,7 @@ export default function PatientDashboard() {
               style={styles.statCard}
               onPress={() => router.push('/(tabs)/journey/case')}
             >
-              <View style={[styles.statIcon, { backgroundColor: Theme.colors.primary.subtle }]}>
+              <View style={[styles.statIcon, { backgroundColor: Colors.primary.subtle }]}>
                 <Ionicons name="folder" size={20} color={Theme.colors.primary} />
               </View>
               <Text style={styles.statValue}>{stats.activeCases}</Text>
@@ -189,7 +189,7 @@ export default function PatientDashboard() {
                 }
               }}
             >
-              <View style={[styles.statIcon, { backgroundColor: Theme.colors.secondary.subtle }]}>
+              <View style={[styles.statIcon, { backgroundColor: Colors.secondary.subtle }]}>
                 <Ionicons name="document-text" size={20} color={Theme.colors.secondary} />
               </View>
               <Text style={styles.statValue}>{stats.pendingQuotes}</Text>
@@ -231,7 +231,7 @@ export default function PatientDashboard() {
               style={styles.quickActionCard}
               onPress={() => router.push('/(tabs)/cases/new')}
             >
-              <View style={[styles.quickActionIcon, { backgroundColor: Theme.colors.primary.subtle }]}>
+              <View style={[styles.quickActionIcon, { backgroundColor: Colors.primary.subtle }]}>
                 <Ionicons name="add-circle" size={24} color={Theme.colors.primary} />
               </View>
               <Text style={styles.quickActionText}>New Case</Text>
@@ -240,7 +240,7 @@ export default function PatientDashboard() {
               style={styles.quickActionCard}
               onPress={() => router.push('/(tabs)/appointments/new')}
             >
-              <View style={[styles.quickActionIcon, { backgroundColor: Theme.colors.secondary.subtle }]}>
+              <View style={[styles.quickActionIcon, { backgroundColor: Colors.secondary.subtle }]}>
                 <Ionicons name="calendar" size={24} color={Theme.colors.secondary} />
               </View>
               <Text style={styles.quickActionText}>Book Appointment</Text>

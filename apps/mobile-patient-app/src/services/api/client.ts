@@ -4,7 +4,7 @@
  */
 
 import { createApiClient } from '@medical-tourism-project/mobile-shared';
-import { config } from '../../config/env';
+import { config } from '@config/env';
 
 // Create API client using shared factory
 const apiClient = createApiClient({

@@ -5,7 +5,7 @@
 
 import React from 'react';
 import { View, ViewProps, Text, TextProps } from 'react-native';
-import { useAccessibility } from '../../hooks/useAccessibility';
+import { useAccessibility } from '@hooks/useAccessibility';
 
 interface AccessibleViewProps extends ViewProps {
   accessible?: boolean;

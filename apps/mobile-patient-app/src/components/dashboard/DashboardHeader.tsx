@@ -2,8 +2,8 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useAuthStore } from '../../store/authStore';
-import { theme } from '../../theme';
+import { useAuthStore } from '@store/authStore';
+import { theme, colors } from '@theme';
 
 interface DashboardHeaderProps {
     onSettingsPress?: () => void;
@@ -94,7 +94,7 @@ const styles = StyleSheet.create({
         width: 48,
         height: 48,
         borderRadius: 24,
-        backgroundColor: theme.colors.primary.subtle,
+        backgroundColor: colors.primary.subtle,
         justifyContent: 'center',
         alignItems: 'center',
         borderWidth: 2,

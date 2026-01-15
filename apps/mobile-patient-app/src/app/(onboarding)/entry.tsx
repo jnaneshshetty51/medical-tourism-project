@@ -35,7 +35,7 @@ export default function EntryScreen() {
 
         <TouchableOpacity
           style={styles.guestButton}
-          onPress={() => router.push('/(tabs)/dashboard')}
+          onPress={() => router.push('/(tabs)/journey')}
         >
           <Text style={styles.guestButtonText}>Continue as Guest</Text>
           <Text style={styles.guestButtonSubtext}>Limited access to features</Text>

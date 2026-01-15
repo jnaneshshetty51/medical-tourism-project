@@ -36,7 +36,7 @@ export default function TermsConsentScreen() {
         [
           {
             text: 'Get Started',
-            onPress: () => router.replace('/(tabs)/dashboard'),
+            onPress: () => router.replace('/(tabs)/journey'),
           },
         ]
       );

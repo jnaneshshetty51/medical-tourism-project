@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, Image, TouchableOpacity, Linking } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { theme } from '../../theme';
+import { theme, colors } from '@theme';
 
 interface CaseManagerProps {
     name: string;
@@ -48,7 +48,7 @@ export default function CaseManagerWidget({ name, role, imageUrl, phone, email }
 
                 <View style={styles.actions}>
                     <TouchableOpacity style={styles.actionButton} onPress={handleCall}>
-                        <View style={[styles.iconBox, { backgroundColor: theme.colors.primary.subtle }]}>
+                        <View style={[styles.iconBox, { backgroundColor: colors.primary.subtle }]}>
                             <Ionicons name="call" size={20} color={theme.colors.primary} />
                         </View>
                         <Text style={styles.actionLabel}>Call</Text>
@@ -62,7 +62,7 @@ export default function CaseManagerWidget({ name, role, imageUrl, phone, email }
                     </TouchableOpacity>
 
                     <TouchableOpacity style={styles.actionButton} onPress={() => router.push('/(tabs)/help/messages')}>
-                        <View style={[styles.iconBox, { backgroundColor: theme.colors.secondary.subtle }]}>
+                        <View style={[styles.iconBox, { backgroundColor: colors.secondary.subtle }]}>
                             <Ionicons name="chatbubble-ellipses" size={20} color={theme.colors.secondary} />
                         </View>
                         <Text style={styles.actionLabel}>Chat</Text>

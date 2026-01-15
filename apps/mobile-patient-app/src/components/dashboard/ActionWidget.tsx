@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { theme } from '../../theme';
+import { theme, colors } from '@theme';
 
 interface ActionWidgetProps {
     title: string;
@@ -21,43 +21,43 @@ export default function ActionWidget({
     const getColors = () => {
         switch (type) {
             case 'urgent':
-                return { 
-                    bg: '#fff', 
-                    border: theme.colors.error, 
-                    icon: theme.colors.error, 
+                return {
+                    bg: '#fff',
+                    border: theme.colors.error,
+                    icon: theme.colors.error,
                     btn: theme.colors.error,
                     iconBg: theme.colors.error + '15',
                 };
             case 'success':
-                return { 
-                    bg: '#fff', 
-                    border: theme.colors.status.success, 
-                    icon: theme.colors.status.success, 
+                return {
+                    bg: '#fff',
+                    border: theme.colors.status.success,
+                    icon: theme.colors.status.success,
                     btn: theme.colors.status.success,
                     iconBg: theme.colors.status.success + '15',
                 };
             case 'info':
             default:
-                return { 
-                    bg: '#fff', 
-                    border: theme.colors.primary, 
-                    icon: theme.colors.primary, 
+                return {
+                    bg: '#fff',
+                    border: theme.colors.primary,
+                    icon: theme.colors.primary,
                     btn: theme.colors.primary,
-                    iconBg: theme.colors.primary.subtle,
+                    iconBg: colors.primary.subtle,
                 };
         }
     };
 
-    const colors = getColors();
+    const actionColors = getColors();
 
     return (
-        <View style={[styles.container, { borderLeftColor: colors.border }]}>
+        <View style={[styles.container, { borderLeftColor: actionColors.border }]}>
             <View style={styles.header}>
-                <View style={[styles.iconBox, { backgroundColor: colors.iconBg }]}>
-                    <Ionicons 
-                        name={type === 'urgent' ? 'alert-circle' : type === 'success' ? 'checkmark-circle' : 'information-circle'} 
-                        size={26} 
-                        color={colors.icon} 
+                <View style={[styles.iconBox, { backgroundColor: actionColors.iconBg }]}>
+                    <Ionicons
+                        name={type === 'urgent' ? 'alert-circle' : type === 'success' ? 'checkmark-circle' : 'information-circle'}
+                        size={26}
+                        color={actionColors.icon}
                     />
                 </View>
                 <View style={styles.content}>
@@ -67,7 +67,7 @@ export default function ActionWidget({
             </View>
 
             <TouchableOpacity
-                style={[styles.button, { backgroundColor: colors.btn }]}
+                style={[styles.button, { backgroundColor: actionColors.btn }]}
                 onPress={onPress}
                 activeOpacity={0.8}
             >

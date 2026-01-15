@@ -22,8 +22,8 @@ import DraggableFlatList, {
 } from 'react-native-draggable-flatlist';
 import * as Sharing from 'expo-sharing';
 import * as FileSystem from 'expo-file-system';
-import { widgetManager, WidgetConfig, WidgetSize, WIDGET_PRESETS } from '../../services/widgetManager';
-import { theme } from '../../theme';
+import { widgetManager, WidgetConfig, WidgetSize, WIDGET_PRESETS } from '@services/widgetManager';
+import { theme, colors } from '@theme';
 
 interface WidgetSettingsModalProps {
   visible: boolean;

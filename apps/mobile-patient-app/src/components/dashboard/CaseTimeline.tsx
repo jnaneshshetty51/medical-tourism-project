@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { theme } from '../../theme';
+import { theme, colors } from '@theme';
 
 interface TimelineProps {
     currentStatus: string;
@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
         zIndex: 1,
     },
     activeCircle: {
-        backgroundColor: theme.colors.primary.subtle,
+        backgroundColor: colors.primary.subtle,
         borderWidth: 3,
         borderColor: theme.colors.primary,
         width: 28,

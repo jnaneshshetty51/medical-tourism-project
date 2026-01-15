@@ -107,7 +107,7 @@ export default function VerifyOTPScreen() {
         });
       } else {
         // Login flow - navigate to dashboard
-        router.replace('/(tabs)/dashboard');
+        router.replace('/(tabs)/journey');
       }
     } catch (err: any) {
       const errorMessage = err.message || 'Invalid verification code. Please try again.';

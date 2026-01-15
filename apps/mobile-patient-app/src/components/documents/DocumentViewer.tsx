@@ -9,7 +9,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { WebView } from 'react-native-webview';
 import * as Sharing from 'expo-sharing';
 import * as FileSystem from 'expo-file-system';
-import { extractTextFromImage } from '../../services/ocr';
+import { extractTextFromImage } from '@services/ocr';
 
 interface Document {
   id: string;
