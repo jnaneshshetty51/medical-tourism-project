@@ -3,9 +3,12 @@
  * Handles PDF and CSV export functionality
  */
 
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
+// import jsPDF from 'jspdf';
+// import autoTable from 'jspdf-autotable';
+const jsPDF: any = null;
+const autoTable: any = null;
 import * as FileSystem from 'expo-file-system';
+const FS: any = FileSystem;
 import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
 
@@ -48,9 +51,19 @@ export interface DocumentExportData {
 
 class ExportService {
   /**
+   * Stub for PDF check
+   */
+  private checkPDFSupport() {
+    if (!jsPDF) {
+      throw new Error('PDF export is currently unavailable on this platform.');
+    }
+  }
+
+  /**
    * Export cases to PDF
    */
   async exportCasesToPDF(cases: CaseExportData[], options?: ExportOptions): Promise<string> {
+    this.checkPDFSupport();
     const doc = new jsPDF();
     const filename = options?.filename || `cases-export-${Date.now()}.pdf`;
 
@@ -78,10 +91,10 @@ class ExportService {
     });
 
     // Save to file
-    const pdfUri = `${FileSystem.documentDirectory}${filename}`;
+    const pdfUri = `${FS.documentDirectory}${filename}`;
     const pdfBase64 = doc.output('datauristring').split(',')[1];
-    await FileSystem.writeAsStringAsync(pdfUri, pdfBase64, {
-      encoding: FileSystem.EncodingType.Base64,
+    await FS.writeAsStringAsync(pdfUri, pdfBase64, {
+      encoding: FS.EncodingType.Base64,
     });
 
     return pdfUri;
@@ -93,7 +106,7 @@ class ExportService {
   async exportCasesToCSV(cases: CaseExportData[], options?: ExportOptions): Promise<string> {
     const filename = options?.filename || `cases-export-${Date.now()}.csv`;
     const headers = ['Reference', 'Treatment Type', 'Status', 'Destination', 'Created Date'];
-    
+
     const csvRows = [
       headers.join(','),
       ...cases.map((caseItem) =>
@@ -108,8 +121,8 @@ class ExportService {
     ];
 
     const csvContent = csvRows.join('\n');
-    const csvUri = `${FileSystem.documentDirectory}${filename}`;
-    await FileSystem.writeAsStringAsync(csvUri, csvContent);
+    const csvUri = `${FS.documentDirectory}${filename}`;
+    await FS.writeAsStringAsync(csvUri, csvContent);
 
     return csvUri;
   }
@@ -121,6 +134,7 @@ class ExportService {
     appointments: AppointmentExportData[],
     options?: ExportOptions
   ): Promise<string> {
+    this.checkPDFSupport();
     const doc = new jsPDF();
     const filename = options?.filename || `appointments-export-${Date.now()}.pdf`;
 
@@ -145,10 +159,10 @@ class ExportService {
       headStyles: { fillColor: [13, 79, 110] },
     });
 
-    const pdfUri = `${FileSystem.documentDirectory}${filename}`;
+    const pdfUri = `${FS.documentDirectory}${filename}`;
     const pdfBase64 = doc.output('datauristring').split(',')[1];
-    await FileSystem.writeAsStringAsync(pdfUri, pdfBase64, {
-      encoding: FileSystem.EncodingType.Base64,
+    await FS.writeAsStringAsync(pdfUri, pdfBase64, {
+      encoding: FS.EncodingType.Base64,
     });
 
     return pdfUri;
@@ -163,7 +177,7 @@ class ExportService {
   ): Promise<string> {
     const filename = options?.filename || `appointments-export-${Date.now()}.csv`;
     const headers = ['Type', 'Date', 'Time', 'Doctor', 'Status', 'Location'];
-    
+
     const csvRows = [
       headers.join(','),
       ...appointments.map((apt) =>
@@ -179,8 +193,8 @@ class ExportService {
     ];
 
     const csvContent = csvRows.join('\n');
-    const csvUri = `${FileSystem.documentDirectory}${filename}`;
-    await FileSystem.writeAsStringAsync(csvUri, csvContent);
+    const csvUri = `${FS.documentDirectory}${filename}`;
+    await FS.writeAsStringAsync(csvUri, csvContent);
 
     return csvUri;
   }
