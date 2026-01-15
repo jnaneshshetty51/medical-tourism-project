@@ -1,0 +1,247 @@
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 24px;
+}
+
+.header h2 {
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0 0 4px;
+}
+
+.header p {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+.statsRow {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.statBox {
+    background: var(--bg-card);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.statValue {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.statLabel {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.filters {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.searchBox {
+    position: relative;
+    flex: 1;
+    max-width: 300px;
+}
+
+.searchIcon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-secondary);
+}
+
+.searchInput {
+    width: 100%;
+    padding: 10px 12px 10px 36px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius);
+    font-size: 14px;
+    color: var(--text-primary);
+}
+
+.searchInput:focus {
+    outline: none;
+    border-color: var(--accent-hospital);
+}
+
+.filterTabs {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+}
+
+.filterTab {
+    padding: 8px 14px;
+    background: transparent;
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    cursor: pointer;
+    text-transform: capitalize;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+
+.filterTab:hover {
+    border-color: var(--accent-hospital);
+    color: var(--accent-hospital);
+}
+
+.filterTabActive {
+    background: var(--accent-hospital);
+    border-color: var(--accent-hospital);
+    color: white;
+}
+
+.tableWrapper {
+    background: var(--bg-card);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table th {
+    text-align: left;
+    padding: 14px 16px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary);
+    background: var(--bg-primary);
+}
+
+.table td {
+    padding: 14px 16px;
+    font-size: 14px;
+    border-top: 1px solid var(--border-primary);
+    color: var(--text-primary);
+}
+
+.table tbody tr {
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.table tbody tr:hover {
+    background: rgba(13, 148, 136, 0.04);
+}
+
+.refCell {
+    font-family: monospace;
+    font-weight: 500;
+    color: var(--accent-hospital);
+}
+
+.patientCell {
+    font-weight: 600;
+}
+
+.dateCell {
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.statusBadge {
+    display: inline-flex;
+    padding: 4px 10px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.statusPending {
+    background: rgba(217, 119, 6, 0.1);
+    color: #d97706;
+}
+
+.statusInProgress {
+    background: rgba(59, 130, 246, 0.1);
+    color: #3b82f6;
+}
+
+.statusTreatment {
+    background: rgba(168, 85, 247, 0.1);
+    color: #a855f7;
+}
+
+.statusRecovery {
+    background: rgba(34, 197, 94, 0.1);
+    color: #22c55e;
+}
+
+.statusCompleted {
+    background: rgba(13, 148, 136, 0.1);
+    color: #0d9488;
+}
+
+.statusDischarged {
+    background: rgba(107, 114, 128, 0.1);
+    color: #6b7280;
+}
+
+.paidCell {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.progressBar {
+    width: 80px;
+    height: 4px;
+    background: var(--border-primary);
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.progressFill {
+    height: 100%;
+    background: var(--accent-hospital);
+    transition: width 0.3s;
+}
+
+@media (max-width: 768px) {
+    .statsRow {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .filters {
+        flex-direction: column;
+    }
+
+    .searchBox {
+        max-width: 100%;
+    }
+}

@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import prisma from '@/lib/prisma';
-import { uploadFile } from '@/lib/storage';
+import { prisma } from '@medical-tourism-project/shared-utilities';
+import { uploadFile } from '@medical-tourism-project/shared-utilities';
 import { v4 as uuidv4 } from 'uuid';
 
 export async function POST(req: Request) {

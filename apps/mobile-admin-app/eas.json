@@ -1,0 +1,21 @@
+{
+    "cli": {
+        "version": ">= 5.9.3",
+        "appDir": "apps/mobile-admin-app"
+    },
+    "build": {
+        "staging": {
+            "distribution": "internal",
+            "android": {
+                "buildType": "apk"
+            },
+            "ios": {
+                "simulator": false
+            },
+            "env": {
+                "EXPO_PUBLIC_API_URL": "https://api.staging.hospenz.com"
+            }
+        },
+        "production": {}
+    }
+}

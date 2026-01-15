@@ -1,19 +1,19 @@
 .pageHeader {
-    margin-bottom: var(--premium-space-6);
+    margin-bottom: 24px;
 }
 
 .pageTitle {
-    font-size: var(--premium-font-display);
-    font-weight: var(--premium-weight-bold);
-    color: var(--premium-text-primary);
-    margin-bottom: var(--premium-space-2);
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 8px;
     line-height: 1.2;
     letter-spacing: -0.02em;
 }
 
 .pageDescription {
-    color: var(--premium-text-secondary);
-    font-size: var(--premium-font-body-lg);
+    color: var(--text-secondary);
+    font-size: 14px;
     line-height: 1.6;
 }
 
@@ -25,13 +25,13 @@
 }
 
 .section {
-    background: var(--premium-bg-primary);
-    border-radius: var(--premium-radius-lg);
-    border: 1px solid var(--premium-primary-border);
-    padding: var(--premium-space-6) var(--premium-space-5);
-    margin-bottom: var(--premium-section-gap);
-    box-shadow: var(--premium-shadow-sm);
-    transition: all var(--premium-transition-base);
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-primary);
+    padding: 24px 20px;
+    margin-bottom: 32px;
+    box-shadow: var(--shadow-sm);
+    transition: all var(--transition-base);
     position: relative;
     overflow: hidden;
 }
@@ -43,20 +43,14 @@
     left: 0;
     right: 0;
     height: 3px;
-    background: linear-gradient(
-        90deg,
-        var(--premium-primary) 0%,
-        var(--premium-primary-light) 50%,
-        var(--premium-primary) 100%
-    );
+    background: var(--accent-patient);
     opacity: 0;
-    transition: opacity var(--premium-transition-base);
+    transition: opacity var(--transition-base);
 }
 
 .section:hover {
-    box-shadow: var(--premium-shadow-md);
-    border-color: var(--premium-primary-border-hover);
-    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--text-muted);
 }
 
 .section:hover::before {
@@ -67,60 +61,56 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: var(--premium-space-6);
-    padding-bottom: var(--premium-space-4);
-    border-bottom: 1px solid var(--premium-border-light);
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border-primary);
 }
 
 .sectionTitle {
-    font-size: var(--premium-font-heading-xl);
-    font-weight: var(--premium-weight-bold);
-    color: var(--premium-text-primary);
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
     line-height: 1.3;
     display: flex;
     align-items: center;
-    gap: var(--premium-space-3);
+    gap: 12px;
 }
 
 .sectionTitle::before {
     content: '';
     width: 4px;
-    height: 24px;
-    background: linear-gradient(180deg, var(--premium-primary) 0%, var(--premium-primary-light) 100%);
+    height: 20px;
+    background: var(--accent-patient);
     border-radius: 2px;
 }
 
 .viewAllLink {
-    color: var(--premium-primary);
+    color: var(--accent-patient);
     text-decoration: none;
-    font-weight: var(--premium-weight-medium);
-    font-size: var(--premium-font-body);
-    transition: color var(--premium-transition-fast);
+    font-weight: 500;
+    font-size: 14px;
+    transition: color var(--transition-base);
 }
 
 .viewAllLink:hover {
-    color: var(--premium-primary-dark);
+    filter: brightness(0.8);
     text-decoration: underline;
 }
 
 .emptyState {
     text-align: center;
-    padding: var(--premium-space-12) var(--premium-space-6);
-    color: var(--premium-text-tertiary);
-    background: linear-gradient(
-        135deg,
-        var(--premium-bg-primary) 0%,
-        var(--premium-bg-tertiary) 100%
-    );
-    border-radius: var(--premium-radius-lg);
-    border: 2px dashed var(--premium-border);
+    padding: 48px 24px;
+    color: var(--text-muted);
+    background: var(--bg-primary);
+    border-radius: var(--radius-lg);
+    border: 2px dashed var(--border-primary);
 }
 
 .emptyState p {
-    margin-bottom: var(--premium-space-4);
-    font-size: var(--premium-font-heading-md);
-    font-weight: var(--premium-weight-semibold);
-    color: var(--premium-text-secondary);
+    margin-bottom: 16px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-secondary);
 }
 
 .casesTable {
@@ -134,45 +124,44 @@
 
 .casesTable th {
     text-align: left;
-    padding: 0.75rem 1rem;
-    background: var(--color-gray-50);
-    color: var(--color-gray-700);
+    padding: 12px 16px;
+    background: var(--bg-primary);
+    color: var(--text-secondary);
     font-weight: 600;
-    font-size: 0.875rem;
+    font-size: 11px;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    border-bottom: 2px solid var(--color-gray-200);
+    border-bottom: 1px solid var(--border-primary);
 }
 
 .casesTable td {
-    padding: 1rem;
-    border-bottom: 1px solid var(--color-gray-200);
-    color: var(--color-gray-700);
+    padding: 16px;
+    border-bottom: 1px solid var(--border-primary);
+    color: var(--text-primary);
+    font-size: 14px;
 }
 
 .casesTable tr:hover {
-    background: var(--color-gray-50);
+    background: rgba(0, 0, 0, 0.02);
 }
 
 .viewButton {
     display: inline-block;
-    padding: var(--premium-space-3) var(--premium-space-5);
-    background: var(--premium-primary);
+    padding: 8px 16px;
+    background: var(--accent-patient);
     color: white;
     text-decoration: none;
-    border-radius: var(--premium-radius-sm);
-    font-size: var(--premium-font-body);
-    font-weight: var(--premium-weight-medium);
-    transition: all var(--premium-transition-base);
-    border: 1px solid var(--premium-primary);
-    box-shadow: var(--premium-shadow-xs);
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-weight: 500;
+    transition: all var(--transition-base);
+    box-shadow: var(--shadow-sm);
 }
 
 .viewButton:hover {
-    background: var(--premium-primary-hover);
-    border-color: var(--premium-primary-hover);
+    filter: brightness(1.1);
+    box-shadow: var(--shadow-md);
     transform: translateY(-1px);
-    box-shadow: var(--premium-shadow-sm);
 }
 
 @media (max-width: 768px) {

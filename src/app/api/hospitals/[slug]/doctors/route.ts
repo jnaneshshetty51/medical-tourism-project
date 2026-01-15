@@ -1,6 +1,6 @@
 
 import { NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
+import { prisma } from '@medical-tourism-project/shared-utilities';
 
 // GET /api/hospitals/[slug]/doctors
 export async function GET(

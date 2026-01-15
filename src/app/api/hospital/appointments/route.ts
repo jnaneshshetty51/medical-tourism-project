@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import prisma from '@/lib/prisma';
+import { prisma } from '@medical-tourism-project/shared-utilities';
 
 // GET all appointments for hospital's cases
 export async function GET(request: Request) {

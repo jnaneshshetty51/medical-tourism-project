@@ -1,0 +1,31 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@medical-tourism-project/shared-auth": ["libs/shared/auth/src"],
+      "@medical-tourism-project/shared-constants": ["libs/shared/constants/src"],
+      "@medical-tourism-project/shared-utilities": ["libs/shared/utilities/src"],
+      "@medical-tourism-project/shared-api-contracts": ["libs/shared/api-contracts/src"],
+      "@medical-tourism-project/shared-ui": ["libs/shared/ui/src"],
+      "@medical-tourism-project/shared-validation": ["libs/shared/validation/src"],
+      "@medical-tourism-project/mobile-shared": ["libs/mobile/shared/src"]
+    }
+  }
+}

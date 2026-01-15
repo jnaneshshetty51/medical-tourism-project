@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
+import { prisma } from '@medical-tourism-project/shared-utilities';
 
 // Levenshtein distance for fuzzy matching
 function levenshteinDistance(str1: string, str2: string): number {

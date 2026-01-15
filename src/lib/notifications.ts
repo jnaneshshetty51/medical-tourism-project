@@ -1,4 +1,4 @@
-import prisma from '@/lib/prisma';
+import { prisma } from '@medical-tourism-project/shared-utilities';
 import { sendEmail } from '@/lib/email';
 
 export async function notifyUser(

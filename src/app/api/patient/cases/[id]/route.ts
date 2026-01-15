@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { verifyApiRouteAccess, verifyResourceOwnership, isPatientRole } from '@/lib/rbac';
-import prisma from '@/lib/prisma';
+import { verifyApiRouteAccess, verifyResourceOwnership, isPatientRole, Role } from '@/lib/rbac';
+import { prisma } from '@medical-tourism-project/shared-utilities';
 import { getUnifiedTimeline } from '@/lib/timeline-utils';
 
 export async function GET(
@@ -19,7 +19,7 @@ export async function GET(
         }
 
         // Verify user is a patient
-        if (!isPatientRole(session?.user?.role)) {
+        if (!isPatientRole(session?.user?.role as Role)) {
             return NextResponse.json(
                 { error: 'Forbidden - Patient access required' },
                 { status: 403 }
@@ -62,7 +62,7 @@ export async function GET(
                                 id: true,
                                 name: true,
                                 specialization: true,
-                                credentials: true,
+                                medicalDegree: true,
                             },
                         },
                         hospital: {
@@ -157,7 +157,7 @@ export async function GET(
         }
 
         // Verify the case belongs to the logged-in patient
-        if (caseData.patientId !== session.user.id) {
+        if (caseData.patientId !== session!.user!.id) {
             return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
         }
 
@@ -167,7 +167,7 @@ export async function GET(
         };
 
         // Add Translations if needed
-        const preferredLanguage = session.user.preferredLanguage || 'en';
+        const preferredLanguage = session!.user!.preferredLanguage || 'en';
         if (preferredLanguage !== 'en') {
             try {
                 const { getOrGenerateTranslation } = await import('@/lib/translation');

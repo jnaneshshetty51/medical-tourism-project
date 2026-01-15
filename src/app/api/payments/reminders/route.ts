@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { isAdmin } from '@/lib/admin-utils';
-import prisma from '@/lib/prisma';
+import { isAdminRole } from '@/lib/rbac';
+import { prisma } from '@medical-tourism-project/shared-utilities';
 import { sendEmail } from '@/lib/email';
 import { createNotification } from '@/lib/notificationService';
 
@@ -11,7 +11,7 @@ export async function POST(req: Request) {
         const session = await getServerSession(authOptions);
 
         // Allow admin or system (cron job) to trigger reminders
-        if (session && !isAdmin(session)) {
+        if (session && !isAdminRole(session.user?.role)) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
         }
 

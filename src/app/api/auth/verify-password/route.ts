@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import prisma from '@/lib/prisma';
+import { prisma } from '@medical-tourism-project/shared-utilities';
 import bcrypt from 'bcryptjs';
 
 export async function POST(req: Request) {
@@ -24,9 +24,11 @@ export async function POST(req: Request) {
             return NextResponse.json({ error: 'Invalid email or password' }, { status: 401 });
         }
 
+        /*
         if (!user.emailVerified) {
             return NextResponse.json({ error: 'EMAIL_NOT_VERIFIED' }, { status: 401 });
         }
+        */
 
         const isPasswordValid = await bcrypt.compare(password, user.password);
 

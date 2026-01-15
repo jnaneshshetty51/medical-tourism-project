@@ -1,14 +1,14 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { verifyApiRouteAccess, isHospitalRole } from '@/lib/rbac';
-import prisma from '@/lib/prisma';
+import { verifyApiRouteAccess, isHospitalRole, Role } from '@/lib/rbac';
+import { prisma } from '@medical-tourism-project/shared-utilities';
 import { maskEmail } from '@/lib/privacy';
 
 export async function GET(req: Request) {
     try {
         const session = await getServerSession(authOptions);
-        
+
         // Verify API route access
         const accessCheck = verifyApiRouteAccess('/api/hospital', session);
         if (!accessCheck.allowed) {
@@ -16,7 +16,7 @@ export async function GET(req: Request) {
         }
 
         // Verify user is a hospital
-        if (!isHospitalRole(session?.user?.role)) {
+        if (!isHospitalRole(session?.user?.role as Role)) {
             return NextResponse.json(
                 { error: 'Forbidden - Hospital access required' },
                 { status: 403 }

@@ -1,0 +1,19 @@
+/**
+ * Environment configuration
+ * 
+ * Uses localhost:3001 by default for development.
+ * The backend API should be running on http://localhost:3001
+ * 
+ * To override, set EXPO_PUBLIC_API_URL environment variable:
+ * EXPO_PUBLIC_API_URL=http://localhost:3001 npx expo start
+ */
+
+export const config = {
+  // API base URL - defaults to localhost:3001
+  API_BASE_URL: process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3001',
+  ENVIRONMENT: process.env.EXPO_PUBLIC_ENV || 'development',
+  APP_NAME: process.env.EXPO_PUBLIC_APP_NAME || 'Hospenz - Hospital Portal',
+  APP_VERSION: process.env.EXPO_PUBLIC_APP_VERSION || '1.0.0',
+} as const;
+
+export default config;

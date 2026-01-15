@@ -1,0 +1,238 @@
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 24px;
+}
+
+.header h2 {
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0 0 4px;
+}
+
+.header p {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+.uploadBtn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    background: var(--accent-hospital);
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.statsRow {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.statBox {
+    background: var(--bg-card);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.statValue {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.statLabel {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.filters {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.searchBox {
+    position: relative;
+    flex: 1;
+    max-width: 300px;
+}
+
+.searchIcon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-secondary);
+}
+
+.searchInput {
+    width: 100%;
+    padding: 10px 12px 10px 36px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius);
+    font-size: 14px;
+}
+
+.filterTabs {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+}
+
+.filterTab {
+    padding: 8px 14px;
+    background: transparent;
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    cursor: pointer;
+    text-transform: capitalize;
+    white-space: nowrap;
+}
+
+.filterTabActive {
+    background: var(--accent-hospital);
+    border-color: var(--accent-hospital);
+    color: white;
+}
+
+.documentList {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.documentCard {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius-lg);
+    padding: 16px 20px;
+    transition: border-color 0.2s;
+}
+
+.documentCard:hover {
+    border-color: var(--accent-hospital);
+}
+
+.docIcon {
+    width: 44px;
+    height: 44px;
+    background: var(--bg-primary);
+    border-radius: var(--radius);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.iconPdf {
+    color: #dc2626;
+}
+
+.iconImage {
+    color: #3b82f6;
+}
+
+.iconDoc {
+    color: #22c55e;
+}
+
+.docInfo {
+    flex: 1;
+}
+
+.docInfo h4 {
+    margin: 0 0 4px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.docInfo p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.docMeta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    min-width: 100px;
+}
+
+.docSize {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.docDate {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.downloadBtn {
+    padding: 10px;
+    background: var(--bg-primary);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius);
+    cursor: pointer;
+    color: var(--text-secondary);
+}
+
+.downloadBtn:hover {
+    background: var(--accent-hospital);
+    color: white;
+    border-color: var(--accent-hospital);
+}
+
+@media (max-width: 768px) {
+    .statsRow {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .filters {
+        flex-direction: column;
+    }
+
+    .documentCard {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .docMeta {
+        flex-direction: row;
+        width: 100%;
+        justify-content: space-between;
+    }
+}

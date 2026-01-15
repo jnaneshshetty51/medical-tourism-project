@@ -10,6 +10,7 @@ import FileUpload from '@/components/FileUpload';
 import { CaseTimeline } from '@/components/dashboard/CaseTimeline';
 import { UnifiedTimeline } from '@/components/dashboard/UnifiedTimeline';
 import { Paperclip, X, Search, Download, FileText, Image as ImageIcon, Save } from 'lucide-react';
+import { buildApiUrl, getAuthToken } from '@/lib/api-client';
 import CaseTabs from '@/components/hospital/CaseTabs';
 import OverviewTab from '@/components/hospital/OverviewTab';
 
@@ -235,7 +236,11 @@ export default function HospitalCaseDetailPage() {
     const fetchAssignments = useCallback(async () => {
         if (!params?.id) return;
         try {
-            const res = await fetch(`/api/hospital/cases/${params.id}/assignments`);
+            const url = buildApiUrl(`/api/hospital/cases/${params.id}/assignments`);
+            const token = getAuthToken();
+            const res = await fetch(url, {
+                headers: token ? { 'Authorization': `Bearer ${token}` } : {},
+            });
             if (res.ok) {
                 const data = await res.json();
                 setAssignments(data.assignments || []);
@@ -262,9 +267,14 @@ export default function HospitalCaseDetailPage() {
         setAssigningDoctor(true);
         setAssignmentError(null);
         try {
-            const res = await fetch(`/api/hospital/cases/${params.id}/assignments`, {
+            const url = buildApiUrl(`/api/hospital/cases/${params.id}/assignments`);
+            const token = getAuthToken();
+            const res = await fetch(url, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+                },
                 body: JSON.stringify(assignmentForm),
             });
             const data = await res.json();
@@ -380,14 +390,19 @@ export default function HospitalCaseDetailPage() {
         setQuoteSaving(true);
         try {
             // If quoteId exists, update existing quote; otherwise create new
-            const url = quoteForm.quoteId
+            const endpoint = quoteForm.quoteId
                 ? `/api/hospital/quotes/${quoteForm.quoteId}`
                 : `/api/hospital/cases/${params.id}/quotes`;
+            const url = buildApiUrl(endpoint);
             const method = quoteForm.quoteId ? 'PUT' : 'POST';
+            const token = getAuthToken();
 
             const res = await fetch(url, {
                 method,
-                headers: { 'Content-Type': 'application/json' },
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+                },
                 body: JSON.stringify({
                     ...quoteForm,
                     caseId: params.id,
@@ -1036,144 +1051,136 @@ export default function HospitalCaseDetailPage() {
                         </div>
                     </div>
                 </div>
-                </div >
-            )
-}
-
-{
-    activeTab === 'timeline' && (
-        <div className="p-6 rounded-2xl border border-gray-200 bg-white shadow-sm">
-            <h2 className="text-lg font-semibold text-gray-900 mb-4">Case Timeline</h2>
-            {caseDetail.history && caseDetail.history.length > 0 ? (
-                <UnifiedTimeline events={caseDetail.unifiedTimeline} />
-            ) : (
-                <p className="text-sm text-gray-500">No activity logged yet.</p>
             )}
-        </div>
-    )
-}
 
-{/* Decline Case Modal */ }
-{
-    showDeclineModal && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4">
-            <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-                <div className="mb-4 flex items-center justify-between">
-                    <h3 className="text-xl font-bold text-gray-900">Decline Assignment</h3>
-                    <button
-                        onClick={() => setShowDeclineModal(false)}
-                        className="text-gray-400 hover:text-gray-600"
-                    >
-                        <X className="h-6 w-6" />
-                    </button>
+            {activeTab === 'timeline' && (
+                <div className="p-6 rounded-2xl border border-gray-200 bg-white shadow-sm">
+                    <h2 className="text-lg font-semibold text-gray-900 mb-4">Case Timeline</h2>
+                    {caseDetail.history && caseDetail.history.length > 0 ? (
+                        <UnifiedTimeline events={caseDetail.unifiedTimeline} />
+                    ) : (
+                        <p className="text-sm text-gray-500">No activity logged yet.</p>
+                    )}
                 </div>
-                <p className="mb-4 text-sm text-gray-600">
-                    Please provide a reason for declining this assignment. This information will be shared with the Admin team to help them re-assign the case.
-                </p>
-                <div className="space-y-4">
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                            Reason for Declining
-                        </label>
-                        <textarea
-                            value={declineReason}
-                            onChange={(e) => setDeclineReason(e.target.value)}
-                            placeholder="e.g., Doctor unavailable, Specialist mismatch, etc."
-                            className="w-full h-32 rounded-xl border border-gray-300 p-3 focus:border-red-500 focus:ring-1 focus:ring-red-500"
-                        />
-                    </div>
-                    <div className="flex gap-3 pt-2">
-                        <button
-                            onClick={() => setShowDeclineModal(false)}
-                            className="flex-1 rounded-xl border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
-                        >
-                            Cancel
-                        </button>
-                        <button
-                            onClick={handleDeclineCase}
-                            disabled={declining || !declineReason.trim()}
-                            className="flex-1 rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
-                        >
-                            {declining ? 'Declining...' : 'Confirm Decline'}
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    )
-}
+            )}
 
-{/* Save Template Modal */ }
-{
-    showTemplateModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-            <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
-                <div className="p-6">
-                    <div className="flex items-center justify-between mb-4">
-                        <h2 className="text-xl font-bold text-gray-900">Save as Template</h2>
-                        <button
-                            onClick={() => {
-                                setShowTemplateModal(false);
-                                setTemplateName('');
-                            }}
-                            className="text-gray-400 hover:text-gray-600"
-                        >
-                            <X className="w-6 h-6" />
-                        </button>
-                    </div>
-                    <div className="space-y-4">
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">
-                                Template Name *
-                            </label>
-                            <input
-                                type="text"
-                                value={templateName}
-                                onChange={(e) => setTemplateName(e.target.value)}
-                                placeholder="e.g., Heart Surgery - Standard"
-                                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
-                                autoFocus
-                            />
-                        </div>
-                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                            <p className="text-sm text-blue-800">
-                                This will save the current quote form as a reusable template. You can apply it to future quotes to speed up the process.
-                            </p>
-                        </div>
-                        <div className="flex gap-3 pt-4">
+            {/* Decline Case Modal */}
+            {showDeclineModal && (
+                <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4">
+                    <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+                        <div className="mb-4 flex items-center justify-between">
+                            <h3 className="text-xl font-bold text-gray-900">Decline Assignment</h3>
                             <button
-                                onClick={handleSaveAsTemplate}
-                                disabled={savingTemplate || !templateName.trim()}
-                                className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                                onClick={() => setShowDeclineModal(false)}
+                                className="text-gray-400 hover:text-gray-600"
                             >
-                                {savingTemplate ? (
-                                    <>
-                                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                                        Saving...
-                                    </>
-                                ) : (
-                                    <>
-                                        <Save className="w-4 h-4" />
-                                        Save Template
-                                    </>
-                                )}
-                            </button>
-                            <button
-                                onClick={() => {
-                                    setShowTemplateModal(false);
-                                    setTemplateName('');
-                                }}
-                                className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300"
-                            >
-                                Cancel
+                                <X className="h-6 w-6" />
                             </button>
                         </div>
+                        <p className="mb-4 text-sm text-gray-600">
+                            Please provide a reason for declining this assignment. This information will be shared with the Admin team to help them re-assign the case.
+                        </p>
+                        <div className="space-y-4">
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Reason for Declining
+                                </label>
+                                <textarea
+                                    value={declineReason}
+                                    onChange={(e) => setDeclineReason(e.target.value)}
+                                    placeholder="e.g., Doctor unavailable, Specialist mismatch, etc."
+                                    className="w-full h-32 rounded-xl border border-gray-300 p-3 focus:border-red-500 focus:ring-1 focus:ring-red-500"
+                                />
+                            </div>
+                            <div className="flex gap-3 pt-2">
+                                <button
+                                    onClick={() => setShowDeclineModal(false)}
+                                    className="flex-1 rounded-xl border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    onClick={handleDeclineCase}
+                                    disabled={declining || !declineReason.trim()}
+                                    className="flex-1 rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+                                >
+                                    {declining ? 'Declining...' : 'Confirm Decline'}
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </div>
-        </div>
-    )
-}
+            )}
+
+            {/* Save Template Modal */}
+            {showTemplateModal && (
+                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                    <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
+                        <div className="p-6">
+                            <div className="flex items-center justify-between mb-4">
+                                <h2 className="text-xl font-bold text-gray-900">Save as Template</h2>
+                                <button
+                                    onClick={() => {
+                                        setShowTemplateModal(false);
+                                        setTemplateName('');
+                                    }}
+                                    className="text-gray-400 hover:text-gray-600"
+                                >
+                                    <X className="w-6 h-6" />
+                                </button>
+                            </div>
+                            <div className="space-y-4">
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                        Template Name *
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={templateName}
+                                        onChange={(e) => setTemplateName(e.target.value)}
+                                        placeholder="e.g., Heart Surgery - Standard"
+                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+                                        autoFocus
+                                    />
+                                </div>
+                                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                                    <p className="text-sm text-blue-800">
+                                        This will save the current quote form as a reusable template. You can apply it to future quotes to speed up the process.
+                                    </p>
+                                </div>
+                                <div className="flex gap-3 pt-4">
+                                    <button
+                                        onClick={handleSaveAsTemplate}
+                                        disabled={savingTemplate || !templateName.trim()}
+                                        className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                                    >
+                                        {savingTemplate ? (
+                                            <>
+                                                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                                                Saving...
+                                            </>
+                                        ) : (
+                                            <>
+                                                <Save className="w-4 h-4" />
+                                                Save Template
+                                            </>
+                                        )}
+                                    </button>
+                                    <button
+                                        onClick={() => {
+                                            setShowTemplateModal(false);
+                                            setTemplateName('');
+                                        }}
+                                        className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300"
+                                    >
+                                        Cancel
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
         </>
     );
 }

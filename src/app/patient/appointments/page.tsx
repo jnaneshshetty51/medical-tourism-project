@@ -7,6 +7,7 @@ import { QuickAppointmentScheduler } from '@/components/patient/QuickAppointment
 import AppointmentCalendar from '@/components/patient/AppointmentCalendar';
 import { useState, useEffect } from 'react';
 import { Plus, Calendar as CalendarIcon, List } from 'lucide-react';
+import { useApiAuth } from '@/lib/api-auth';
 
 import styles from './appointments.module.css';
 
@@ -20,6 +21,7 @@ interface Appointment {
 }
 
 export default function AppointmentsPage() {
+    const { apiClient } = useApiAuth();
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [activeCaseId, setActiveCaseId] = useState<string>('');
     const [cases, setCases] = useState<any[]>([]);
@@ -30,27 +32,30 @@ export default function AppointmentsPage() {
 
     useEffect(() => {
         // Fetch active cases to allow selecting which case to book for
-        fetch('/api/patient/cases')
-            .then(res => res.json())
-            .then(data => {
+        const fetchCases = async () => {
+            try {
+                const data = await apiClient.get<{ cases: any[] }>('/api/patient/cases');
                 if (data.cases && data.cases.length > 0) {
                     setCases(data.cases);
                     setActiveCaseId(data.cases[0].id);
                 }
-            });
+            } catch (error) {
+                console.error('Error fetching cases:', error);
+            }
+        };
+        fetchCases();
 
         // Fetch appointments for calendar view
         fetchAppointments();
-    }, []);
+    }, [apiClient]);
 
     const fetchAppointments = async () => {
         try {
             setLoading(true);
-            const res = await fetch('/api/patient/appointments?filter=all');
-            if (res.ok) {
-                const data = await res.json();
-                setAppointments(data.appointments || []);
-            }
+            const data = await apiClient.get<{ appointments: Appointment[] }>('/api/patient/appointments', {
+                params: { filter: 'all' }
+            });
+            setAppointments(data.appointments || []);
         } catch (error) {
             console.error('Error fetching appointments:', error);
         } finally {

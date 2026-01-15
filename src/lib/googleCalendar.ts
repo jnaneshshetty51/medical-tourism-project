@@ -1,5 +1,5 @@
 import { google } from 'googleapis';
-import prisma from '@/lib/prisma';
+import { prisma } from '@medical-tourism-project/shared-utilities';
 
 const getOAuthClient = async () => {
     const settings = await prisma.integrationSettings.findUnique({

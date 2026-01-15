@@ -21,6 +21,7 @@ import { useEffect, useRef } from 'react';
 export function useInactivityTimeout(
     onTimeout: () => void,
     onWarning?: () => void,
+    enabled: boolean = true,
     timeoutMs: number = SESSION_CONFIG.INACTIVITY_TIMEOUT,
     warningMs: number = SESSION_CONFIG.WARNING_TIME
 ) {
@@ -29,7 +30,7 @@ export function useInactivityTimeout(
     const lastActivityRef = useRef<number>(Date.now());
 
     useEffect(() => {
-        if (typeof window === 'undefined') return;
+        if (!enabled || typeof window === 'undefined') return;
 
         const resetTimers = () => {
             lastActivityRef.current = Date.now();
@@ -82,7 +83,7 @@ export function useInactivityTimeout(
                 window.removeEventListener(event, resetTimers);
             });
         };
-    }, [onTimeout, onWarning, timeoutMs, warningMs]);
+    }, [enabled, onTimeout, onWarning, timeoutMs, warningMs]);
 }
 
 /**

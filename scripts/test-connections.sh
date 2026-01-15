@@ -1,11 +1,14 @@
 #!/bin/bash
 
-# Test PostgreSQL and MinIO Connections
+# Test Database and Storage Connections
 # Run with: bash scripts/test-connections.sh
 
 set -e
 
 echo "🧪 Testing Database and Storage Connections..."
+echo ""
+echo "For comprehensive setup and verification, run:"
+echo "  npx tsx scripts/setup-database-storage.ts"
 echo ""
 
 # Check if .env file exists
@@ -33,29 +36,24 @@ fi
 
 echo ""
 
-# Test MinIO
-echo "📦 Testing MinIO Connection..."
-if command -v mc &> /dev/null; then
-    # Configure MinIO client
-    mc alias set test-minio \
-        "${MINIO_USE_SSL:-false}" \
-        "${MINIO_ENDPOINT:-localhost}" \
-        "${MINIO_PORT:-9000}" \
-        "${MINIO_ACCESS_KEY:-minioadmin}" \
-        "${MINIO_SECRET_KEY:-minioadmin}" 2>/dev/null || true
-    
-    if mc ls test-minio &> /dev/null; then
-        echo "✅ MinIO connection successful!"
+# Test AWS S3
+echo "📦 Testing AWS S3 Connection..."
+if command -v aws &> /dev/null; then
+    # Test S3 connection using AWS CLI
+    if aws s3 ls &> /dev/null; then
+        echo "✅ AWS S3 connection successful!"
+        echo "   Region: ${AWS_REGION:-us-east-1}"
         echo "   Buckets:"
-        mc ls test-minio 2>/dev/null | awk '{print "   - " $5}' || true
+        aws s3 ls 2>/dev/null | awk '{print "   - " $3}' || true
     else
-        echo "❌ MinIO connection failed!"
-        echo "   Check your MinIO environment variables in .env"
-        echo "   Endpoint: ${MINIO_ENDPOINT:-localhost}:${MINIO_PORT:-9000}"
+        echo "❌ AWS S3 connection failed!"
+        echo "   Check your AWS credentials and environment variables in .env"
+        echo "   Required: AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_REGION"
     fi
 else
-    echo "⚠️  MinIO client (mc) not found."
-    echo "   Install with: wget https://dl.min.io/client/mc/release/linux-amd64/mc && chmod +x mc && sudo mv mc /usr/local/bin/"
+    echo "⚠️  AWS CLI not found."
+    echo "   Install with: https://aws.amazon.com/cli/"
+    echo "   Or use the comprehensive setup script: npx tsx scripts/setup-database-storage.ts"
 fi
 
 echo ""

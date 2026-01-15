@@ -4,7 +4,7 @@ interface StatCardProps {
     title: string;
     value: string | number;
     icon?: string;
-    iconColor?: 'primary' | 'success' | 'warning' | 'info';
+    iconColor?: 'primary' | 'success' | 'warning' | 'info' | 'admin' | 'hospital' | 'patient' | 'doctor';
     trend?: {
         value: string;
         direction: 'up' | 'down';

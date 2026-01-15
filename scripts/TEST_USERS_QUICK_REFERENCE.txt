@@ -20,9 +20,19 @@
    patient4@test.com / patient123 - Maria Garcia (Spain, Madrid)
    patient5@test.com / patient123 - David Wilson (Australia, Sydney)
 
+👨‍⚕️ DOCTOR:
+   doctor1@test.com / doctor123 - Dr. Rajesh Kumar (Manipal Hospital, Cardiology)
+   doctor2@test.com / doctor123 - Dr. Priya Sharma (Apollo Hospital, Orthopedic)
+   doctor3@test.com / doctor123 - Dr. Amit Patel (Fortis Hospital, Oncology)
+   doctor4@test.com / doctor123 - Dr. Anjali Mehta (Manipal Hospital, Neurosurgery)
+   doctor5@test.com / doctor123 - Dr. Vikram Singh (Apollo Hospital, Plastic Surgery)
+
 ═══════════════════════════════════════════════════════════════
 
 To create all users, run:
    npx tsx scripts/create-test-users-comprehensive.ts
+
+To create doctor users only, run:
+   npx tsx scripts/create-doctor-test-users.ts
 
 ═══════════════════════════════════════════════════════════════

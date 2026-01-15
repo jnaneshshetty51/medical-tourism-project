@@ -1,0 +1,26 @@
+{
+  "name": "mobile-doctor-app",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/mobile-doctor-app",
+  "projectType": "application",
+  "tags": ["type:app", "scope:mobile", "role:doctor"],
+  "targets": {
+    "start": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "cd apps/mobile-doctor-app && npx expo start",
+        "cwd": "{workspaceRoot}"
+      }
+    },
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "cd apps/mobile-doctor-app && npx expo build",
+        "cwd": "{workspaceRoot}"
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    }
+  }
+}

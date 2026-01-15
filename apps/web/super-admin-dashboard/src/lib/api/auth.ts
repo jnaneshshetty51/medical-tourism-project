@@ -1,0 +1,53 @@
+/**
+ * Authentication API Service
+ */
+
+import { apiClient } from './client';
+
+export interface User {
+  id: string;
+  email: string;
+  name?: string;
+  role: string;
+  emailVerified?: boolean;
+  profileCompleted?: boolean;
+  preferredLanguage?: string;
+}
+
+export interface LoginCredentials {
+  email: string;
+  password: string;
+}
+
+export interface AuthResponse {
+  user: User;
+  token: string;
+}
+
+export const authService = {
+  login: async (credentials: LoginCredentials): Promise<AuthResponse> => {
+    const response = await apiClient.post<AuthResponse>('/api/auth/login', credentials);
+    apiClient.setToken(response.token);
+    return response;
+  },
+
+  logout: async (): Promise<void> => {
+    try {
+      await apiClient.post('/api/auth/logout');
+    } catch (error) {
+      // Ignore errors on logout
+    } finally {
+      apiClient.setToken(null);
+    }
+  },
+
+  getCurrentUser: async (): Promise<User> => {
+    return apiClient.get<User>('/api/auth/me');
+  },
+
+  refreshToken: async (): Promise<string> => {
+    const response = await apiClient.post<{ token: string }>('/api/auth/refresh');
+    apiClient.setToken(response.token);
+    return response.token;
+  },
+};

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import prisma from '@/lib/prisma';
+import { prisma } from '@medical-tourism-project/shared-utilities';
 import bcrypt from 'bcryptjs';
 import { verifyToken, deleteVerificationToken } from '@/lib/auth-utils';
 

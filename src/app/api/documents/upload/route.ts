@@ -1,8 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { isAdmin } from '@/lib/admin-utils';
-import prisma from '@/lib/prisma';
+import { prisma } from '@medical-tourism-project/shared-utilities';
 import { logCaseHistory } from '@/lib/notifications';
 
 export async function POST(req: Request) {

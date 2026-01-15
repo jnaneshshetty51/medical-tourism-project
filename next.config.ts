@@ -7,6 +7,14 @@ const withPWA = require('next-pwa')({
 });
 
 const nextConfig: NextConfig = {
+  transpilePackages: [
+    '@medical-tourism-project/shared-ui',
+    '@medical-tourism-project/shared-constants',
+    '@medical-tourism-project/shared-utilities',
+    '@medical-tourism-project/shared-api-contracts',
+    '@medical-tourism-project/shared-validation',
+    '@medical-tourism-project/shared-auth',
+  ],
   async headers() {
     return [
       {

@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import prisma from '@/lib/prisma';
+import { prisma } from '@medical-tourism-project/shared-utilities';
 import { requireHospitalSession } from '@/lib/hospital';
-import { uploadFile, generateFileName } from '@/lib/storage';
+import { uploadFile, generateFileName } from '@medical-tourism-project/shared-utilities';
 
 /**
  * POST - Upload file attachment for message
@@ -67,7 +67,7 @@ export async function POST(req: Request) {
             );
         }
 
-        // Upload to MinIO
+        // Upload to AWS S3
         const buffer = Buffer.from(await file.arrayBuffer());
         const fileName = generateFileName(file.name);
         const { url } = await uploadFile('documents', fileName, buffer, file.type);

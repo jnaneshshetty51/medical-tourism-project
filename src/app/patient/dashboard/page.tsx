@@ -3,240 +3,207 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
-
-import StatCard from '@/components/dashboard/StatCard';
-import StatusBadge from '@/components/dashboard/StatusBadge';
-import { CaseTimeline } from '@/components/dashboard/CaseTimeline';
+import {
+    LayoutDashboard,
+    Briefcase,
+    FolderOpen,
+    MessageSquare,
+    Calendar,
+    User,
+    Settings,
+    CreditCard
+} from 'lucide-react';
+import { DashboardLayout, NavItem } from '@/components/layouts';
 import AppointmentWidget from '@/components/patient/dashboard/AppointmentWidget';
-import MessageWidget from '@/components/patient/dashboard/MessageWidget';
-import NextActionIndicator from '@/components/dashboard/NextActionIndicator';
-import EmptyState, { EmptyStates } from '@/components/dashboard/EmptyState';
-import HelpButton from '@/components/patient/HelpButton';
+import styles from './page.module.css';
 
-import styles from './dashboard.module.css';
+const patientNavItems: NavItem[] = [
+    { id: 'dashboard', label: 'Dashboard', href: '/patient/dashboard', icon: <LayoutDashboard size={18} /> },
+    { id: 'cases', label: 'My Cases', href: '/patient/cases', icon: <Briefcase size={18} /> },
+    { id: 'documents', label: 'Documents', href: '/patient/documents', icon: <FolderOpen size={18} /> },
+    { id: 'messages', label: 'Messages', href: '/patient/messages', icon: <MessageSquare size={18} />, badge: 2 },
+    { id: 'appointments', label: 'Appointments', href: '/patient/appointments', icon: <Calendar size={18} /> },
+    { id: 'payments', label: 'Payments', href: '/patient/payments', icon: <CreditCard size={18} /> },
+    { id: 'profile', label: 'Profile', href: '/patient/profile', icon: <User size={18} /> },
+    { id: 'settings', label: 'Settings', href: '/patient/settings', icon: <Settings size={18} /> },
+];
 
-interface CaseHistory {
+interface CaseItem {
     id: string;
-    action: string;
-    details: string | null;
-    performedBy: string | null;
-    createdAt: string;
-}
-
-interface Case {
-    id: string;
+    treatment: string;
+    hospital: string;
     status: string;
-    treatmentType: string;
-    destinationCity: string;
-    createdAt: string;
-    quotes: any[];
-    payments: any[];
-    history?: CaseHistory[];
+    date: string;
 }
 
-interface Stats {
+interface DashboardStats {
     totalCases: number;
     activeCases: number;
     quotesReceived: number;
     pendingPayments: number;
+    upcomingAppointments: number;
 }
 
-export default function PatientDashboard() {
-    const router = useRouter();
+export default function PatientDashboardPage() {
     const { data: session, status } = useSession();
-    const [cases, setCases] = useState<Case[]>([]);
-    const [stats, setStats] = useState<Stats | null>(null);
+    const router = useRouter();
     const [loading, setLoading] = useState(true);
-    const [nextActions, setNextActions] = useState<any[]>([]);
+    const [cases, setCases] = useState<CaseItem[]>([]);
+    const [stats, setStats] = useState<DashboardStats>({
+        totalCases: 0,
+        activeCases: 0,
+        quotesReceived: 0,
+        pendingPayments: 0,
+        upcomingAppointments: 0,
+    });
 
     useEffect(() => {
         if (status === 'unauthenticated') {
             router.push('/login');
-            return;
-        }
-
-        if (status === 'authenticated') {
-            fetchCases();
-            fetchNextActions();
         }
     }, [status, router]);
 
-    const fetchNextActions = async () => {
-        try {
-            const res = await fetch('/api/patient/dashboard/next-actions');
-            if (res.ok) {
-                const data = await res.json();
-                setNextActions(data.actions || []);
-            }
-        } catch (error) {
-            console.error('Error fetching next actions:', error);
-        }
-    };
-
-    const fetchCases = async () => {
-        try {
-            const res = await fetch('/api/patient/cases');
-            if (!res.ok) {
-                if (res.status === 401) {
-                    router.push('/login');
-                    return;
+    useEffect(() => {
+        const fetchDashboardData = async () => {
+            try {
+                const res = await fetch('/api/patient/dashboard');
+                if (res.ok) {
+                    const data = await res.json();
+                    setCases(data.recentCases || []);
+                    setStats(data.stats || {
+                        totalCases: 0,
+                        activeCases: 0,
+                        quotesReceived: 0,
+                        pendingPayments: 0,
+                        upcomingAppointments: 0,
+                    });
                 }
-                throw new Error(`Failed to fetch cases: ${res.status}`);
+            } catch (error) {
+                console.error('Error fetching dashboard data:', error);
+            } finally {
+                setLoading(false);
             }
-            const data = await res.json();
-            setCases(data.cases || []);
-            setStats(data.stats || {
-                totalCases: 0,
-                activeCases: 0,
-                quotesReceived: 0,
-                pendingPayments: 0
-            });
-        } catch (error) {
-            console.error('Error fetching cases:', error);
-            setCases([]);
-            setStats({
-                totalCases: 0,
-                activeCases: 0,
-                quotesReceived: 0,
-                pendingPayments: 0
-            });
-        } finally {
-            setLoading(false);
+        };
+
+        if (status === 'authenticated') {
+            fetchDashboardData();
         }
-    };
+    }, [status]);
 
     if (status === 'loading' || loading) {
         return (
-            <div className="flex items-center justify-center min-h-[400px]">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-            </div>
+            <DashboardLayout role="patient" navItems={patientNavItems} title="Dashboard">
+                <div className={styles.loading}>Loading dashboard...</div>
+            </DashboardLayout>
         );
     }
 
     return (
-        <>
-            <div className={styles.pageHeader}>
-                <h1 className={styles.pageTitle}>Welcome back, {session?.user?.name}!</h1>
-                <p className={styles.pageDescription}>
-                    Here's an overview of your medical treatment journey with AstraVeda Global Care.
-                </p>
-            </div>
+        <DashboardLayout role="patient" navItems={patientNavItems} title="Dashboard">
+            <div className={styles.container}>
+                {/* Welcome */}
+                <div className={styles.welcome}>
+                    <h2>Welcome, {session?.user?.name || 'Patient'}</h2>
+                    <p>Track your medical journey and stay connected with your care team.</p>
+                </div>
 
-            {/* Next Action Indicator */}
-            {nextActions.length > 0 && (
-                <NextActionIndicator actions={nextActions} role="PATIENT" />
-            )}
-
-            {/* Stats Grid */}
-            <div className={styles.statsGrid}>
-                <StatCard
-                    title="Total Cases"
-                    value={stats?.totalCases || 0}
-                    icon="📋"
-                    iconColor="primary"
-                />
-                <StatCard
-                    title="Active Cases"
-                    value={stats?.activeCases || 0}
-                    icon="🔄"
-                    iconColor="info"
-                />
-                <StatCard
-                    title="Quotes Received"
-                    value={stats?.quotesReceived || 0}
-                    icon="💰"
-                    iconColor="success"
-                />
-                <StatCard
-                    title="Pending Payments"
-                    value={stats?.pendingPayments || 0}
-                    icon="⏳"
-                    iconColor="warning"
-                />
-            </div>
-
-            {cases[0]?.history?.length ? (
-                <div className="bg-white rounded-xl shadow border border-gray-100 p-6 mb-8">
-                    <div className="flex items-center justify-between mb-4">
-                        <div>
-                            <h3 className="text-lg font-semibold text-gray-900">Case Timeline</h3>
-                            <p className="text-sm text-gray-500">
-                                {cases[0].treatmentType || 'Treatment'} — {cases[0].destinationCity || 'Destination'}
-                            </p>
+                {/* Stats */}
+                <div className={styles.statsGrid}>
+                    <div className={styles.statCard}>
+                        <span className={styles.statIcon}>📋</span>
+                        <div className={styles.statContent}>
+                            <span className={styles.statValue}>{stats.totalCases}</span>
+                            <span className={styles.statLabel}>Total Cases</span>
                         </div>
-                        <a href={`/patient/cases/${cases[0].id}`} className="text-sm text-blue-600 hover:underline">
-                            View Case
-                        </a>
                     </div>
-                    <CaseTimeline history={cases[0].history!} />
+                    <div className={styles.statCard}>
+                        <span className={styles.statIcon}>🏥</span>
+                        <div className={styles.statContent}>
+                            <span className={styles.statValue}>{stats.activeCases}</span>
+                            <span className={styles.statLabel}>Active</span>
+                        </div>
+                    </div>
+                    <div className={styles.statCard}>
+                        <span className={styles.statIcon}>💰</span>
+                        <div className={styles.statContent}>
+                            <span className={styles.statValue}>{stats.quotesReceived}</span>
+                            <span className={styles.statLabel}>Quotes</span>
+                        </div>
+                    </div>
+                    <div className={styles.statCard}>
+                        <span className={styles.statIcon}>📅</span>
+                        <div className={styles.statContent}>
+                            <span className={styles.statValue}>{stats.upcomingAppointments}</span>
+                            <span className={styles.statLabel}>Upcoming</span>
+                        </div>
+                    </div>
                 </div>
-            ) : null}
 
-            {/* Widgets Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8 items-stretch">
-                {/* Upcoming Appointments */}
-                <div className="h-full">
-                    <AppointmentWidget />
+                {/* Dashboard Grid: Cases and Appointments */}
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', marginBottom: '1.5rem' }}>
+                    {/* My Cases */}
+                    <div className={styles.section}>
+                        <div className={styles.sectionHeader}>
+                            <h3>My Cases</h3>
+                            <button className={styles.viewAllBtn} onClick={() => router.push('/patient/cases')}>
+                                View All
+                            </button>
+                        </div>
+                        <div className={styles.casesList}>
+                            {cases.length === 0 ? (
+                                <div style={{ padding: '2rem', textAlign: 'center', color: '#666' }}>
+                                    <p>No cases yet. Start by creating a new case.</p>
+                                </div>
+                            ) : (
+                                cases.map((c) => (
+                                    <div
+                                        key={c.id}
+                                        className={styles.caseCard}
+                                        onClick={() => router.push(`/patient/cases/${c.id}`)}
+                                    >
+                                        <div className={styles.caseInfo}>
+                                            <h4>{c.treatment}</h4>
+                                            <p>{c.hospital}</p>
+                                        </div>
+                                        <div className={styles.caseMeta}>
+                                            <span className={`${styles.statusBadge} ${c.status === 'In Progress' ? styles.statusActive : styles.statusComplete}`}>
+                                                {c.status}
+                                            </span>
+                                            <span className={styles.caseDate}>
+                                                {new Date(c.date).toLocaleDateString()}
+                                            </span>
+                                        </div>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+                    </div>
+
+                    {/* Appointments Widget */}
+                    <div className={styles.section} style={{ margin: 0 }}>
+                        <AppointmentWidget />
+                    </div>
                 </div>
 
-                {/* Recent Messages */}
-                <div className="h-full">
-                    <MessageWidget caseId={cases[0]?.id} />
+                {/* Quick Actions */}
+                <div className={styles.section}>
+                    <h3>Quick Actions</h3>
+                    <div className={styles.actionsGrid}>
+                        <button className={styles.actionBtn} onClick={() => router.push('/patient/documents')}>
+                            <FolderOpen size={20} />
+                            <span>Upload Documents</span>
+                        </button>
+                        <button className={styles.actionBtn} onClick={() => router.push('/patient/messages')}>
+                            <MessageSquare size={20} />
+                            <span>Send Message</span>
+                        </button>
+                        <button className={styles.actionBtn} onClick={() => router.push('/patient/appointments')}>
+                            <Calendar size={20} />
+                            <span>Book Appointment</span>
+                        </button>
+                    </div>
                 </div>
             </div>
-
-            {/* Recent Cases */}
-            <div className={styles.section}>
-                <div className={styles.sectionHeader}>
-                    <h2 className={styles.sectionTitle}>Recent Cases</h2>
-                    <a href="/patient/cases" className={styles.viewAllLink}>
-                        View All →
-                    </a>
-                </div>
-
-                {cases.length === 0 ? (
-                    <EmptyState {...EmptyStates.noCases('patient')} />
-                ) : (
-                    <div className={styles.casesTable}>
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Treatment</th>
-                                    <th>Destination</th>
-                                    <th>Status</th>
-                                    <th>Quotes</th>
-                                    <th>Created</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {cases.slice(0, 5).map((caseItem) => (
-                                    <tr key={caseItem.id}>
-                                        <td>{caseItem.treatmentType || 'Not specified'}</td>
-                                        <td>{caseItem.destinationCity || 'Not specified'}</td>
-                                        <td>
-                                            <StatusBadge status={caseItem.status} />
-                                        </td>
-                                        <td>{caseItem.quotes.length}</td>
-                                        <td>{new Date(caseItem.createdAt).toLocaleDateString()}</td>
-                                        <td>
-                                            <a
-                                                href={`/patient/cases/${caseItem.id}`}
-                                                className={styles.viewButton}
-                                            >
-                                                View
-                                            </a>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                )}
-            </div>
-
-            {/* Help Button - Always Available */}
-            <HelpButton />
-        </>
+        </DashboardLayout>
     );
 }

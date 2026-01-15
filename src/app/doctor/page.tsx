@@ -1,167 +1,316 @@
 'use client';
 
-import { useState, useEffect } from "react";
-import { useSession } from "next-auth/react";
-import { useRouter } from "next/navigation";
-import { Calendar, Users, Clock, ClipboardList, ArrowRight, Activity } from "lucide-react";
-import Link from 'next/link';
-import EmptyState, { EmptyStates } from '@/components/dashboard/EmptyState';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useSession } from 'next-auth/react';
+import {
+    Activity,
+    AlertTriangle,
+    ArrowRight,
+    Calendar,
+    Clock,
+    FileText,
+    Users,
+    CheckCircle2,
+    TrendingUp,
+    Search,
+    Settings,
+    PlusCircle
+} from 'lucide-react';
+import styles from './dashboard.module.css';
+
+// Dashboard Data Types
+interface DashboardStats {
+    activeCases: number;
+    pendingOpinions: number;
+    totalPatients: number;
+    avgResponseTime: string;
+    revisionRequests: number;
+    slaWarnings: number;
+}
+
+interface ClinicalTask {
+    id: string;
+    type: 'OPINION' | 'CLARIFICATION' | 'FOLLOW_UP';
+    patientName: string;
+    patientId: string;
+    priority: 'URGENT' | 'HIGH' | 'NORMAL';
+    timeElapsed: string;
+    status: string;
+}
 
 export default function DoctorDashboard() {
-    const { data: session, status } = useSession();
+    const { data: session } = useSession();
     const router = useRouter();
-    const [cases, setCases] = useState<any[]>([]);
+    const [stats, setStats] = useState<DashboardStats | null>(null);
+    const [workQueue, setWorkQueue] = useState<ClinicalTask[]>([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        if (status === 'unauthenticated') {
-            router.push('/login');
-            return;
-        }
+        // Simulate API Fetch
+        const loadData = async () => {
+            await new Promise(r => setTimeout(r, 1000));
 
-        if (status === 'authenticated' && session?.user?.role === 'DOCTOR') {
-            fetchCases();
-        } else if (status === 'authenticated') {
-            router.push('/');
-        }
-    }, [status, session, router]);
+            setStats({
+                activeCases: 12,
+                pendingOpinions: 4,
+                totalPatients: 156,
+                avgResponseTime: '18h',
+                revisionRequests: 1,
+                slaWarnings: 2,
+            });
 
-    const fetchCases = async () => {
-        try {
-            const res = await fetch('/api/doctor/cases');
-            if (res.ok) {
-                const data = await res.json();
-                setCases(data.cases || []);
-            }
-        } catch (error) {
-            console.error('Error fetching cases:', error);
-        } finally {
+            setWorkQueue([
+                {
+                    id: 'case-101',
+                    type: 'OPINION',
+                    patientName: 'John Doe',
+                    patientId: 'PT-8821',
+                    priority: 'URGENT',
+                    timeElapsed: '3h',
+                    status: 'Assigned'
+                },
+                {
+                    id: 'case-105',
+                    type: 'CLARIFICATION',
+                    patientName: 'Maria Garcia',
+                    patientId: 'PT-9932',
+                    priority: 'HIGH',
+                    timeElapsed: '6h',
+                    status: 'Revision Requested'
+                },
+                {
+                    id: 'case-110',
+                    type: 'OPINION',
+                    patientName: 'Robert Smith',
+                    patientId: 'PT-1245',
+                    priority: 'NORMAL',
+                    timeElapsed: '1d',
+                    status: 'Assigned'
+                },
+            ]);
+
             setLoading(false);
-        }
+        };
+
+        loadData();
+    }, []);
+
+    const UrgentActionStrip = () => {
+        if (!stats || (stats.revisionRequests === 0 && stats.slaWarnings === 0)) return null;
+
+        return (
+            <div className={styles.alertStrip}>
+                <div className={styles.alertContent}>
+                    <AlertTriangle size={24} />
+                    <span>
+                        {stats.revisionRequests > 0 ? `${stats.revisionRequests} Revision(s) Requested. ` : ''}
+                        {stats.slaWarnings > 0 ? `${stats.slaWarnings} cases approaching SLA deadline.` : ''}
+                    </span>
+                </div>
+                <button
+                    className={styles.alertAction}
+                    onClick={() => router.push('/doctor/cases?filter=urgent')}
+                >
+                    Take Action
+                </button>
+            </div>
+        );
     };
 
-    if (loading || status === 'loading') {
+    const KPICard = ({ title, value, subtext, icon: Icon, colorClass, trend }: any) => (
+        <div className={styles.card}>
+            <div className="flex justify-between items-start mb-4">
+                <div className={`p-3 rounded-xl bg-opacity-10 ${colorClass}`}>
+                    <Icon size={24} className={colorClass.replace('bg-', 'text-')} />
+                </div>
+                {trend && (
+                    <div className="flex items-center gap-1 text-green-600 font-medium text-sm">
+                        <TrendingUp size={14} />
+                        <span>{trend}</span>
+                    </div>
+                )}
+            </div>
+            <h3 className="text-3xl font-bold text-gray-800 mb-1">{value}</h3>
+            <p className="text-sm text-gray-500 font-medium">{title}</p>
+            {subtext && <p className="text-xs text-gray-400 mt-2">{subtext}</p>}
+        </div>
+    );
+
+    const TaskRow = ({ task }: { task: ClinicalTask }) => {
+        const priorityColors = {
+            URGENT: 'bg-red-50 text-red-700 border-red-100',
+            HIGH: 'bg-orange-50 text-orange-700 border-orange-100',
+            NORMAL: 'bg-blue-50 text-blue-700 border-blue-100'
+        };
+
         return (
-            <div className="flex items-center justify-center min-h-[400px]">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+            <div className={styles.taskItem}>
+                <div className="flex items-center gap-4">
+                    <div className={`${styles.statusDot} ${task.priority === 'URGENT' ? 'bg-red-500' : 'bg-indigo-500'}`} />
+                    <div>
+                        <div className="flex items-center gap-2">
+                            <p className="font-bold text-gray-800">{task.patientName}</p>
+                            <span className="text-xs text-gray-400 font-mono">[{task.patientId}]</span>
+                        </div>
+                        <p className="text-xs text-gray-500 mt-0.5">
+                            {task.type === 'OPINION' ? 'New Medical Opinion Requested' :
+                                task.type === 'CLARIFICATION' ? 'Clarification/Revision Needed' : 'Post-Op Follow-up'}
+                        </p>
+                    </div>
+                </div>
+                <div className="flex items-center gap-6">
+                    <div className="flex items-center gap-4">
+                        <span className="text-xs font-mono text-gray-500 flex items-center gap-1">
+                            <Clock size={12} /> {task.timeElapsed}
+                        </span>
+                        <span className={`px-2.5 py-1 rounded-md text-[10px] font-bold border uppercase tracking-wider ${priorityColors[task.priority]}`}>
+                            {task.priority}
+                        </span>
+                    </div>
+                    <button
+                        className="p-2 text-indigo-600 hover:bg-indigo-50 rounded-full transition-colors"
+                        onClick={() => router.push(`/doctor/cases/${task.id}`)}
+                    >
+                        <ArrowRight size={20} />
+                    </button>
+                </div>
+            </div>
+        );
+    };
+
+    if (loading) {
+        return (
+            <div className={styles.container}>
+                <div className="animate-pulse space-y-8">
+                    <div className="h-10 w-48 bg-gray-200 rounded-lg"></div>
+                    <div className="grid grid-cols-4 gap-6">
+                        {[1, 2, 3, 4].map(i => <div key={i} className="h-40 bg-gray-200 rounded-2xl"></div>)}
+                    </div>
+                    <div className="grid grid-cols-3 gap-8">
+                        <div className="col-span-2 h-96 bg-gray-200 rounded-2xl"></div>
+                        <div className="h-96 bg-gray-200 rounded-2xl"></div>
+                    </div>
+                </div>
             </div>
         );
     }
 
-    const pendingCasesCount = cases.filter(c => c.assignmentStatus === 'ASSIGNED').length;
-
     return (
-        <div className="space-y-6">
-            <div className="flex items-center justify-between">
-                <div>
-                    <h1 className="text-2xl font-bold text-slate-800">Doctor Dashboard</h1>
-                    <p className="text-slate-500">Welcome back, Dr. {session?.user?.name}</p>
-                </div>
-            </div>
+        <div className={styles.container}>
+            <header className={styles.heroSection}>
+                <h1 className={styles.welcomeText}>Welcome back, Dr. {session?.user?.name?.split(' ')[0] || 'User'}</h1>
+                <p className={styles.subText}>You have {stats?.pendingOpinions} opinions pending your clinical review today.</p>
+            </header>
 
-            {/* Quick Stats */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                <StatsCard
-                    title="Assigned Cases"
-                    value={cases.length.toString()}
-                    icon={<Activity className="text-blue-600" size={24} />}
-                    bg="bg-blue-50"
-                />
-                <StatsCard
-                    title="Active Patients"
-                    value={new Set(cases.map(c => c.patientId)).size.toString()}
-                    icon={<Users className="text-green-600" size={24} />}
-                    bg="bg-green-50"
-                />
-                <StatsCard
-                    title="Action Required"
-                    value={pendingCasesCount.toString()}
-                    icon={<ClipboardList className="text-purple-600" size={24} />}
-                    bg="bg-purple-50"
-                />
-                <StatsCard
-                    title="Next Appt"
-                    value="--"
-                    icon={<Clock className="text-orange-600" size={24} />}
-                    bg="bg-orange-50"
-                />
-            </div>
+            <UrgentActionStrip />
 
-            <div className="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
-                <div className="p-6 border-b border-slate-100 flex items-center justify-between">
-                    <h2 className="text-lg font-semibold text-slate-800">Your Assigned Cases</h2>
-                    <Link href="/doctor/cases" className="text-sm font-medium text-blue-600 hover:text-blue-700">View All</Link>
-                </div>
+            <section className={styles.kpiGrid}>
+                <KPICard
+                    title="Active Cases"
+                    value={stats?.activeCases}
+                    icon={Activity}
+                    colorClass="bg-blue-500 text-blue-500"
+                    trend="+2"
+                    subtext="Monitoring patient journeys"
+                />
+                <KPICard
+                    title="Pending Opinions"
+                    value={stats?.pendingOpinions}
+                    icon={FileText}
+                    colorClass="bg-indigo-500 text-indigo-500"
+                    subtext="Requires clinical evaluation"
+                />
+                <KPICard
+                    title="Avg. Response"
+                    value={stats?.avgResponseTime}
+                    icon={Clock}
+                    colorClass="bg-emerald-500 text-emerald-500"
+                    subtext="SLA Performance: Top 10%"
+                />
+                <KPICard
+                    title="Total Patients"
+                    value={stats?.totalPatients}
+                    icon={Users}
+                    colorClass="bg-purple-500 text-purple-500"
+                    subtext="Lifelong patient impact"
+                />
+            </section>
 
-                {cases.length === 0 ? (
-                    <EmptyState {...EmptyStates.noCases('doctor')} />
-                ) : (
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-left">
-                            <thead className="bg-slate-50 border-b border-slate-100">
-                                <tr>
-                                    <th className="px-6 py-3 text-xs font-semibold text-slate-500 uppercase">Patient</th>
-                                    <th className="px-6 py-3 text-xs font-semibold text-slate-500 uppercase">Treatment</th>
-                                    <th className="px-6 py-3 text-xs font-semibold text-slate-500 uppercase">Your Role</th>
-                                    <th className="px-6 py-3 text-xs font-semibold text-slate-500 uppercase">Status</th>
-                                    <th className="px-6 py-3 text-xs font-semibold text-slate-500 uppercase">Assigned</th>
-                                    <th className="px-6 py-3 text-xs font-semibold text-slate-500 uppercase"></th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-100">
-                                {cases.map((c) => (
-                                    <tr key={c.assignmentId} className="hover:bg-slate-50 transition-colors">
-                                        <td className="px-6 py-4">
-                                            <div className="text-sm font-medium text-slate-900">{c.patient?.name || 'Unknown Patient'}</div>
-                                            <div className="text-xs text-slate-500">{c.patient?.country}</div>
-                                        </td>
-                                        <td className="px-6 py-4 text-sm text-slate-600">
-                                            {c.treatmentType || 'General Consultation'}
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 capitalize">
-                                                {c.role.toLowerCase()}
-                                            </span>
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${c.assignmentStatus === 'ACCEPTED' ? 'bg-green-100 text-green-800' :
-                                                    c.assignmentStatus === 'ASSIGNED' ? 'bg-amber-100 text-amber-800' :
-                                                        'bg-slate-100 text-slate-800'
-                                                }`}>
-                                                {c.assignmentStatus}
-                                            </span>
-                                        </td>
-                                        <td className="px-6 py-4 text-sm text-slate-500">
-                                            {new Date(c.assignedAt).toLocaleDateString()}
-                                        </td>
-                                        <td className="px-6 py-4 text-right">
-                                            <Link
-                                                href={`/doctor/cases/${c.id}`}
-                                                className="text-blue-600 hover:text-blue-700 font-medium text-sm inline-flex items-center gap-1"
-                                            >
-                                                Details <ArrowRight size={14} />
-                                            </Link>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
+            <div className={styles.mainGrid}>
+                {/* Work Queue */}
+                <div className={styles.card}>
+                    <div className={styles.sectionTitle}>
+                        <CheckCircle2 size={20} className="text-indigo-600" />
+                        <span>Clinical Work Queue</span>
+                        <span className="ml-auto text-xs font-bold text-indigo-600 bg-indigo-50 px-3 py-1.5 rounded-full border border-indigo-100">
+                            {workQueue.length} TASKS PENDING
+                        </span>
                     </div>
-                )}
-            </div>
-        </div>
-    );
-}
+                    <div className="mt-2">
+                        {workQueue.map(task => <TaskRow key={task.id} task={task} />)}
+                        {workQueue.length === 0 && (
+                            <div className="p-12 text-center text-gray-400">
+                                <CheckCircle2 size={40} className="mx-auto mb-4 text-emerald-100" />
+                                <p className="font-medium text-gray-500">Workspace clear. All tasks completed!</p>
+                            </div>
+                        )}
+                    </div>
+                </div>
 
-function StatsCard({ title, value, icon, bg }: { title: string; value: string; icon: React.ReactNode; bg: string }) {
-    return (
-        <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-100 flex items-center gap-4">
-            <div className={`w-12 h-12 rounded-lg flex items-center justify-center ${bg}`}>
-                {icon}
-            </div>
-            <div>
-                <p className="text-sm text-slate-500 font-medium">{title}</p>
-                <p className="text-2xl font-bold text-slate-800">{value}</p>
+                {/* Sidebar Components */}
+                <aside className="space-y-6">
+                    <div className={`${styles.card} ${styles.prioritySection}`}>
+                        <div className={styles.sectionTitle}>
+                            <Calendar size={20} className="text-blue-600" />
+                            <span>Today's Schedule</span>
+                        </div>
+                        <div className="space-y-2">
+                            <div className={styles.scheduleItem}>
+                                <span className={styles.timeLabel}>10:30</span>
+                                <div>
+                                    <p className="font-bold text-gray-800 text-sm">Case Clarification Call</p>
+                                    <p className="text-xs text-gray-500">Patient: Ahmed V. • Zoom</p>
+                                </div>
+                            </div>
+                            <div className={styles.scheduleItem}>
+                                <span className={styles.timeLabel}>14:15</span>
+                                <div>
+                                    <p className="font-bold text-gray-800 text-sm">Clinical Board Meeting</p>
+                                    <p className="text-xs text-gray-500">Quarterly Review • Hall-B</p>
+                                </div>
+                            </div>
+                        </div>
+                        <button className="w-full mt-4 py-2.5 text-sm font-bold text-blue-600 hover:bg-white rounded-xl border border-blue-100 transition-all">
+                            Full Schedule
+                        </button>
+                    </div>
+
+                    <div className={styles.card}>
+                        <div className={styles.sectionTitle}>
+                            <PlusCircle size={20} className="text-indigo-600" />
+                            <span>Quick Actions</span>
+                        </div>
+                        <div className={styles.quickActionGrid}>
+                            <button className={styles.quickActionButton} onClick={() => router.push('/doctor/cases')}>
+                                <Search size={16} className="mb-2" />
+                                Find Cases
+                            </button>
+                            <button className={styles.quickActionButton} onClick={() => router.push('/doctor/settings')}>
+                                <Settings size={16} className="mb-2" />
+                                Settings
+                            </button>
+                            <button className={styles.quickActionButton} onClick={() => router.push('/doctor/profile')}>
+                                <Users size={16} className="mb-2" />
+                                My Profile
+                            </button>
+                            <button className={styles.quickActionButton} onClick={() => router.push('/doctor/schedule')}>
+                                <Calendar size={16} className="mb-2" />
+                                Work Log
+                            </button>
+                        </div>
+                    </div>
+                </aside>
             </div>
         </div>
     );

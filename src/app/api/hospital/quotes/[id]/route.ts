@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import prisma from '@/lib/prisma';
+import { prisma } from '@medical-tourism-project/shared-utilities';
 import { logCaseHistory } from '@/lib/notifications';
 import { createNotification } from '@/lib/notificationService';
 
@@ -147,6 +147,10 @@ export async function PUT(
             inclusions: existingQuote.inclusions,
             exclusions: existingQuote.exclusions,
             notes: existingQuote.notes,
+            costBreakdown: existingQuote.costBreakdown,
+            validUntil: existingQuote.validUntil,
+            termsAndConditions: existingQuote.termsAndConditions,
+            status: existingQuote.status,
         };
 
         // Extract update fields
@@ -200,6 +204,42 @@ export async function PUT(
             updateData.status = 'PENDING';
         }
 
+        // Get the next version number
+        const latestRevision = await prisma.quoteRevision.findFirst({
+            where: { quoteId },
+            orderBy: { versionNumber: 'desc' },
+            select: { versionNumber: true },
+        });
+        const nextVersionNumber = (latestRevision?.versionNumber || 0) + 1;
+
+        // Calculate what changed
+        const changes: Record<string, { oldValue: any; newValue: any }> = {};
+        const newValues = {
+            procedureName: updateData.procedureName,
+            costMin: updateData.costMin,
+            costMax: updateData.costMax,
+            currency: updateData.currency,
+            hospitalStayDays: updateData.hospitalStayDays,
+            totalStayDays: updateData.totalStayDays,
+            roomType: updateData.roomType,
+            inclusions: updateData.inclusions,
+            exclusions: updateData.exclusions,
+            notes: updateData.notes,
+            costBreakdown: updateData.costBreakdown,
+            validUntil: updateData.validUntil,
+            termsAndConditions: updateData.termsAndConditions,
+            status: updateData.status || existingQuote.status,
+        };
+
+        // Compare old and new values to track changes
+        Object.keys(newValues).forEach((key) => {
+            const oldVal = oldValues[key as keyof typeof oldValues];
+            const newVal = newValues[key as keyof typeof newValues];
+            if (oldVal !== newVal && (oldVal !== null || newVal !== null)) {
+                changes[key] = { oldValue: oldVal, newValue: newVal };
+            }
+        });
+
         const updatedQuote = await prisma.quote.update({
             where: { id: quoteId },
             data: updateData,
@@ -222,6 +262,32 @@ export async function PUT(
                         name: true,
                     },
                 },
+            },
+        });
+
+        // Create revision record
+        await prisma.quoteRevision.create({
+            data: {
+                quoteId,
+                versionNumber: nextVersionNumber,
+                changedBy: session.user.id,
+                changedByRole: 'HOSPITAL',
+                changeReason: body.changeReason || 'Quote updated',
+                procedureName: updatedQuote.procedureName,
+                costMin: updatedQuote.costMin,
+                costMax: updatedQuote.costMax,
+                currency: updatedQuote.currency,
+                hospitalStayDays: updatedQuote.hospitalStayDays,
+                totalStayDays: updatedQuote.totalStayDays,
+                roomType: updatedQuote.roomType,
+                inclusions: updatedQuote.inclusions,
+                exclusions: updatedQuote.exclusions,
+                notes: updatedQuote.notes,
+                costBreakdown: updatedQuote.costBreakdown,
+                validUntil: updatedQuote.validUntil,
+                termsAndConditions: updatedQuote.termsAndConditions,
+                status: updatedQuote.status,
+                changes: Object.keys(changes).length > 0 ? JSON.stringify(changes) : null,
             },
         });
 

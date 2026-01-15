@@ -5,22 +5,28 @@ import { ChatWidget } from '@/components/patient/ChatWidget';
 import WhatsAppChatWidget from '@/components/patient/WhatsAppChatWidget';
 import HelpButton from '@/components/patient/HelpButton';
 import { useState, useEffect } from 'react';
+import { useApiAuth } from '@/lib/api-auth';
 
 
 export default function MessagesPage() {
+    const { apiClient } = useApiAuth();
     const [cases, setCases] = useState<any[]>([]);
     const [selectedCaseId, setSelectedCaseId] = useState<string>('');
 
     useEffect(() => {
-        fetch('/api/patient/cases')
-            .then(res => res.json())
-            .then(data => {
+        const fetchCases = async () => {
+            try {
+                const data = await apiClient.get<{ cases: any[] }>('/api/patient/cases');
                 if (data.cases && data.cases.length > 0) {
                     setCases(data.cases);
                     setSelectedCaseId(data.cases[0].id);
                 }
-            });
-    }, []);
+            } catch (error) {
+                console.error('Error fetching cases:', error);
+            }
+        };
+        fetchCases();
+    }, [apiClient]);
 
     return (
         <div className="container mx-auto px-4 py-8">

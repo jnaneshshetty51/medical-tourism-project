@@ -1,0 +1,45 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "commonjs",
+    "lib": [
+      "ES2020"
+    ],
+    "outDir": "./dist",
+    "rootDir": "./",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "moduleResolution": "node",
+    "baseUrl": ".",
+    "paths": {
+      "@medical-tourism-project/shared-auth": [
+        "../../libs/shared/auth/src"
+      ],
+      "@medical-tourism-project/shared-constants": [
+        "../../libs/shared/constants/src"
+      ],
+      "@medical-tourism-project/shared-utilities": [
+        "../../libs/shared/utilities/src"
+      ],
+      "@medical-tourism-project/shared-validation": [
+        "../../libs/shared/validation/src"
+      ],
+      "@medical-tourism-project/shared-api-contracts": [
+        "../../libs/shared/api-contracts/src"
+      ]
+    },
+    "types": [
+      "node"
+    ]
+  },
+  "include": [
+    "**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist"
+  ]
+}

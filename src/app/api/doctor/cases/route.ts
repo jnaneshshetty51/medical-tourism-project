@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { verifyApiRouteAccess, isDoctorRole } from '@/lib/rbac';
-import prisma from '@/lib/prisma';
+import { verifyApiRouteAccess, isDoctorRole, Role } from '@/lib/rbac';
+import { prisma } from '@medical-tourism-project/shared-utilities';
 import { sanitizeCaseListForDoctor } from '@/lib/doctor-data-filter';
 
 export async function GET() {
@@ -16,7 +16,7 @@ export async function GET() {
         }
 
         // Verify user is a doctor
-        if (!isDoctorRole(session?.user?.role)) {
+        if (!isDoctorRole(session?.user?.role as Role)) {
             return NextResponse.json(
                 { error: 'Forbidden - Doctor access required' },
                 { status: 403 }
@@ -58,24 +58,40 @@ export async function GET() {
 
         // Flatten the response for easier consumption in the dashboard
         // IMPORTANT: Only include clinical data, exclude pricing/quotes/travel
-        const cases = assignments.map(a => ({
-            assignmentId: a.id,
-            role: a.role,
-            assignmentStatus: a.status,
-            assignedAt: a.assignedAt,
-            notes: a.notes,
-            id: a.case.id,
-            status: a.case.status,
-            treatmentType: a.case.treatmentType,
-            referenceNumber: a.case.referenceNumber,
-            createdAt: a.case.createdAt,
-            updatedAt: a.case.updatedAt,
-            patient: {
-                name: a.case.patient?.name || 'Unknown Patient',
-                country: a.case.patient?.country || null,
-            },
-            // Explicitly exclude: quotes, payments, travelPlan, travelCoordination, hospitalAssignments
-        }));
+        const cases = assignments.map(a => {
+            // Calculate SLA deadline (example: 48 hours from assignment for review cases)
+            let slaDeadline: string | undefined;
+            if (a.case.status === 'PENDING_OPINION' || a.case.status === 'REVIEW') {
+                const deadline = new Date(a.assignedAt);
+                deadline.setHours(deadline.getHours() + 48); // 48 hour SLA
+                slaDeadline = deadline.toISOString();
+            }
+
+            // Generate anonymized patient ID
+            const patientId = a.case.patientId || a.case.id;
+            const anonymizedId = patientId.slice(-6).toUpperCase();
+
+            return {
+                assignmentId: a.id,
+                role: a.role,
+                assignmentStatus: a.status,
+                assignedAt: a.assignedAt,
+                notes: a.notes,
+                id: a.case.id,
+                status: a.case.status,
+                treatmentType: a.case.treatmentType,
+                referenceNumber: a.case.referenceNumber,
+                createdAt: a.case.createdAt,
+                updatedAt: a.case.updatedAt,
+                slaDeadline,
+                patient: {
+                    name: a.case.patient?.name || 'Unknown Patient',
+                    country: a.case.patient?.country || null,
+                    anonymizedId,
+                },
+                // Explicitly exclude: quotes, payments, travelPlan, travelCoordination, hospitalAssignments
+            };
+        });
 
         // Sanitize to ensure no commercial data leaks through
         const sanitizedCases = sanitizeCaseListForDoctor(cases);

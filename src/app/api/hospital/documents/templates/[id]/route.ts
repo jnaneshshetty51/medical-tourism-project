@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { prisma } from '@/lib/prisma';
+import { prisma } from '@medical-tourism-project/shared-utilities';
 
 // GET /api/hospital/documents/templates/[id] - Get specific template
 export async function GET(

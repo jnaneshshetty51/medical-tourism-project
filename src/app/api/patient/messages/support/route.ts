@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { verifyApiRouteAccess, isPatientRole } from '@/lib/rbac';
-import prisma from '@/lib/prisma';
+import { verifyApiRouteAccess, isPatientRole, Role } from '@/lib/rbac';
+import { prisma } from '@medical-tourism-project/shared-utilities';
 import { sendEmail } from '@/lib/email';
 
 export async function POST(request: Request) {
@@ -16,7 +16,7 @@ export async function POST(request: Request) {
         }
 
         // Verify user is a patient
-        if (!isPatientRole(session?.user?.role)) {
+        if (!isPatientRole(session?.user?.role as Role)) {
             return NextResponse.json(
                 { error: 'Forbidden - Patient access required' },
                 { status: 403 }
@@ -36,7 +36,7 @@ export async function POST(request: Request) {
         // Find or create a general support case for this patient
         let supportCase = await prisma.case.findFirst({
             where: {
-                patientId: session.user.id,
+                patientId: session!.user!.id,
                 treatmentType: 'GENERAL_SUPPORT',
                 status: {
                     not: 'CLOSED',
@@ -51,7 +51,7 @@ export async function POST(request: Request) {
         if (!supportCase) {
             supportCase = await prisma.case.create({
                 data: {
-                    patientId: session.user.id,
+                    patientId: session!.user!.id,
                     treatmentType: 'GENERAL_SUPPORT',
                     destinationCity: 'Support',
                     medicalInfo: JSON.stringify({
@@ -68,7 +68,7 @@ export async function POST(request: Request) {
                     caseId: supportCase.id,
                     action: 'CASE_CREATED',
                     details: 'General support case created for patient assistance',
-                    performedBy: session.user.id,
+                    performedBy: session!.user!.id,
                 },
             });
         }
@@ -77,11 +77,9 @@ export async function POST(request: Request) {
         const message = await prisma.message.create({
             data: {
                 caseId: supportCase.id,
-                senderId: session.user.id,
-                recipientId: null, // Will be assigned to admin
+                senderId: session!.user!.id,
                 content: content.trim(),
                 type: 'TEXT',
-                source: 'PATIENT_SUPPORT_REQUEST',
             },
         });
 
@@ -99,7 +97,7 @@ export async function POST(request: Request) {
         });
 
         // Send email notification to admins
-        const emailSubject = subject || `New Support Request from ${session.user.name || session.user.email}`;
+        const emailSubject = subject || `New Support Request from ${session!.user!.name || session!.user!.email}`;
         const emailHtml = `
             <!DOCTYPE html>
             <html>
@@ -122,7 +120,7 @@ export async function POST(request: Request) {
                     <div class="content">
                         <p>A patient has sent a support request and needs assistance.</p>
                         <div class="message-box">
-                            <p><strong>Patient:</strong> ${session.user.name || session.user.email}</p>
+                            <p><strong>Patient:</strong> ${session!.user!.name || session!.user!.email}</p>
                             <p><strong>Message:</strong></p>
                             <p>${content.trim().replace(/\n/g, '<br>')}</p>
                         </div>

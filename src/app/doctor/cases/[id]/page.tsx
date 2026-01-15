@@ -40,7 +40,12 @@ export default function DoctorCaseDetailPage() {
 
     const fetchCaseDetail = async () => {
         try {
-            const res = await fetch(`/api/doctor/cases/${params.id}`);
+            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/api/doctor/cases/${params.id}`, {
+                credentials: 'include',
+                headers: {
+                    'Authorization': `Bearer ${(session as any)?.accessToken || ''}`,
+                },
+            });
             if (res.ok) {
                 const data = await res.json();
                 setCaseData(data.case);
@@ -64,9 +69,13 @@ export default function DoctorCaseDetailPage() {
         setError(null);
         setSuccessMsg(null);
         try {
-            const res = await fetch(`/api/doctor/cases/${params.id}`, {
+            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/api/doctor/cases/${params.id}`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${(session as any)?.accessToken || ''}`,
+                },
+                credentials: 'include',
                 body: JSON.stringify({ medicalOpinion, treatmentPlan }),
             });
             if (res.ok) {

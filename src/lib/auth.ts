@@ -3,8 +3,9 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
 import FacebookProvider from "next-auth/providers/facebook";
 import { PrismaAdapter } from "@next-auth/prisma-adapter";
-import prisma from "@/lib/prisma";
+import { prisma } from '@medical-tourism-project/shared-utilities';
 import bcrypt from "bcryptjs";
+import { logAudit } from "./audit";
 
 export const authOptions: NextAuthOptions = {
     adapter: PrismaAdapter(prisma),
@@ -54,10 +55,12 @@ export const authOptions: NextAuthOptions = {
                     throw new Error("Invalid email or password");
                 }
 
-                // Check if email is verified (only for credential-based login)
+                // Removed email verification check for dev convenience
+                /*
                 if (!user.emailVerified) {
                     throw new Error("EMAIL_NOT_VERIFIED");
                 }
+                */
 
                 const isPasswordValid = await bcrypt.compare(
                     credentials.password,
@@ -98,6 +101,15 @@ export const authOptions: NextAuthOptions = {
                     data: { emailVerified: new Date() },
                 });
             }
+
+            // Log successful sign-in
+            if (user?.id) {
+                await logAudit(user.id, 'LOGIN', 'User', user.id, {
+                    provider: account?.provider,
+                    role: (user as any).role
+                });
+            }
+
             return true;
         },
         async session({ session, token }) {
@@ -148,8 +160,8 @@ export const authOptions: NextAuthOptions = {
                 // Fetch profile completion status & language
                 const dbUser = await prisma.user.findUnique({
                     where: { id: user.id },
-                    select: { 
-                        profileCompleted: true, 
+                    select: {
+                        profileCompleted: true,
                         preferredLanguage: true,
                         passwordChangedAt: true,
                     },

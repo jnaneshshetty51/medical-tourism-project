@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import prisma from '@/lib/prisma';
+import { prisma } from '@medical-tourism-project/shared-utilities';
 
 export async function GET(req: Request) {
     try {
@@ -163,6 +163,32 @@ export async function POST(req: Request) {
         await prisma.caseHospitalAssignment.update({
             where: { id: assignment.id },
             data: { status: 'SUBMITTED' },
+        });
+
+        // Create initial revision record (version 1)
+        await prisma.quoteRevision.create({
+            data: {
+                quoteId: quote.id,
+                versionNumber: 1,
+                changedBy: session.user.id,
+                changedByRole: 'HOSPITAL',
+                changeReason: 'Initial quote creation',
+                procedureName: quote.procedureName,
+                costMin: quote.costMin,
+                costMax: quote.costMax,
+                currency: quote.currency,
+                hospitalStayDays: quote.hospitalStayDays,
+                totalStayDays: quote.totalStayDays,
+                roomType: quote.roomType,
+                inclusions: quote.inclusions,
+                exclusions: quote.exclusions,
+                notes: quote.notes,
+                costBreakdown: quote.costBreakdown,
+                validUntil: quote.validUntil,
+                termsAndConditions: quote.termsAndConditions,
+                status: quote.status,
+                changes: null, // No changes for initial creation
+            },
         });
 
         // Create case history entry

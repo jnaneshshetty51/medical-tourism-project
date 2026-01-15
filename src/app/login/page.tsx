@@ -5,6 +5,7 @@ import { signIn } from 'next-auth/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Mail, Lock, AlertCircle, CheckCircle2, ArrowRight, Shield } from 'lucide-react';
+import DevQuickLogin from '@/components/DevQuickLogin';
 
 function LoginPageContent() {
     const router = useRouter();
@@ -87,11 +88,14 @@ function LoginPageContent() {
             const passwordData = await passwordCheck.json();
 
             if (!passwordCheck.ok) {
+                /*
                 if (passwordData.error === 'EMAIL_NOT_VERIFIED') {
                     setError('Please verify your email address before logging in. Check your inbox for the verification link.');
                 } else {
                     setError(passwordData.error || 'Invalid email or password');
                 }
+                */
+                setError(passwordData.error || 'Invalid email or password');
                 setLoading(false);
                 return;
             }
@@ -115,8 +119,6 @@ function LoginPageContent() {
             if (result?.error) {
                 if (result.error === 'CredentialsSignin') {
                     setError('Invalid email or password. Please try again.');
-                } else if (result.error === 'EMAIL_NOT_VERIFIED') {
-                    setError('Please verify your email address before logging in. Check your inbox for the verification link.');
                 } else {
                     setError(result.error || 'Login failed. Please try again.');
                 }
@@ -373,6 +375,8 @@ function LoginPageContent() {
                         </p>
                     </div>
                 </div>
+
+                <DevQuickLogin />
 
                 {/* Footer */}
                 <div className="mt-8 text-center">

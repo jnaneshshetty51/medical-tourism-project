@@ -1,0 +1,37 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "baseUrl": ".",
+    "module": "Node16",
+    "moduleResolution": "node16",
+    "resolveJsonModule": true,
+    "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "types": [
+      "react-native"
+    ],
+    "paths": {
+      "@/*": [
+        "src/*"
+      ],
+      "@medical-tourism-project/mobile-shared": [
+        "../../libs/mobile/shared/src"
+      ],
+      "@medical-tourism-project/shared-constants": [
+        "../../libs/shared/constants/src"
+      ],
+      "@medical-tourism-project/shared-api-contracts": [
+        "../../libs/shared/api-contracts/src"
+      ]
+    }
+  },
+  "include": [
+    "**/*.ts",
+    "**/*.tsx"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
+}

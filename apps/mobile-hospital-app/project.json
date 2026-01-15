@@ -1,0 +1,26 @@
+{
+  "name": "mobile-hospital-app",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/mobile-hospital-app",
+  "projectType": "application",
+  "tags": ["type:app", "scope:mobile", "role:hospital"],
+  "targets": {
+    "start": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "cd apps/mobile-hospital-app && npx expo start",
+        "cwd": "{workspaceRoot}"
+      }
+    },
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "cd apps/mobile-hospital-app && npx expo build",
+        "cwd": "{workspaceRoot}"
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    }
+  }
+}

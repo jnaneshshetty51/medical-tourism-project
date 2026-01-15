@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { prisma } from '@/lib/prisma';
+import { prisma } from '@medical-tourism-project/shared-utilities';
 
 // Helper function to replace variables in template
 function replaceVariables(content: string, variables: any): string {

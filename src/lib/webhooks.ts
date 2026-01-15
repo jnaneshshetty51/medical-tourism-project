@@ -1,5 +1,5 @@
 import axios from 'axios';
-import prisma from '@/lib/prisma';
+import { prisma } from '@medical-tourism-project/shared-utilities';
 import crypto from 'crypto';
 
 export const triggerWebhook = async (event: string, payload: any) => {

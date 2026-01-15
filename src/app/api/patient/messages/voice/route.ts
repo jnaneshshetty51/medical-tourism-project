@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import prisma from '@/lib/prisma';
-import { uploadFile } from '@/lib/storage';
+import { prisma } from '@medical-tourism-project/shared-utilities';
+import { uploadFile } from '@medical-tourism-project/shared-utilities';
 
 export async function POST(req: Request) {
     try {
@@ -53,7 +53,7 @@ export async function POST(req: Request) {
         const extension = audioFile.name.split('.').pop() || 'webm';
         const fileName = `voice-${caseId}-${timestamp}.${extension}`;
 
-        // Upload to MinIO storage
+        // Upload to AWS S3 storage
         const { url } = await uploadFile(
             'documents',
             fileName,

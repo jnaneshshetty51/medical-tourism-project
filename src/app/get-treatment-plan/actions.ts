@@ -1,7 +1,7 @@
 'use server';
 
-import prisma from '@/lib/prisma';
-import { uploadFile, generateFileName } from '@/lib/storage';
+import { prisma } from '@medical-tourism-project/shared-utilities';
+import { uploadFile, generateFileName } from '@medical-tourism-project/shared-utilities';
 import { sendEmail } from '@/lib/email';
 import { shouldFlagAsDuplicate } from '@/lib/duplicate-detection';
 import { applyComplianceRulesToCase, getCountryCodeFromCity } from '@/lib/compliance-engine';
@@ -69,7 +69,7 @@ export async function submitEnquiry(formData: FormData) {
             patient = await prisma.patient.create({
                 data: {
                     userId: user.id,
-                    age: parseInt(rawData.age) || 0,
+                    age: parseInt(rawData.age || '0') || 0,
                     gender: rawData.gender,
                     country: rawData.country,
                     city: rawData.city,
@@ -86,7 +86,7 @@ export async function submitEnquiry(formData: FormData) {
             await prisma.patient.update({
                 where: { id: patient.id },
                 data: {
-                    age: parseInt(rawData.age) || patient.age,
+                    age: parseInt(rawData.age || '0') || patient.age,
                     gender: rawData.gender || patient.gender,
                     country: rawData.country || patient.country,
                     city: rawData.city || patient.city,
@@ -176,14 +176,14 @@ export async function submitEnquiry(formData: FormData) {
 
         // Apply country-specific compliance rules automatically
         try {
-            const countryCode = getCountryCodeFromCity(rawData.preferredDestination);
+            const countryCode = getCountryCodeFromCity(rawData.preferredDestination || '');
             if (countryCode) {
                 const complianceResult = await applyComplianceRulesToCase(
                     newCase.id,
                     countryCode,
                     rawData.treatmentType
                 );
-                
+
                 if (complianceResult.success) {
                     // Create history entry for compliance application
                     await prisma.caseHistory.create({
@@ -306,7 +306,7 @@ export async function submitEnquiry(formData: FormData) {
             `;
 
             await sendEmail(
-                rawData.email,
+                rawData.email || '',
                 'Welcome to AstraVeda Global Care - Your Treatment Plan Request Received',
                 welcomeEmailHtml
             );

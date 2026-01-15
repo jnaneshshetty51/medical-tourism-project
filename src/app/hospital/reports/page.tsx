@@ -3,6 +3,8 @@
 import { useState, useEffect } from 'react';
 
 import { Download, FileText, TrendingUp, Calendar } from 'lucide-react';
+import { buildApiUrl } from '@/lib/api-client';
+import { getAuthToken } from '@/lib/api-client';
 import styles from './reports.module.css';
 
 export default function HospitalReportsPage() {
@@ -30,7 +32,11 @@ export default function HospitalReportsPage() {
             params.append('endDate', endDate);
             params.append('format', format);
 
-            const res = await fetch(`/api/hospital/reports?${params.toString()}`);
+            const url = buildApiUrl(`/api/hospital/reports?${params.toString()}`);
+            const token = getAuthToken();
+            const res = await fetch(url, {
+                headers: token ? { 'Authorization': `Bearer ${token}` } : {},
+            });
 
             if (format === 'csv' || format === 'excel') {
                 const blob = await res.blob();
@@ -63,6 +69,9 @@ export default function HospitalReportsPage() {
                         Generate and export reports for your hospital's data.
                     </p>
                 </div>
+                <a href="/hospital/reports/custom" className={styles.customBuilderLink}>
+                    🎨 Custom Report Builder
+                </a>
             </div>
 
             <div className={styles.reportBuilder}>

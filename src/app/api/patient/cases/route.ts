@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { verifyApiRouteAccess, isPatientRole } from '@/lib/rbac';
-import prisma from '@/lib/prisma';
+import { verifyApiRouteAccess, isPatientRole, Role } from '@/lib/rbac';
+import { prisma } from '@medical-tourism-project/shared-utilities';
 
 export async function GET() {
     try {
@@ -15,7 +15,7 @@ export async function GET() {
         }
 
         // Verify user is a patient
-        if (!isPatientRole(session?.user?.role)) {
+        if (!isPatientRole(session?.user?.role as Role)) {
             return NextResponse.json(
                 { error: 'Forbidden - Patient access required' },
                 { status: 403 }

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { prisma } from '@/lib/prisma';
+import { prisma } from '@medical-tourism-project/shared-utilities';
 
 // POST /api/hospital/quotes/compare - Generate comparative quotes (3 tiers)
 export async function POST(request: Request) {

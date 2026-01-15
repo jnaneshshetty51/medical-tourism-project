@@ -1,0 +1,25 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": [
+        "src/*"
+      ],
+      "@medical-tourism-project/mobile-shared": [
+        "../../libs/mobile/shared/src"
+      ],
+      "@medical-tourism-project/shared-constants": [
+        "../../libs/shared/constants/src"
+      ],
+      "@medical-tourism-project/shared-api-contracts": [
+        "../../libs/shared/api-contracts/src"
+      ]
+    }
+  },
+  "include": [
+    "**/*.ts",
+    "**/*.tsx"
+  ]
+}

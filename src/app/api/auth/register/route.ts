@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import prisma from '@/lib/prisma';
+import { prisma } from '@medical-tourism-project/shared-utilities';
 import bcrypt from 'bcryptjs';
 import { createVerificationToken, sendVerificationEmail } from '@/lib/auth-utils';
 
@@ -44,7 +44,7 @@ export async function POST(req: Request) {
                 email,
                 password: hashedPassword,
                 role: 'PATIENT',
-                emailVerified: null, // Will be set after verification
+                emailVerified: new Date(), // Automatically verify email for dev convenience
             },
         });
 
@@ -60,10 +60,10 @@ export async function POST(req: Request) {
         }
 
         return NextResponse.json(
-            { 
-                message: 'User created successfully. Please check your email to verify your account.',
+            {
+                message: 'Account created successfully! You can now log in.',
                 userId: user.id,
-                requiresVerification: true,
+                requiresVerification: false,
             },
             { status: 201 }
         );

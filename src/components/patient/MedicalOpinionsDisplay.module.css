@@ -255,7 +255,7 @@
 }
 
 /* CSS Variables for Urgency Colors */
-:root {
+.container {
     --urgency-high: #dc2626;
     --urgency-medium: #f59e0b;
     --urgency-low: #10b981;
@@ -290,4 +290,3 @@
         grid-template-columns: 1fr;
     }
 }
-

@@ -10,6 +10,9 @@ interface PaymentModalProps {
     amount: number;
     currency?: string;
     onSuccess: () => void;
+    patientName?: string;
+    patientEmail?: string;
+    patientPhone?: string;
 }
 
 const loadScript = (src: string) => {
@@ -22,8 +25,59 @@ const loadScript = (src: string) => {
     });
 };
 
-export function PaymentModal({ isOpen, onClose, caseId, amount, currency = 'USD', onSuccess }: PaymentModalProps) {
+export function PaymentModal({
+    isOpen,
+    onClose,
+    caseId,
+    amount,
+    currency = 'USD',
+    onSuccess,
+    patientName,
+    patientEmail,
+    patientPhone,
+}: PaymentModalProps) {
     const [loading, setLoading] = useState(false);
+    const [patientData, setPatientData] = useState<{
+        name?: string;
+        email?: string;
+        phone?: string;
+    } | null>(null);
+
+    // Fetch patient data if not provided via props
+    const fetchPatientData = async () => {
+        if (patientName && patientEmail && patientPhone) {
+            return { name: patientName, email: patientEmail, phone: patientPhone };
+        }
+
+        if (patientData) {
+            return patientData;
+        }
+
+        try {
+            const caseRes = await fetch(`/api/admin/cases/${caseId}`);
+            if (caseRes.ok) {
+                const caseData = await caseRes.json();
+                const patient = caseData.case?.patient;
+                if (patient) {
+                    const data = {
+                        name: patient.name || '',
+                        email: patient.email || '',
+                        phone: patient.phone || '',
+                    };
+                    setPatientData(data);
+                    return data;
+                }
+            }
+        } catch (error) {
+            console.error('Error fetching patient data:', error);
+        }
+
+        return {
+            name: patientName || '',
+            email: patientEmail || '',
+            phone: patientPhone || '',
+        };
+    };
 
     const handlePayment = async () => {
         setLoading(true);
@@ -33,6 +87,9 @@ export function PaymentModal({ isOpen, onClose, caseId, amount, currency = 'USD'
                 alert('Razorpay SDK failed to load. Are you online?');
                 return;
             }
+
+            // Get patient data
+            const patient = await fetchPatientData();
 
             // 1. Create Order
             const orderRes = await fetch('/api/finance/razorpay/order', {
@@ -78,9 +135,9 @@ export function PaymentModal({ isOpen, onClose, caseId, amount, currency = 'USD'
                     }
                 },
                 prefill: {
-                    name: 'Patient Name', // TODO: Get from props
-                    email: 'patient@example.com',
-                    contact: '8660025993',
+                    name: patient.name || 'Patient',
+                    email: patient.email || '',
+                    contact: patient.phone || '',
                 },
                 theme: {
                     color: '#3399cc',

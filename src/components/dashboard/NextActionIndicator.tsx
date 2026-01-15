@@ -8,7 +8,7 @@ import { NextAction } from '@/lib/next-action-detector';
 
 interface NextActionIndicatorProps {
     actions: NextAction[];
-    role: 'PATIENT' | 'HOSPITAL' | 'ADMIN' | 'STAFF';
+    role: 'PATIENT' | 'HOSPITAL' | 'ADMIN' | 'STAFF' | 'DOCTOR';
 }
 
 export default function NextActionIndicator({ actions, role }: NextActionIndicatorProps) {
@@ -28,7 +28,7 @@ export default function NextActionIndicator({ actions, role }: NextActionIndicat
         const newDismissed = [...dismissedActions, actionId];
         setDismissedActions(newDismissed);
         localStorage.setItem(`dismissedActions-${role}`, JSON.stringify(newDismissed));
-        
+
         // Move to next action if available
         if (currentActionIndex < visibleActions.length - 1) {
             setCurrentActionIndex(currentActionIndex + 1);
@@ -75,9 +75,9 @@ export default function NextActionIndicator({ actions, role }: NextActionIndicat
     };
 
     return (
-        <div 
+        <div
             className={styles.container}
-            style={{ 
+            style={{
                 borderLeftColor: getPriorityColor(currentAction.priority),
                 borderLeftWidth: '4px',
             }}
@@ -110,7 +110,7 @@ export default function NextActionIndicator({ actions, role }: NextActionIndicat
                     <button
                         onClick={() => handleAction(currentAction.actionUrl)}
                         className={styles.actionButton}
-                        style={{ 
+                        style={{
                             background: `linear-gradient(135deg, ${getPriorityColor(currentAction.priority)}, ${getPriorityColor(currentAction.priority)}dd)`,
                         }}
                     >

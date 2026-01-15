@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { razorpay } from '@/lib/razorpay';
-import prisma from '@/lib/prisma';
+import { prisma } from '@medical-tourism-project/shared-utilities';
 import crypto from 'crypto';
 import { sendEmail } from '@/lib/email';
 import { triggerWebhook } from '@/lib/webhooks';

@@ -2,8 +2,8 @@ import { NextResponse } from 'next/server';
 import { Buffer } from 'buffer';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import prisma from '@/lib/prisma';
-import { generateFileName, uploadFile, validateFileSize, validateFileType } from '@/lib/storage';
+import { prisma } from '@medical-tourism-project/shared-utilities';
+import { generateFileName, uploadFile, validateFileSize, validateFileType } from '@medical-tourism-project/shared-utilities';
 import { logCaseHistory } from '@/lib/notifications';
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB

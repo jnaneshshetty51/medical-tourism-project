@@ -1,4 +1,4 @@
-import prisma from '@/lib/prisma';
+import { prisma } from '@medical-tourism-project/shared-utilities';
 
 interface PerformanceWeights {
     responseTime: number; // 0-1
@@ -95,7 +95,7 @@ export async function calculateHospitalPerformance(
     // Calculate patient feedback metrics
     const reviews = assignments
         .map(a => a.case.review)
-        .filter(r => r !== null);
+        .filter((r): r is NonNullable<typeof r> => r !== null && r !== undefined);
 
     const totalReviews = reviews.length;
     const avgRating = totalReviews > 0

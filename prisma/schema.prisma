@@ -37,7 +37,7 @@ model User {
   passportExpiry          DateTime?
   passportCopyUrl         String?
   notificationPreferences String? // JSON string for notification preferences
-  preferredLanguage       String  @default("en")
+  preferredLanguage       String    @default("en")
   passwordChangedAt       DateTime? // Track when password was last changed for session invalidation
 
   createdAt DateTime @default(now())
@@ -65,6 +65,7 @@ model User {
   notifications          Notification[]
   notificationPreference NotificationPreference? @relation("NotificationPreferences")
   pushSubscriptions      PushSubscription[]      @relation("PushSubscriptions")
+  pushNotificationDevices PushNotificationDevice[] @relation("PushNotificationDevices")
   waitlistEntries        WaitlistEntry[]
 
   // Video Testimonials
@@ -72,10 +73,22 @@ model User {
   verifiedTestimonials VideoTestimonial[] @relation("VerifiedTestimonials")
 
   // Chat
-  chatMessages      ChatMessage[]
-  chatParticipants  ChatParticipant[]
-  quickReplies      QuickReply[]
-  chatConversations ChatConversation[]
+  chatMessages          ChatMessage[]
+  chatParticipants      ChatParticipant[]
+  quickReplies          QuickReply[]
+  chatConversations     ChatConversation[]
+  CountryComplianceRule CountryComplianceRule[]
+
+  // Call Analytics
+  doctorCalls  CallAnalytics[] @relation("DoctorCalls")
+  patientCalls CallAnalytics[] @relation("PatientCalls")
+
+  // Marketing Costs
+  createdMarketingCosts MarketingCost[] @relation("MarketingCostCreator")
+
+  // Medical Oversight
+  eligibilityReviews CaseEligibilityReview[] @relation("CaseEligibilityReviewer")
+  riskAssessments    CaseRiskAssessment[]    @relation("CaseRiskAssessor")
 }
 
 model Account {
@@ -133,10 +146,10 @@ model Patient {
 }
 
 model Case {
-  id     String  @id @default(cuid())
+  id              String  @id @default(cuid())
   referenceNumber String? @unique // Human-readable ID e.g., CASE-2024-ABC12
-  status String  @default("NEW") // NEW, QUOTE_SHARED, IN_PROGRESS, CLOSED
-  source String? // Website, WhatsApp, Referral, Partner
+  status          String  @default("NEW") // NEW, QUOTE_SHARED, IN_PROGRESS, CLOSED
+  source          String? // Website, WhatsApp, Referral, Partner
 
   patientId String
   patient   User   @relation("PatientCases", fields: [patientId], references: [id])
@@ -144,8 +157,8 @@ model Case {
   assignedToId String?
   assignedTo   User?   @relation("AssignedStaff", fields: [assignedToId], references: [id])
 
-  treatmentType   String?
-  destinationCity String?
+  treatmentType      String?
+  destinationCity    String?
   destinationCountry String? // Country code (e.g., "IN", "US", "UK") for compliance rules
 
   medicalInfo           String? // Case-specific medical info overrides (JSON string)
@@ -163,7 +176,7 @@ model Case {
   recoveryProgress      String? // JSON progress tracking
   dischargeSummary      String? // JSON summary + docs
   testResults           String? // JSON list of lab/test results
-  
+
   // Admin Intervention & Dispute Resolution
   isCommunicationPaused Boolean @default(false)
   disputeStatus         String  @default("NONE") // NONE, OPEN, RESOLVED
@@ -171,12 +184,12 @@ model Case {
   disputeNotes          String?
 
   // Duplicate Detection
-  isDuplicate           Boolean @default(false)
-  originalCaseId        String? // Reference to the original case if this is a duplicate
-  originalCase          Case?   @relation("CaseDuplicates", fields: [originalCaseId], references: [id])
-  duplicateCases        Case[]  @relation("CaseDuplicates")
-  duplicateScore        Float?  // Similarity score (0-100) indicating how similar this case is to the original
-  duplicateReason       String? // Reason why this case was flagged as duplicate
+  isDuplicate     Boolean @default(false)
+  originalCaseId  String? // Reference to the original case if this is a duplicate
+  originalCase    Case?   @relation("CaseDuplicates", fields: [originalCaseId], references: [id])
+  duplicateCases  Case[]  @relation("CaseDuplicates")
+  duplicateScore  Float? // Similarity score (0-100) indicating how similar this case is to the original
+  duplicateReason String? // Reason why this case was flagged as duplicate
 
   quotes          Quote[]
   medicalOpinions MedicalOpinion[]
@@ -212,6 +225,9 @@ model Case {
   caseAssignments     CaseAssignment[]
   travelCoordination  TravelCoordination?
   surveys             Survey[]
+  eligibilityReviews  CaseEligibilityReview[]
+  riskAssessments     CaseRiskAssessment[]
+  escalations         CaseEscalation[]
   translations        CaseTranslation[]
   compliance          CaseCompliance[]
 
@@ -384,6 +400,9 @@ model Appointment {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  // Call Analytics
+  callAnalytics CallAnalytics[]
 
   @@index([caseId])
   @@index([date])
@@ -1359,54 +1378,109 @@ model Quote {
   // AI Recommendations
   recommendations QuoteRecommendation[]
 
+  // Revision History
+  revisions QuoteRevision[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 
+// Quote Revision History - Tracks all changes to quotes
+model QuoteRevision {
+  id      String @id @default(cuid())
+  quoteId String
+  quote   Quote  @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+
+  // Version tracking
+  versionNumber Int // Sequential version number (1, 2, 3, ...)
+
+  // Who made the change
+  changedBy   String // User ID who made the change
+  changedByRole String // Role: HOSPITAL, ADMIN, SYSTEM
+  changeReason String? // Reason for the change (e.g., "Patient requested revision", "Price update")
+
+  // Snapshot of quote data at this revision
+  procedureName String
+  costMin       Float
+  costMax       Float
+  currency      String @default("USD")
+  hospitalStayDays Int?
+  totalStayDays    Int?
+  roomType         String?
+  inclusions       String? // JSON or text
+  exclusions       String? // JSON or text
+  notes            String?
+  costBreakdown    String? // JSON
+  validUntil       DateTime?
+  termsAndConditions String?
+  
+  // Status at this revision
+  status String // PENDING, ACCEPTED, REJECTED, etc.
+
+  // What changed (JSON object with changed fields)
+  changes String? // JSON: { field: "costMin", oldValue: 10000, newValue: 12000 }
+
+  createdAt DateTime @default(now())
+
+  @@index([quoteId])
+  @@index([quoteId, versionNumber])
+  @@index([createdAt])
+}
+
 // Medical Opinion - Clinical Assessment from Doctors (separate from commercial quotes)
 model MedicalOpinion {
-  id        String   @id @default(cuid())
-  caseId    String
-  case      Case     @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  id     String @id @default(cuid())
+  caseId String
+  case   Case   @relation(fields: [caseId], references: [id], onDelete: Cascade)
 
   // Doctor/Medical Professional Information
-  doctorId      String? // Optional: specific doctor who provided opinion
-  doctor        Doctor? @relation(fields: [doctorId], references: [id])
-  hospitalId    String? // Optional: hospital where doctor practices
-  hospital      Hospital? @relation(fields: [hospitalId], references: [id])
-  providedBy    String   // Name of doctor/medical professional
-  credentials   String?  // Doctor's credentials and qualifications
+  doctorId       String? // Optional: specific doctor who provided opinion
+  doctor         Doctor?   @relation(fields: [doctorId], references: [id])
+  hospitalId     String? // Optional: hospital where doctor practices
+  hospital       Hospital? @relation(fields: [hospitalId], references: [id])
+  providedBy     String // Name of doctor/medical professional
+  credentials    String? // Doctor's credentials and qualifications
   specialization String? // Medical specialization
 
   // Clinical Assessment Content
-  clinicalAssessment String // Detailed clinical assessment and medical opinion
-  diagnosis          String? // Doctor's diagnosis
+  clinicalAssessment      String // Detailed clinical assessment and medical opinion
+  diagnosis               String? // Doctor's diagnosis
   treatmentRecommendation String? // Recommended treatment approach
-  treatmentPlan      String? // Detailed treatment plan (JSON or text)
-  risksAndBenefits   String? // Risks and benefits analysis
-  alternatives       String? // Alternative treatment options
-  urgency            String? // URGENT, MODERATE, ROUTINE
-  estimatedDuration  String? // Estimated treatment duration
-  recoveryTime       String? // Expected recovery time
+  treatmentPlan           String? // Detailed treatment plan (JSON or text)
+  risksAndBenefits        String? // Risks and benefits analysis
+  alternatives            String? // Alternative treatment options
+  urgency                 String? // URGENT, MODERATE, ROUTINE
+  estimatedDuration       String? // Estimated treatment duration
+  recoveryTime            String? // Expected recovery time
 
   // Medical Documentation
-  supportingDocuments String? // JSON array of document references
-  testRecommendations String? // Recommended tests or evaluations
+  supportingDocuments      String? // JSON array of document references
+  testRecommendations      String? // Recommended tests or evaluations
   preTreatmentRequirements String? // Pre-treatment requirements
 
+  // Follow-Up & Post-Treatment
+  followUpRecommendations String? // Doctor's specific advice after treatment
+  followUpTimeline        String? // Suggested dates for online check-ins
+  postOpNotes             String? // Summary of surgery/procedure results
+
   // Status and Moderation
-  status          String @default("DRAFT") // DRAFT, SUBMITTED, APPROVED, REJECTED, SHARED_WITH_PATIENT
-  moderationStatus String @default("PENDING") // PENDING, APPROVED, REJECTED, REVISION_REQUESTED
-  moderationNotes String? // Admin notes on moderation
-  approvedBy      String? // Admin who approved
-  approvedAt      DateTime?
+  status              String    @default("DRAFT") // DRAFT, SUBMITTED, APPROVED, REJECTED, SHARED_WITH_PATIENT
+  moderationStatus    String    @default("PENDING") // PENDING, APPROVED, REJECTED, REVISION_REQUESTED
+  moderationNotes     String? // Admin notes on moderation
+  approvedBy          String? // Admin who approved
+  approvedAt          DateTime?
   sharedWithPatientAt DateTime? // When shared with patient
+
+  // Medical Oversight Review
+  reviewedBy          String? // User ID who reviewed (for medical oversight)
+  reviewedAt          DateTime? // When reviewed
+  reviewNotes         String? // Review notes from medical oversight
 
   // Metadata
   isPrimary       Boolean @default(false) // Primary/leading medical opinion
   isSecondOpinion Boolean @default(false) // Marked as second opinion
-  language        String @default("en") // Language of the opinion
-  version         Int    @default(1) // Version number for revisions
+  language        String  @default("en") // Language of the opinion
+  version         Int     @default(1) // Version number for revisions
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1416,6 +1490,49 @@ model MedicalOpinion {
   @@index([hospitalId])
   @@index([status])
   @@index([moderationStatus])
+}
+
+// Medical Opinion Templates - Reusable templates for doctors
+model MedicalOpinionTemplate {
+  id         String   @id @default(cuid())
+  doctorId   String?  // Null for system-wide templates
+  hospitalId String?  // Null for doctor-specific templates
+  doctor     Doctor?  @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  hospital   Hospital? @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+
+  name        String
+  description String?
+  category    String // GENERAL, PRE_SURGERY, POST_TREATMENT, FOLLOW_UP, SPECIALTY_SPECIFIC
+  specialization String? // CARDIOLOGY, ORTHOPEDIC, etc.
+
+  // Template content with variables
+  clinicalAssessmentTemplate String // HTML/Markdown with {{patientName}}, {{treatmentType}}, etc.
+  diagnosisTemplate          String?
+  treatmentPlanTemplate      String?
+  risksAndBenefitsTemplate   String?
+  alternativesTemplate       String?
+
+  // Variables mapping
+  variables String? // JSON array: [{key: "patientName", label: "Patient Name", type: "text"}]
+
+  // Configuration
+  isDefault Boolean @default(false)
+  isPublic  Boolean @default(false) // Share with hospital team
+  isActive  Boolean @default(true)
+
+  // Usage tracking
+  usageCount Int       @default(0)
+  lastUsedAt DateTime?
+
+  createdBy String // User ID
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([doctorId])
+  @@index([hospitalId])
+  @@index([category])
+  @@index([specialization])
+  @@index([isActive])
 }
 
 model Payment {
@@ -1857,6 +1974,10 @@ model Doctor {
   totalCases      Int   @default(0)
   successRate     Float @default(0) // Percentage
   avgSatisfaction Float @default(0) // 0-5 rating
+  
+  // Compliance and Legal
+  hasAcceptedDisclaimer      Boolean   @default(false)
+  lastComplianceAcknowledge DateTime?
 
   // Availability
   isAvailable      Boolean @default(true)
@@ -1873,11 +1994,11 @@ model Doctor {
   displayOrder Int     @default(0)
 
   // Verification & Approval Status
-  verificationStatus String @default("PENDING") // PENDING, UNDER_REVIEW, VERIFIED, REJECTED, REVISION_REQUESTED
-  isVerified         Boolean @default(false) // Quick check - true only when verificationStatus === "VERIFIED"
+  verificationStatus String    @default("PENDING") // PENDING, UNDER_REVIEW, VERIFIED, REJECTED, REVISION_REQUESTED
+  isVerified         Boolean   @default(false) // Quick check - true only when verificationStatus === "VERIFIED"
   verifiedAt         DateTime?
   verifiedBy         String? // Admin user ID who verified
-  verificationNotes   String? // Admin notes on verification
+  verificationNotes  String? // Admin notes on verification
   rejectionReason    String? // Reason if rejected
 
   // Verification Documents (JSON array)
@@ -1888,6 +2009,7 @@ model Doctor {
   caseAssignments CaseAssignment[]
   testimonials    DoctorTestimonial[]
   medicalOpinions MedicalOpinion[]
+  opinionTemplates MedicalOpinionTemplate[]
   verification    DoctorVerification?
 
   createdAt DateTime @default(now())
@@ -1903,39 +2025,39 @@ model Doctor {
 
 // Doctor Verification & Credential Tracking
 model DoctorVerification {
-  id       String  @id @default(cuid())
-  doctorId String  @unique
-  doctor   Doctor  @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  id       String @id @default(cuid())
+  doctorId String @unique
+  doctor   Doctor @relation(fields: [doctorId], references: [id], onDelete: Cascade)
 
   // Credential Verification Status
-  medicalDegreeVerified    Boolean @default(false)
-  licenseVerified           Boolean @default(false)
-  licenseNumber             String?
-  licenseIssuingAuthority   String?
-  licenseExpiryDate          DateTime?
-  specializationVerified     Boolean @default(false)
-  certificationsVerified     Boolean @default(false)
-  experienceVerified         Boolean @default(false)
-  backgroundCheckCompleted   Boolean @default(false)
-  malpracticeInsuranceVerified Boolean @default(false)
+  medicalDegreeVerified        Boolean   @default(false)
+  licenseVerified              Boolean   @default(false)
+  licenseNumber                String?
+  licenseIssuingAuthority      String?
+  licenseExpiryDate            DateTime?
+  specializationVerified       Boolean   @default(false)
+  certificationsVerified       Boolean   @default(false)
+  experienceVerified           Boolean   @default(false)
+  backgroundCheckCompleted     Boolean   @default(false)
+  malpracticeInsuranceVerified Boolean   @default(false)
 
   // Verification Documents
-  medicalDegreeDocument     String? // URL to document
-  licenseDocument           String? // URL to license copy
-  certificationDocuments    String? // JSON array of certification document URLs
-  backgroundCheckDocument   String? // URL to background check report
+  medicalDegreeDocument        String? // URL to document
+  licenseDocument              String? // URL to license copy
+  certificationDocuments       String? // JSON array of certification document URLs
+  backgroundCheckDocument      String? // URL to background check report
   malpracticeInsuranceDocument String? // URL to insurance certificate
 
   // Admin Review Details
-  reviewedBy        String? // Admin user ID
-  reviewedAt        DateTime?
-  reviewNotes       String? // Detailed review notes
-  credentialScore    Int?    // 0-100 score based on verification completeness
+  reviewedBy      String? // Admin user ID
+  reviewedAt      DateTime?
+  reviewNotes     String? // Detailed review notes
+  credentialScore Int? // 0-100 score based on verification completeness
 
   // Status
-  status            String @default("PENDING") // PENDING, UNDER_REVIEW, VERIFIED, REJECTED
-  verificationDate   DateTime? // When fully verified
-  expiryDate         DateTime? // When verification expires (if applicable)
+  status           String    @default("PENDING") // PENDING, UNDER_REVIEW, VERIFIED, REJECTED
+  verificationDate DateTime? // When fully verified
+  expiryDate       DateTime? // When verification expires (if applicable)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1983,8 +2105,8 @@ model CaseAssignment {
   doctor   Doctor @relation(fields: [doctorId], references: [id], onDelete: Cascade)
 
   // Assignment details
-  role       String   @default("PRIMARY") // PRIMARY, ASSISTANT, CONSULTANT
-  assignedAt DateTime @default(now())
+  role       String    @default("PRIMARY") // PRIMARY, ASSISTANT, CONSULTANT
+  assignedAt DateTime  @default(now())
   assignedBy String // User ID who assigned
   dueDate    DateTime?
 
@@ -2683,7 +2805,7 @@ model Refund {
   reason          String?
   status          String // PENDING, PROCESSED, FAILED, REJECTED
   gatewayRefundId String?
-  refundType      String @default("FULL") // FULL, PARTIAL
+  refundType      String  @default("FULL") // FULL, PARTIAL
 
   // Tracking
   requestedBy String?
@@ -2710,6 +2832,7 @@ model Campaign {
   sentAt      DateTime?
 
   logs CampaignLog[]
+  marketingCosts MarketingCost[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -2750,7 +2873,7 @@ model IntegrationSettings {
 
 // Lead Management System
 model HospitalLead {
-  id         String   @id @default(cuid())
+  id         String    @id @default(cuid())
   hospitalId String?
   hospital   Hospital? @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
 
@@ -2963,14 +3086,14 @@ model HospitalUser {
 }
 
 model CaseHospitalAssignment {
-  id           String    @id @default(cuid())
-  caseId       String
-  hospitalId   String
-  status       String    @default("PENDING") // PENDING, SUBMITTED, APPROVED, REJECTED
+  id              String    @id @default(cuid())
+  caseId          String
+  hospitalId      String
+  status          String    @default("PENDING") // PENDING, SUBMITTED, APPROVED, REJECTED
   rejectionReason String?
-  instructions String?
-  dueDate      DateTime?
-  createdById  String?
+  instructions    String?
+  dueDate         DateTime?
+  createdById     String?
 
   medicalOpinion String?
   treatmentPlan  String?
@@ -2994,44 +3117,44 @@ model HospitalPerformanceMetrics {
   hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
 
   // Response Time Metrics (in hours)
-  avgResponseTime        Float   @default(0) // Average time to respond to case assignments
-  avgQuoteResponseTime   Float   @default(0) // Average time to submit quotes
-  avgFirstResponseTime   Float   @default(0) // Average time to first response
-  responseTimeScore      Float   @default(0) // 0-100 score based on response time (lower is better)
+  avgResponseTime      Float @default(0) // Average time to respond to case assignments
+  avgQuoteResponseTime Float @default(0) // Average time to submit quotes
+  avgFirstResponseTime Float @default(0) // Average time to first response
+  responseTimeScore    Float @default(0) // 0-100 score based on response time (lower is better)
 
   // Acceptance Rate Metrics
-  totalAssignments       Int     @default(0) // Total case assignments received
-  acceptedAssignments    Int     @default(0) // Assignments accepted
-  rejectedAssignments    Int     @default(0) // Assignments rejected
-  acceptanceRate         Float   @default(0) // Percentage of accepted assignments
-  acceptanceRateScore    Float   @default(0) // 0-100 score based on acceptance rate
+  totalAssignments    Int   @default(0) // Total case assignments received
+  acceptedAssignments Int   @default(0) // Assignments accepted
+  rejectedAssignments Int   @default(0) // Assignments rejected
+  acceptanceRate      Float @default(0) // Percentage of accepted assignments
+  acceptanceRateScore Float @default(0) // 0-100 score based on acceptance rate
 
   // Patient Feedback Metrics
-  totalReviews           Int     @default(0) // Total patient reviews
-  avgRating              Float   @default(0) // Average rating (1-5)
-  avgHospitalRating      Float   @default(0) // Average hospital-specific rating
-  avgServiceRating       Float   @default(0) // Average service rating
-  recommendationRate     Float   @default(0) // Percentage who would recommend
-  feedbackScore          Float   @default(0) // 0-100 score based on patient feedback
+  totalReviews       Int   @default(0) // Total patient reviews
+  avgRating          Float @default(0) // Average rating (1-5)
+  avgHospitalRating  Float @default(0) // Average hospital-specific rating
+  avgServiceRating   Float @default(0) // Average service rating
+  recommendationRate Float @default(0) // Percentage who would recommend
+  feedbackScore      Float @default(0) // 0-100 score based on patient feedback
 
   // Quote Quality Metrics
-  totalQuotes            Int     @default(0) // Total quotes submitted
-  acceptedQuotes         Int     @default(0) // Quotes accepted by patients
-  quoteAcceptanceRate    Float   @default(0) // Percentage of quotes accepted
-  avgQuoteCompetitiveness Float  @default(0) // How competitive quotes are (0-100)
+  totalQuotes             Int   @default(0) // Total quotes submitted
+  acceptedQuotes          Int   @default(0) // Quotes accepted by patients
+  quoteAcceptanceRate     Float @default(0) // Percentage of quotes accepted
+  avgQuoteCompetitiveness Float @default(0) // How competitive quotes are (0-100)
 
   // Overall Performance Score (weighted combination)
   overallPerformanceScore Float  @default(0) // 0-100 overall score
-  performanceTier        String  @default("STANDARD") // PREMIUM, STANDARD, BASIC, UNDER_REVIEW
+  performanceTier         String @default("STANDARD") // PREMIUM, STANDARD, BASIC, UNDER_REVIEW
 
   // Time-based tracking
-  lastCalculatedAt       DateTime @default(now())
-  calculationPeriod      String   @default("30d") // Period for calculations (7d, 30d, 90d, all)
+  lastCalculatedAt  DateTime @default(now())
+  calculationPeriod String   @default("30d") // Period for calculations (7d, 30d, 90d, all)
 
   // Performance trends
-  responseTimeTrend      String? // IMPROVING, STABLE, DECLINING
-  acceptanceRateTrend    String?
-  feedbackTrend          String?
+  responseTimeTrend   String? // IMPROVING, STABLE, DECLINING
+  acceptanceRateTrend String?
+  feedbackTrend       String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -3108,6 +3231,7 @@ model Hospital {
   websiteUrl         String?
   gallery            String? // JSON array of image URLs
   isPartner          Boolean @default(false)
+  performanceMetrics HospitalPerformanceMetrics?
 
   destinationId String?
   destination   Destination? @relation(fields: [destinationId], references: [id])
@@ -3139,6 +3263,7 @@ model Hospital {
   documentChecklists       DocumentChecklist[]
   internalNotes            InternalNote[]
   teamTasks                TeamTask[]
+  opinionTemplates         MedicalOpinionTemplate[]
   teamActivities           TeamActivity[]
   commissionRecords        CommissionRecord[]
   financialSummaries       FinancialSummary[]
@@ -3160,14 +3285,15 @@ model Hospital {
   surveyActionItems        SurveyActionItem[]
   npsRecords               NPSRecord[]
   videoTestimonials        VideoTestimonial[]
+  scheduledReports         ScheduledReport[]
 
   heroImage String?
   logo      String?
   seoTitle  String?
   seoDesc   String?
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt                  DateTime                    @default(now())
+  updatedAt                  DateTime                    @updatedAt
 }
 
 model BlogPost {
@@ -3288,6 +3414,35 @@ model NotificationPreference {
   updatedAt DateTime @updatedAt
 }
 
+// Notification Template - For automated notifications
+model NotificationTemplate {
+  id            String   @id @default(cuid())
+  name          String
+  trigger        String   // CASE_STATUS_CHANGE, OPINION_SUBMITTED, PAYMENT_DUE, SLA_BREACH, TRAVEL_MILESTONE
+  recipientType  String   // CASE_PATIENT, CASE_ASSIGNED_STAFF, HOSPITAL_STAFF, DOCTOR, SPECIFIC_USER, ALL_ADMINS
+  channels       String   // JSON array: ["IN_APP", "EMAIL", "WHATSAPP"]
+  
+  // Content
+  subject        String
+  message         String   // HTML content for email/in-app
+  whatsappMessage String?  // Plain text for WhatsApp (if different from message)
+  
+  // Metadata
+  priority        String   @default("NORMAL") // LOW, NORMAL, HIGH, URGENT
+  category        String?  // CASE, PAYMENT, TRAVEL, SLA_BREACH, etc.
+  link            String?  // URL to relevant page
+  
+  // Status
+  isActive        Boolean  @default(true)
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  @@index([trigger])
+  @@index([isActive])
+  @@index([recipientType])
+}
+
 model PushSubscription {
   id     String @id @default(cuid())
   userId String
@@ -3310,6 +3465,33 @@ model PushSubscription {
 
   @@index([userId])
   @@index([isActive])
+}
+
+// Mobile Push Notification Device (for Expo/React Native apps)
+model PushNotificationDevice {
+  id       String   @id @default(cuid())
+  userId   String
+  user     User     @relation("PushNotificationDevices", fields: [userId], references: [id], onDelete: Cascade)
+
+  // Expo Push Token
+  token    String   @unique
+
+  // Device information
+  deviceId String   // Unique device identifier
+  platform String   // 'ios' | 'android' | 'web'
+  deviceName String? // Optional device name/model
+
+  // Status
+  isActive   Boolean   @default(true)
+  lastUsedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, deviceId])
+  @@index([userId])
+  @@index([token])
+  @@index([platform])
 }
 
 // Quote Templates & Packages System
@@ -4045,85 +4227,85 @@ model QuickReply {
 
 // Country Compliance Rules System
 model CountryComplianceRule {
-  id                String   @id @default(cuid())
-  countryCode       String   // ISO 3166-1 alpha-2 country code (e.g., "IN", "US", "UK", "AE")
-  countryName       String   // Full country name
-  isActive          Boolean  @default(true)
-  
+  id          String  @id @default(cuid())
+  countryCode String // ISO 3166-1 alpha-2 country code (e.g., "IN", "US", "UK", "AE")
+  countryName String // Full country name
+  isActive    Boolean @default(true)
+
   // Document Requirements
-  requiredDocuments String   // JSON array of required document types
+  requiredDocuments String // JSON array of required document types
   // Format: [{ type: "PASSPORT", description: "Valid passport with 6 months validity", mandatory: true }, ...]
-  
+
   // Consent Forms
-  consentForms      String?  // JSON array of required consent forms
+  consentForms String? // JSON array of required consent forms
   // Format: [{ name: "Medical Consent", templateId: "xxx", mandatory: true, language: "en" }, ...]
-  
+
   // Legal Disclaimers
-  legalDisclaimers  String?  // JSON array of legal disclaimers
+  legalDisclaimers String? // JSON array of legal disclaimers
   // Format: [{ title: "Medical Tourism Disclaimer", content: "...", mustAcknowledge: true }, ...]
-  
+
   // Treatment-Specific Rules
-  treatmentRules    String?  // JSON object mapping treatment types to specific requirements
+  treatmentRules String? // JSON object mapping treatment types to specific requirements
   // Format: { "cardiac": { additionalDocs: [...], specialConsents: [...] }, ... }
-  
+
   // Hospital/Doctor Requirements
   hospitalRequirements String? // JSON array of requirements for hospitals
   doctorRequirements   String? // JSON array of requirements for doctors
-  
+
   // Regulatory Information
-  regulatoryBody     String?  // Name of regulatory body (e.g., "MCI", "NMC")
-  regulatoryWebsite  String?  // URL to regulatory body website
+  regulatoryBody      String? // Name of regulatory body (e.g., "MCI", "NMC")
+  regulatoryWebsite   String? // URL to regulatory body website
   licenseRequirements String? // JSON array of license requirements
-  
+
   // Additional Notes
-  notes              String?  // Additional compliance notes
-  lastUpdated        DateTime? // When rules were last reviewed/updated
-  
+  notes       String? // Additional compliance notes
+  lastUpdated DateTime? // When rules were last reviewed/updated
+
   // Metadata
-  createdById        String?
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
-  
-  createdBy          User?    @relation(fields: [createdById], references: [id])
-  appliedToCases      CaseCompliance[]
-  
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  createdBy      User?            @relation(fields: [createdById], references: [id])
+  appliedToCases CaseCompliance[]
+
   @@unique([countryCode])
   @@index([countryCode])
   @@index([isActive])
 }
 
 model CaseCompliance {
-  id                    String   @id @default(cuid())
-  caseId                String
-  case                  Case     @relation(fields: [caseId], references: [id], onDelete: Cascade)
-  complianceRuleId      String
-  complianceRule        CountryComplianceRule @relation(fields: [complianceRuleId], references: [id])
-  
+  id               String                @id @default(cuid())
+  caseId           String
+  case             Case                  @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  complianceRuleId String
+  complianceRule   CountryComplianceRule @relation(fields: [complianceRuleId], references: [id])
+
   // Compliance Status
-  status                String   @default("PENDING") // PENDING, IN_PROGRESS, COMPLIANT, NON_COMPLIANT, WAIVED
-  complianceScore       Float?   // 0-100 score based on requirements met
-  
+  status          String @default("PENDING") // PENDING, IN_PROGRESS, COMPLIANT, NON_COMPLIANT, WAIVED
+  complianceScore Float? // 0-100 score based on requirements met
+
   // Document Compliance
-  documentsSubmitted    String?  // JSON array of submitted document IDs
-  documentsRequired     String?  // JSON array of required document types
-  documentsMissing      String?  // JSON array of missing document types
-  
+  documentsSubmitted String? // JSON array of submitted document IDs
+  documentsRequired  String? // JSON array of required document types
+  documentsMissing   String? // JSON array of missing document types
+
   // Consent Compliance
-  consentsSigned        String?  // JSON array of signed consent form IDs
-  consentsRequired      String?  // JSON array of required consent forms
-  consentsMissing       String?  // JSON array of missing consent forms
-  
+  consentsSigned   String? // JSON array of signed consent form IDs
+  consentsRequired String? // JSON array of required consent forms
+  consentsMissing  String? // JSON array of missing consent forms
+
   // Legal Disclaimers
   disclaimersAcknowledged String? // JSON array of acknowledged disclaimers
-  
+
   // Compliance Notes
-  notes                 String?  // Admin notes on compliance
-  lastReviewedAt        DateTime?
-  lastReviewedBy        String?
-  
-  createdAt             DateTime @default(now())
-  updatedAt             DateTime @updatedAt
-  
+  notes          String? // Admin notes on compliance
+  lastReviewedAt DateTime?
+  lastReviewedBy String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   @@unique([caseId, complianceRuleId])
   @@index([caseId])
   @@index([status])
@@ -4134,3 +4316,263 @@ model CaseCompliance {
 // chatParticipants  ChatParticipant[]
 // quickReplies      QuickReply[]
 // chatConversations ChatConversation[]
+
+// Scheduled Reports
+model ScheduledReport {
+  id String @id @default(cuid())
+
+  hospitalId String?
+  hospital   Hospital? @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+
+  // Report details
+  name        String
+  reportType  String // ANALYTICS, FINANCIAL, CASES, QUOTES, CUSTOM
+  format      String  @default("EXCEL") // EXCEL, PDF, CSV
+  frequency   String  @default("ONCE") // ONCE, DAILY, WEEKLY, MONTHLY
+  schedule    String? // Cron expression or date for one-time reports
+
+  // Report configuration
+  dateRange   String? // JSON: {startDate, endDate} or preset like "LAST_30_DAYS"
+  filters     String? // JSON: Additional filters for the report
+  recipients  String? // JSON array of email addresses
+
+  // Status
+  status      String  @default("ACTIVE") // ACTIVE, PAUSED, COMPLETED
+  lastRunAt   DateTime?
+  nextRunAt   DateTime?
+  runCount    Int     @default(0)
+
+  // Generated report
+  reportUrl   String? // URL to the generated report file
+  reportSize  Int?    // File size in bytes
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([hospitalId])
+  @@index([status])
+  @@index([nextRunAt])
+}
+
+// Platform Settings
+model Settings {
+  id String @id @default("platform") // Single row for platform settings
+
+  // Platform Information
+  platformName String @default("Hospenz Admin")
+  supportEmail String @default("support@hospenz.com")
+  supportPhone String?
+  companyAddress String?
+
+  // Security Settings
+  enable2FA Boolean @default(false)
+  sessionTimeout String @default("30") // minutes
+  passwordMinLength String @default("8")
+  maxLoginAttempts String @default("5")
+  lockoutDuration String @default("30") // minutes
+
+  // Notification Settings
+  emailNotifications Boolean @default(true)
+  smsNotifications Boolean @default(false)
+
+  // Platform Features
+  maintenanceMode Boolean @default(false)
+  allowRegistration Boolean @default(true)
+  requireEmailVerification Boolean @default(true)
+
+  // API & Performance
+  apiRateLimit String @default("100") // requests per minute
+
+  // System Settings
+  enableAuditLog Boolean @default(true)
+  dataRetentionDays String @default("365")
+  backupFrequency String @default("daily") // daily, weekly, monthly
+  enableAnalytics Boolean @default(true)
+  enableErrorTracking Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Call Analytics
+model CallAnalytics {
+  id String @id @default(cuid())
+
+  // Appointment reference
+  appointmentId String?
+  appointment Appointment? @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+
+  // Call identification
+  roomId String @unique // Unique room/session identifier
+  callType String @default("VIDEO") // VIDEO, AUDIO, SCREEN_SHARE
+
+  // Participants
+  doctorId String?
+  doctor User? @relation("DoctorCalls", fields: [doctorId], references: [id], onDelete: SetNull)
+  patientId String?
+  patient User? @relation("PatientCalls", fields: [patientId], references: [id], onDelete: SetNull)
+
+  // Timing
+  startedAt DateTime @default(now())
+  endedAt DateTime?
+  duration Int? // Duration in seconds
+
+  // Status
+  status String @default("started") // started, completed, failed, abandoned
+
+  // Quality metrics
+  connectionQuality String? // excellent, good, poor
+  videoQuality String? // HD, SD, LOW
+  audioQuality String? // CLEAR, CHOPPY, POOR
+  packetLoss Float? // Percentage
+  jitter Float? // Milliseconds
+  latency Int? // Milliseconds
+
+  // Error tracking
+  error String?
+  errorCode String?
+  errorDetails String? // JSON string for additional error context
+
+  // Recording (if enabled)
+  recordingUrl String?
+  recordingDuration Int? // Seconds
+  recordingSize Int? // Bytes
+
+  // Metadata
+  userAgent String?
+  platform String? // WEB, MOBILE_IOS, MOBILE_ANDROID
+  browser String?
+  deviceType String? // DESKTOP, TABLET, MOBILE
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([appointmentId])
+  @@index([doctorId])
+  @@index([patientId])
+  @@index([roomId])
+  @@index([startedAt])
+  @@index([status])
+}
+
+// Marketing Cost Tracking
+model MarketingCost {
+  id String @id @default(cuid())
+
+  // Cost details
+  amount Float // Cost amount
+  currency String @default("USD")
+  costType String // CAMPAIGN, AD_SPEND, CONTENT_CREATION, AGENCY_FEE, PLATFORM_FEE, OTHER
+
+  // Campaign reference (optional)
+  campaignId String?
+  campaign Campaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+
+  // Provider/Platform
+  provider String? // GOOGLE_ADS, FACEBOOK_ADS, LINKEDIN, EMAIL_PLATFORM, etc.
+  platform String? // Additional platform identifier
+
+  // Date tracking
+  date DateTime @default(now()) // Date when cost was incurred
+  periodStart DateTime? // Start of billing period
+  periodEnd DateTime? // End of billing period
+
+  // Description
+  description String?
+  notes String?
+
+  // Attribution
+  source String? // Marketing source/channel
+  campaignName String? // Campaign name if not linked to Campaign model
+  utmSource String?
+  utmMedium String?
+  utmCampaign String?
+
+  // Metrics (for ROI calculation)
+  impressions Int? // Ad impressions
+  clicks Int? // Ad clicks
+  conversions Int? // Conversions/leads generated
+  revenueAttributed Float? // Revenue attributed to this cost
+
+  // Status
+  status String @default("PENDING") // PENDING, APPROVED, PAID, DISPUTED
+
+  // Approval workflow
+  approvedBy String? // User ID
+  approvedAt DateTime?
+  paidAt DateTime?
+
+  // Created by
+  createdBy String? // User ID who created this entry
+  createdByUser User? @relation("MarketingCostCreator", fields: [createdBy], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([campaignId])
+  @@index([date])
+  @@index([costType])
+  @@index([provider])
+  @@index([status])
+  @@index([periodStart, periodEnd])
+}
+
+// Case Eligibility Review - Medical Oversight
+model CaseEligibilityReview {
+  id          String   @id @default(cuid())
+  caseId      String
+  case        Case     @relation(fields: [caseId], references: [id], onDelete: Cascade)
+
+  isEligible  Boolean
+  reason      String
+  reviewedBy  String
+  reviewer    User     @relation("CaseEligibilityReviewer", fields: [reviewedBy], references: [id])
+  riskLevel   String   @default("LOW") // LOW, MEDIUM, HIGH, CRITICAL
+  flags       String?  // JSON array of flag strings
+
+  reviewedAt  DateTime @default(now())
+
+  @@index([caseId])
+  @@index([reviewedBy])
+  @@index([reviewedAt])
+}
+
+// Case Risk Assessment - Medical Oversight
+model CaseRiskAssessment {
+  id                String   @id @default(cuid())
+  caseId            String
+  case              Case     @relation(fields: [caseId], references: [id], onDelete: Cascade)
+
+  riskLevel         String   // LOW, MEDIUM, HIGH, CRITICAL
+  riskFactors       String   // JSON array of risk factor strings
+  recommendedAction String
+  assessedBy        String
+  assessor          User     @relation("CaseRiskAssessor", fields: [assessedBy], references: [id])
+
+  assessedAt        DateTime @default(now())
+
+  @@index([caseId])
+  @@index([riskLevel])
+  @@index([assessedBy])
+  @@index([assessedAt])
+}
+
+// Case Escalation - Medical Oversight
+model CaseEscalation {
+  id          String   @id @default(cuid())
+  caseId      String
+  case        Case     @relation(fields: [caseId], references: [id], onDelete: Cascade)
+
+  reason      String
+  escalatedBy String
+  escalatedTo String   // User ID of senior advisor or admin
+  status      String   @default("PENDING") // PENDING, REVIEWED, RESOLVED
+
+  escalatedAt DateTime @default(now())
+  resolvedAt  DateTime?
+
+  @@index([caseId])
+  @@index([escalatedBy])
+  @@index([status])
+  @@index([escalatedAt])
+}

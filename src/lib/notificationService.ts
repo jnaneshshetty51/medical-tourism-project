@@ -1,6 +1,6 @@
 // Notification Service - Helper functions for creating notifications
 
-import { prisma } from '@/lib/prisma';
+import { prisma } from '@medical-tourism-project/shared-utilities';
 
 interface NotificationData {
   userId: string;
@@ -373,6 +373,49 @@ export async function notifyAdminMessage(
     link,
     priority: 'HIGH',
     category: 'MESSAGE',
-    metadata: { caseId, senderRole: 'ADMIN' },
   });
 }
+
+/**
+ * Trigger notifications when admin requests a revision from a doctor
+ */
+export async function notifyDoctorRevisionRequested(
+  caseId: string,
+  hospitalId: string,
+  reason: string
+) {
+  // Find all doctors assigned to this case from this hospital
+  const assignments = await prisma.caseAssignment.findMany({
+    where: {
+      caseId,
+      doctor: {
+        hospitalId,
+      },
+    },
+    select: {
+      doctorId: true,
+      doctor: {
+        select: {
+          userId: true,
+          name: true,
+        },
+      },
+    },
+  });
+
+  for (const assignment of assignments) {
+    if (assignment.doctor.userId) {
+      await createNotification({
+        userId: assignment.doctor.userId,
+        type: 'MEDICAL_OPINION',
+        title: 'Revision Requested',
+        message: `Admin requested a revision for your medical opinion: ${reason}`,
+        link: `/doctor/cases/${caseId}`,
+        priority: 'HIGH',
+        category: 'CASE_UPDATE',
+        metadata: { caseId, reason },
+      });
+    }
+  }
+}
+

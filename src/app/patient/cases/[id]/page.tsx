@@ -140,6 +140,25 @@ interface CaseData {
     history?: HistoryEvent[];
     review?: any | null;
     unifiedTimeline: any[];
+    travelPlan?: {
+        visaStatus?: string;
+        flightStatus?: string;
+        hotelStatus?: string;
+        airportPickupStatus?: string;
+    };
+    travelCoordination?: {
+        arrivalDate?: string;
+        arrivalFlightNo?: string;
+        arrivalAirport?: string;
+        hotelName?: string;
+        hotelCheckIn?: string;
+        hotelCheckOut?: string;
+        pickupArranged?: boolean;
+        pickupDriver?: string;
+        visaStatus?: string;
+        visaApprovalDate?: string;
+    };
+    medicalOpinions?: any[];
 }
 
 const carePlanFieldMap: Record<keyof CarePlanData, keyof CaseData> = {
@@ -166,7 +185,6 @@ export default function CaseDetail() {
     const [showUploadModal, setShowUploadModal] = useState(false);
     const [showTranslation, setShowTranslation] = useState(false);
     const [showCancelModal, setShowCancelModal] = useState(false);
-    const [cancelReason, setCancelReason] = useState('');
     const [cancelReason, setCancelReason] = useState('');
 
     const fetchCase = useCallback(async () => {
@@ -930,7 +948,7 @@ export default function CaseDetail() {
             />
 
             {/* Help Button - Always Available */}
-            <HelpButton 
+            <HelpButton
                 caseId={caseData.id}
                 caseTitle={`${caseData.treatmentType || 'Treatment'} - ${caseData.destinationCity || 'Destination'}`}
             />

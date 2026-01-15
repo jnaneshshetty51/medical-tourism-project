@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import prisma from '@/lib/prisma';
+import { prisma } from '@medical-tourism-project/shared-utilities';
 
 // This endpoint would integrate with push notification services
 // For now, it's a placeholder that can be extended with Firebase Cloud Messaging, OneSignal, etc.

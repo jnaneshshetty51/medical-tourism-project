@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import prisma from '@/lib/prisma';
+import { prisma } from '@medical-tourism-project/shared-utilities';
 import { createVerificationToken, sendPasswordResetEmail } from '@/lib/auth-utils';
 
 export async function POST(req: Request) {

@@ -31,7 +31,8 @@ const INTEGRATION_ICONS: Record<string, any> = {
     razorpay: CreditCard,
     email: Mail,
     sms: MessageSquare,
-    minio: Database,
+    s3: Database,
+    aws: Database,
     calendar: Calendar,
 };
 

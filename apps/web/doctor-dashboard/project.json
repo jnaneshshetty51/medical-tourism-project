@@ -1,0 +1,46 @@
+{
+  "name": "doctor-dashboard",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/web/doctor-dashboard/src",
+  "projectType": "application",
+  "tags": ["type:app", "scope:web", "role:doctor"],
+  "targets": {
+    "build": {
+      "executor": "@nx/next:build",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "outputPath": "dist/apps/web/doctor-dashboard"
+      }
+    },
+    "serve": {
+      "executor": "@nx/next:server",
+      "defaultConfiguration": "development",
+      "options": {
+        "buildTarget": "doctor-dashboard:build",
+        "dev": true,
+        "port": 3004
+      },
+      "configurations": {
+        "production": {
+          "buildTarget": "doctor-dashboard:build:production",
+          "dev": false
+        },
+        "development": {
+          "buildTarget": "doctor-dashboard:build:development",
+          "dev": true
+        }
+      }
+    },
+    "export": {
+      "executor": "@nx/next:export",
+      "options": {
+        "buildTarget": "doctor-dashboard:build"
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "outputs": ["{options.outputFile}"]
+    }
+  }
+}

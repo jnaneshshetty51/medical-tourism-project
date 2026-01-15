@@ -1,6 +1,8 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import * as XLSX from 'xlsx';
+import { useRealtimeAnalytics } from '@/hooks/useRealtimeAnalytics';
 import styles from './advanced.module.css';
 
 interface AnalyticsData {
@@ -55,13 +57,41 @@ interface AnalyticsData {
 export default function AdvancedAnalyticsPage() {
   const [data, setData] = useState<AnalyticsData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [realTimeEnabled, setRealTimeEnabled] = useState(true);
   const [dateRange, setDateRange] = useState({
     startDate: '',
     endDate: '',
   });
+  const initialFetchDone = useRef(false);
+
+  // Real-time analytics hook
+  const { isConnected, lastUpdate } = useRealtimeAnalytics({
+    enabled: realTimeEnabled && !!data, // Only enable after initial fetch
+    startDate: dateRange.startDate || undefined,
+    endDate: dateRange.endDate || undefined,
+    onUpdate: (updatedData) => {
+      // Update data when real-time updates arrive
+      // Note: The SSE endpoint sends hospital analytics format, 
+      // but this page uses detailed analytics format
+      // For now, we'll trigger a refresh on update
+      if (realTimeEnabled) {
+        fetchAnalytics();
+      }
+    },
+  });
 
   useEffect(() => {
-    fetchAnalytics();
+    if (!initialFetchDone.current) {
+      fetchAnalytics();
+      initialFetchDone.current = true;
+    }
+  }, []);
+
+  useEffect(() => {
+    // Refetch when date range changes
+    if (initialFetchDone.current) {
+      fetchAnalytics();
+    }
   }, [dateRange]);
 
   const fetchAnalytics = async () => {
@@ -86,8 +116,131 @@ export default function AdvancedAnalyticsPage() {
 
   const handleExportExcel = () => {
     if (!data) return;
-    alert('Excel export functionality ready - requires xlsx library integration');
-    // TODO: Implement actual Excel export
+
+    try {
+      const workbook = XLSX.utils.book_new();
+
+      // Sheet 1: Summary
+      const summaryData = [
+        ['Hospital Analytics Report'],
+        ['Generated:', new Date().toLocaleString()],
+        ['Date Range:', `${dateRange.startDate || 'All'} to ${dateRange.endDate || 'All'}`],
+        [],
+        ['QUOTE WIN/LOSS ANALYSIS'],
+        ['Total Quotes', data.quoteWinLoss.total],
+        ['Accepted', data.quoteWinLoss.accepted],
+        ['Rejected', data.quoteWinLoss.rejected],
+        ['Pending', data.quoteWinLoss.pending],
+        ['Win Rate (%)', data.quoteWinLoss.winRate],
+        ['Average Quote Value', data.quoteWinLoss.averageQuoteValue],
+        [],
+        ['RESPONSE TIME METRICS'],
+        ['Avg Time to Quote (hrs)', data.avgTimeToQuote],
+        ['Avg Response Time (hrs)', data.avgResponseTime],
+        [],
+        ['REVENUE'],
+        ['Total Revenue', data.revenue.total],
+        ['Forecasted - Next Month', data.revenue.forecasted.nextMonth],
+        ['Forecasted - Next Quarter', data.revenue.forecasted.nextQuarter],
+        ['Forecasted - Next Year', data.revenue.forecasted.nextYear],
+        [],
+        ['LEAD METRICS'],
+        ['Total Leads', data.leadMetrics.total],
+        ['Converted', data.leadMetrics.converted],
+        ['Lost', data.leadMetrics.lost],
+        ['Conversion Rate (%)', data.leadMetrics.conversionRate],
+        ['Avg Lead Score', data.leadMetrics.avgScore],
+        [],
+        ['YEAR-OVER-YEAR COMPARISON'],
+        ['Cases - Current Year', data.yoyComparison.cases.current],
+        ['Cases - Previous Year', data.yoyComparison.cases.previous],
+        ['Cases - Growth (%)', data.yoyComparison.cases.growth],
+      ];
+
+      const summarySheet = XLSX.utils.aoa_to_sheet(summaryData);
+      XLSX.utils.book_append_sheet(workbook, summarySheet, 'Summary');
+
+      // Sheet 2: Revenue by Treatment
+      const treatmentData = [
+        ['Treatment', 'Revenue'],
+        ...Object.entries(data.revenue.byTreatment).map(([treatment, revenue]) => [
+          treatment,
+          revenue,
+        ]),
+      ];
+      const treatmentSheet = XLSX.utils.aoa_to_sheet(treatmentData);
+      XLSX.utils.book_append_sheet(workbook, treatmentSheet, 'Revenue by Treatment');
+
+      // Sheet 3: Profitable Treatments
+      const profitableData = [
+        ['Rank', 'Treatment', 'Revenue', 'Cases', 'Avg Value'],
+        ...data.profitableTreatments.map((t, index) => [
+          index + 1,
+          t.treatment,
+          t.revenue,
+          t.count,
+          t.avgValue,
+        ]),
+      ];
+      const profitableSheet = XLSX.utils.aoa_to_sheet(profitableData);
+      XLSX.utils.book_append_sheet(workbook, profitableSheet, 'Profitable Treatments');
+
+      // Sheet 4: Top Countries
+      const countriesData = [
+        ['Rank', 'Country', 'Patient Count'],
+        ...data.topCountries.map((c, index) => [index + 1, c.country, c.count]),
+      ];
+      const countriesSheet = XLSX.utils.aoa_to_sheet(countriesData);
+      XLSX.utils.book_append_sheet(workbook, countriesSheet, 'Top Countries');
+
+      // Sheet 5: Seasonal Trends
+      const seasonalData = [
+        ['Month', 'Cases', 'Revenue', 'Quotes'],
+        ...Object.entries(data.seasonalTrends).map(([month, metrics]) => [
+          month,
+          metrics.cases,
+          metrics.revenue,
+          metrics.quotes,
+        ]),
+      ];
+      const seasonalSheet = XLSX.utils.aoa_to_sheet(seasonalData);
+      XLSX.utils.book_append_sheet(workbook, seasonalSheet, 'Seasonal Trends');
+
+      // Sheet 6: Surgeon Utilization
+      if (data.surgeonUtilization && data.surgeonUtilization.length > 0) {
+        const surgeonData = [
+          ['Surgeon', 'Specialization', 'Bookings', 'Utilization (%)'],
+          ...data.surgeonUtilization.map((s) => [
+            s.name,
+            s.specialization,
+            s.bookings,
+            s.utilization,
+          ]),
+        ];
+        const surgeonSheet = XLSX.utils.aoa_to_sheet(surgeonData);
+        XLSX.utils.book_append_sheet(workbook, surgeonSheet, 'Surgeon Utilization');
+      }
+
+      // Sheet 7: Treatment Capacity
+      const capacityData = [
+        ['Treatment', 'Capacity'],
+        ...Object.entries(data.treatmentCapacity).map(([treatment, capacity]) => [
+          treatment,
+          capacity,
+        ]),
+      ];
+      const capacitySheet = XLSX.utils.aoa_to_sheet(capacityData);
+      XLSX.utils.book_append_sheet(workbook, capacitySheet, 'Treatment Capacity');
+
+      // Generate filename
+      const filename = `hospital-analytics-${dateRange.startDate || 'all'}-${dateRange.endDate || 'all'}-${new Date().toISOString().split('T')[0]}.xlsx`;
+
+      // Write file
+      XLSX.writeFile(workbook, filename);
+    } catch (error) {
+      console.error('Error exporting to Excel:', error);
+      alert('Failed to export to Excel. Please try again.');
+    }
   };
 
   const handleExportPDF = () => {
@@ -145,6 +298,75 @@ export default function AdvancedAnalyticsPage() {
   }
 
   return (
+    <>
+      {/* Real-time indicator */}
+      {realTimeEnabled && isConnected && (
+        <div style={{
+          position: 'fixed',
+          top: '80px',
+          right: '20px',
+          zIndex: 1000,
+          background: '#10b981',
+          color: 'white',
+          padding: '8px 16px',
+          borderRadius: '8px',
+          fontSize: '14px',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px',
+          boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+        }}>
+          <span style={{
+            width: '8px',
+            height: '8px',
+            borderRadius: '50%',
+            background: 'white',
+            animation: 'pulse 2s infinite',
+          }} />
+          Live Updates {lastUpdate && `(${new Date(lastUpdate).toLocaleTimeString()})`}
+          <button
+            onClick={() => setRealTimeEnabled(false)}
+            style={{
+              marginLeft: '8px',
+              background: 'rgba(255,255,255,0.2)',
+              border: 'none',
+              color: 'white',
+              padding: '4px 8px',
+              borderRadius: '4px',
+              cursor: 'pointer',
+            }}
+          >
+            Disable
+          </button>
+        </div>
+      )}
+      {!realTimeEnabled && (
+        <div style={{
+          position: 'fixed',
+          top: '80px',
+          right: '20px',
+          zIndex: 1000,
+          background: '#6b7280',
+          color: 'white',
+          padding: '8px 16px',
+          borderRadius: '8px',
+          fontSize: '14px',
+        }}>
+          <button
+            onClick={() => setRealTimeEnabled(true)}
+            style={{
+              background: 'transparent',
+              border: '1px solid white',
+              color: 'white',
+              padding: '4px 8px',
+              borderRadius: '4px',
+              cursor: 'pointer',
+            }}
+          >
+            Enable Live Updates
+          </button>
+        </div>
+      )}
     <div className={styles.container}>
       <div className={styles.header}>
         <div>
@@ -434,6 +656,7 @@ export default function AdvancedAnalyticsPage() {
         </div>
       </div>
     </div>
+    </>
   );
 }
 

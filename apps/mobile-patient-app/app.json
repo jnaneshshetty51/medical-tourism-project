@@ -1,0 +1,63 @@
+{
+  "expo": {
+    "name": "Hospenz - Patient Care",
+    "slug": "hospenz-patient",
+    "version": "1.0.0",
+    "experiments": {
+      "tsconfigPaths": true
+    },
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0d4f6e"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.hospenz.patient",
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "We need access to your microphone to record consultations and video calls",
+        "NSCameraUsageDescription": "We need access to your camera for video consultations"
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0d4f6e"
+      },
+      "package": "com.hospenz.patient",
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.CAMERA",
+        "android.permission.INTERNET"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#0d4f6e"
+        }
+      ]
+    ],
+    "scheme": "hospenz-patient",
+    "extra": {
+      "router": {
+        "origin": false
+      },
+      "eas": {
+        "projectId": "hospenz-patient-app"
+      }
+    }
+  }
+}

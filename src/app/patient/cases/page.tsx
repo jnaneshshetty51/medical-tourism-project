@@ -3,9 +3,11 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
+import { useApiAuth } from '@/lib/api-auth';
 
 import StatusBadge from '@/components/dashboard/StatusBadge';
 import EmptyState, { EmptyStates } from '@/components/dashboard/EmptyState';
+import HelpButton from '@/components/patient/HelpButton';
 
 import styles from './cases.module.css';
 
@@ -22,6 +24,7 @@ interface Case {
 export default function PatientCases() {
     const router = useRouter();
     const { status: sessionStatus } = useSession();
+    const { apiClient } = useApiAuth();
     const [cases, setCases] = useState<Case[]>([]);
     const [loading, setLoading] = useState(true);
     const [filter, setFilter] = useState('all');
@@ -35,15 +38,12 @@ export default function PatientCases() {
         if (sessionStatus === 'authenticated') {
             fetchCases();
         }
-    }, [sessionStatus, router]);
+    }, [sessionStatus, router, apiClient]);
 
     const fetchCases = async () => {
         try {
-            const res = await fetch('/api/patient/cases');
-            if (res.ok) {
-                const data = await res.json();
-                setCases(data.cases);
-            }
+            const data = await apiClient.get<{ cases: Case[] }>('/api/patient/cases');
+            setCases(data.cases);
         } catch (error) {
             console.error('Error fetching cases:', error);
         } finally {

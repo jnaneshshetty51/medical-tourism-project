@@ -1,6 +1,6 @@
 import { addHours, differenceInHours } from 'date-fns';
 import { Session } from 'next-auth';
-import prisma from '@/lib/prisma';
+import { prisma } from '@medical-tourism-project/shared-utilities';
 
 export interface HospitalContext {
     membership: Awaited<ReturnType<typeof prisma.hospitalUser.findUnique>>;

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { uploadFile, generateFileName, validateFileType, validateFileSize } from '@/lib/storage';
+import { uploadFile, generateFileName, validateFileType, validateFileSize } from '@medical-tourism-project/shared-utilities';
 import { BucketType } from '@/types/storage';
 
 // File size limits (in bytes)
@@ -78,7 +78,7 @@ export async function POST(request: NextRequest) {
         // Generate unique filename
         const fileName = generateFileName(file.name);
 
-        // Upload to MinIO
+        // Upload to AWS S3
         const { url } = await uploadFile(
             bucketType,
             fileName,
@@ -128,7 +128,7 @@ export async function DELETE(request: NextRequest) {
         }
 
         // Import deleteFile dynamically to avoid circular dependency
-        const { deleteFile } = await import('@/lib/storage');
+        const { deleteFile } = await import('@medical-tourism-project/shared-utilities');
         await deleteFile({ bucket, fileName });
 
         return NextResponse.json({ success: true });

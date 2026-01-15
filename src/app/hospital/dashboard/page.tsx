@@ -1,343 +1,275 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useSession } from 'next-auth/react';
+import {
+  Activity,
+  AlertTriangle,
+  ArrowRight,
+  BedDouble,
+  Calendar,
+  Clock,
+  DollarSign,
+  FileText,
+  Users
+} from 'lucide-react';
 import styles from './dashboard.module.css';
-import ScheduleWidget from '@/components/hospital/dashboard/ScheduleWidget';
-import TaskWidget from '@/components/hospital/dashboard/TaskWidget';
-import EmptyState, { EmptyStates } from '@/components/dashboard/EmptyState';
-import NextActionIndicator from '@/components/dashboard/NextActionIndicator';
 
-
+// Mock Data Types
 interface DashboardStats {
-  cases: {
-    total: number;
-    active: number;
-    completed: number;
-    pending: number;
-  };
-  leads: {
-    total: number;
-    hot: number;
-    qualified: number;
-    conversionRate: number;
-  };
-  quotes: {
-    total: number;
-    sent: number;
-    accepted: number;
-    value: number;
-  };
-  revenue: {
-    total: number;
-    pending: number;
-    received: number;
-    currency: string;
-  };
-  nps: {
-    score: number;
-    responses: number;
-    trend: string;
-  };
-  capacity: {
-    utilization: number;
-    available: number;
-    booked: number;
-  };
-  quality: {
-    score: number;
-    hospitalAverage: number;
-    serviceAverage: number;
-    responses: number;
-  };
+  activeCases: number;
+  activeCasesTrend: number;
+  pendingQuotes: number;
+  pendingQuotesValue: number;
+  revenueMonth: number;
+  revenueTrend: number;
+  bedOccupancy: number;
+  totalBeds: number;
+  slaBreaches: number;
+  urgentTasks: number;
 }
 
-interface RecentActivity {
+interface WorkItem {
   id: string;
-  type: string;
-  message: string;
-  timestamp: string;
-  icon: string;
+  type: 'OPINION' | 'ADMISSION' | 'DISCHARGE' | 'QUOTE';
+  patientName: string;
+  priority: 'URGENT' | 'HIGH' | 'NORMAL';
+  timeElapsed: string;
 }
 
-
-
-export default function HospitalDashboardPage() {
-  const [stats, setStats] = useState<DashboardStats | null>(null);
-  const [recentActivities, setRecentActivities] = useState<RecentActivity[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [nextActions, setNextActions] = useState<any[]>([]);
+export default function HospitalDashboard() {
+  const { data: session } = useSession();
   const router = useRouter();
+  const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [workQueue, setWorkQueue] = useState<WorkItem[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchDashboardData();
-    fetchNextActions();
+    // Simulate API Fetch
+    const loadData = async () => {
+      // Mock API Delay
+      await new Promise(r => setTimeout(r, 1000));
+
+      setStats({
+        activeCases: 24,
+        activeCasesTrend: 12,
+        pendingQuotes: 5,
+        pendingQuotesValue: 45000,
+        revenueMonth: 128500,
+        revenueTrend: 8.5,
+        bedOccupancy: 42,
+        totalBeds: 50,
+        slaBreaches: 1,
+        urgentTasks: 3
+      });
+
+      setWorkQueue([
+        { id: '1', type: 'OPINION', patientName: 'Ahmed Al-Fayed', priority: 'URGENT', timeElapsed: '2h' },
+        { id: '2', type: 'QUOTE', patientName: 'Sarah Johnson', priority: 'HIGH', timeElapsed: '4h' },
+        { id: '3', type: 'ADMISSION', patientName: 'Raj Patel', priority: 'NORMAL', timeElapsed: '1d' },
+      ]);
+
+      setLoading(false);
+    };
+
+    loadData();
   }, []);
 
-  const fetchNextActions = async () => {
-    try {
-      const res = await fetch('/api/hospital/dashboard/next-actions');
-      if (res.ok) {
-        const data = await res.json();
-        setNextActions(data.actions || []);
-      }
-    } catch (error) {
-      console.error('Error fetching next actions:', error);
-    }
+  const WarningStrip = () => {
+    if (!stats || (stats.slaBreaches === 0 && stats.urgentTasks === 0)) return null;
+
+    return (
+      <div className={styles.alertStrip}>
+        <div className={styles.alertContent}>
+          <AlertTriangle size={24} />
+          <span>
+            Attention Required: {stats.slaBreaches} SLA Warning(s) and {stats.urgentTasks} Urgent Task(s) need immediate action.
+          </span>
+        </div>
+        <button
+          className={styles.alertAction}
+          onClick={() => router.push('/hospital/dashboard/cases?filter=urgent')}
+        >
+          Review Now
+        </button>
+      </div>
+    );
   };
 
-  const fetchDashboardData = async () => {
-    try {
-      setLoading(true);
-      const response = await fetch('/api/hospital/dashboard');
-      const data = await response.json();
-      if (response.ok) {
-        setStats(data.stats);
-        setRecentActivities(data.recentActivities || []);
-      }
-    } catch (error) {
-      console.error('Error:', error);
-      // Set mock data for now
-      setStats({
-        cases: { total: 45, active: 12, completed: 28, pending: 5 },
-        leads: { total: 87, hot: 15, qualified: 32, conversionRate: 65 },
-        quotes: { total: 156, sent: 98, accepted: 64, value: 2450000 },
-        revenue: { total: 1850000, pending: 320000, received: 1530000, currency: 'USD' },
-        nps: { score: 68, responses: 145, trend: 'up' },
-        capacity: { utilization: 78, available: 22, booked: 78 },
-        quality: { score: 4.8, hospitalAverage: 4.9, serviceAverage: 4.7, responses: 24 },
-      });
-      setRecentActivities([
-        { id: '1', type: 'LEAD', message: 'New lead from USA for cardiac surgery', timestamp: '5 min ago', icon: '🎯' },
-        { id: '2', type: 'QUOTE', message: 'Quote accepted by John Smith - $45,000', timestamp: '15 min ago', icon: '💰' },
-        { id: '3', type: 'CASE', message: 'Surgery scheduled for patient #4521', timestamp: '1 hour ago', icon: '📋' },
-        { id: '4', type: 'PAYMENT', message: 'Payment received - $12,000', timestamp: '2 hours ago', icon: '💵' },
-        { id: '5', type: 'SURVEY', message: 'New 5-star review received', timestamp: '3 hours ago', icon: '⭐' },
-      ]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const navigateTo = (path: string) => {
-    router.push(path);
-  };
-
-  const content = (
-    <div className={styles.dashboardPage}>
-      {loading && (
-        <div className={styles.loading}>Loading dashboard...</div>
-      )}
-      {!loading && (
-        <>
-          {/* Header */}
-          <div className={styles.header}>
-            <div>
-              <h1 className={styles.title}>Hospital Dashboard</h1>
-              <p className={styles.subtitle}>Welcome back! Here's your overview</p>
-            </div>
-          </div>
-
-          {/* Next Action Indicator */}
-          {nextActions.length > 0 && (
-            <NextActionIndicator actions={nextActions} role="HOSPITAL" />
-          )}
-
-          <div className={styles.header}>
-            <div>
-            <div className={styles.headerActions}>
-              <button className={styles.actionButton} onClick={() => navigateTo('/hospital/cases/new')}>
-                + New Case
-              </button>
-              <button className={styles.actionButton} onClick={() => navigateTo('/hospital/quotes/new')}>
-                + Create Quote
-              </button>
-            </div>
-          </div>
-
-          {/* Key Metrics Grid */}
-          <div className={styles.metricsGrid}>
-            {/* Cases */}
-            <div className={styles.metricCard} onClick={() => navigateTo('/hospital/cases')}>
-              <div className={styles.metricHeader}>
-                <span className={styles.metricIcon}>📋</span>
-                <span className={styles.metricLabel}>Cases</span>
-              </div>
-              <div className={styles.metricValue}>{stats?.cases.total}</div>
-              <div className={styles.metricBreakdown}>
-                <span className={styles.success}>{stats?.cases.active} Active</span>
-                <span className={styles.warning}>{stats?.cases.pending} Pending</span>
-              </div>
-            </div>
-
-            {/* Leads */}
-            <div className={styles.metricCard} onClick={() => navigateTo('/hospital/leads')}>
-              <div className={styles.metricHeader}>
-                <span className={styles.metricIcon}>🎯</span>
-                <span className={styles.metricLabel}>Leads</span>
-              </div>
-              <div className={styles.metricValue}>{stats?.leads.total}</div>
-              <div className={styles.metricBreakdown}>
-                <span className={styles.danger}>{stats?.leads.hot} Hot</span>
-                <span className={styles.info}>{stats?.leads.qualified} Qualified</span>
-              </div>
-            </div>
-
-            {/* Quotes */}
-            <div className={styles.metricCard} onClick={() => navigateTo('/hospital/quotes')}>
-              <div className={styles.metricHeader}>
-                <span className={styles.metricIcon}>💰</span>
-                <span className={styles.metricLabel}>Quotes</span>
-              </div>
-              <div className={styles.metricValue}>{stats?.quotes.sent}</div>
-              <div className={styles.metricBreakdown}>
-                <span className={styles.success}>{stats?.quotes.accepted} Accepted</span>
-                <span className={styles.info}>
-                  ${(stats?.quotes.value || 0).toLocaleString()}
-                </span>
-              </div>
-            </div>
-
-            {/* Revenue */}
-            <div className={styles.metricCard} onClick={() => navigateTo('/hospital/finance')}>
-              <div className={styles.metricHeader}>
-                <span className={styles.metricIcon}>💵</span>
-                <span className={styles.metricLabel}>Revenue</span>
-              </div>
-              <div className={styles.metricValue}>
-                ${((stats?.revenue.total || 0) / 1000).toFixed(0)}K
-              </div>
-              <div className={styles.metricBreakdown}>
-                <span className={styles.success}>
-                  ${((stats?.revenue.received || 0) / 1000).toFixed(0)}K Received
-                </span>
-                <span className={styles.warning}>
-                  ${((stats?.revenue.pending || 0) / 1000).toFixed(0)}K Pending
-                </span>
-              </div>
-            </div>
-
-            {/* NPS Score */}
-            <div className={styles.metricCard} onClick={() => navigateTo('/hospital/surveys')}>
-              <div className={styles.metricHeader}>
-                <span className={styles.metricIcon}>📊</span>
-                <span className={styles.metricLabel}>NPS Score</span>
-              </div>
-              <div className={styles.metricValue}>{stats?.nps.score}</div>
-              <div className={styles.metricBreakdown}>
-                <span className={styles.success}>
-                  {stats?.nps.responses} Responses
-                </span>
-                <span className={`${styles.trend} ${stats?.nps.trend === 'up' ? styles.up : styles.down}`}>
-                  {stats?.nps.trend === 'up' ? '↑' : '↓'} Trending
-                </span>
-              </div>
-            </div>
-
-            {/* Patient Rating */}
-            <div className={styles.metricCard} onClick={() => navigateTo('/hospital/analytics')}>
-              <div className={styles.metricHeader}>
-                <span className={styles.metricIcon}>⭐</span>
-                <span className={styles.metricLabel}>Patient Rating</span>
-              </div>
-              <div className={styles.metricValue}>{stats?.quality.score || '0.0'}</div>
-              <div className={styles.metricBreakdown}>
-                <span className={styles.success}>
-                  {stats?.quality.responses} Reviews
-                </span>
-                <span className={styles.info}>
-                  H: {stats?.quality.hospitalAverage} | S: {stats?.quality.serviceAverage}
-                </span>
-              </div>
-            </div>
-
-            {/* Capacity */}
-            <div className={styles.metricCard} onClick={() => navigateTo('/hospital/capacity')}>
-              <div className={styles.metricHeader}>
-                <span className={styles.metricIcon}>📈</span>
-                <span className={styles.metricLabel}>Capacity</span>
-              </div>
-              <div className={styles.metricValue}>{stats?.capacity.utilization}%</div>
-              <div className={styles.metricBreakdown}>
-                <span className={styles.success}>{stats?.capacity.booked} Booked</span>
-                <span className={styles.info}>{stats?.capacity.available} Available</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Quick Actions */}
-          <div className={styles.quickActions}>
-            <h2>⚡ Quick Actions</h2>
-            <div className={styles.actionsGrid}>
-              <button className={styles.quickActionCard} onClick={() => navigateTo('/hospital/quotes/templates')}>
-                <span className={styles.quickActionIcon}>📝</span>
-                <span className={styles.quickActionLabel}>Create Quote</span>
-              </button>
-              <button className={styles.quickActionCard} onClick={() => navigateTo('/hospital/calendar')}>
-                <span className={styles.quickActionIcon}>📅</span>
-                <span className={styles.quickActionLabel}>Schedule</span>
-              </button>
-              <button className={styles.quickActionCard} onClick={() => navigateTo('/hospital/communication')}>
-                <span className={styles.quickActionIcon}>📡</span>
-                <span className={styles.quickActionLabel}>Send Message</span>
-              </button>
-              <button className={styles.quickActionCard} onClick={() => navigateTo('/hospital/documents')}>
-                <span className={styles.quickActionIcon}>📁</span>
-                <span className={styles.quickActionLabel}>Documents</span>
-              </button>
-              <button className={styles.quickActionCard} onClick={() => navigateTo('/hospital/analytics')}>
-                <span className={styles.quickActionIcon}>📊</span>
-                <span className={styles.quickActionLabel}>Analytics</span>
-              </button>
-              <button className={styles.quickActionCard} onClick={() => navigateTo('/hospital/team/doctors')}>
-                <span className={styles.quickActionIcon}>👨‍⚕️</span>
-                <span className={styles.quickActionLabel}>Medical Team</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Dynamic Widgets Area */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-            <div className="h-[400px]">
-              <ScheduleWidget />
-            </div>
-            <div className="h-[400px]">
-              <TaskWidget />
-            </div>
-          </div>
-
-
-
-          {/* Recent Activity */}
-          <div className={styles.recentActivity}>
-            <h2>🕐 Recent Activity</h2>
-            {recentActivities.length === 0 ? (
-              <div className={styles.emptyStateWrapper}>
-                <EmptyState
-                  icon={<span style={{ fontSize: '2rem' }}>📋</span>}
-                  title="No Recent Activity"
-                  description="Recent activities such as new leads, quote acceptances, case updates, and payments will appear here. Activity updates in real-time as your hospital processes cases."
-                  variant="info"
-                />
-              </div>
-            ) : (
-              <div className={styles.activityList}>
-                {recentActivities.map((activity) => (
-                  <div key={activity.id} className={styles.activityItem}>
-                    <span className={styles.activityIcon}>{activity.icon}</span>
-                    <div className={styles.activityContent}>
-                      <div className={styles.activityMessage}>{activity.message}</div>
-                      <div className={styles.activityTime}>{activity.timestamp}</div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </>
-      )}
+  const KPICard = ({ title, value, subtext, icon: Icon, colorClass, trend }: any) => (
+    <div className={styles.card}>
+      <div className="flex justify-between items-start mb-4">
+        <div className={`p-3 rounded-xl ${colorClass} bg-opacity-10`}>
+          <Icon size={24} className={colorClass.replace('bg-', 'text-')} />
+        </div>
+        {trend && (
+          <span className={`text-sm font-medium ${trend > 0 ? 'text-green-600' : 'text-red-500'}`}>
+            {trend > 0 ? '+' : ''}{trend}%
+          </span>
+        )}
+      </div>
+      <h3 className="text-3xl font-bold text-gray-800 mb-1">{value}</h3>
+      <p className="text-sm text-gray-500 font-medium">{title}</p>
+      {subtext && <p className="text-xs text-gray-400 mt-2">{subtext}</p>}
     </div>
   );
 
-  return content;
+  const TaskRow = ({ item }: { item: WorkItem }) => {
+    const priorityColors = {
+      URGENT: 'bg-red-100 text-red-700 border-red-200',
+      HIGH: 'bg-orange-100 text-orange-700 border-orange-200',
+      NORMAL: 'bg-blue-100 text-blue-700 border-blue-200'
+    };
+
+    return (
+      <div className="flex items-center justify-between p-4 border-b border-gray-100 hover:bg-gray-50 transition-colors last:border-0">
+        <div className="flex items-center gap-4">
+          <div className={`w-2 h-2 rounded-full ${item.priority === 'URGENT' ? 'bg-red-500' : 'bg-blue-500'}`} />
+          <div>
+            <p className="font-semibold text-gray-800">{item.patientName}</p>
+            <p className="text-xs text-gray-500">
+              {item.type === 'OPINION' ? 'Medical Opinion Requested' :
+                item.type === 'QUOTE' ? 'Financial Quote Needed' :
+                  item.type === 'ADMISSION' ? 'Admission Scheduling' : 'Discharge Summary'}
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center gap-4">
+          <span className="text-xs font-mono text-gray-500 flex items-center gap-1">
+            <Clock size={12} /> {item.timeElapsed}
+          </span>
+          <span className={`px-2 py-1 rounded text-xs font-semibold border ${priorityColors[item.priority]}`}>
+            {item.priority}
+          </span>
+          <button className="text-indigo-600 hover:text-indigo-800" onClick={() => router.push(`/hospital/cases/${item.id}`)}>
+            <ArrowRight size={18} />
+          </button>
+        </div>
+      </div>
+    );
+  };
+
+  if (loading) {
+    return (
+      <div className={styles.container}>
+        <div className="animate-pulse space-y-8">
+          <div className="h-12 w-64 bg-gray-200 rounded"></div>
+          <div className="grid grid-cols-4 gap-6">
+            {[1, 2, 3, 4].map(i => <div key={i} className="h-32 bg-gray-200 rounded-xl"></div>)}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={styles.container}>
+      <div className={styles.heroSection}>
+        <h1 className={styles.welcomeText}>Good Morning, {session?.user?.name?.split(' ')[0] || 'Partner'}</h1>
+        <p className={styles.subText}>Here's your hospital's operational overview for today.</p>
+      </div>
+
+      <WarningStrip />
+
+      <div className={styles.kpiGrid}>
+        <KPICard
+          title="Active Cases"
+          value={stats?.activeCases}
+          icon={Users}
+          colorClass="text-blue-600 bg-blue-600"
+          trend={12}
+          subtext="4 New this week"
+        />
+        <KPICard
+          title="Pending Quotes"
+          value={stats?.pendingQuotes}
+          icon={FileText}
+          colorClass="text-purple-600 bg-purple-600"
+          subtext={`Value: $${(stats?.pendingQuotesValue || 0).toLocaleString()}`}
+        />
+        <KPICard
+          title="Revenue (MTD)"
+          value={`$${(stats?.revenueMonth || 0).toLocaleString()}`}
+          icon={DollarSign}
+          colorClass="text-green-600 bg-green-600"
+          trend={8.5}
+        />
+        <KPICard
+          title="Bed Occupancy"
+          value={`${stats?.bedOccupancy}%`}
+          icon={BedDouble}
+          colorClass="text-orange-600 bg-orange-600"
+          subtext={`${Math.round((stats?.bedOccupancy || 0) * (stats?.totalBeds || 0) / 100)} / ${stats?.totalBeds} Beds Full`}
+        />
+      </div>
+
+      <div className={styles.mainGrid}>
+        {/* Work Queue */}
+        <div className={styles.card}>
+          <div className={styles.sectionTitle}>
+            <Activity size={20} className="text-indigo-600" />
+            <span>Work Queue</span>
+            <span className="ml-auto text-sm font-normal text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
+              {workQueue.length} Pending
+            </span>
+          </div>
+          <div>
+            {workQueue.map(task => <TaskRow key={task.id} item={task} />)}
+            {workQueue.length === 0 && (
+              <div className="p-8 text-center text-gray-400">All caught up! No pending tasks.</div>
+            )}
+          </div>
+        </div>
+
+        {/* Quick Shortcuts / Mini Calendar */}
+        <div className="space-y-6">
+          <div className={`${styles.card} ${styles.prioritySection}`}>
+            <div className={styles.sectionTitle}>
+              <Calendar size={20} className="text-blue-600" />
+              <span>Today's Schedule</span>
+            </div>
+            <div className="space-y-3">
+              {/* Mock Schedule Items */}
+              <div className="flex gap-3 text-sm">
+                <span className="font-mono font-bold text-gray-600">09:00</span>
+                <div>
+                  <p className="font-semibold text-gray-800">Knee Replacement</p>
+                  <p className="text-gray-500">Dr. Smith • OR-1</p>
+                </div>
+              </div>
+              <div className="flex gap-3 text-sm">
+                <span className="font-mono font-bold text-gray-600">11:30</span>
+                <div>
+                  <p className="font-semibold text-gray-800">Initial Consultation</p>
+                  <p className="text-gray-500">Dr. Sarah • OPD-4</p>
+                </div>
+              </div>
+            </div>
+            <button className="w-full mt-4 py-2 text-sm text-blue-600 font-medium hover:bg-blue-50 rounded-lg transition-colors">
+              View Full Calendar
+            </button>
+          </div>
+
+          <div className={styles.card}>
+            <h3 className="font-semibold text-gray-700 mb-3">Quick Actions</h3>
+            <div className="grid grid-cols-2 gap-3">
+              <button className="p-3 text-sm font-medium text-gray-600 bg-gray-50 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg transition-colors text-left">
+                + New Quote
+              </button>
+              <button className="p-3 text-sm font-medium text-gray-600 bg-gray-50 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg transition-colors text-left">
+                + Add Doctor
+              </button>
+              <button className="p-3 text-sm font-medium text-gray-600 bg-gray-50 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg transition-colors text-left">
+                Report Incident
+              </button>
+              <button className="p-3 text-sm font-medium text-gray-600 bg-gray-50 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg transition-colors text-left">
+                View Finance
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }

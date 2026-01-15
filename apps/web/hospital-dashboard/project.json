@@ -1,0 +1,46 @@
+{
+  "name": "hospital-dashboard",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/web/hospital-dashboard/src",
+  "projectType": "application",
+  "tags": ["type:app", "scope:web", "role:hospital"],
+  "targets": {
+    "build": {
+      "executor": "@nx/next:build",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "outputPath": "dist/apps/web/hospital-dashboard"
+      }
+    },
+    "serve": {
+      "executor": "@nx/next:server",
+      "defaultConfiguration": "development",
+      "options": {
+        "buildTarget": "hospital-dashboard:build",
+        "dev": true,
+        "port": 3002
+      },
+      "configurations": {
+        "production": {
+          "buildTarget": "hospital-dashboard:build:production",
+          "dev": false
+        },
+        "development": {
+          "buildTarget": "hospital-dashboard:build:development",
+          "dev": true
+        }
+      }
+    },
+    "export": {
+      "executor": "@nx/next:export",
+      "options": {
+        "buildTarget": "hospital-dashboard:build"
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "outputs": ["{options.outputFile}"]
+    }
+  }
+}

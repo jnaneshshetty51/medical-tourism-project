@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
     DollarSign,
     TrendingUp,
@@ -26,6 +26,7 @@ import {
     ResponsiveContainer,
 } from 'recharts';
 import TimeRangeFilter, { TimeRange } from '@/components/dashboard/TimeRangeFilter';
+import { useRealtimeAnalytics } from '@/hooks/useRealtimeAnalytics';
 import styles from './FinancialAnalytics.module.css';
 
 const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884d8', '#82ca9d', '#ffc658'];
@@ -33,13 +34,37 @@ const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884d8', '#82ca9d'
 export default function FinancialAnalytics() {
     const [data, setData] = useState<any>(null);
     const [loading, setLoading] = useState(true);
+    const [realTimeEnabled, setRealTimeEnabled] = useState(true);
     const [timeRange, setTimeRange] = useState<TimeRange>('30d');
     const [activeTab, setActiveTab] = useState<
         'revenue' | 'methods' | 'partial' | 'refunds' | 'outstanding' | 'forecast'
     >('revenue');
+    const initialFetchDone = useRef(false);
+
+    // Real-time analytics hook
+    const { isConnected, lastUpdate } = useRealtimeAnalytics({
+        enabled: realTimeEnabled && !!data, // Only enable after initial fetch
+        timeRange,
+        onUpdate: () => {
+            // Trigger refresh on real-time update
+            if (realTimeEnabled) {
+                fetchAnalytics();
+            }
+        },
+    });
 
     useEffect(() => {
-        fetchAnalytics();
+        if (!initialFetchDone.current) {
+            fetchAnalytics();
+            initialFetchDone.current = true;
+        }
+    }, []);
+
+    useEffect(() => {
+        // Refetch when time range changes
+        if (initialFetchDone.current) {
+            fetchAnalytics();
+        }
     }, [timeRange]);
 
     const fetchAnalytics = async () => {

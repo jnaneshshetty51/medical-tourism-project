@@ -8,14 +8,27 @@ import { Destinations } from '@/components/home/Destinations';
 import { FeaturedHospitals } from '@/components/home/FeaturedHospitals';
 import { ProcessSteps } from '@/components/home/ProcessSteps';
 import { CostComparison } from '@/components/home/CostComparison';
-import { Testimonials } from '@/components/home/Testimonials';
-import { CaseSnapshot } from '@/components/home/CaseSnapshot';
-import { SafetyEthics } from '@/components/home/SafetyEthics';
-import { TravelSupport } from '@/components/home/TravelSupport';
-import { BlogPreview } from '@/components/home/BlogPreview';
-import { FaqTeaser } from '@/components/home/FaqTeaser';
 import { FinalCta } from '@/components/home/FinalCta';
-import CostCalculator from '@/components/calculator/CostCalculator';
+import dynamic from 'next/dynamic';
+import type { Metadata } from 'next';
+
+const Testimonials = dynamic(() => import('@/components/home/Testimonials').then(mod => mod.Testimonials));
+const CaseSnapshot = dynamic(() => import('@/components/home/CaseSnapshot').then(mod => mod.CaseSnapshot));
+const SafetyEthics = dynamic(() => import('@/components/home/SafetyEthics').then(mod => mod.SafetyEthics));
+const TravelSupport = dynamic(() => import('@/components/home/TravelSupport').then(mod => mod.TravelSupport));
+const BlogPreview = dynamic(() => import('@/components/home/BlogPreview').then(mod => mod.BlogPreview));
+const FaqTeaser = dynamic(() => import('@/components/home/FaqTeaser').then(mod => mod.FaqTeaser));
+const CostCalculator = dynamic(() => import('@/components/calculator/CostCalculator'));
+
+export const metadata: Metadata = {
+    title: 'Home',
+    description: 'Connect with accredited hospitals in India for affordable, high-quality medical treatment. Get a free treatment plan today.',
+    openGraph: {
+        title: 'AstraVeda Global Care | World-Class Medical Treatment in India',
+        description: 'Connect with accredited hospitals in India for affordable, high-quality medical treatment.',
+        type: 'website',
+    },
+};
 
 export default function Home() {
     return (
@@ -30,7 +43,7 @@ export default function Home() {
             <FeaturedHospitals />
             <ProcessSteps />
             <CostComparison />
-            
+
             {/* Interactive Cost Calculator */}
             <section className="py-20 bg-gradient-to-b from-gray-50 to-white">
                 <div className="container mx-auto px-4">
@@ -45,7 +58,7 @@ export default function Home() {
                     <CostCalculator />
                 </div>
             </section>
-            
+
             <Testimonials />
             <CaseSnapshot />
             <SafetyEthics />

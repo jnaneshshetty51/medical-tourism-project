@@ -1,522 +1,187 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import styles from './leads.module.css';
+import {
+  LayoutDashboard, Users, Briefcase, FileText, UserCog,
+  Calendar, FolderOpen, DollarSign, BarChart3, Settings,
+  Search, Filter, Plus
+} from 'lucide-react';
+import { DashboardLayout, NavItem } from '@/components/layouts';
+import styles from './page.module.css';
+
+const hospitalNavItems: NavItem[] = [
+  { id: 'dashboard', label: 'Dashboard', href: '/hospital/dashboard', icon: <LayoutDashboard size={18} /> },
+  { id: 'leads', label: 'Leads', href: '/hospital/leads', icon: <Users size={18} />, badge: 8 },
+  { id: 'cases', label: 'Cases', href: '/hospital/cases', icon: <Briefcase size={18} /> },
+  { id: 'quotes', label: 'Quotes', href: '/hospital/quotes', icon: <FileText size={18} /> },
+  { id: 'doctors', label: 'Doctors', href: '/hospital/doctors', icon: <UserCog size={18} /> },
+  { id: 'schedule', label: 'Schedule', href: '/hospital/schedule', icon: <Calendar size={18} /> },
+  { id: 'documents', label: 'Documents', href: '/hospital/documents', icon: <FolderOpen size={18} /> },
+  { id: 'finance', label: 'Finance', href: '/hospital/finance', icon: <DollarSign size={18} /> },
+  { id: 'analytics', label: 'Analytics', href: '/hospital/analytics', icon: <BarChart3 size={18} /> },
+  { id: 'settings', label: 'Settings', href: '/hospital/settings', icon: <Settings size={18} /> },
+];
 
 interface Lead {
   id: string;
-  name?: string;
+  patient: string;
   email: string;
-  phone?: string;
-  treatmentType?: string;
-  status: string;
-  temperature: string;
-  score: number;
-  budgetRange?: string;
-  urgency?: string;
-  quoteSent: boolean;
-  quoteExpiresAt?: string;
-  nextFollowUpAt?: string;
-  lastContactedAt?: string;
-  source?: string;
-  competitorNotes?: string;
-  lostReason?: string;
-  assignedTo?: string;
-  priority: string;
+  phone: string;
+  treatment: string;
+  source: string;
+  status: 'new' | 'contacted' | 'qualified' | 'quote_sent' | 'converted' | 'lost';
+  priority: 'high' | 'medium' | 'low';
   createdAt: string;
-  _count: {
-    activities: number;
-    followUpTasks: number;
-  };
+  lastActivity: string;
 }
 
-interface Stats {
-  total: number;
-  active: number;
-  converted: number;
-  lost: number;
-  conversionRate: string;
-  expiringSoon: number;
-  overdueFollowUps: number;
-}
+const MOCK_LEADS: Lead[] = [
+  { id: '1', patient: 'John Doe', email: 'john@example.com', phone: '+1 555-0101', treatment: 'Knee Replacement', source: 'Website', status: 'new', priority: 'high', createdAt: '2026-01-07', lastActivity: '10 min ago' },
+  { id: '2', patient: 'Maria Smith', email: 'maria@example.com', phone: '+1 555-0102', treatment: 'IVF Treatment', source: 'Referral', status: 'contacted', priority: 'high', createdAt: '2026-01-06', lastActivity: '2 hours ago' },
+  { id: '3', patient: 'Ahmed Khan', email: 'ahmed@example.com', phone: '+971 50-123-4567', treatment: 'Cardiac Bypass', source: 'Google Ads', status: 'qualified', priority: 'high', createdAt: '2026-01-05', lastActivity: '4 hours ago' },
+  { id: '4', patient: 'Sarah Johnson', email: 'sarah@example.com', phone: '+44 7911-123456', treatment: 'Hip Replacement', source: 'Website', status: 'quote_sent', priority: 'medium', createdAt: '2026-01-04', lastActivity: '1 day ago' },
+  { id: '5', patient: 'Michael Brown', email: 'michael@example.com', phone: '+1 555-0105', treatment: 'Spine Surgery', source: 'Referral', status: 'new', priority: 'medium', createdAt: '2026-01-07', lastActivity: '30 min ago' },
+  { id: '6', patient: 'Emily Chen', email: 'emily@example.com', phone: '+86 138-0000-1234', treatment: 'Dental Implants', source: 'Website', status: 'contacted', priority: 'low', createdAt: '2026-01-03', lastActivity: '6 hours ago' },
+  { id: '7', patient: 'David Wilson', email: 'david@example.com', phone: '+1 555-0107', treatment: 'Cataract Surgery', source: 'Google Ads', status: 'qualified', priority: 'medium', createdAt: '2026-01-02', lastActivity: '8 hours ago' },
+  { id: '8', patient: 'Lisa Anderson', email: 'lisa@example.com', phone: '+1 555-0108', treatment: 'Bariatric Surgery', source: 'Facebook', status: 'new', priority: 'high', createdAt: '2026-01-07', lastActivity: '5 min ago' },
+];
 
-interface Funnel {
-  NEW: number;
-  CONTACTED: number;
-  QUALIFIED: number;
-  QUOTED: number;
-  NEGOTIATING: number;
-  CONVERTED: number;
-  LOST: number;
-}
-
-export default function LeadsPage() {
+export default function HospitalLeadsPage() {
   const router = useRouter();
-  const [leads, setLeads] = useState<Lead[]>([]);
-  const [stats, setStats] = useState<Stats | null>(null);
-  const [funnel, setFunnel] = useState<Funnel | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState({
-    status: '',
-    temperature: '',
-    assignedTo: '',
+  const [leads] = useState<Lead[]>(MOCK_LEADS);
+  const [filter, setFilter] = useState<string>('all');
+  const [search, setSearch] = useState('');
+
+  const filteredLeads = leads.filter(lead => {
+    const matchesFilter = filter === 'all' || lead.status === filter;
+    const matchesSearch = lead.patient.toLowerCase().includes(search.toLowerCase()) ||
+      lead.treatment.toLowerCase().includes(search.toLowerCase());
+    return matchesFilter && matchesSearch;
   });
 
-  const [showCreateForm, setShowCreateForm] = useState(false);
-  const [createForm, setCreateForm] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    country: '',
-    treatmentType: '',
-    budgetRange: 'MEDIUM',
-    urgency: 'EXPLORING',
-    source: 'WEBSITE',
-    notes: '',
-    priority: 'MEDIUM',
-  });
-
-  useEffect(() => {
-    fetchLeads();
-    fetchStats();
-  }, [filter]);
-
-  const fetchLeads = async () => {
-    try {
-      setLoading(true);
-      const params = new URLSearchParams();
-      if (filter.status) params.append('status', filter.status);
-      if (filter.temperature) params.append('temperature', filter.temperature);
-      if (filter.assignedTo) params.append('assignedTo', filter.assignedTo);
-
-      const response = await fetch(`/api/hospital/leads?${params}`);
-      const data = await response.json();
-
-      if (response.ok) {
-        setLeads(data.leads || []);
-      }
-    } catch (error) {
-      console.error('Error fetching leads:', error);
-    } finally {
-      setLoading(false);
-    }
+  const getStatusBadge = (status: string) => {
+    const statusMap: Record<string, { label: string; class: string }> = {
+      new: { label: 'New', class: styles.statusNew },
+      contacted: { label: 'Contacted', class: styles.statusContacted },
+      qualified: { label: 'Qualified', class: styles.statusQualified },
+      quote_sent: { label: 'Quote Sent', class: styles.statusQuoteSent },
+      converted: { label: 'Converted', class: styles.statusConverted },
+      lost: { label: 'Lost', class: styles.statusLost },
+    };
+    return statusMap[status] || { label: status, class: '' };
   };
 
-  const fetchStats = async () => {
-    try {
-      const response = await fetch('/api/hospital/leads/stats');
-      const data = await response.json();
-
-      if (response.ok) {
-        setStats(data.stats);
-        setFunnel(data.funnel);
-      }
-    } catch (error) {
-      console.error('Error fetching stats:', error);
-    }
+  const getPriorityBadge = (priority: string) => {
+    const priorityMap: Record<string, string> = {
+      high: styles.priorityHigh,
+      medium: styles.priorityMedium,
+      low: styles.priorityLow,
+    };
+    return priorityMap[priority] || '';
   };
-
-  const handleCreateLead = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      const response = await fetch('/api/hospital/leads', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(createForm),
-      });
-
-      if (response.ok) {
-        alert('Lead created successfully!');
-        setShowCreateForm(false);
-        fetchLeads();
-        fetchStats();
-      }
-    } catch (error) {
-      console.error('Error creating lead:', error);
-    }
-  };
-
-  const getTemperatureColor = (temp: string) => {
-    switch (temp) {
-      case 'HOT':
-        return styles.hot;
-      case 'WARM':
-        return styles.warm;
-      case 'COLD':
-        return styles.cold;
-      default:
-        return '';
-    }
-  };
-
-  const getScoreColor = (score: number) => {
-    if (score >= 70) return styles.scoreHigh;
-    if (score >= 40) return styles.scoreMedium;
-    return styles.scoreLow;
-  };
-
-  const isQuoteExpiring = (date?: string) => {
-    if (!date) return false;
-    const expiry = new Date(date);
-    const now = new Date();
-    const daysUntil = (expiry.getTime() - now.getTime()) / (1000 * 60 * 60 * 24);
-    return daysUntil > 0 && daysUntil <= 7;
-  };
-
-  const isFollowUpOverdue = (date?: string) => {
-    if (!date) return false;
-    return new Date(date) < new Date();
-  };
-
-  if (loading && !stats) {
-    return (
-      <div className={styles.container}>
-        <div className={styles.loading}>Loading leads...</div>
-      </div>
-    );
-  }
 
   return (
-    <div className={styles.container}>
-      <div className={styles.header}>
-        <div>
-          <h1 className={styles.title}>Lead Management</h1>
-          <p className={styles.subtitle}>Track and convert potential patients</p>
-        </div>
-        <button
-          className={styles.createButton}
-          onClick={() => setShowCreateForm(!showCreateForm)}
-        >
-          {showCreateForm ? 'Cancel' : '+ Add Lead'}
-        </button>
-      </div>
-
-      {/* Create Lead Form */}
-      {showCreateForm && (
-        <form onSubmit={handleCreateLead} className={styles.createForm}>
-          <h2>Add New Lead</h2>
-          <div className={styles.formGrid}>
-            <div className={styles.formGroup}>
-              <label>Name</label>
-              <input
-                type="text"
-                value={createForm.name}
-                onChange={(e) =>
-                  setCreateForm({ ...createForm, name: e.target.value })
-                }
-              />
-            </div>
-
-            <div className={styles.formGroup}>
-              <label>Email *</label>
-              <input
-                type="email"
-                value={createForm.email}
-                onChange={(e) =>
-                  setCreateForm({ ...createForm, email: e.target.value })
-                }
-                required
-              />
-            </div>
-
-            <div className={styles.formGroup}>
-              <label>Phone</label>
-              <input
-                type="tel"
-                value={createForm.phone}
-                onChange={(e) =>
-                  setCreateForm({ ...createForm, phone: e.target.value })
-                }
-              />
-            </div>
-
-            <div className={styles.formGroup}>
-              <label>Country</label>
-              <input
-                type="text"
-                value={createForm.country}
-                onChange={(e) =>
-                  setCreateForm({ ...createForm, country: e.target.value })
-                }
-              />
-            </div>
-
-            <div className={styles.formGroup}>
-              <label>Treatment Interest</label>
-              <input
-                type="text"
-                value={createForm.treatmentType}
-                onChange={(e) =>
-                  setCreateForm({ ...createForm, treatmentType: e.target.value })
-                }
-              />
-            </div>
-
-            <div className={styles.formGroup}>
-              <label>Budget Range</label>
-              <select
-                value={createForm.budgetRange}
-                onChange={(e) =>
-                  setCreateForm({ ...createForm, budgetRange: e.target.value })
-                }
-              >
-                <option value="LOW">Low (&lt; $5,000)</option>
-                <option value="MEDIUM">Medium ($5,000 - $15,000)</option>
-                <option value="HIGH">High (&gt; $15,000)</option>
-              </select>
-            </div>
-
-            <div className={styles.formGroup}>
-              <label>Urgency</label>
-              <select
-                value={createForm.urgency}
-                onChange={(e) =>
-                  setCreateForm({ ...createForm, urgency: e.target.value })
-                }
-              >
-                <option value="IMMEDIATE">Immediate</option>
-                <option value="WITHIN_MONTH">Within 1 Month</option>
-                <option value="WITHIN_3MONTHS">Within 3 Months</option>
-                <option value="EXPLORING">Just Exploring</option>
-              </select>
-            </div>
-
-            <div className={styles.formGroup}>
-              <label>Source</label>
-              <select
-                value={createForm.source}
-                onChange={(e) =>
-                  setCreateForm({ ...createForm, source: e.target.value })
-                }
-              >
-                <option value="WEBSITE">Website</option>
-                <option value="FACEBOOK">Facebook</option>
-                <option value="GOOGLE">Google</option>
-                <option value="REFERRAL">Referral</option>
-                <option value="PARTNER">Partner</option>
-                <option value="DIRECT">Direct</option>
-              </select>
-            </div>
-
-            <div className={styles.formGroup} style={{ gridColumn: '1 / -1' }}>
-              <label>Notes</label>
-              <textarea
-                value={createForm.notes}
-                onChange={(e) =>
-                  setCreateForm({ ...createForm, notes: e.target.value })
-                }
-                rows={3}
-              />
-            </div>
+    <DashboardLayout role="hospital" navItems={hospitalNavItems} title="Leads">
+      <div className={styles.container}>
+        {/* Header */}
+        <div className={styles.header}>
+          <div>
+            <h2>Lead Management</h2>
+            <p>Manage and track your incoming leads</p>
           </div>
-
-          <button type="submit" className={styles.submitButton}>
-            Create Lead
+          <button className={styles.addBtn}>
+            <Plus size={18} />
+            Add Lead
           </button>
-        </form>
-      )}
-
-      {/* Stats Cards */}
-      {stats && (
-        <div className={styles.statsGrid}>
-          <div className={styles.statCard}>
-            <div className={styles.statValue}>{stats.total}</div>
-            <div className={styles.statLabel}>Total Leads</div>
-          </div>
-          <div className={styles.statCard}>
-            <div className={styles.statValue}>{stats.active}</div>
-            <div className={styles.statLabel}>Active Leads</div>
-          </div>
-          <div className={styles.statCard}>
-            <div className={`${styles.statValue} ${styles.success}`}>
-              {stats.converted}
-            </div>
-            <div className={styles.statLabel}>Converted</div>
-          </div>
-          <div className={styles.statCard}>
-            <div className={styles.statValue}>{stats.conversionRate}%</div>
-            <div className={styles.statLabel}>Conversion Rate</div>
-          </div>
-          <div className={styles.statCard}>
-            <div className={`${styles.statValue} ${styles.warning}`}>
-              {stats.expiringSoon}
-            </div>
-            <div className={styles.statLabel}>Quotes Expiring Soon</div>
-          </div>
-          <div className={styles.statCard}>
-            <div className={`${styles.statValue} ${styles.danger}`}>
-              {stats.overdueFollowUps}
-            </div>
-            <div className={styles.statLabel}>Overdue Follow-ups</div>
-          </div>
-        </div>
-      )}
-
-      {/* Conversion Funnel */}
-      {funnel && (
-        <div className={styles.funnelSection}>
-          <h2>Conversion Funnel</h2>
-          <div className={styles.funnel}>
-            {Object.entries(funnel).map(([stage, count]) => {
-              const total = stats?.total || 1;
-              const percentage = ((count / total) * 100).toFixed(1);
-              return (
-                <div key={stage} className={styles.funnelStage}>
-                  <div className={styles.stageName}>{stage}</div>
-                  <div
-                    className={styles.stageBar}
-                    style={{ width: `${percentage}%` }}
-                  >
-                    <span className={styles.stageCount}>
-                      {count} ({percentage}%)
-                    </span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* Filters */}
-      <div className={styles.filters}>
-        <div className={styles.filterGroup}>
-          <label>Status</label>
-          <select
-            value={filter.status}
-            onChange={(e) => setFilter({ ...filter, status: e.target.value })}
-          >
-            <option value="">All Status</option>
-            <option value="NEW">New</option>
-            <option value="CONTACTED">Contacted</option>
-            <option value="QUALIFIED">Qualified</option>
-            <option value="QUOTED">Quoted</option>
-            <option value="NEGOTIATING">Negotiating</option>
-            <option value="CONVERTED">Converted</option>
-            <option value="LOST">Lost</option>
-          </select>
         </div>
 
-        <div className={styles.filterGroup}>
-          <label>Temperature</label>
-          <select
-            value={filter.temperature}
-            onChange={(e) =>
-              setFilter({ ...filter, temperature: e.target.value })
-            }
-          >
-            <option value="">All</option>
-            <option value="HOT">🔥 Hot</option>
-            <option value="WARM">🌡️ Warm</option>
-            <option value="COLD">❄️ Cold</option>
-          </select>
-        </div>
-      </div>
-
-      {/* Leads Table */}
-      <div className={styles.tableContainer}>
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th>Score</th>
-              <th>Name / Contact</th>
-              <th>Treatment</th>
-              <th>Status</th>
-              <th>Temp</th>
-              <th>Priority</th>
-              <th>Budget</th>
-              <th>Urgency</th>
-              <th>Alerts</th>
-              <th>Activities</th>
-              <th>Last Contact</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {leads.map((lead) => (
-              <tr key={lead.id} onClick={() => router.push(`/hospital/leads/${lead.id}`)}>
-                <td>
-                  <div className={`${styles.score} ${getScoreColor(lead.score)}`}>
-                    {lead.score}
-                  </div>
-                </td>
-                <td>
-                  <div className={styles.contactInfo}>
-                    <div className={styles.name}>{lead.name || 'No name'}</div>
-                    <div className={styles.email}>{lead.email}</div>
-                    {lead.phone && (
-                      <div className={styles.phone}>{lead.phone}</div>
-                    )}
-                  </div>
-                </td>
-                <td>{lead.treatmentType || '—'}</td>
-                <td>
-                  <span className={`${styles.statusBadge} ${styles[lead.status.toLowerCase()]}`}>
-                    {lead.status}
-                  </span>
-                </td>
-                <td>
-                  <span className={`${styles.tempBadge} ${getTemperatureColor(lead.temperature)}`}>
-                    {lead.temperature}
-                  </span>
-                </td>
-                <td>
-                  <span className={`${styles.priorityBadge} ${styles[lead.priority.toLowerCase()]}`}>
-                    {lead.priority}
-                  </span>
-                </td>
-                <td>{lead.budgetRange || '—'}</td>
-                <td>{lead.urgency || '—'}</td>
-                <td>
-                  <div className={styles.alerts}>
-                    {isQuoteExpiring(lead.quoteExpiresAt) && (
-                      <span className={styles.alertBadge} title="Quote expiring soon">
-                        ⏰
-                      </span>
-                    )}
-                    {isFollowUpOverdue(lead.nextFollowUpAt) && (
-                      <span className={styles.alertBadge} title="Follow-up overdue">
-                        ⚠️
-                      </span>
-                    )}
-                  </div>
-                </td>
-                <td>{lead._count.activities}</td>
-                <td>
-                  {lead.lastContactedAt
-                    ? new Date(lead.lastContactedAt).toLocaleDateString()
-                    : 'Never'}
-                </td>
-                <td>
-                  <button
-                    className={styles.actionButton}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      router.push(`/hospital/leads/${lead.id}`);
-                    }}
-                  >
-                    View
-                  </button>
-                </td>
-              </tr>
+        {/* Filters */}
+        <div className={styles.filters}>
+          <div className={styles.searchBox}>
+            <Search size={16} className={styles.searchIcon} />
+            <input
+              type="text"
+              placeholder="Search leads..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className={styles.searchInput}
+            />
+          </div>
+          <div className={styles.filterTabs}>
+            {['all', 'new', 'contacted', 'qualified', 'quote_sent'].map((f) => (
+              <button
+                key={f}
+                className={`${styles.filterTab} ${filter === f ? styles.filterTabActive : ''}`}
+                onClick={() => setFilter(f)}
+              >
+                {f === 'all' ? 'All' : f.replace('_', ' ')}
+              </button>
             ))}
-          </tbody>
-        </table>
-
-        {leads.length === 0 && !loading && (
-          <div className={styles.empty}>
-            <p>No leads found</p>
-            <button
-              className={styles.createButton}
-              onClick={() => setShowCreateForm(true)}
-            >
-              Add Your First Lead
-            </button>
           </div>
-        )}
+        </div>
+
+        {/* Stats */}
+        <div className={styles.statsRow}>
+          <div className={styles.statBox}>
+            <span className={styles.statValue}>{leads.length}</span>
+            <span className={styles.statLabel}>Total Leads</span>
+          </div>
+          <div className={styles.statBox}>
+            <span className={styles.statValue}>{leads.filter(l => l.status === 'new').length}</span>
+            <span className={styles.statLabel}>New</span>
+          </div>
+          <div className={styles.statBox}>
+            <span className={styles.statValue}>{leads.filter(l => l.priority === 'high').length}</span>
+            <span className={styles.statLabel}>High Priority</span>
+          </div>
+          <div className={styles.statBox}>
+            <span className={styles.statValue}>{leads.filter(l => l.status === 'converted').length}</span>
+            <span className={styles.statLabel}>Converted</span>
+          </div>
+        </div>
+
+        {/* Table */}
+        <div className={styles.tableWrapper}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th>Patient</th>
+                <th>Treatment</th>
+                <th>Source</th>
+                <th>Status</th>
+                <th>Priority</th>
+                <th>Last Activity</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredLeads.map((lead) => (
+                <tr key={lead.id} onClick={() => router.push(`/hospital/leads/${lead.id}`)}>
+                  <td>
+                    <div className={styles.patientCell}>
+                      <strong>{lead.patient}</strong>
+                      <span>{lead.email}</span>
+                    </div>
+                  </td>
+                  <td>{lead.treatment}</td>
+                  <td>{lead.source}</td>
+                  <td>
+                    <span className={`${styles.statusBadge} ${getStatusBadge(lead.status).class}`}>
+                      {getStatusBadge(lead.status).label}
+                    </span>
+                  </td>
+                  <td>
+                    <span className={`${styles.priorityBadge} ${getPriorityBadge(lead.priority)}`}>
+                      {lead.priority}
+                    </span>
+                  </td>
+                  <td className={styles.timeCell}>{lead.lastActivity}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
-    </div>
+    </DashboardLayout>
   );
 }
-

@@ -1,6 +1,7 @@
 import { withAuth } from "next-auth/middleware";
 import { NextResponse } from "next/server";
-import { hasRouteAccess, hasApiRouteAccess, ROLES, type Role } from "@/lib/rbac";
+import { hasRouteAccess } from "@medical-tourism-project/shared-auth";
+import { ROLES, type Role } from "@medical-tourism-project/shared-constants";
 
 const PUBLIC_PATHS = [
     '/',
@@ -17,6 +18,7 @@ const PUBLIC_PATHS = [
     '/cost-calculator', // Cost calculator is public
     '/treatments/compare', // Treatment comparison is public
     '/hospital/register', // Hospital registration is public
+    '/locales', // Localization files are public
 ];
 
 const isPublicPath = (pathname: string) =>
@@ -42,7 +44,7 @@ export default withAuth(
             pathname.startsWith('/api') ||
             pathname.startsWith('/_next') ||
             pathname.startsWith('/_static') ||
-            pathname.match(/\.(ico|png|jpg|jpeg|svg|gif|webp|css|js|woff|woff2|ttf|eot)$/)
+            pathname.match(/\.(ico|png|jpg|jpeg|svg|gif|webp|css|js|woff|woff2|ttf|eot|json)$/)
         ) {
             return NextResponse.next();
         }

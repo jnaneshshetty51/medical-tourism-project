@@ -1,4 +1,4 @@
-import prisma from '@/lib/prisma';
+import { prisma } from '@medical-tourism-project/shared-utilities';
 
 interface CaseData {
   patientId: string;

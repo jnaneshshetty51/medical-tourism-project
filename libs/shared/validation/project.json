@@ -1,0 +1,23 @@
+{
+  "name": "shared-validation",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/validation/src",
+  "projectType": "library",
+  "tags": ["type:lib", "scope:shared", "domain:validation"],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/shared/validation",
+        "main": "libs/shared/validation/src/index.ts",
+        "tsConfig": "libs/shared/validation/tsconfig.json",
+        "assets": ["libs/shared/validation/*.md"]
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "outputs": ["{options.outputFile}"]
+    }
+  }
+}
