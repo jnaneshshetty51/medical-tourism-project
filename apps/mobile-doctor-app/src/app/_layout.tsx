@@ -10,7 +10,7 @@ import { theme } from '../theme';
 import { ComplianceModal } from '../components/ComplianceModal';
 import { useNotifications } from '../hooks/useNotifications';
 import { startAutoSync } from '../services/syncService';
-import '../i18n'; // Initialize i18n
+import '../i18n/config'; // Initialize i18n
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -23,10 +23,10 @@ const queryClient = new QueryClient({
 
 export default function RootLayout() {
   const { user, isAuthenticated, checkAuth, acceptDisclaimer } = useAuthStore();
-  
+
   // Initialize push notifications
   useNotifications();
-  
+
   // Start automatic sync service
   useEffect(() => {
     const syncService = startAutoSync(30000); // Check every 30 seconds

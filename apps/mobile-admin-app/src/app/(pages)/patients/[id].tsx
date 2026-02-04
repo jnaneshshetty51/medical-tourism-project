@@ -7,8 +7,8 @@ import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Modal, TextInput,
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
-import { patientsService, Case, CaseStatus, MedicalDataAccess } from '../../services/api/patients';
-import { colors, spacing, typography, shadows } from '../../theme';
+import { patientsService, Case, CaseStatus, MedicalDataAccess } from '@/services/api/patients';
+import { colors, spacing, typography, shadows } from '@/theme';
 
 const CASE_STATUSES: Array<{ value: CaseStatus; label: string; color: string }> = [
   { value: 'NEW', label: 'New', color: colors.status.info },
@@ -495,11 +495,15 @@ export default function PatientDetailScreen() {
 
 function CaseCard({
   caseItem,
+  isSelected,
+  onSelect,
   onStatusChange,
   onAction,
   onViewTimeline,
 }: {
   caseItem: Case;
+  isSelected?: boolean;
+  onSelect?: (selected: boolean) => void;
   onStatusChange: () => void;
   onAction: (action: 'lock' | 'pause' | 'cancel') => void;
   onViewTimeline: () => void;
@@ -592,7 +596,7 @@ function CaseCard({
           <Text style={styles.caseActionText}>Timeline</Text>
         </TouchableOpacity>
       </View>
-    </View>
+    </TouchableOpacity>
   );
 }
 

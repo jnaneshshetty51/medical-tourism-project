@@ -1,4 +1,4 @@
-import prisma from './prisma';
+import { prisma } from '@medical-tourism-project/shared-utilities';
 
 /**
  * MOCK TRANSLATION DICTIONARY

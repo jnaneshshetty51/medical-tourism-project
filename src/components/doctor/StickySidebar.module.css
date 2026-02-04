@@ -1,0 +1,12 @@
+.wrapper {
+    position: sticky;
+    top: 5rem;
+    /* Adjust based on header height */
+    height: calc(100vh - 6rem);
+    transition: height 0.3s ease;
+}
+
+.footerVisible {
+    height: calc(100vh - 6rem - 150px);
+    /* Adjust based on footer height */
+}

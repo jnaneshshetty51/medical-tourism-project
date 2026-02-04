@@ -1,6 +1,6 @@
 import { MD3LightTheme, configureFonts } from 'react-native-paper';
 
-export const theme = {
+const baseTheme = {
     ...MD3LightTheme,
     colors: {
         ...MD3LightTheme.colors,
@@ -23,35 +23,35 @@ export const theme = {
             level4: '#94A3B8',
             level5: '#64748B',
         },
-        // Custom text colors
-        text: {
-            primary: '#0F172A', // Website text-primary
-            secondary: '#475569', // Website text-secondary
-            tertiary: '#94A3B8', // Website text-muted
-            inverse: '#FFFFFF',
-        },
-        // Custom status colors
-        status: {
-            success: '#16A34A',
-            warning: '#D97706',
-            error: '#DC2626',
-            info: '#2563EB',
-        },
-        // Custom gray scale
-        gray: {
-            100: '#F1F5F9',
-            200: '#E2E8F0',
-            300: '#CBD5E1',
-            400: '#94A3B8',
-            500: '#64748B',
-            600: '#475569',
-            700: '#334155',
-            800: '#1E293B',
-            900: '#0F172A',
-        },
     },
     roundness: 10, // Website radius (0.625rem = 10px)
     fonts: configureFonts({ config: { fontFamily: 'System' } }),
+};
+
+// Add text colors for compatibility - ensure property is explicitly set
+const textColors = {
+    primary: '#0F172A', // Website text-primary
+    secondary: '#475569', // Website text-secondary
+    tertiary: '#94A3B8', // Website text-muted
+    inverse: '#FFFFFF',
+};
+
+const themeColors = {
+    ...baseTheme.colors,
+    // Add text colors for compatibility - set explicitly
+    text: textColors,
+};
+
+// Create theme with text colors
+export const theme = {
+    ...baseTheme,
+    colors: {
+        ...themeColors,
+        // Ensure text property is explicitly set
+        text: textColors,
+    } as typeof baseTheme.colors & {
+        text: typeof textColors;
+    },
 };
 
 // Layout constants
@@ -71,6 +71,10 @@ export const spacing = {
     '3xl': 48,
 };
 
+export { shadows } from './shadows';
+
+
+// Functional color palette used by components
 export const colors = {
     primary: {
         DEFAULT: '#0d4f6e', // Website Primary
@@ -130,7 +134,7 @@ export const typography = {
     fontSize: {
         xs: 12,
         sm: 14,
-        base: 16,
+        base: 16, // Added for compatibility
         md: 16,
         lg: 18,
         xl: 20,

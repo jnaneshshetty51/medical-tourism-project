@@ -5,8 +5,9 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { patientsService, Patient } from '@/lib/api/patients';
 import { DataTable } from '@/components/common/DataTable';
-import { Users, Eye } from 'lucide-react';
+import { Users, Eye, Download, Filter } from 'lucide-react';
 import { format } from 'date-fns';
+import { exportToCSV, exportToJSON } from '@/utils/export';
 
 export default function PatientsPage() {
   const router = useRouter();
@@ -106,12 +107,88 @@ export default function PatientsPage() {
     );
   }
 
+  const handleExport = (format: 'csv' | 'json') => {
+    if (!data?.patients || data.patients.length === 0) {
+      alert('No data to export');
+      return;
+    }
+
+    const exportColumns = [
+      { key: 'id', header: 'Patient ID' },
+      { key: 'name', header: 'Name' },
+      { key: 'email', header: 'Email' },
+      { key: 'country', header: 'Country' },
+      { key: 'consentStatus', header: 'Consent Status' },
+      { key: 'activeCasesCount', header: 'Active Cases' },
+      { key: 'createdAt', header: 'Joined' },
+    ];
+
+    if (format === 'csv') {
+      exportToCSV(
+        data.patients.map((p) => ({
+          id: p.id,
+          name: p.name || 'N/A',
+          email: p.email,
+          country: p.country || 'N/A',
+          consentStatus: p.consentStatus || 'PENDING',
+          activeCasesCount: p.activeCasesCount || 0,
+          createdAt: format(new Date(p.createdAt), 'yyyy-MM-dd'),
+        })),
+        'patients',
+        exportColumns
+      );
+    } else {
+      exportToJSON(data.patients, 'patients');
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Patients</h1>
           <p className="mt-1 text-sm text-gray-600">Manage patient records and cases</p>
+        </div>
+        <div className="relative">
+          <button
+            onClick={() => {
+              const menu = document.getElementById('export-menu-patients');
+              if (menu) {
+                menu.classList.toggle('hidden');
+              }
+            }}
+            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+          >
+            <Download className="h-4 w-4" />
+            Export
+          </button>
+          <div
+            id="export-menu-patients"
+            className="hidden absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 z-50"
+          >
+            <div className="py-1">
+              <button
+                onClick={() => {
+                  handleExport('csv');
+                  const menu = document.getElementById('export-menu-patients');
+                  if (menu) menu.classList.add('hidden');
+                }}
+                className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+              >
+                Export as CSV
+              </button>
+              <button
+                onClick={() => {
+                  handleExport('json');
+                  const menu = document.getElementById('export-menu-patients');
+                  if (menu) menu.classList.add('hidden');
+                }}
+                className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+              >
+                Export as JSON
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 

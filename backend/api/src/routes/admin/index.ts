@@ -2,6 +2,12 @@ import { Router } from 'express';
 import { authenticate, requireRole } from '../../middleware/auth';
 import { ROLES } from '@medical-tourism-project/shared-constants';
 import doctorsRouter from './doctors';
+import casesRouter from './cases';
+import financeRouter from './finance';
+import auditRouter from './audit';
+import dashboardRouter from './dashboard';
+import patientsRouter from './patients';
+import hospitalsRouter from './hospitals';
 
 const router = Router();
 
@@ -19,15 +25,12 @@ router.get('/health', (req, res) => {
 });
 
 // Admin routes
+router.use('/dashboard', dashboardRouter);
 router.use('/doctors', doctorsRouter);
-
-import casesRouter from './cases';
 router.use('/cases', casesRouter);
-
-import financeRouter from './finance';
+router.use('/patients', patientsRouter);
+router.use('/hospitals', hospitalsRouter);
 router.use('/finance', financeRouter);
-
-import auditRouter from './audit';
 router.use('/audit', auditRouter);
 
 export default router;

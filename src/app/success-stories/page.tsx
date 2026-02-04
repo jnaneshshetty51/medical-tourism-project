@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Play, Heart, Share2, MapPin, Calendar, Star, Filter, CheckCircle, Award } from 'lucide-react';
 import styles from './stories.module.css';
 
@@ -91,8 +92,8 @@ export default function SuccessStoriesPage() {
 
     // Filter by treatment
     if (selectedTreatment !== 'All Treatments') {
-      filtered = filtered.filter(s => 
-        s.treatmentType.includes(selectedTreatment) || 
+      filtered = filtered.filter(s =>
+        s.treatmentType.includes(selectedTreatment) ||
         s.treatmentCategory === selectedTreatment
       );
     }
@@ -127,7 +128,7 @@ export default function SuccessStoriesPage() {
         method: 'POST',
       });
       // Update local state
-      setStories(stories.map(s => 
+      setStories(stories.map(s =>
         s.id === storyId ? { ...s, likes: s.likes + 1 } : s
       ));
     } catch (error) {
@@ -202,7 +203,7 @@ export default function SuccessStoriesPage() {
       {/* Filters */}
       <div className={styles.filtersSection}>
         <div className={styles.filtersContainer}>
-          <button 
+          <button
             className={styles.filterToggle}
             onClick={() => setShowFilters(!showFilters)}
           >
@@ -271,10 +272,13 @@ export default function SuccessStoriesPage() {
             {featuredStories.map((story) => (
               <div key={story.id} className={styles.featuredCard}>
                 <div className={styles.videoWrapper}>
-                  <img
+                  <Image
                     src={story.videoThumbnail || '/images/video-placeholder.jpg'}
                     alt={story.videoTitle}
                     className={styles.thumbnail}
+                    fill
+                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                    style={{ objectFit: 'cover' }}
                   />
                   <button
                     onClick={() => setPlayingVideo(story.id)}
@@ -346,10 +350,13 @@ export default function SuccessStoriesPage() {
           {regularStories.map((story) => (
             <div key={story.id} className={styles.storyCard}>
               <div className={styles.videoWrapper}>
-                <img
+                <Image
                   src={story.videoThumbnail || '/images/video-placeholder.jpg'}
                   alt={story.videoTitle}
                   className={styles.thumbnail}
+                  fill
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                  style={{ objectFit: 'cover' }}
                 />
                 <button
                   onClick={() => setPlayingVideo(story.id)}

@@ -14,6 +14,19 @@ import { DestinationsUnsure } from '@/components/destinations/DestinationsUnsure
 import { DestinationsFaq } from '@/components/destinations/DestinationsFaq';
 import { DestinationsFinalCta } from '@/components/destinations/DestinationsFinalCta';
 
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+    title: 'Medical Tourism Destinations in India | Top Cities for Treatment',
+    description: 'Discover the best cities for medical tourism in India including Bangalore, Delhi, and Mumbai. Combine world-class healthcare with travel and recovery.',
+    keywords: 'medical tourism destinations India, healthcare cities India, medical travel Bangalore, Delhi medical tourism, Mumbai hospitals',
+    openGraph: {
+        title: 'Medical Tourism Destinations in India',
+        description: 'Discover the best cities for medical tourism in India.',
+        type: 'website',
+    },
+};
+
 export default function DestinationsPage() {
     return (
         <main className="min-h-screen bg-white">

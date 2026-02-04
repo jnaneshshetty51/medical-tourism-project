@@ -2,7 +2,7 @@
  * API Client with Authentication
  */
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
 
 export interface ApiError {
   error: string;
@@ -53,6 +53,11 @@ class ApiClient {
 
     if (token) {
       headers['Authorization'] = `Bearer ${token}`;
+    }
+
+    // Check if offline before making request
+    if (typeof window !== 'undefined' && !navigator.onLine) {
+      throw new Error('You are currently offline. Please check your internet connection.');
     }
 
     try {

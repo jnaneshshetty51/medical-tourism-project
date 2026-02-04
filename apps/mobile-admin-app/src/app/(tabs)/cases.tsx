@@ -5,7 +5,7 @@
 import { View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, spacing, typography, shadows } from '../../theme';
+import { colors, spacing, typography, shadows } from '@/theme';
 
 export default function CasesScreen() {
   const router = useRouter();

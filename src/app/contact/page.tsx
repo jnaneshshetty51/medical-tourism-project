@@ -1,5 +1,6 @@
 import { Mail, Phone, MapPin, Clock } from 'lucide-react';
 import type { Metadata } from 'next';
+import ContactForm from '@/components/contact/ContactForm';
 
 export const metadata: Metadata = {
     title: 'Contact Us | AstraVeda Global Care - Get in Touch',
@@ -66,63 +67,7 @@ export default function ContactPage() {
 
                 <div>
                     <h3 style={{ fontSize: '1.2rem', marginBottom: '1.5rem', color: 'var(--color-primary)' }}>Send us a Message</h3>
-                    <form action="/api/contact" method="POST" style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-                        <div>
-                            <label htmlFor="name" style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 600 }}>Name</label>
-                            <input
-                                type="text"
-                                id="name"
-                                name="name"
-                                required
-                                style={{ width: '100%', padding: '0.75rem', border: '1px solid var(--color-gray-300)', borderRadius: 'var(--radius)' }}
-                            />
-                        </div>
-                        <div>
-                            <label htmlFor="email" style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 600 }}>Email</label>
-                            <input
-                                type="email"
-                                id="email"
-                                name="email"
-                                required
-                                style={{ width: '100%', padding: '0.75rem', border: '1px solid var(--color-gray-300)', borderRadius: 'var(--radius)' }}
-                            />
-                        </div>
-                        <div>
-                            <label htmlFor="phone" style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 600 }}>Phone</label>
-                            <input
-                                type="tel"
-                                id="phone"
-                                name="phone"
-                                style={{ width: '100%', padding: '0.75rem', border: '1px solid var(--color-gray-300)', borderRadius: 'var(--radius)' }}
-                            />
-                        </div>
-                        <div>
-                            <label htmlFor="subject" style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 600 }}>Subject</label>
-                            <input
-                                type="text"
-                                id="subject"
-                                name="subject"
-                                required
-                                style={{ width: '100%', padding: '0.75rem', border: '1px solid var(--color-gray-300)', borderRadius: 'var(--radius)' }}
-                            />
-                        </div>
-                        <div>
-                            <label htmlFor="message" style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 600 }}>Message</label>
-                            <textarea
-                                id="message"
-                                name="message"
-                                required
-                                rows={6}
-                                style={{ width: '100%', padding: '0.75rem', border: '1px solid var(--color-gray-300)', borderRadius: 'var(--radius)' }}
-                            />
-                        </div>
-                        <button
-                            type="submit"
-                            style={{ padding: '1rem 2rem', background: 'var(--color-primary)', color: 'white', border: 'none', borderRadius: 'var(--radius)', fontWeight: 600, cursor: 'pointer' }}
-                        >
-                            Send Message
-                        </button>
-                    </form>
+                    <ContactForm />
                 </div>
             </div>
         </div>

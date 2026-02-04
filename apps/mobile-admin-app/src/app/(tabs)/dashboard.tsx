@@ -124,19 +124,13 @@ export default function DashboardScreen() {
     >
       {/* Header */}
       <View style={styles.header}>
-        <View>
-          <Text style={styles.greeting}>Welcome back,</Text>
-          <Text style={styles.name}>{user?.name || 'Super Admin'}</Text>
-          <Text style={styles.role}>Super Admin Dashboard</Text>
-          {/* Connection Status */}
-          <View style={styles.connectionStatus}>
-            <Ionicons
-              name={isConnected ? 'radio' : 'radio-outline'}
-              size={12}
-              color={isConnected ? colors.status.success : colors.text.tertiary}
-            />
-            <Text style={[styles.connectionText, { color: isConnected ? colors.status.success : colors.text.tertiary }]}>
-              {isConnected ? 'Live Updates' : 'Offline'}
+        <View style={styles.headerContent}>
+          <Text style={styles.greeting}>Good {new Date().getHours() < 12 ? 'Morning' : new Date().getHours() < 18 ? 'Afternoon' : 'Evening'},</Text>
+          <Text style={styles.name}>{user?.name?.split(' ')[0] || 'Admin'}</Text>
+          <View style={[styles.statusBadge, { backgroundColor: isConnected ? colors.status.success + '15' : colors.text.tertiary + '15' }]}>
+            <View style={[styles.statusDot, { backgroundColor: isConnected ? colors.status.success : colors.text.tertiary }]} />
+            <Text style={[styles.statusText, { color: isConnected ? colors.status.success : colors.text.tertiary }]}>
+              {isConnected ? 'System Online' : 'System Offline'}
             </Text>
           </View>
         </View>
@@ -144,7 +138,9 @@ export default function DashboardScreen() {
           style={styles.profileButton}
           onPress={() => router.push('/(pages)/profile')}
         >
-          <Ionicons name="person-circle" size={40} color={colors.primary.DEFAULT} />
+          <View style={styles.avatarContainer}>
+            <Ionicons name="person" size={24} color={colors.primary.DEFAULT} />
+          </View>
         </TouchableOpacity>
       </View>
 
@@ -154,30 +150,30 @@ export default function DashboardScreen() {
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Real-Time Alerts</Text>
             <TouchableOpacity onPress={() => router.push('/(pages)/alerts')}>
-              <Text style={styles.viewAllText}>View All</Text>
+              <Text style={styles.viewAllText}>See All</Text>
             </TouchableOpacity>
           </View>
           {alerts.slice(0, 4).map((alert) => (
             <TouchableOpacity
               key={alert.id}
-              style={[styles.alertCard, { borderLeftColor: getAlertColor(alert.severity) }]}
+              style={styles.alertCard}
               onPress={() => setSelectedAlert(alert)}
             >
-              <View style={[styles.alertIcon, { backgroundColor: getAlertColor(alert.severity) + '20' }]}>
-                <Ionicons name={getAlertIcon(alert.type) as any} size={20} color={getAlertColor(alert.severity)} />
+              <View style={[styles.alertIcon, { backgroundColor: getAlertColor(alert.severity) + '15' }]}>
+                <Ionicons name={getAlertIcon(alert.type) as any} size={22} color={getAlertColor(alert.severity)} />
               </View>
               <View style={styles.alertContent}>
                 <View style={styles.alertHeader}>
-                  <Text style={styles.alertTitle}>{alert.title}</Text>
-                  <View style={[styles.severityBadge, { backgroundColor: getAlertColor(alert.severity) + '20' }]}>
+                  <Text style={styles.alertTitle} numberOfLines={1}>{alert.title}</Text>
+                  <View style={[styles.severityPill, { backgroundColor: getAlertColor(alert.severity) + '15' }]}>
                     <Text style={[styles.severityText, { color: getAlertColor(alert.severity) }]}>
                       {alert.severity}
                     </Text>
                   </View>
                 </View>
-                <Text style={styles.alertMessage}>{alert.message}</Text>
+                <Text style={styles.alertMessage} numberOfLines={2}>{alert.message}</Text>
                 <Text style={styles.alertTime}>
-                  {new Date(alert.timestamp).toLocaleString()}
+                  {new Date(alert.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} • {new Date(alert.timestamp).toLocaleDateString()}
                 </Text>
               </View>
             </TouchableOpacity>
@@ -487,42 +483,70 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     padding: spacing.xl,
+    paddingTop: spacing.xxl,
     backgroundColor: colors.background.secondary,
     borderBottomWidth: 1,
     borderBottomColor: colors.border.light,
   },
+  headerContent: {
+    flex: 1,
+  },
   greeting: {
-    fontSize: typography.fontSize.base,
+    fontSize: typography.fontSize.sm,
     color: colors.text.secondary,
-    marginBottom: spacing.xs,
+    marginBottom: 4,
+    textTransform: 'uppercase',
+    letterSpacing: 1,
   },
   name: {
-    fontSize: typography.fontSize['2xl'],
+    fontSize: typography.fontSize['3xl'],
     fontWeight: typography.fontWeight.bold,
     color: colors.text.primary,
-    marginBottom: spacing.xs,
+    marginBottom: spacing.s,
   },
   role: {
-    fontSize: typography.fontSize.sm,
-    color: colors.text.tertiary,
+    display: 'none', // Hidden in new design
   },
-  connectionStatus: {
+  statusBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.xs,
-    marginTop: spacing.xs,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 4,
+    borderRadius: 100,
+    alignSelf: 'flex-start',
   },
-  connectionText: {
+  statusDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    marginRight: 6,
+  },
+  statusText: {
     fontSize: typography.fontSize.xs,
     fontWeight: typography.fontWeight.medium,
   },
+  // Legacy styles kept for safety, but hidden or unused
+  connectionStatus: { display: 'none' },
+  connectionText: { display: 'none' },
+
   profileButton: {
-    padding: spacing.xs,
+    marginLeft: spacing.m,
+  },
+  avatarContainer: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: colors.primary.DEFAULT + '15',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: colors.primary.DEFAULT + '30',
   },
   section: {
-    padding: spacing.m,
+    padding: spacing.l,
+    paddingTop: spacing.xl,
   },
   sectionHeader: {
     flexDirection: 'row',
@@ -531,80 +555,98 @@ const styles = StyleSheet.create({
     marginBottom: spacing.m,
   },
   sectionTitle: {
-    fontSize: typography.fontSize.lg,
+    fontSize: typography.fontSize.xl,
     fontWeight: typography.fontWeight.bold,
     color: colors.text.primary,
-    marginBottom: spacing.m,
   },
   viewAllText: {
     fontSize: typography.fontSize.sm,
     color: colors.primary.DEFAULT,
-    fontWeight: typography.fontWeight.medium,
+    fontWeight: typography.fontWeight.bold,
   },
   alertCard: {
     flexDirection: 'row',
     backgroundColor: colors.background.secondary,
-    borderRadius: 12,
+    borderRadius: 16,
     padding: spacing.m,
-    marginBottom: spacing.s,
-    borderLeftWidth: 4,
-    ...shadows.sm,
+    marginBottom: spacing.m,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 12,
+    elevation: 3,
+    borderWidth: 1,
+    borderColor: colors.border.light,
   },
   alertIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 44,
+    height: 44,
+    borderRadius: 12,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: spacing.m,
   },
   alertContent: {
     flex: 1,
+    justifyContent: 'center',
   },
   alertHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: spacing.xs,
+    marginBottom: 4,
   },
   alertTitle: {
     fontSize: typography.fontSize.base,
     fontWeight: typography.fontWeight.bold,
     color: colors.text.primary,
     flex: 1,
+    marginRight: spacing.s,
   },
-  severityBadge: {
-    paddingHorizontal: spacing.s,
-    paddingVertical: spacing.xs,
-    borderRadius: 8,
+  severityPill: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 6,
   },
+  // Legacy severity styles
+  severityBadge: { display: 'none' },
+
   severityText: {
-    fontSize: typography.fontSize.xs,
+    fontSize: 10,
     fontWeight: typography.fontWeight.bold,
     textTransform: 'uppercase',
   },
   alertMessage: {
     fontSize: typography.fontSize.sm,
     color: colors.text.secondary,
-    marginBottom: spacing.xs,
+    marginBottom: 8,
+    lineHeight: 20,
   },
   alertTime: {
     fontSize: typography.fontSize.xs,
     color: colors.text.tertiary,
+    fontWeight: typography.fontWeight.medium,
   },
   kpiCard: {
     backgroundColor: colors.background.secondary,
-    borderRadius: 12,
-    padding: spacing.m,
-    marginBottom: spacing.m,
-    ...shadows.md,
+    borderRadius: 16,
+    padding: spacing.l,
+    marginBottom: spacing.l,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 12,
+    elevation: 3,
     borderWidth: 1,
     borderColor: colors.border.light,
   },
   kpiHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: spacing.m,
+    marginBottom: spacing.l,
+    paddingBottom: spacing.m,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border.light,
   },
   kpiTitle: {
     fontSize: typography.fontSize.base,
@@ -706,7 +748,11 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: spacing.m,
     alignItems: 'center',
-    ...shadows.md,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 12,
+    elevation: 3,
     borderWidth: 1,
     borderColor: colors.border.light,
   },
@@ -762,10 +808,15 @@ const styles = StyleSheet.create({
   actionCard: {
     width: '47%',
     backgroundColor: colors.background.secondary,
-    borderRadius: 12,
-    padding: spacing.m,
+    borderRadius: 16,
+    padding: spacing.l,
     alignItems: 'center',
-    ...shadows.md,
+    justifyContent: 'center',
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 2,
     borderWidth: 1,
     borderColor: colors.border.light,
   },

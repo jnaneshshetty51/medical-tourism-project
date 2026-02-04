@@ -116,6 +116,7 @@ export async function GET(req: Request) {
                 case: {
                     select: {
                         id: true,
+                        referenceNumber: true,
                         treatmentType: true,
                         destinationCity: true,
                         status: true,
@@ -141,7 +142,9 @@ export async function GET(req: Request) {
         const cases = assignments.map((assignment) => ({
             id: assignment.id,
             caseId: assignment.caseId,
-            status: assignment.status,
+            ref: assignment.case.referenceNumber || assignment.case.id.substring(0, 8).toUpperCase(),
+            status: assignment.case.status, // Use case status for the kanban board, not assignment status
+            assignmentStatus: assignment.status,
             treatmentType: assignment.case.treatmentType,
             destinationCity: assignment.case.destinationCity,
             patientName: assignment.case.patient?.name,

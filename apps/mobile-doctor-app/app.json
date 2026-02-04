@@ -45,7 +45,8 @@
           "icon": "./assets/notification-icon.png",
           "color": "#0d4f6e"
         }
-      ]
+      ],
+      "expo-localization"
     ],
     "scheme": "hospenz-doctor",
     "extra": {

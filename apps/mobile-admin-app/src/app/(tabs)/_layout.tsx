@@ -4,9 +4,9 @@
 
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { useAuthStore } from '../../store/authStore';
-import { AdminRole } from '../../config/roles';
-import { theme, colors } from '../../theme';
+import { useAuthStore } from '@/store/authStore';
+import { AdminRole } from '@/config/roles';
+import { theme, colors } from '@/theme';
 
 export default function TabsLayout() {
   const { user } = useAuthStore();
@@ -19,11 +19,9 @@ export default function TabsLayout() {
         return [
           { name: 'dashboard', title: 'Dashboard', icon: 'home' },
           { name: 'cases', title: 'Cases', icon: 'folder-open' },
-          { name: 'partners', title: 'Partners', icon: 'business' },
           { name: 'doctors', title: 'Doctors', icon: 'person' },
           { name: 'reports', title: 'Reports', icon: 'bar-chart' },
-          { name: 'finance', title: 'Finance', icon: 'cash' },
-          { name: 'settings', title: 'Settings', icon: 'settings' },
+          { name: 'more', title: 'More', icon: 'menu' },
         ];
       case AdminRole.OPERATIONS_ADMIN:
         return [
@@ -67,7 +65,15 @@ export default function TabsLayout() {
     }
   };
 
-  const tabs = getTabsForRole(role);
+  // List of all file-based routes in (tabs) to manage their visibility
+  const ALL_TAB_FILES = [
+    'dashboard', 'cases', 'doctors', 'reports', 'more', // Common ones
+    'hospitals', 'partners', 'finance', 'settings', // Super Admin extras
+    'audit', 'commissions', 'compliance', 'consents', 'documents', 'eligibility',
+    'incidents', 'invoices', 'opinions', 'payments', 'settlements', 'sla'
+  ];
+
+  const activeTabs = getTabsForRole(role);
 
   return (
     <Tabs
@@ -78,9 +84,9 @@ export default function TabsLayout() {
         tabBarStyle: {
           backgroundColor: colors.background.secondary,
           borderTopColor: colors.border.light,
-          height: 60,
-          paddingBottom: 8,
-          paddingTop: 8,
+          height: 90, // Increased height for better touch targets & safe area
+          paddingBottom: 30, // Safe area padding
+          paddingTop: 10,
         },
         headerStyle: {
           backgroundColor: colors.background.secondary,
@@ -96,21 +102,39 @@ export default function TabsLayout() {
         tabBarLabelStyle: {
           fontSize: 12,
           fontWeight: '500',
+          marginTop: 4,
         },
       }}
     >
-      {tabs.map((tab) => (
-        <Tabs.Screen
-          key={tab.name}
-          name={tab.name}
-          options={{
-            title: tab.title,
-            tabBarIcon: ({ color, size }) => (
-              <Ionicons name={tab.icon as any} size={size} color={color} />
-            ),
-          }}
-        />
-      ))}
+      {ALL_TAB_FILES.map((fileName) => {
+        const activeTabConfig = activeTabs.find(tab => tab.name === fileName);
+
+        if (activeTabConfig) {
+          return (
+            <Tabs.Screen
+              key={fileName}
+              name={fileName}
+              options={{
+                title: activeTabConfig.title,
+                tabBarIcon: ({ color, size }) => (
+                  <Ionicons name={activeTabConfig.icon as any} size={24} color={color} />
+                ),
+              }}
+            />
+          );
+        } else {
+          // Hide this route from the tab bar but keep it accessible if needed (though unlikely in tabs)
+          return (
+            <Tabs.Screen
+              key={fileName}
+              name={fileName}
+              options={{
+                href: null,
+              }}
+            />
+          );
+        }
+      })}
     </Tabs>
   );
 }

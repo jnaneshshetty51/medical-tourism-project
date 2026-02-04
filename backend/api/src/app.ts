@@ -24,15 +24,20 @@ import documentsRoutes from './routes/documents';
 import caseRoutingRoutes from './routes/case-routing';
 import medicalOversightRoutes from './routes/medical-oversight';
 import notificationAutomationRoutes from './routes/notification-automation';
-// Temporarily commented out due to import issue
-// import notificationTemplatesRoutes from './routes/notification-templates';
+import notificationTemplatesRoutes from './routes/notification-templates';
+import publicRoutes from './routes/public';
 
 const app = express();
 
 // Middleware
 app.use(helmet());
 app.use(cors({
-    origin: process.env.ALLOWED_ORIGINS?.split(',') || ['http://localhost:3000'],
+    origin: process.env.ALLOWED_ORIGINS?.split(',') || [
+        'http://localhost:3000',  // Next.js default
+        'http://localhost:3001',  // Alternative Next.js port
+        'http://localhost:8081',  // Expo dev server
+        'http://localhost:8085',  // Alternative Expo port
+    ],
     credentials: true,
 }));
 app.use(morgan('combined'));
@@ -64,8 +69,8 @@ app.use('/api/documents', documentsRoutes);
 app.use('/api/case-routing', caseRoutingRoutes);
 app.use('/api/medical-oversight', medicalOversightRoutes);
 app.use('/api/notification-automation', notificationAutomationRoutes);
-// Temporarily commented out due to import issue
-// app.use('/api/notification-templates', notificationTemplatesRoutes);
+app.use('/api/notification-templates', notificationTemplatesRoutes);
+app.use('/api/public', publicRoutes);
 
 // 404 handler
 app.use(notFoundHandler);

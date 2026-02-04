@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { MapPin, Award, Check, Star, Building2, Clock, DollarSign, Phone, ArrowRight, Users, Stethoscope } from 'lucide-react';
 import { ActivityFeed, TrustBadges } from '@/components/social-proof';
 import DoctorList from '@/components/hospital/DoctorList';
+import HospitalSchema from '@/components/seo/HospitalSchema';
 
 const hospitalData: Record<string, any> = {
     'manipal-hospital': {
@@ -61,6 +62,23 @@ export default async function HospitalDetailPage({ params }: { params: Promise<{
                     />
                 </div>
                 <div className="container mx-auto px-4 relative z-10">
+                    <HospitalSchema
+                        name={hospital.name}
+                        description={hospital.description}
+                        image={hospital.image}
+                        address={{
+                            streetAddress: "Kempapura, Hebbal",
+                            addressLocality: hospital.city,
+                            addressRegion: "Karnataka",
+                            postalCode: "560024",
+                            addressCountry: "IN"
+                        }}
+                        telephone="+918660025993"
+                        geo={{
+                            latitude: 12.9716, // Simplified for demo
+                            longitude: 77.5946
+                        }}
+                    />
                     <div className="max-w-4xl">
                         <div className="inline-flex items-center gap-2 px-4 py-2 bg-secondary/20 backdrop-blur-sm rounded-full border border-secondary/30 mb-4">
                             <Building2 className="w-4 h-4 text-secondary" />

@@ -194,6 +194,47 @@
   color: var(--premium-text-secondary);
 }
 
+.progressContainer {
+  margin-top: var(--premium-space-4);
+  max-width: 400px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.progressBar {
+  width: 100%;
+  height: 8px;
+  background: var(--premium-border);
+  border-radius: var(--premium-radius-full);
+  overflow: hidden;
+  margin-bottom: var(--premium-space-2);
+}
+
+.progressFill {
+  height: 100%;
+  background: linear-gradient(135deg, #11766e 0%, #14b8a6 100%);
+  border-radius: var(--premium-radius-full);
+  transition: width 0.3s ease;
+}
+
+.progressText {
+  font-size: var(--premium-font-caption);
+  font-weight: var(--premium-weight-semibold);
+  color: var(--premium-text-primary);
+}
+
+.errorMessage {
+  display: flex;
+  align-items: center;
+  gap: var(--premium-space-2);
+  margin-top: var(--premium-space-3);
+  padding: var(--premium-space-2) var(--premium-space-3);
+  background: #fee2e2;
+  color: #991b1b;
+  border-radius: var(--premium-radius-md);
+  font-size: var(--premium-font-caption);
+}
+
 /* Documents List */
 .documentsList {
   margin-bottom: var(--premium-space-6);

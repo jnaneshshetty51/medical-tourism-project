@@ -10,6 +10,19 @@ import { UnsureCta } from '@/components/treatments/UnsureCta';
 import { TreatmentFaq } from '@/components/treatments/TreatmentFaq';
 import { FinalTreatmentCta } from '@/components/treatments/FinalTreatmentCta';
 
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+    title: 'Medical Treatments in India | Affordable Surgeries & Procedures',
+    description: 'Explore a wide range of affordable medical treatments in India including Cardiology, Orthopedics, Oncology, and Cosmetic Surgery at JCI accredited hospitals.',
+    keywords: 'medical treatments India, surgery cost India, cardiac surgery India, knee replacement India, IVF India',
+    openGraph: {
+        title: 'Medical Treatments in India | Affordable Surgeries',
+        description: 'Explore world-class medical treatments in India at affordable prices.',
+        type: 'website',
+    },
+};
+
 export default function TreatmentsPage() {
     return (
         <main className="min-h-screen bg-white">

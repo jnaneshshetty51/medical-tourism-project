@@ -11,6 +11,8 @@ export interface DoctorSettings {
   caseAssignment: boolean;
   opinionRequested: boolean;
   caseUpdated: boolean;
+  messageNotifications: boolean;
+  appointmentReminder: boolean;
   preferredLanguage: string;
   // Advanced preferences
   theme?: 'light' | 'dark' | 'system';

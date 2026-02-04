@@ -31,7 +31,7 @@ interface DashboardStats {
 
 interface ClinicalTask {
     id: string;
-    type: 'OPINION' | 'CLARIFICATION' | 'FOLLOW_UP';
+    type: string;
     patientName: string;
     patientId: string;
     priority: 'URGENT' | 'HIGH' | 'NORMAL';
@@ -47,54 +47,45 @@ export default function DoctorDashboard() {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        // Simulate API Fetch
         const loadData = async () => {
-            await new Promise(r => setTimeout(r, 1000));
+            try {
+                const response = await fetch('/api/doctor/dashboard');
+                if (!response.ok) throw new Error('Failed to fetch data');
+                const data = await response.json();
 
-            setStats({
-                activeCases: 12,
-                pendingOpinions: 4,
-                totalPatients: 156,
-                avgResponseTime: '18h',
-                revisionRequests: 1,
-                slaWarnings: 2,
-            });
+                setStats({
+                    activeCases: data.stats.activeCases,
+                    pendingOpinions: data.stats.pendingOpinions,
+                    totalPatients: data.stats.patientCount,
+                    avgResponseTime: data.stats.averageResponseTime,
+                    revisionRequests: data.stats.revisionsRequested,
+                    slaWarnings: 0, // Not provided by API
+                });
 
-            setWorkQueue([
-                {
-                    id: 'case-101',
-                    type: 'OPINION',
-                    patientName: 'John Doe',
-                    patientId: 'PT-8821',
-                    priority: 'URGENT',
-                    timeElapsed: '3h',
-                    status: 'Assigned'
-                },
-                {
-                    id: 'case-105',
-                    type: 'CLARIFICATION',
-                    patientName: 'Maria Garcia',
-                    patientId: 'PT-9932',
-                    priority: 'HIGH',
-                    timeElapsed: '6h',
-                    status: 'Revision Requested'
-                },
-                {
-                    id: 'case-110',
-                    type: 'OPINION',
-                    patientName: 'Robert Smith',
-                    patientId: 'PT-1245',
-                    priority: 'NORMAL',
-                    timeElapsed: '1d',
-                    status: 'Assigned'
-                },
-            ]);
+                // Map recent cases to work queue format
+                const recentTasks: ClinicalTask[] = data.recentCases.map((c: any) => ({
+                    id: c.id,
+                    type: 'OPINION', // Simplified
+                    patientName: c.patient.name,
+                    patientId: c.referenceNumber,
+                    priority: c.status === 'PENDING_OPINION' ? 'HIGH' : 'NORMAL',
+                    timeElapsed: new Date(c.assignedAt).toLocaleDateString(),
+                    status: c.assignmentStatus
+                }));
+                // Combine with revisions if possible or just use recent cases
+                setWorkQueue(recentTasks);
 
-            setLoading(false);
+            } catch (error) {
+                console.error('Error loading doctor dashboard:', error);
+            } finally {
+                setLoading(false);
+            }
         };
 
-        loadData();
-    }, []);
+        if (session?.user) {
+            loadData();
+        }
+    }, [session]);
 
     const UrgentActionStrip = () => {
         if (!stats || (stats.revisionRequests === 0 && stats.slaWarnings === 0)) return null;

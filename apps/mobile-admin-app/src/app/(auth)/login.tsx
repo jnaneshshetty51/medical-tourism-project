@@ -17,9 +17,9 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { useAuthStore } from '../../store/authStore';
-import { colors, spacing, typography, shadows } from '../../theme';
-import { AdminRole } from '../../config/roles';
+import { useAuthStore } from '@/store/authStore';
+import { colors, spacing, typography, shadows } from '@/theme';
+import { AdminRole } from '@/config/roles';
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -113,6 +113,17 @@ export default function LoginScreen() {
             ) : (
               <Text style={styles.loginButtonText}>Login</Text>
             )}
+          </TouchableOpacity>
+
+          {/* Quick Login (Dev Only) */}
+          <TouchableOpacity
+            style={[styles.loginButton, { backgroundColor: colors.text.secondary, marginTop: spacing.m }]}
+            onPress={() => {
+              setEmail('admin@astraveda.com');
+              setPassword('admin123');
+            }}
+          >
+            <Text style={styles.loginButtonText}>Quick Login (Super Admin)</Text>
           </TouchableOpacity>
 
           <View style={styles.infoBox}>

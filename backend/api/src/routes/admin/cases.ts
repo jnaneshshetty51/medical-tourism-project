@@ -11,6 +11,290 @@ import { emitCaseUpdate } from '../../../../realtime/events-service';
 
 const router = Router();
 
+/**
+ * GET /api/admin/cases
+ * Get all cases with filters and pagination
+ */
+router.get(
+    '/',
+    authenticate,
+    requireRole(ROLES.SUPER_ADMIN, ROLES.STAFF),
+    async (req: AuthenticatedRequest, res: Response) => {
+        try {
+            const page = parseInt((req.query.page as string) || '1');
+            const pageSize = parseInt((req.query.pageSize as string) || '20');
+            const search = req.query.search as string | undefined;
+            const status = req.query.status as string | undefined;
+            const stage = req.query.stage as string | undefined;
+            const patientId = req.query.patientId as string | undefined;
+            const hospitalId = req.query.hospitalId as string | undefined;
+
+            const skip = (page - 1) * pageSize;
+
+            const where: any = {};
+
+            // Status filter
+            if (status && status !== 'all') {
+                where.status = status;
+            }
+
+            // Stage filter
+            if (stage && stage !== 'all') {
+                where.stage = stage;
+            }
+
+            // Patient filter
+            if (patientId) {
+                where.patientId = patientId;
+            }
+
+            // Hospital filter
+            if (hospitalId) {
+                where.hospitalAssignments = {
+                    some: {
+                        hospitalId: hospitalId,
+                    },
+                };
+            }
+
+            // Search filter
+            if (search) {
+                where.OR = [
+                    { treatmentType: { contains: search, mode: 'insensitive' } },
+                    { patient: { name: { contains: search, mode: 'insensitive' } } },
+                    { patient: { email: { contains: search, mode: 'insensitive' } } },
+                ];
+            }
+
+            // Get cases
+            const [cases, total] = await Promise.all([
+                prisma.case.findMany({
+                    where,
+                    include: {
+                        patient: {
+                            select: {
+                                id: true,
+                                name: true,
+                                email: true,
+                            },
+                        },
+                        hospitalAssignments: {
+                            include: {
+                                hospital: {
+                                    select: {
+                                        id: true,
+                                        name: true,
+                                    },
+                                },
+                            },
+                            take: 1,
+                        },
+                    },
+                    skip,
+                    take: pageSize,
+                    orderBy: {
+                        createdAt: 'desc',
+                    },
+                }),
+                prisma.case.count({ where }),
+            ]);
+
+            // Format response
+            const formattedCases = cases.map((case_) => ({
+                id: case_.id,
+                patientId: case_.patientId,
+                hospitalId: case_.hospitalAssignments[0]?.hospitalId,
+                doctorId: case_.doctorId || undefined,
+                status: case_.status,
+                stage: case_.stage,
+                treatmentType: case_.treatmentType || undefined,
+                createdAt: case_.createdAt.toISOString(),
+                updatedAt: case_.updatedAt.toISOString(),
+                patient: case_.patient
+                    ? {
+                          id: case_.patient.id,
+                          name: case_.patient.name,
+                          email: case_.patient.email,
+                      }
+                    : undefined,
+                hospital: case_.hospitalAssignments[0]?.hospital
+                    ? {
+                          id: case_.hospitalAssignments[0].hospital.id,
+                          name: case_.hospitalAssignments[0].hospital.name,
+                      }
+                    : undefined,
+            }));
+
+            res.json({
+                cases: formattedCases,
+                total,
+                page,
+                pageSize,
+                hasMore: skip + cases.length < total,
+            });
+        } catch (error: any) {
+            console.error('Error fetching cases:', error);
+            res.status(500).json({ error: 'Internal server error' });
+        }
+    }
+);
+
+/**
+ * GET /api/admin/cases/:id
+ * Get case by ID
+ */
+router.get(
+    '/:id',
+    authenticate,
+    requireRole(ROLES.SUPER_ADMIN, ROLES.STAFF),
+    async (req: AuthenticatedRequest, res: Response) => {
+        try {
+            const { id } = req.params;
+
+            const case_ = await prisma.case.findUnique({
+                where: { id },
+                include: {
+                    patient: {
+                        select: {
+                            id: true,
+                            name: true,
+                            email: true,
+                            phone: true,
+                            country: true,
+                        },
+                    },
+                    hospitalAssignments: {
+                        include: {
+                            hospital: {
+                                select: {
+                                    id: true,
+                                    name: true,
+                                    email: true,
+                                },
+                            },
+                        },
+                    },
+                    quotes: true,
+                    payments: true,
+                },
+            });
+
+            if (!case_) {
+                return res.status(404).json({ error: 'Case not found' });
+            }
+
+            res.json(case_);
+        } catch (error: any) {
+            console.error('Error fetching case:', error);
+            res.status(500).json({ error: 'Internal server error' });
+        }
+    }
+);
+
+/**
+ * PATCH /api/admin/cases/:id
+ * Update case
+ */
+router.patch(
+    '/:id',
+    authenticate,
+    requireRole(ROLES.SUPER_ADMIN, ROLES.STAFF),
+    async (req: AuthenticatedRequest, res: Response) => {
+        try {
+            const { id } = req.params;
+            const userId = req.user?.id;
+            const updateData = req.body;
+
+            if (!userId) {
+                return res.status(401).json({ error: 'Unauthorized' });
+            }
+
+            const updatedCase = await prisma.case.update({
+                where: { id },
+                data: updateData,
+                include: {
+                    patient: {
+                        select: {
+                            id: true,
+                            name: true,
+                        },
+                    },
+                },
+            });
+
+            // Log the update
+            await logCaseHistory(
+                id,
+                'CASE_UPDATED',
+                'Case updated by admin',
+                userId,
+                updateData
+            );
+
+            // Emit real-time update
+            if (updatedCase.patient) {
+                emitCaseUpdate(id, updatedCase.patient.id, {
+                    action: 'updated',
+                });
+            }
+
+            res.json(updatedCase);
+        } catch (error: any) {
+            console.error('Error updating case:', error);
+            res.status(500).json({ error: 'Internal server error' });
+        }
+    }
+);
+
+/**
+ * POST /api/admin/cases
+ * Create new case
+ */
+router.post(
+    '/',
+    authenticate,
+    requireRole(ROLES.SUPER_ADMIN, ROLES.STAFF),
+    async (req: AuthenticatedRequest, res: Response) => {
+        try {
+            const userId = req.user?.id;
+            const caseData = req.body;
+
+            if (!userId) {
+                return res.status(401).json({ error: 'Unauthorized' });
+            }
+
+            const newCase = await prisma.case.create({
+                data: {
+                    ...caseData,
+                    createdBy: userId,
+                },
+                include: {
+                    patient: {
+                        select: {
+                            id: true,
+                            name: true,
+                        },
+                    },
+                },
+            });
+
+            // Log the creation
+            await logCaseHistory(
+                newCase.id,
+                'CASE_CREATED',
+                'Case created by admin',
+                userId,
+                caseData
+            );
+
+            res.status(201).json(newCase);
+        } catch (error: any) {
+            console.error('Error creating case:', error);
+            res.status(500).json({ error: 'Internal server error' });
+        }
+    }
+);
+
 // POST /api/admin/cases/merge
 router.post(
     '/merge',
@@ -150,17 +434,18 @@ router.post(
                     },
                 });
 
-                // 8. Mark source cases as merged (using isDuplicate field for now)
-                // TODO: Add isMerged, mergedIntoCaseId, mergedAt, mergedBy, mergeReason fields to Case model
+                // 8. Mark source cases as merged
                 await tx.case.updateMany({
                     where: {
                         id: { in: sourceCaseIds },
                     },
                     data: {
-                        isDuplicate: true, // Using isDuplicate to mark as merged
-                        originalCaseId: targetCaseId, // Using originalCaseId to track merge target
+                        isMerged: true,
+                        mergedIntoCaseId: targetCaseId,
+                        mergedAt: new Date(),
+                        mergedBy: userId,
+                        mergeReason: reason,
                         status: 'CLOSED',
-                        duplicateReason: `Merged into case ${targetCaseId}. Reason: ${reason}`,
                     },
                 });
 

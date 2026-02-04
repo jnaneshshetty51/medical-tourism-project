@@ -5,9 +5,9 @@
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { useAuthStore } from '../../store/authStore';
-import { AdminRole } from '../../config/roles';
-import { colors, spacing, typography, shadows } from '../../theme';
+import { useAuthStore } from '@/store/authStore';
+import { AdminRole } from '@/config/roles';
+import { colors, spacing, typography, shadows } from '@/theme';
 
 export default function MoreScreen() {
   const router = useRouter();
@@ -25,9 +25,14 @@ export default function MoreScreen() {
       case AdminRole.SUPER_ADMIN:
         return [
           ...baseItems,
+          { title: 'Hospitals', icon: 'medical', route: '/(pages)/hospitals' },
+          { title: 'Partners', icon: 'business', route: '/(pages)/partners' },
+          { title: 'Finance', icon: 'cash', route: '/(pages)/finance' },
+          { title: 'Consultation', icon: 'videocam', route: '/(pages)/consultations' },
+          { title: 'Content', icon: 'document-text', route: '/(pages)/content' },
           { title: 'System Settings', icon: 'cog', route: '/(pages)/settings/system' },
           { title: 'User Management', icon: 'people', route: '/(pages)/users' },
-          { title: 'Audit Logs', icon: 'document-text', route: '/(pages)/audit' },
+          { title: 'Audit Logs', icon: 'document-time', route: '/(pages)/audit' },
         ];
       case AdminRole.OPERATIONS_ADMIN:
         return [

@@ -17,6 +17,7 @@ export interface User {
 export interface LoginCredentials {
   email: string;
   password: string;
+  rememberMe?: boolean;
 }
 
 export interface AuthResponse {
@@ -28,6 +29,12 @@ export const authService = {
   login: async (credentials: LoginCredentials): Promise<AuthResponse> => {
     const response = await apiClient.post<AuthResponse>('/api/auth/login', credentials);
     apiClient.setToken(response.token);
+    
+    // Store remember me preference
+    if (credentials.rememberMe && typeof window !== 'undefined') {
+      localStorage.setItem('remember_me', 'true');
+    }
+    
     return response;
   },
 
@@ -38,6 +45,9 @@ export const authService = {
       // Ignore errors on logout
     } finally {
       apiClient.setToken(null);
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem('remember_me');
+      }
     }
   },
 

@@ -6,7 +6,6 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
   RadialBarChart, RadialBar, FunnelChart, Funnel, LabelList
 } from 'recharts';
-import html2canvas from 'html2canvas';
 import { Download, ZoomIn, Maximize2 } from 'lucide-react';
 import styles from './InteractiveChart.module.css';
 
@@ -50,6 +49,7 @@ export default function InteractiveChart({
     if (!chartRef.current) return;
 
     try {
+      const html2canvas = (await import('html2canvas')).default;
       const canvas = await html2canvas(chartRef.current, {
         backgroundColor: '#ffffff',
         scale: 2,
@@ -82,7 +82,7 @@ export default function InteractiveChart({
           <p key={index} className={styles.tooltipValue} style={{ color: entry.color }}>
             <span className={styles.tooltipName}>{entry.name}:</span>
             <span className={styles.tooltipAmount}>
-              {typeof entry.value === 'number' 
+              {typeof entry.value === 'number'
                 ? entry.value.toLocaleString()
                 : entry.value
               }

@@ -1,4 +1,4 @@
-import prisma from '../src/lib/prisma';
+import { prisma } from '@medical-tourism-project/shared-utilities';
 
 /**
  * Seed default compliance rules for India

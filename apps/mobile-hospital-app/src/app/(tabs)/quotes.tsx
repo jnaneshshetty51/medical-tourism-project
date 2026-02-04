@@ -246,6 +246,7 @@ export default function QuotesScreen() {
       >
         <PremiumCard
           variant={isSelected ? 'elevated' : 'default'}
+          horizontal={true}
           style={[
             styles.quoteCard,
             isSelected && styles.quoteCardSelected,
@@ -657,7 +658,6 @@ const styles = StyleSheet.create({
     marginBottom: spacing.base,
     borderWidth: 1,
     borderColor: colors.border.light,
-    flexDirection: 'row',
   },
   quoteCardSelectable: {
     paddingLeft: spacing.sm,

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import { Shield, Award, CheckCircle, Star } from 'lucide-react';
 import styles from './TrustBadges.module.css';
 
@@ -96,13 +97,16 @@ export default function TrustBadges({
                             style={badge.color ? { borderColor: badge.color } : undefined}
                         >
                             {badge.badgeUrl ? (
-                                <img
+                                <Image
                                     src={badge.badgeUrl}
                                     alt={badge.name}
                                     className={styles.badgeImage}
+                                    width={48}
+                                    height={48}
+                                    style={{ objectFit: 'contain' }}
                                 />
                             ) : (
-                                <div 
+                                <div
                                     className={styles.badgeIcon}
                                     style={badge.color ? { background: badge.color } : undefined}
                                 >

@@ -70,8 +70,8 @@ export default function DoctorsScreen() {
               size={14}
               color={
                 licenseVerified ? colors.status.success :
-                item.licenseStatus === 'PENDING' ? colors.status.warning :
-                colors.status.error
+                  item.licenseStatus === 'PENDING' ? colors.status.warning :
+                    colors.status.error
               }
             />
             <Text style={styles.credentialLabel}>License</Text>
@@ -87,6 +87,14 @@ export default function DoctorsScreen() {
 
   return (
     <View style={styles.container}>
+      {/* Header with Back Button */}
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+          <Ionicons name="arrow-back" size={24} color={colors.text.primary} />
+        </TouchableOpacity>
+        <Text style={styles.headerTitle}>Doctors</Text>
+      </View>
+
       {/* Search and Filters */}
       <View style={styles.searchContainer}>
         <Ionicons name="search" size={20} color={colors.text.tertiary} style={styles.searchIcon} />
@@ -157,6 +165,24 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background.primary,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: spacing.m,
+    paddingTop: spacing.l, // Extra padding for status bar if needed
+    backgroundColor: colors.background.secondary,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border.light,
+  },
+  backButton: {
+    marginRight: spacing.m,
+    padding: spacing.xs,
+  },
+  headerTitle: {
+    fontSize: typography.fontSize.lg,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.primary,
   },
   searchContainer: {
     flexDirection: 'row',

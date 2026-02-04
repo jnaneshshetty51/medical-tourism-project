@@ -7,9 +7,9 @@ import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Modal, TextInput,
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
-import { hospitalsService, HospitalDocument, TreatmentRestriction, SLAPenalty } from '../../services/api/hospitals';
-import { colors, spacing, typography, shadows } from '../../theme';
-import { BarChart } from '../../components/charts';
+import { hospitalsService, HospitalDocument, TreatmentRestriction, SLAPenalty } from '@/services/api/hospitals';
+import { colors, spacing, typography, shadows } from '@/theme';
+import { BarChart } from '@/components/charts';
 
 export default function HospitalDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -134,7 +134,7 @@ export default function HospitalDetailScreen() {
       {/* Hospital Onboarding */}
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Hospital Onboarding</Text>
-        
+
         {/* KYC */}
         <View style={styles.onboardingCard}>
           <View style={styles.onboardingHeader}>
@@ -145,12 +145,12 @@ export default function HospitalDetailScreen() {
             <View style={[styles.statusBadge, {
               backgroundColor: hospital.kycStatus === 'APPROVED' ? colors.status.success + '20' :
                 hospital.kycStatus === 'PENDING' ? colors.status.warning + '20' :
-                colors.status.error + '20'
+                  colors.status.error + '20'
             }]}>
               <Text style={[styles.statusText, {
                 color: hospital.kycStatus === 'APPROVED' ? colors.status.success :
                   hospital.kycStatus === 'PENDING' ? colors.status.warning :
-                  colors.status.error
+                    colors.status.error
               }]}>
                 {hospital.kycStatus}
               </Text>
@@ -194,12 +194,12 @@ export default function HospitalDetailScreen() {
               <View style={[styles.statusBadge, {
                 backgroundColor: hospital.licenseStatus === 'VERIFIED' ? colors.status.success + '20' :
                   hospital.licenseStatus === 'PENDING' ? colors.status.warning + '20' :
-                  colors.status.error + '20'
+                    colors.status.error + '20'
               }]}>
                 <Text style={[styles.statusText, {
                   color: hospital.licenseStatus === 'VERIFIED' ? colors.status.success :
                     hospital.licenseStatus === 'PENDING' ? colors.status.warning :
-                    colors.status.error
+                      colors.status.error
                 }]}>
                   {hospital.licenseStatus}
                 </Text>
@@ -210,12 +210,12 @@ export default function HospitalDetailScreen() {
               <View style={[styles.statusBadge, {
                 backgroundColor: hospital.accreditationStatus === 'VERIFIED' ? colors.status.success + '20' :
                   hospital.accreditationStatus === 'PENDING' ? colors.status.warning + '20' :
-                  colors.status.error + '20'
+                    colors.status.error + '20'
               }]}>
                 <Text style={[styles.statusText, {
                   color: hospital.accreditationStatus === 'VERIFIED' ? colors.status.success :
                     hospital.accreditationStatus === 'PENDING' ? colors.status.warning :
-                    colors.status.error
+                      colors.status.error
                 }]}>
                   {hospital.accreditationStatus}
                 </Text>
@@ -234,12 +234,12 @@ export default function HospitalDetailScreen() {
             <View style={[styles.statusBadge, {
               backgroundColor: hospital.mouStatus === 'APPROVED' ? colors.status.success + '20' :
                 hospital.mouStatus === 'PENDING' ? colors.status.warning + '20' :
-                colors.status.error + '20'
+                  colors.status.error + '20'
             }]}>
               <Text style={[styles.statusText, {
                 color: hospital.mouStatus === 'APPROVED' ? colors.status.success :
                   hospital.mouStatus === 'PENDING' ? colors.status.warning :
-                  colors.status.error
+                    colors.status.error
               }]}>
                 {hospital.mouStatus}
               </Text>
@@ -268,12 +268,12 @@ export default function HospitalDetailScreen() {
             <View style={[styles.statusBadge, {
               backgroundColor: hospital.rateCardStatus === 'APPROVED' ? colors.status.success + '20' :
                 hospital.rateCardStatus === 'PENDING' ? colors.status.warning + '20' :
-                colors.status.error + '20'
+                  colors.status.error + '20'
             }]}>
               <Text style={[styles.statusText, {
                 color: hospital.rateCardStatus === 'APPROVED' ? colors.status.success :
                   hospital.rateCardStatus === 'PENDING' ? colors.status.warning :
-                  colors.status.error
+                    colors.status.error
               }]}>
                 {hospital.rateCardStatus}
               </Text>
@@ -302,12 +302,12 @@ export default function HospitalDetailScreen() {
             <View style={[styles.statusBadge, {
               backgroundColor: hospital.goLiveStatus === 'LIVE' ? colors.status.success + '20' :
                 hospital.goLiveStatus === 'APPROVED' ? colors.status.info + '20' :
-                colors.status.warning + '20'
+                  colors.status.warning + '20'
             }]}>
               <Text style={[styles.statusText, {
                 color: hospital.goLiveStatus === 'LIVE' ? colors.status.success :
                   hospital.goLiveStatus === 'APPROVED' ? colors.status.info :
-                  colors.status.warning
+                    colors.status.warning
               }]}>
                 {hospital.goLiveStatus}
               </Text>
@@ -342,7 +342,7 @@ export default function HospitalDetailScreen() {
       {performance && (
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Hospital Performance</Text>
-          
+
           <View style={styles.performanceGrid}>
             <View style={styles.performanceCard}>
               <Ionicons name="folder-open" size={24} color={colors.primary.DEFAULT} />
@@ -516,12 +516,12 @@ export default function HospitalDetailScreen() {
                     <View style={[styles.statusBadge, {
                       backgroundColor: penalty.status === 'APPLIED' ? colors.status.error + '20' :
                         penalty.status === 'WAIVED' ? colors.status.success + '20' :
-                        colors.status.warning + '20'
+                          colors.status.warning + '20'
                     }]}>
                       <Text style={[styles.statusText, {
                         color: penalty.status === 'APPLIED' ? colors.status.error :
                           penalty.status === 'WAIVED' ? colors.status.success :
-                          colors.status.warning
+                            colors.status.warning
                       }]}>
                         {penalty.status}
                       </Text>

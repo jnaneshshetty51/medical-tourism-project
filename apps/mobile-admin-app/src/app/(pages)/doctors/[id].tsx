@@ -7,9 +7,9 @@ import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Modal, TextInput,
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
-import { doctorsService, DoctorCredential, OpinionScopeRestriction } from '../../services/api/doctors';
-import { colors, spacing, typography, shadows } from '../../theme';
-import { BarChart } from '../../components/charts';
+import { doctorsService, DoctorCredential, OpinionScopeRestriction } from '@/services/api/doctors';
+import { colors, spacing, typography, shadows } from '@/theme';
+import { BarChart } from '@/components/charts';
 
 export default function DoctorDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -140,7 +140,7 @@ export default function DoctorDetailScreen() {
       {/* Doctor Registry */}
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Doctor Registry</Text>
-        
+
         {/* Basic Info */}
         <View style={styles.registryCard}>
           <View style={styles.registryHeader}>
@@ -209,12 +209,12 @@ export default function DoctorDetailScreen() {
             <View style={[styles.statusBadge, {
               backgroundColor: doctor.licenseStatus === 'VERIFIED' ? colors.status.success + '20' :
                 doctor.licenseStatus === 'PENDING' ? colors.status.warning + '20' :
-                colors.status.error + '20'
+                  colors.status.error + '20'
             }]}>
               <Text style={[styles.statusText, {
                 color: doctor.licenseStatus === 'VERIFIED' ? colors.status.success :
                   doctor.licenseStatus === 'PENDING' ? colors.status.warning :
-                  colors.status.error
+                    colors.status.error
               }]}>
                 {doctor.licenseStatus}
               </Text>
@@ -264,7 +264,7 @@ export default function DoctorDetailScreen() {
       {performance && (
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Doctor Performance</Text>
-          
+
           <View style={styles.performanceGrid}>
             <View style={styles.performanceCard}>
               <Ionicons name="document-text" size={24} color={colors.primary.DEFAULT} />

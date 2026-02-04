@@ -14,7 +14,7 @@ import {
     MessageSquare
 } from "lucide-react";
 import { signOut, useSession } from "next-auth/react";
-import styles from "../admin/Sidebar.module.css"; // Reuse admin sidebar styles for consistency
+import styles from "./Sidebar.module.css";
 
 const DoctorSidebar = () => {
     const pathname = usePathname();

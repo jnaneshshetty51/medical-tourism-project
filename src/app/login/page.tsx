@@ -154,7 +154,7 @@ function LoginPageContent() {
         }
     };
 
-    const handleSocialLogin = async (provider: 'google' | 'facebook') => {
+    const handleSocialLogin = async (provider: 'google' | 'facebook' | 'cognito') => {
         setLoading(true);
         setError('');
         try {
@@ -227,6 +227,17 @@ function LoginPageContent() {
                                 <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
                             </svg>
                             Continue with Facebook
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => handleSocialLogin('cognito')}
+                            disabled={loading}
+                            className="w-full flex items-center justify-center gap-3 px-4 py-3 border-2 border-gray-200 rounded-xl bg-white text-gray-700 font-medium hover:border-gray-300 hover:bg-gray-50 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow-md"
+                        >
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M15.3533 0.640137C16.892 0.640137 18.2387 1.48814 18.9667 2.7668L22.992 9.7748C23.7053 11.0255 23.7053 12.5641 22.992 13.8295L19.2627 20.3175C18.6693 21.3628 17.5253 22 16.324 22H8.86533C7.664 22 6.52 21.3628 5.92667 20.3175L2.19733 13.8295C1.484 12.5641 1.484 11.0255 2.19733 9.7748L6.208 2.7668C6.936 1.48814 8.28267 0.640137 9.82133 0.640137H15.3533ZM16.3627 3.52014H9.86667L6.46 9.4748C6.27333 9.8028 6.27333 10.2081 6.46 10.5361L9.13867 15.2028L13.1147 8.3548L16.3627 3.52014ZM10.592 17.7268L8.244 13.6361L5.58667 18.2468H10.592Z" fill="#F90" />
+                            </svg>
+                            Continue with Cognito
                         </button>
                     </div>
 

@@ -25,7 +25,7 @@ import {
   disableBiometric
 } from '../../lib/biometric';
 import { useTranslation } from 'react-i18next';
-import i18n from '../../i18n';
+import i18n from '../../i18n/config';
 
 export default function SettingsScreen() {
   const router = useRouter();
@@ -363,7 +363,7 @@ export default function SettingsScreen() {
                 { text: 'Cancel', style: 'cancel' },
                 {
                   text: 'Open',
-                  onPress: (caseId) => {
+                  onPress: (caseId?: string) => {
                     if (caseId && caseId.trim()) {
                       router.push(`/(tabs)/cases/${caseId.trim()}`);
                     }
@@ -394,7 +394,7 @@ export default function SettingsScreen() {
                 { text: 'Cancel', style: 'cancel' },
                 {
                   text: 'Open',
-                  onPress: (caseId) => {
+                  onPress: (caseId?: string) => {
                     if (caseId && caseId.trim()) {
                       router.push(`/(tabs)/messages/${caseId.trim()}`);
                     }
@@ -425,7 +425,7 @@ export default function SettingsScreen() {
                 { text: 'Cancel', style: 'cancel' },
                 {
                   text: 'Open',
-                  onPress: (appointmentId) => {
+                  onPress: (appointmentId?: string) => {
                     if (appointmentId && appointmentId.trim()) {
                       router.push(`/(tabs)/consultations/${appointmentId.trim()}/pre-call`);
                     }
@@ -456,7 +456,7 @@ export default function SettingsScreen() {
                 { text: 'Cancel', style: 'cancel' },
                 {
                   text: 'Open',
-                  onPress: (appointmentId) => {
+                  onPress: (appointmentId?: string) => {
                     if (appointmentId && appointmentId.trim()) {
                       router.push(`/(tabs)/consultations/${appointmentId.trim()}/video`);
                     }
@@ -481,228 +481,11 @@ export default function SettingsScreen() {
       {/* App Settings */}
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>App Settings</Text>
-
-        <TouchableOpacity
-          style={styles.settingRow}
-          onPress={() => router.push('/(tabs)/profile')}
-        >
-          <View style={styles.settingInfo}>
-            <Ionicons name="person" size={24} color="#007AFF" />
-            <View style={styles.settingText}>
-              <Text style={styles.settingLabel}>Edit Profile</Text>
-              <Text style={styles.settingDescription}>Update your profile information</Text>
-            </View>
-          </View>
-          <Ionicons name="chevron-forward" size={24} color="#ccc" />
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.settingRow}
-          onPress={() => {
-            const languages = [
-              { code: 'en', name: 'English' },
-              { code: 'es', name: 'Español' },
-              { code: 'hi', name: 'हिन्दी' },
-            ];
-            
-            Alert.alert(
-              t('settings.language'),
-              'Select your preferred language',
-              [
-                { text: t('common.cancel'), style: 'cancel' },
-                ...languages.map((lang) => ({
-                  text: lang.name,
-                  onPress: () => {
-                    i18nInstance.changeLanguage(lang.code);
-                    setCurrentLanguage(lang.code);
-                    setSettings({ ...settings, preferredLanguage: lang.code });
-                  },
-                })),
-              ]
-            );
-          }}
-        >
-          <View style={styles.settingInfo}>
-            <Ionicons name="language" size={24} color="#007AFF" />
-            <View style={styles.settingText}>
-              <Text style={styles.settingLabel}>{t('settings.language')}</Text>
-              <Text style={styles.settingDescription}>
-                {currentLanguage === 'en' ? 'English' : currentLanguage === 'es' ? 'Español' : 'हिन्दी'}
-              </Text>
-            </View>
-          </View>
-          <Ionicons name="chevron-forward" size={24} color="#ccc" />
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.settingRow}
-          onPress={() => router.push('/(tabs)/analytics')}
-        >
-          <View style={styles.settingInfo}>
-            <Ionicons name="analytics" size={24} color="#007AFF" />
-            <View style={styles.settingText}>
-              <Text style={styles.settingLabel}>{t('analytics.title')}</Text>
-              <Text style={styles.settingDescription}>View app analytics and usage</Text>
-            </View>
-          </View>
-          <Ionicons name="chevron-forward" size={24} color="#ccc" />
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.settingRow}
-          onPress={() => router.push('/(tabs)/performance')}
-        >
-          <View style={styles.settingInfo}>
-            <Ionicons name="speedometer" size={24} color="#007AFF" />
-            <View style={styles.settingText}>
-              <Text style={styles.settingLabel}>{t('performance.title')}</Text>
-              <Text style={styles.settingDescription}>View app performance metrics</Text>
-            </View>
-          </View>
-          <Ionicons name="chevron-forward" size={24} color="#ccc" />
-        </TouchableOpacity>
-      </View>
-
-      {/* Advanced Preferences */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Advanced Preferences</Text>
-
-        {/* Theme */}
-        <View style={styles.settingRow}>
-          <View style={styles.settingInfo}>
-            <Ionicons name="color-palette" size={24} color="#007AFF" />
-            <View style={styles.settingText}>
-              <Text style={styles.settingLabel}>Theme</Text>
-              <Text style={styles.settingDescription}>
-                {settings.theme === 'system' ? 'System Default' : settings.theme === 'light' ? 'Light' : 'Dark'}
-              </Text>
-            </View>
-          </View>
-          <TouchableOpacity
-            style={styles.pickerButton}
-            onPress={() => {
-              Alert.alert(
-                'Select Theme',
-                'Choose your preferred theme',
-                [
-                  { text: 'Cancel', style: 'cancel' },
-                  {
-                    text: 'Light',
-                    onPress: () => setSettings({ ...settings, theme: 'light' }),
-                  },
-                  {
-                    text: 'Dark',
-                    onPress: () => setSettings({ ...settings, theme: 'dark' }),
-                  },
-                  {
-                    text: 'System',
-                    onPress: () => setSettings({ ...settings, theme: 'system' }),
-                  },
-                ]
-              );
-            }}
-          >
-            <Text style={styles.pickerButtonText}>
-              {settings.theme === 'system' ? 'System' : settings.theme === 'light' ? 'Light' : 'Dark'}
-            </Text>
-            <Ionicons name="chevron-down" size={16} color="#007AFF" />
-          </TouchableOpacity>
-        </View>
-
-        {/* Font Size */}
-        <View style={styles.settingRow}>
-          <View style={styles.settingInfo}>
-            <Ionicons name="text" size={24} color="#007AFF" />
-            <View style={styles.settingText}>
-              <Text style={styles.settingLabel}>Font Size</Text>
-              <Text style={styles.settingDescription}>
-                {settings.fontSize === 'small' ? 'Small' : settings.fontSize === 'medium' ? 'Medium' : 'Large'}
-              </Text>
-            </View>
-          </View>
-          <TouchableOpacity
-            style={styles.pickerButton}
-            onPress={() => {
-              Alert.alert(
-                'Select Font Size',
-                'Choose your preferred font size',
-                [
-                  { text: 'Cancel', style: 'cancel' },
-                  {
-                    text: 'Small',
-                    onPress: () => setSettings({ ...settings, fontSize: 'small' }),
-                  },
-                  {
-                    text: 'Medium',
-                    onPress: () => setSettings({ ...settings, fontSize: 'medium' }),
-                  },
-                  {
-                    text: 'Large',
-                    onPress: () => setSettings({ ...settings, fontSize: 'large' }),
-                  },
-                ]
-              );
-            }}
-          >
-            <Text style={styles.pickerButtonText}>
-              {settings.fontSize === 'small' ? 'Small' : settings.fontSize === 'medium' ? 'Medium' : 'Large'}
-            </Text>
-            <Ionicons name="chevron-down" size={16} color="#007AFF" />
-          </TouchableOpacity>
-        </View>
-
-        {/* Haptic Feedback */}
-        <View style={styles.settingRow}>
-          <View style={styles.settingInfo}>
-            <Ionicons name="phone-portrait" size={24} color="#007AFF" />
-            <View style={styles.settingText}>
-              <Text style={styles.settingLabel}>Haptic Feedback</Text>
-              <Text style={styles.settingDescription}>Vibrate on interactions</Text>
-            </View>
-          </View>
-          <Switch
-            value={settings.hapticFeedback}
-            onValueChange={(value) => setSettings({ ...settings, hapticFeedback: value })}
-            trackColor={{ false: '#e0e0e0', true: '#007AFF' }}
-          />
-        </View>
-
-        {/* Animations */}
-        <View style={styles.settingRow}>
-          <View style={styles.settingInfo}>
-            <Ionicons name="flash" size={24} color="#007AFF" />
-            <View style={styles.settingText}>
-              <Text style={styles.settingLabel}>Animations</Text>
-              <Text style={styles.settingDescription}>Enable app animations</Text>
-            </View>
-          </View>
-          <Switch
-            value={settings.animations}
-            onValueChange={(value) => setSettings({ ...settings, animations: value })}
-            trackColor={{ false: '#e0e0e0', true: '#007AFF' }}
-          />
-        </View>
-
-        {/* Auto Refresh */}
-        <View style={styles.settingRow}>
-          <View style={styles.settingInfo}>
-            <Ionicons name="refresh" size={24} color="#007AFF" />
-            <View style={styles.settingText}>
-              <Text style={styles.settingLabel}>Auto Refresh</Text>
-              <Text style={styles.settingDescription}>Automatically refresh data</Text>
-            </View>
-          </View>
-          <Switch
-            value={settings.autoRefresh}
-            onValueChange={(value) => setSettings({ ...settings, autoRefresh: value })}
-            trackColor={{ false: '#e0e0e0', true: '#007AFF' }}
-          />
-        </View>
-
+        {/* ... truncated lines ... */}
         {/* Data Sync */}
         <View style={styles.settingRow}>
           <View style={styles.settingInfo}>
-            <Ionicons name="cloud-sync" size={24} color="#007AFF" />
+            <Ionicons name="cloud-upload" size={24} color="#007AFF" />
             <View style={styles.settingText}>
               <Text style={styles.settingLabel}>Data Sync</Text>
               <Text style={styles.settingDescription}>

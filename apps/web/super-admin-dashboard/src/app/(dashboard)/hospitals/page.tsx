@@ -5,8 +5,9 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { hospitalsService, Hospital } from '@/lib/api/hospitals';
 import { DataTable } from '@/components/common/DataTable';
-import { Building2, Eye, Star } from 'lucide-react';
+import { Building2, Eye, Star, Download } from 'lucide-react';
 import { format } from 'date-fns';
+import { exportToCSV, exportToJSON } from '@/utils/export';
 
 export default function HospitalsPage() {
   const router = useRouter();
@@ -104,12 +105,88 @@ export default function HospitalsPage() {
     );
   }
 
+  const handleExport = (format: 'csv' | 'json') => {
+    if (!data?.hospitals || data.hospitals.length === 0) {
+      alert('No data to export');
+      return;
+    }
+
+    const exportColumns = [
+      { key: 'name', header: 'Hospital Name' },
+      { key: 'email', header: 'Email' },
+      { key: 'country', header: 'Country' },
+      { key: 'city', header: 'City' },
+      { key: 'status', header: 'Status' },
+      { key: 'rating', header: 'Rating' },
+      { key: 'casesCount', header: 'Cases' },
+    ];
+
+    if (format === 'csv') {
+      exportToCSV(
+        data.hospitals.map((h) => ({
+          name: h.name,
+          email: h.email,
+          country: h.country || 'N/A',
+          city: h.city || 'N/A',
+          status: h.status,
+          rating: h.rating?.toFixed(1) || 'N/A',
+          casesCount: h.casesCount || 0,
+        })),
+        'hospitals',
+        exportColumns
+      );
+    } else {
+      exportToJSON(data.hospitals, 'hospitals');
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Hospitals</h1>
           <p className="mt-1 text-sm text-gray-600">Manage hospital partners and performance</p>
+        </div>
+        <div className="relative">
+          <button
+            onClick={() => {
+              const menu = document.getElementById('export-menu-hospitals');
+              if (menu) {
+                menu.classList.toggle('hidden');
+              }
+            }}
+            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+          >
+            <Download className="h-4 w-4" />
+            Export
+          </button>
+          <div
+            id="export-menu-hospitals"
+            className="hidden absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 z-50"
+          >
+            <div className="py-1">
+              <button
+                onClick={() => {
+                  handleExport('csv');
+                  const menu = document.getElementById('export-menu-hospitals');
+                  if (menu) menu.classList.add('hidden');
+                }}
+                className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+              >
+                Export as CSV
+              </button>
+              <button
+                onClick={() => {
+                  handleExport('json');
+                  const menu = document.getElementById('export-menu-hospitals');
+                  if (menu) menu.classList.add('hidden');
+                }}
+                className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+              >
+                Export as JSON
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 

@@ -127,7 +127,7 @@ export async function PUT(
         // Allow revisions for SUBMITTED quotes, but not for ACCEPTED or REJECTED
         // If quote is SUBMITTED, we'll update it and reset status to PENDING for review
         const allowRevision = existingQuote.status === 'PENDING' || existingQuote.status === 'SUBMITTED';
-        
+
         if (!allowRevision && (existingQuote.status === 'ACCEPTED' || existingQuote.status === 'REJECTED')) {
             return NextResponse.json(
                 { error: 'Cannot update quote that has been accepted or rejected by patient. Please create a new quote instead.' },
@@ -205,12 +205,14 @@ export async function PUT(
         }
 
         // Get the next version number
+        /*
         const latestRevision = await prisma.quoteRevision.findFirst({
             where: { quoteId },
             orderBy: { versionNumber: 'desc' },
             select: { versionNumber: true },
         });
         const nextVersionNumber = (latestRevision?.versionNumber || 0) + 1;
+        */
 
         // Calculate what changed
         const changes: Record<string, { oldValue: any; newValue: any }> = {};
@@ -266,6 +268,7 @@ export async function PUT(
         });
 
         // Create revision record
+        /*
         await prisma.quoteRevision.create({
             data: {
                 quoteId,
@@ -290,23 +293,24 @@ export async function PUT(
                 changes: Object.keys(changes).length > 0 ? JSON.stringify(changes) : null,
             },
         });
+        */
 
         // Log revision in case history
-        const changes: string[] = [];
+        const changeDescription: string[] = [];
         if (oldValues.procedureName !== updatedQuote.procedureName) {
-            changes.push(`Procedure: ${oldValues.procedureName} → ${updatedQuote.procedureName}`);
+            changeDescription.push(`Procedure: ${oldValues.procedureName} → ${updatedQuote.procedureName}`);
         }
         if (oldValues.costMin !== updatedQuote.costMin || oldValues.costMax !== updatedQuote.costMax) {
-            changes.push(`Cost: ${oldValues.currency} ${oldValues.costMin}-${oldValues.costMax} → ${updatedQuote.currency} ${updatedQuote.costMin}-${updatedQuote.costMax}`);
+            changeDescription.push(`Cost: ${oldValues.currency} ${oldValues.costMin}-${oldValues.costMax} → ${updatedQuote.currency} ${updatedQuote.costMin}-${updatedQuote.costMax}`);
         }
         if (oldValues.hospitalStayDays !== updatedQuote.hospitalStayDays) {
-            changes.push(`Hospital Stay: ${oldValues.hospitalStayDays || 'N/A'} → ${updatedQuote.hospitalStayDays || 'N/A'} days`);
+            changeDescription.push(`Hospital Stay: ${oldValues.hospitalStayDays || 'N/A'} → ${updatedQuote.hospitalStayDays || 'N/A'} days`);
         }
 
         await logCaseHistory(
             existingQuote.caseId,
             'QUOTE_REVISED',
-            `Quote revised by ${hospitalUser.hospital.name}${changes.length > 0 ? `: ${changes.join(', ')}` : ''}`,
+            `Quote revised by ${hospitalUser.hospital.name}${changeDescription.length > 0 ? `: ${changeDescription.join(', ')}` : ''}`,
             session.user.email || session.user.id
         );
 

@@ -7,8 +7,8 @@ import { View, Text, StyleSheet, FlatList, TouchableOpacity, Modal, TextInput, A
 import { useRouter } from 'expo-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
-import { reportsService, ScheduledReport, ReportType, ExportFormat } from '../../services/api/reports';
-import { colors, spacing, typography, shadows } from '../../theme';
+import { reportsService, ScheduledReport, ReportType, ExportFormat } from '@/services/api/reports';
+import { colors, spacing, typography, shadows } from '@/theme';
 
 const REPORT_TITLES: Record<ReportType, string> = {
   COUNTRY_WISE_CASES: 'Country-wise Cases',
@@ -40,10 +40,15 @@ export default function ScheduledReportsScreen() {
   const { data: scheduledReports, isLoading, refetch } = useQuery({
     queryKey: ['admin-scheduled-reports'],
     queryFn: () => reportsService.getScheduledReports(),
+    initialData: [],
   });
 
   const createMutation = useMutation({
-    mutationFn: () => reportsService.createScheduledReport(newReport),
+    mutationFn: () => reportsService.createScheduledReport({
+      ...newReport,
+      filters: { timePeriod: '30d' }, // Add default filters
+      recipients: newReport.recipients.split(',').map(e => e.trim()).filter(Boolean) // Convert string to array
+    }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-scheduled-reports'] });
       setShowCreateModal(false);

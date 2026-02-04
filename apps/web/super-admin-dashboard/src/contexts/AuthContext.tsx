@@ -9,7 +9,7 @@ interface AuthContextType {
   user: User | null;
   isLoading: boolean;
   isAuthenticated: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string, rememberMe?: boolean) => Promise<void>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
 }
@@ -20,6 +20,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
+
+  // Token refresh interval (refresh 5 minutes before expiry)
+  const TOKEN_REFRESH_INTERVAL = 1000 * 60 * 55; // 55 minutes
 
   const checkAuth = useCallback(async () => {
     try {
@@ -40,13 +43,34 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  // Set up automatic token refresh
+  useEffect(() => {
+    const token = apiClient.getToken();
+    if (!token) return;
+
+    const refreshInterval = setInterval(async () => {
+      try {
+        await authService.refreshToken();
+        console.log('Token refreshed successfully');
+      } catch (error) {
+        console.error('Token refresh failed:', error);
+        // If refresh fails, logout user
+        setUser(null);
+        apiClient.setToken(null);
+        router.push('/login');
+      }
+    }, TOKEN_REFRESH_INTERVAL);
+
+    return () => clearInterval(refreshInterval);
+  }, [router]);
+
   useEffect(() => {
     checkAuth();
   }, [checkAuth]);
 
-  const login = async (email: string, password: string) => {
+  const login = async (email: string, password: string, rememberMe: boolean = false) => {
     try {
-      const response = await authService.login({ email, password });
+      const response = await authService.login({ email, password, rememberMe });
       setUser(response.user);
       router.push('/');
     } catch (error: any) {

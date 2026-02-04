@@ -2,6 +2,7 @@ import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
 import FacebookProvider from "next-auth/providers/facebook";
+import CognitoProvider from "next-auth/providers/cognito";
 import { PrismaAdapter } from "@next-auth/prisma-adapter";
 import { prisma } from '@medical-tourism-project/shared-utilities';
 import bcrypt from "bcryptjs";
@@ -89,6 +90,12 @@ export const authOptions: NextAuthOptions = {
         FacebookProvider({
             clientId: process.env.FACEBOOK_CLIENT_ID || "",
             clientSecret: process.env.FACEBOOK_CLIENT_SECRET || "",
+            allowDangerousEmailAccountLinking: true,
+        }),
+        CognitoProvider({
+            clientId: process.env.COGNITO_CLIENT_ID || "",
+            clientSecret: process.env.COGNITO_CLIENT_SECRET || "",
+            issuer: process.env.COGNITO_ISSUER || "",
             allowDangerousEmailAccountLinking: true,
         }),
     ],

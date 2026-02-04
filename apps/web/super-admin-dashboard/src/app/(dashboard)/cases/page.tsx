@@ -5,8 +5,11 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { casesService, Case } from '@/lib/api/cases';
 import { DataTable } from '@/components/common/DataTable';
-import { FolderOpen, Eye, CheckSquare, Square, MoreVertical, GitMerge, Lock, Unlock, Pause, Play, X, UserPlus, Tag } from 'lucide-react';
+import { ErrorDisplay } from '@/components/common/ErrorDisplay';
+import { TableSkeleton } from '@/components/common/LoadingSkeleton';
+import { FolderOpen, Eye, CheckSquare, Square, MoreVertical, GitMerge, Lock, Unlock, Pause, Play, X, UserPlus, Tag, Download, Filter } from 'lucide-react';
 import { format } from 'date-fns';
+import { exportToCSV, exportToJSON } from '@/utils/export';
 
 export default function CasesPage() {
   const router = useRouter();
@@ -14,6 +17,8 @@ export default function CasesPage() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('');
+  const [stageFilter, setStageFilter] = useState<string>('');
+  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
   const [selectedCases, setSelectedCases] = useState<Set<string>>(new Set());
   const [showMergeModal, setShowMergeModal] = useState(false);
   const [showBulkActionModal, setShowBulkActionModal] = useState(false);
@@ -23,15 +28,18 @@ export default function CasesPage() {
   const [bulkActionReason, setBulkActionReason] = useState('');
   const [bulkActionData, setBulkActionData] = useState<any>({});
 
-  const { data, isLoading, error } = useQuery({
-    queryKey: ['cases', page, search, statusFilter],
+  const { data, isLoading, error, refetch } = useQuery({
+    queryKey: ['cases', page, search, statusFilter, stageFilter],
     queryFn: () =>
       casesService.getAll({
         page,
         pageSize: 20,
         search: search || undefined,
         status: statusFilter || undefined,
+        stage: stageFilter || undefined,
       }),
+    retry: 2,
+    retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
   });
 
   const mergeMutation = useMutation({
@@ -203,19 +211,66 @@ export default function CasesPage() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">Cases</h1>
+          <p className="mt-1 text-sm text-gray-600">Manage and track all patient cases</p>
+        </div>
+        <TableSkeleton rows={10} />
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="rounded-lg bg-red-50 p-4">
-        <p className="text-red-800">Error loading cases. Please try again.</p>
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">Cases</h1>
+          <p className="mt-1 text-sm text-gray-600">Manage and track all patient cases</p>
+        </div>
+        <ErrorDisplay
+          error={error instanceof Error ? error : new Error(String(error))}
+          onRetry={() => refetch()}
+          title="Failed to load cases"
+        />
       </div>
     );
   }
+
+  const handleExport = (format: 'csv' | 'json') => {
+    if (!data?.cases || data.cases.length === 0) {
+      alert('No data to export');
+      return;
+    }
+
+    const exportColumns = [
+      { key: 'id', header: 'Case ID' },
+      { key: 'treatmentType', header: 'Treatment Type' },
+      { key: 'status', header: 'Status' },
+      { key: 'stage', header: 'Stage' },
+      { key: 'patient', header: 'Patient' },
+      { key: 'hospital', header: 'Hospital' },
+      { key: 'createdAt', header: 'Created At' },
+    ];
+
+    if (format === 'csv') {
+      exportToCSV(
+        data.cases.map((c) => ({
+          id: c.id,
+          treatmentType: c.treatmentType || 'N/A',
+          status: c.status,
+          stage: c.stage,
+          patient: c.patient?.name || c.patient?.email || 'N/A',
+          hospital: c.hospital?.name || 'N/A',
+          createdAt: format(new Date(c.createdAt), 'yyyy-MM-dd'),
+        })),
+        'cases',
+        exportColumns
+      );
+    } else {
+      exportToJSON(data.cases, 'cases');
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -223,6 +278,47 @@ export default function CasesPage() {
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Cases</h1>
           <p className="mt-1 text-sm text-gray-600">Manage and track all cases</p>
+        </div>
+        <div className="relative">
+          <button
+            onClick={() => {
+              const menu = document.getElementById('export-menu-cases');
+              if (menu) {
+                menu.classList.toggle('hidden');
+              }
+            }}
+            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+          >
+            <Download className="h-4 w-4" />
+            Export
+          </button>
+          <div
+            id="export-menu-cases"
+            className="hidden absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 z-50"
+          >
+            <div className="py-1">
+              <button
+                onClick={() => {
+                  handleExport('csv');
+                  const menu = document.getElementById('export-menu-cases');
+                  if (menu) menu.classList.add('hidden');
+                }}
+                className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+              >
+                Export as CSV
+              </button>
+              <button
+                onClick={() => {
+                  handleExport('json');
+                  const menu = document.getElementById('export-menu-cases');
+                  if (menu) menu.classList.add('hidden');
+                }}
+                className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+              >
+                Export as JSON
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -279,18 +375,108 @@ export default function CasesPage() {
             : undefined
         }
         filters={
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-          >
-            <option value="">All Statuses</option>
-            <option value="ACTIVE">Active</option>
-            <option value="COMPLETED">Completed</option>
-            <option value="CANCELLED">Cancelled</option>
-          </select>
+          <div className="flex items-center gap-2">
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            >
+              <option value="">All Statuses</option>
+              <option value="ACTIVE">Active</option>
+              <option value="PENDING">Pending</option>
+              <option value="IN_PROGRESS">In Progress</option>
+              <option value="COMPLETED">Completed</option>
+              <option value="CANCELLED">Cancelled</option>
+              <option value="CLOSED">Closed</option>
+            </select>
+            <select
+              value={stageFilter}
+              onChange={(e) => setStageFilter(e.target.value)}
+              className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            >
+              <option value="">All Stages</option>
+              <option value="NEW">New</option>
+              <option value="REVIEW">Review</option>
+              <option value="QUOTE_SHARED">Quote Shared</option>
+              <option value="TREATMENT">Treatment</option>
+              <option value="COMPLETED">Completed</option>
+            </select>
+            <button
+              onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
+              className="flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-300 bg-white text-sm hover:bg-gray-50 transition"
+            >
+              <Filter className="h-4 w-4" />
+              More Filters
+            </button>
+          </div>
         }
       />
+
+      {/* Advanced Filters Panel */}
+      {showAdvancedFilters && (
+        <div className="bg-white rounded-lg shadow-sm p-6 border border-gray-200">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-lg font-semibold text-gray-900">Advanced Filters</h3>
+            <button
+              onClick={() => setShowAdvancedFilters(false)}
+              className="text-gray-400 hover:text-gray-600"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Date Range</label>
+              <div className="flex gap-2">
+                <input
+                  type="date"
+                  className="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  placeholder="From"
+                />
+                <input
+                  type="date"
+                  className="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  placeholder="To"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Treatment Type</label>
+              <input
+                type="text"
+                placeholder="Filter by treatment type"
+                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Hospital</label>
+              <input
+                type="text"
+                placeholder="Filter by hospital"
+                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+              />
+            </div>
+          </div>
+          <div className="flex justify-end gap-2 mt-4">
+            <button
+              onClick={() => {
+                setStatusFilter('');
+                setStageFilter('');
+                setShowAdvancedFilters(false);
+              }}
+              className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition"
+            >
+              Clear All
+            </button>
+            <button
+              onClick={() => setShowAdvancedFilters(false)}
+              className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition"
+            >
+              Apply Filters
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Merge Cases Modal */}
       {showMergeModal && (

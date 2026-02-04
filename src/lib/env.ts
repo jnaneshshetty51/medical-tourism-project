@@ -26,6 +26,9 @@ const OPTIONAL_ENV_VARS = [
     'GOOGLE_CLIENT_SECRET',
     'FACEBOOK_CLIENT_ID',
     'FACEBOOK_CLIENT_SECRET',
+    'COGNITO_CLIENT_ID',
+    'COGNITO_CLIENT_SECRET',
+    'COGNITO_ISSUER',
 ] as const;
 
 /**
@@ -44,7 +47,7 @@ export function validateEnv(): void {
 
     // In production, throw error if required variables are missing
     const missing = REQUIRED_ENV_VARS.filter(key => !process.env[key]);
-    
+
     if (missing.length > 0) {
         throw new Error(
             `❌ Missing required environment variables: ${missing.join(', ')}\n` +
@@ -60,7 +63,7 @@ export function validateEnv(): void {
                 'Generate a secure secret with: openssl rand -base64 32'
             );
         }
-        
+
         if (process.env.NEXTAUTH_SECRET === 'development-secret-change-in-production') {
             throw new Error(
                 '❌ NEXTAUTH_SECRET cannot be the default development secret in production.\n' +

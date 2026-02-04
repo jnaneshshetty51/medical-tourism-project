@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Calculator, DollarSign, Plane, Hotel, Heart, Download, TrendingDown, MapPin, RefreshCw } from 'lucide-react';
 import styles from './CostCalculator.module.css';
+import { trackEvent } from '@/lib/analytics';
 
 interface CostBreakdown {
   treatment: number;
@@ -126,6 +127,12 @@ export default function CostCalculator() {
 
     setBreakdown(result);
     setShowResults(true);
+
+    trackEvent('calculator_usage', {
+      treatment,
+      destination,
+      value: total
+    });
   };
 
   const formatCurrency = (amount: number) => {

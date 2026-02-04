@@ -31,6 +31,8 @@ export default function DocumentScanner({ onUploadComplete, maxPages = 10 }: Doc
   const [detectedType, setDetectedType] = useState<DocumentType>('other');
   const [extractedData, setExtractedData] = useState<any>(null);
   const [qualityCheck, setQualityCheck] = useState<'good' | 'fair' | 'poor' | null>(null);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -414,6 +416,9 @@ export default function DocumentScanner({ onUploadComplete, maxPages = 10 }: Doc
     }
   };
 
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+
   const uploadDocuments = async () => {
     if (documents.length === 0) {
       alert('No documents to upload');
@@ -422,6 +427,8 @@ export default function DocumentScanner({ onUploadComplete, maxPages = 10 }: Doc
 
     try {
       setIsProcessing(true);
+      setUploadProgress(0);
+      setUploadError(null);
 
       const formData = new FormData();
       documents.forEach((doc, index) => {
@@ -437,25 +444,88 @@ export default function DocumentScanner({ onUploadComplete, maxPages = 10 }: Doc
         }));
       });
 
-      const response = await fetch('/api/documents/scan-upload', {
-        method: 'POST',
-        body: formData,
-      });
+      // Use XMLHttpRequest for progress tracking
+      return new Promise<void>((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
 
-      if (response.ok) {
-        alert('✅ Documents uploaded successfully!');
-        if (onUploadComplete) {
-          onUploadComplete(documents);
-        }
-        setDocuments([]);
-      } else {
-        alert('Failed to upload documents');
-      }
+        // Track upload progress
+        xhr.upload.addEventListener('progress', (e) => {
+          if (e.lengthComputable) {
+            const progress = Math.round((e.loaded / e.total) * 100);
+            setUploadProgress(progress);
+          }
+        });
+
+        // Handle completion
+        xhr.addEventListener('load', () => {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            try {
+              const response = JSON.parse(xhr.responseText);
+              if (response.success) {
+                setUploadProgress(100);
+                alert('✅ Documents uploaded successfully!');
+                if (onUploadComplete) {
+                  onUploadComplete(documents);
+                }
+                setDocuments([]);
+                setIsProcessing(false);
+                setUploadProgress(0);
+                resolve();
+              } else {
+                throw new Error(response.message || 'Upload failed');
+              }
+            } catch (error) {
+              const errorMessage = error instanceof Error ? error.message : 'Failed to parse response';
+              setUploadError(errorMessage);
+              alert(`Failed to upload documents: ${errorMessage}`);
+              setIsProcessing(false);
+              reject(error);
+            }
+          } else {
+            const errorMessage = `Upload failed with status ${xhr.status}`;
+            setUploadError(errorMessage);
+            alert(`Failed to upload documents: ${errorMessage}`);
+            setIsProcessing(false);
+            reject(new Error(errorMessage));
+          }
+        });
+
+        // Handle errors
+        xhr.addEventListener('error', () => {
+          const errorMessage = 'Network error occurred';
+          setUploadError(errorMessage);
+          alert(`Failed to upload documents: ${errorMessage}`);
+          setIsProcessing(false);
+          reject(new Error(errorMessage));
+        });
+
+        xhr.addEventListener('abort', () => {
+          setUploadError('Upload was cancelled');
+          setIsProcessing(false);
+          reject(new Error('Upload cancelled'));
+        });
+
+        // Handle timeout (5 minutes for large files)
+        xhr.timeout = 300000;
+        xhr.addEventListener('timeout', () => {
+          const errorMessage = 'Upload timed out';
+          setUploadError(errorMessage);
+          alert(`Upload timed out. Please try again.`);
+          setIsProcessing(false);
+          reject(new Error(errorMessage));
+        });
+
+        // Start upload
+        xhr.open('POST', '/api/documents/scan-upload');
+        xhr.send(formData);
+      });
     } catch (error) {
       console.error('Error uploading documents:', error);
-      alert('Failed to upload documents');
-    } finally {
+      const errorMessage = error instanceof Error ? error.message : 'Failed to upload documents';
+      setUploadError(errorMessage);
+      alert(`Failed to upload documents: ${errorMessage}`);
       setIsProcessing(false);
+      setUploadProgress(0);
     }
   };
 
@@ -552,7 +622,7 @@ export default function DocumentScanner({ onUploadComplete, maxPages = 10 }: Doc
       )}
 
       {/* Processing Indicator */}
-      {isProcessing && (
+      {isProcessing && uploadProgress === 0 && (
         <div className={styles.processing}>
           <div className={styles.spinner} />
           <p>Processing document...</p>
@@ -562,6 +632,29 @@ export default function DocumentScanner({ onUploadComplete, maxPages = 10 }: Doc
             <span>⟳ Detecting type...</span>
             <span>⟳ Extracting text...</span>
           </div>
+        </div>
+      )}
+
+      {/* Upload Progress Indicator */}
+      {isProcessing && uploadProgress > 0 && (
+        <div className={styles.processing}>
+          <div className={styles.spinner} />
+          <p>Uploading documents...</p>
+          <div className={styles.progressContainer}>
+            <div className={styles.progressBar}>
+              <div 
+                className={styles.progressFill} 
+                style={{ width: `${uploadProgress}%` }}
+              />
+            </div>
+            <p className={styles.progressText}>{uploadProgress}%</p>
+          </div>
+          {uploadError && (
+            <div className={styles.errorMessage}>
+              <AlertCircle size={16} />
+              <span>{uploadError}</span>
+            </div>
+          )}
         </div>
       )}
 

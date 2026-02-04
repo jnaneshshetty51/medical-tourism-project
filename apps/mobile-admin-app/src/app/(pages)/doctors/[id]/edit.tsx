@@ -16,9 +16,9 @@ import {
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
-import { doctorsService } from '../../../services/api/doctors';
-import { hospitalsService } from '../../../services/api/hospitals';
-import { colors, spacing, typography, shadows } from '../../../theme';
+import { doctorsService } from '@/services/api/doctors';
+import { hospitalsService } from '@/services/api/hospitals';
+import { colors, spacing, typography, shadows } from '@/theme';
 
 export default function EditDoctorScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();

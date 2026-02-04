@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Sidebar from './Sidebar';
-import styles from '../admin/StickySidebar.module.css'; // Reuse admin sticky sidebar styles
+import styles from './StickySidebar.module.css';
 
 export default function StickySidebar() {
     const [isFooterVisible, setIsFooterVisible] = useState(false);

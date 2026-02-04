@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import ConditionalFooter from "@/components/ConditionalFooter";
 import AuthProvider from "@/components/AuthProvider";
 import LiveChatWidget from "@/components/chat/LiveChatWidget";
@@ -79,6 +80,9 @@ export const metadata: Metadata = {
     },
 };
 
+import { OrganizationSchema, WebsiteSchema } from '@/components/seo/JsonLd';
+import { GoogleAnalytics } from '@next/third-parties/google';
+
 export default function RootLayout({
     children,
 }: Readonly<{
@@ -87,11 +91,17 @@ export default function RootLayout({
     return (
         <html lang="en" suppressHydrationWarning>
             <body className={`${inter.variable} font-sans antialiased`}>
+                {process.env.NEXT_PUBLIC_GA_ID && (
+                    <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />
+                )}
+                <OrganizationSchema />
+                <WebsiteSchema />
                 <AuthProvider>
                     <LanguageProvider>
                         <LanguageUpdater />
                         <OnboardingProvider>
                             <Header />
+                            <Breadcrumbs />
                             <main style={{ minHeight: 'calc(100vh - var(--header-height))' }}>
                                 {children}
                             </main>

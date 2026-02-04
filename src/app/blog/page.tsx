@@ -31,6 +31,19 @@ const posts = [
     }
 ];
 
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+    title: 'Medical Tourism Blog | AstraVeda Global Care',
+    description: 'Latest insights, guides, and news about medical treatment in India. Read about visa procedures, treatment costs, and patient success stories.',
+    keywords: 'medical tourism blog, India healthcare news, medical travel guide, treatment cost India blog, patient stories',
+    openGraph: {
+        title: 'Medical Tourism Insights & Guides',
+        description: 'Latest insights, guides, and news about medical treatment in India.',
+        type: 'website',
+    },
+};
+
 export default function BlogPage() {
     return (
         <div className="container section">

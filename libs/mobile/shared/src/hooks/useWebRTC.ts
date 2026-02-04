@@ -3,7 +3,7 @@
  * Handles peer-to-peer video/audio connections
  */
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import * as React from 'react';
 declare const __DEV__: boolean;
 import { io, Socket } from 'socket.io-client';
 // Use any for complex native types to avoid lint issues with wrappers
@@ -45,45 +45,45 @@ import { WebRTCConfig, UseWebRTCReturn, CallQuality } from './useWebRTC.types';
 export type { UseWebRTCReturn, CallQuality, WebRTCConfig };
 
 export function useWebRTC(config: WebRTCConfig): UseWebRTCReturn {
-  const [localStream, setLocalStream] = useState<MediaStream | null>(null);
-  const [remoteStream, setRemoteStream] = useState<MediaStream | null>(null);
-  const [isConnected, setIsConnected] = useState(false);
-  const [isConnecting, setIsConnecting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [videoEnabled, setVideoEnabled] = useState(true);
-  const [audioEnabled, setAudioEnabled] = useState(true);
-  const [callQuality, setCallQuality] = useState<CallQuality>({
+  const [localStream, setLocalStream] = React.useState<MediaStream | null>(null);
+  const [remoteStream, setRemoteStream] = React.useState<MediaStream | null>(null);
+  const [isConnected, setIsConnected] = React.useState(false);
+  const [isConnecting, setIsConnecting] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+  const [videoEnabled, setVideoEnabled] = React.useState(true);
+  const [audioEnabled, setAudioEnabled] = React.useState(true);
+  const [callQuality, setCallQuality] = React.useState<CallQuality>({
     connectionState: 'new',
     iceConnectionState: 'new',
     quality: 'unknown',
   });
-  const [networkQuality, setNetworkQuality] = useState<{
+  const [networkQuality, setNetworkQuality] = React.useState<{
     packetLoss?: number;
     jitter?: number;
     latency?: number;
     bandwidth?: number;
   }>({});
-  const [isScreenSharing, setIsScreenSharing] = useState(false);
-  const [isRecording, setIsRecording] = useState(false);
-  const [recordingConsent, setRecordingConsent] = useState(false);
-  const [chatMessages, setChatMessages] = useState<
+  const [isScreenSharing, setIsScreenSharing] = React.useState(false);
+  const [isRecording, setIsRecording] = React.useState(false);
+  const [recordingConsent, setRecordingConsent] = React.useState(false);
+  const [chatMessages, setChatMessages] = React.useState<
     Array<{ id: string; senderId: string; message: string; timestamp: Date }>
   >([]);
-  const [inWaitingRoom, setInWaitingRoom] = useState(config.userRole === 'patient');
+  const [inWaitingRoom, setInWaitingRoom] = React.useState(config.userRole === 'patient');
 
-  const socketRef = useRef<Socket | null>(null);
-  const peerConnectionRef = useRef<RTCPeerConnection | null>(null);
-  const localStreamRef = useRef<MediaStream | null>(null);
-  const screenShareStreamRef = useRef<MediaStream | null>(null);
-  const reconnectAttemptsRef = useRef(0);
+  const socketRef = React.useRef<Socket | null>(null);
+  const peerConnectionRef = React.useRef<RTCPeerConnection | null>(null);
+  const localStreamRef = React.useRef<MediaStream | null>(null);
+  const screenShareStreamRef = React.useRef<MediaStream | null>(null);
+  const reconnectAttemptsRef = React.useRef(0);
   const maxReconnectAttempts = 5;
-  const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const qualityCheckIntervalRef = useRef<NodeJS.Timeout | null>(null);
-  const networkStatsIntervalRef = useRef<NodeJS.Timeout | null>(null);
-  const recordingResultRef = useRef<{ audioPath?: string; videoPath?: string; duration: number } | null>(null);
+  const reconnectTimeoutRef = React.useRef<NodeJS.Timeout | null>(null);
+  const qualityCheckIntervalRef = React.useRef<NodeJS.Timeout | null>(null);
+  const networkStatsIntervalRef = React.useRef<NodeJS.Timeout | null>(null);
+  const recordingResultRef = React.useRef<{ audioPath?: string; videoPath?: string; duration: number } | null>(null);
 
   // Initialize media stream
-  const initializeMedia = useCallback(async () => {
+  const initializeMedia = React.useCallback(async () => {
     try {
       // Request permissions and get user media
       const stream = await mediaDevices.getUserMedia({
@@ -108,7 +108,7 @@ export function useWebRTC(config: WebRTCConfig): UseWebRTCReturn {
   }, []);
 
   // Initialize Socket.io connection
-  useEffect(() => {
+  React.useEffect(() => {
     if (!socketRef.current) {
       socketRef.current = io(config.signalingServerUrl, {
         auth: {
@@ -131,7 +131,10 @@ export function useWebRTC(config: WebRTCConfig): UseWebRTCReturn {
       });
 
       socketRef.current.on('connect_error', (error) => {
-        console.error('Socket connection error:', error);
+        console.error('🔌 Socket.io connection error:', error.message);
+        if (error.message === 'timeout') {
+          console.error('HINT: Check if the realtime server is running and accessible at:', config.signalingServerUrl);
+        }
         handleReconnect();
       });
 
@@ -223,7 +226,7 @@ export function useWebRTC(config: WebRTCConfig): UseWebRTCReturn {
   }, [config]);
 
   // Monitor network quality
-  const monitorNetworkQuality = useCallback(async () => {
+  const monitorNetworkQuality = React.useCallback(async () => {
     if (!peerConnectionRef.current) return;
 
     try {
@@ -269,7 +272,7 @@ export function useWebRTC(config: WebRTCConfig): UseWebRTCReturn {
   }, []);
 
   // Monitor call quality
-  const monitorCallQuality = useCallback(() => {
+  const monitorCallQuality = React.useCallback(() => {
     if (!peerConnectionRef.current) return;
 
     const updateQuality = () => {
@@ -305,7 +308,7 @@ export function useWebRTC(config: WebRTCConfig): UseWebRTCReturn {
   }, [monitorNetworkQuality]);
 
   // Handle reconnection
-  const handleReconnect = useCallback(() => {
+  const handleReconnect = React.useCallback(() => {
     if (reconnectAttemptsRef.current >= maxReconnectAttempts) {
       setError('Failed to reconnect. Please try again.');
       return;
@@ -323,7 +326,7 @@ export function useWebRTC(config: WebRTCConfig): UseWebRTCReturn {
   }, []);
 
   // Create RTCPeerConnection
-  const createPeerConnection = useCallback(() => {
+  const createPeerConnection = React.useCallback(() => {
     const configuration = getWebRTCConfiguration();
     peerConnectionRef.current = new RTCPeerConnection(configuration);
 
@@ -376,7 +379,7 @@ export function useWebRTC(config: WebRTCConfig): UseWebRTCReturn {
   }, [monitorCallQuality, handleReconnect]);
 
   // Create offer
-  const createOffer = useCallback(async () => {
+  const createOffer = React.useCallback(async () => {
     if (!peerConnectionRef.current || !localStreamRef.current) return;
 
     try {
@@ -399,7 +402,7 @@ export function useWebRTC(config: WebRTCConfig): UseWebRTCReturn {
   }, [config.roomId]);
 
   // Handle offer
-  const handleOffer = useCallback(async (offer: RTCSessionDescriptionInit) => {
+  const handleOffer = React.useCallback(async (offer: RTCSessionDescriptionInit) => {
     if (!peerConnectionRef.current) {
       createPeerConnection();
     }
@@ -429,7 +432,7 @@ export function useWebRTC(config: WebRTCConfig): UseWebRTCReturn {
   }, [config.roomId, createPeerConnection]);
 
   // Handle answer
-  const handleAnswer = useCallback(async (answer: RTCSessionDescriptionInit) => {
+  const handleAnswer = React.useCallback(async (answer: RTCSessionDescriptionInit) => {
     if (!peerConnectionRef.current) return;
 
     try {
@@ -443,7 +446,7 @@ export function useWebRTC(config: WebRTCConfig): UseWebRTCReturn {
   }, []);
 
   // Handle ICE candidate
-  const handleIceCandidate = useCallback(async (candidate: RTCIceCandidateInit) => {
+  const handleIceCandidate = React.useCallback(async (candidate: RTCIceCandidateInit) => {
     if (!peerConnectionRef.current) return;
 
     try {
@@ -456,7 +459,7 @@ export function useWebRTC(config: WebRTCConfig): UseWebRTCReturn {
   }, []);
 
   // Join room
-  const joinRoom = useCallback(async () => {
+  const joinRoom = React.useCallback(async () => {
     setIsConnecting(true);
     setError(null);
 
@@ -493,7 +496,7 @@ export function useWebRTC(config: WebRTCConfig): UseWebRTCReturn {
   }, [config, initializeMedia, createPeerConnection]);
 
   // Leave room
-  const leaveRoom = useCallback(() => {
+  const leaveRoom = React.useCallback(() => {
     // Stop local stream
     if (localStreamRef.current) {
       localStreamRef.current.getTracks().forEach((track) => track.stop());
@@ -518,7 +521,7 @@ export function useWebRTC(config: WebRTCConfig): UseWebRTCReturn {
   }, [config]);
 
   // Toggle video
-  const toggleVideo = useCallback(() => {
+  const toggleVideo = React.useCallback(() => {
     if (localStreamRef.current) {
       const videoTrack = localStreamRef.current.getVideoTracks()[0];
       if (videoTrack) {
@@ -535,7 +538,7 @@ export function useWebRTC(config: WebRTCConfig): UseWebRTCReturn {
   }, [config.roomId]);
 
   // Toggle audio
-  const toggleAudio = useCallback(() => {
+  const toggleAudio = React.useCallback(() => {
     if (localStreamRef.current) {
       const audioTrack = localStreamRef.current.getAudioTracks()[0];
       if (audioTrack) {
@@ -552,7 +555,7 @@ export function useWebRTC(config: WebRTCConfig): UseWebRTCReturn {
   }, [config.roomId]);
 
   // Toggle screen share
-  const toggleScreenShare = useCallback(async () => {
+  const toggleScreenShare = React.useCallback(async () => {
     try {
       if (isScreenSharing) {
         // Stop screen sharing
@@ -663,7 +666,7 @@ export function useWebRTC(config: WebRTCConfig): UseWebRTCReturn {
   }, [isScreenSharing, config.roomId]);
 
   // Start recording
-  const startRecording = useCallback(
+  const startRecording = React.useCallback(
     async (withConsent: boolean, options?: RecordingOptions) => {
       if (!withConsent) {
         setError('Recording consent is required');
@@ -703,7 +706,7 @@ export function useWebRTC(config: WebRTCConfig): UseWebRTCReturn {
   );
 
   // Stop recording
-  const stopRecording = useCallback(async () => {
+  const stopRecording = React.useCallback(async () => {
     try {
       if (!callRecorder.getIsRecording()) {
         console.warn('No recording in progress');
@@ -734,7 +737,7 @@ export function useWebRTC(config: WebRTCConfig): UseWebRTCReturn {
   }, [config]);
 
   // Send chat message
-  const sendChatMessage = useCallback(
+  const sendChatMessage = React.useCallback(
     (message: string) => {
       if (!message.trim()) return;
 
@@ -756,7 +759,7 @@ export function useWebRTC(config: WebRTCConfig): UseWebRTCReturn {
   );
 
   // Admit from waiting room (doctor only)
-  const admitFromWaitingRoom = useCallback(() => {
+  const admitFromWaitingRoom = React.useCallback(() => {
     if (config.userRole !== 'doctor') return;
 
     socketRef.current?.emit('admit-from-waiting-room', {
@@ -768,7 +771,7 @@ export function useWebRTC(config: WebRTCConfig): UseWebRTCReturn {
   }, [config]);
 
   // End call
-  const endCall = useCallback(() => {
+  const endCall = React.useCallback(() => {
     if (isRecording) {
       stopRecording();
     }
@@ -779,7 +782,7 @@ export function useWebRTC(config: WebRTCConfig): UseWebRTCReturn {
   }, [leaveRoom, isRecording, isScreenSharing, stopRecording, toggleScreenShare]);
 
   // Cleanup on unmount
-  useEffect(() => {
+  React.useEffect(() => {
     return () => {
       if (reconnectTimeoutRef.current) {
         clearTimeout(reconnectTimeoutRef.current);

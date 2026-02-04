@@ -96,7 +96,7 @@ export const useAuthStore = create<AuthState>()(
 
           set({
             user,
-            token: mockResponse.token,
+            token: response.token,
             isAuthenticated: true,
             isLoading: false,
             error: null,
@@ -136,7 +136,7 @@ export const useAuthStore = create<AuthState>()(
           if (token && userStr) {
             try {
               const user: AdminUser = JSON.parse(userStr);
-              
+
               // Refresh permissions based on role
               const permissions = getRolePermissions(user.role);
               const updatedUser = { ...user, permissions };

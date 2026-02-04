@@ -20,9 +20,9 @@ import {
   HospitalWiseRevenueReport,
   DoctorResponseMetricsReport,
   FunnelDropOffReport,
-} from '../../services/api/reports';
-import { colors, spacing, typography, shadows } from '../../theme';
-import { BarChart } from '../../components/charts';
+} from '@/services/api/reports';
+import { colors, spacing, typography, shadows } from '@/theme';
+import { BarChart } from '@/components/charts';
 
 const REPORT_TITLES: Record<ReportType, string> = {
   COUNTRY_WISE_CASES: 'Country-wise Cases',
@@ -82,8 +82,8 @@ export default function ReportDetailScreen() {
       const fileUri = `${FileSystem.cacheDirectory}${filename}`;
 
       // Clean base64 data (remove data URI prefix if present)
-      const cleanBase64 = base64Data.includes(',') 
-        ? base64Data.split(',')[1] 
+      const cleanBase64 = base64Data.includes(',')
+        ? base64Data.split(',')[1]
         : base64Data;
 
       await FileSystem.writeAsStringAsync(fileUri, cleanBase64, {
@@ -450,12 +450,12 @@ const renderFunnelDropOffs = (data: { report: FunnelDropOffReport[]; summary: an
               <View style={[styles.dropOffBadge, {
                 backgroundColor: item.dropOffRate > 20 ? colors.status.error + '20' :
                   item.dropOffRate > 10 ? colors.status.warning + '20' :
-                  colors.status.success + '20'
+                    colors.status.success + '20'
               }]}>
                 <Text style={[styles.dropOffText, {
                   color: item.dropOffRate > 20 ? colors.status.error :
                     item.dropOffRate > 10 ? colors.status.warning :
-                    colors.status.success
+                      colors.status.success
                 }]}>
                   {item.dropOffRate.toFixed(1)}%
                 </Text>

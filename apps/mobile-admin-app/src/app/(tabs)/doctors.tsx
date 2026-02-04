@@ -9,8 +9,8 @@ export default function DoctorsScreen() {
   const router = useRouter();
 
   useEffect(() => {
-    // Redirect to the doctors list page
-    router.replace('/(pages)/doctors');
+    // Navigate to the doctors list page
+    router.push('/(pages)/doctors');
   }, []);
 
   return null;

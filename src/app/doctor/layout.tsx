@@ -2,7 +2,13 @@ import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 import { authOptions } from "@/lib/auth";
 import StickySidebar from "@/components/doctor/StickySidebar";
-import styles from "../admin/admin.module.css"; // Reuse admin layout styles
+import styles from "./doctor.module.css";
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+    title: "Doctor Dashboard | AstraVeda Global Care",
+    description: "Manage your patient cases, opinions, and appointments.",
+};
 
 export default async function DoctorLayout({
     children,

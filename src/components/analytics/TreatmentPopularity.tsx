@@ -2,9 +2,6 @@
 
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
 import { Stethoscope, TrendingUp, Download } from 'lucide-react';
-import * as XLSX from 'xlsx';
-import jsPDF from 'jspdf';
-import 'jspdf-autotable';
 
 interface TreatmentPopularityProps {
     treatmentData: { name: string; value: number }[];
@@ -16,7 +13,8 @@ const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884d8', '#82ca9d'
 export function TreatmentPopularity({ treatmentData, revenueByTreatment }: TreatmentPopularityProps) {
     const totalCases = treatmentData.reduce((sum, item) => sum + item.value, 0);
 
-    const handleExportExcel = () => {
+    const handleExportExcel = async () => {
+        const XLSX = await import('xlsx');
         const exportData = treatmentData.map(item => ({
             Treatment: item.name,
             Cases: item.value,
@@ -32,11 +30,14 @@ export function TreatmentPopularity({ treatmentData, revenueByTreatment }: Treat
         XLSX.writeFile(wb, `treatment-popularity-${new Date().toISOString().split('T')[0]}.xlsx`);
     };
 
-    const handleExportPDF = () => {
+    const handleExportPDF = async () => {
+        const jsPDF = (await import('jspdf')).default;
+        await import('jspdf-autotable');
+
         const doc = new jsPDF();
         doc.setFontSize(18);
         doc.text('Treatment Popularity Report', 20, 20);
-        
+
         doc.setFontSize(12);
         doc.text(`Generated: ${new Date().toLocaleDateString()}`, 20, 30);
         doc.text(`Total Cases: ${totalCases}`, 20, 40);
@@ -172,8 +173,8 @@ export function TreatmentPopularity({ treatmentData, revenueByTreatment }: Treat
                                     <tr key={index} className="hover:bg-gray-50">
                                         <td className="px-4 py-3 whitespace-nowrap">
                                             <div className="flex items-center gap-2">
-                                                <div 
-                                                    className="w-3 h-3 rounded" 
+                                                <div
+                                                    className="w-3 h-3 rounded"
                                                     style={{ backgroundColor: COLORS[index % COLORS.length] }}
                                                 />
                                                 <span className="text-sm font-medium text-gray-900">{item.name}</span>

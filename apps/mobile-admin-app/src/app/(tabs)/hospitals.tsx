@@ -3,7 +3,7 @@
  */
 
 import { View, Text, StyleSheet } from 'react-native';
-import { colors, spacing, typography } from '../../theme';
+import { colors, spacing, typography } from '@/theme';
 
 export default function HospitalsScreen() {
   return (

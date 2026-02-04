@@ -22,18 +22,16 @@ router.get(
             const hospitalContext = await requireHospitalSession(userId);
             const hospitalId = hospitalContext.hospitalId;
 
-            // TODO: Implement scheduledReport model in Prisma schema
-            // const reports = await prisma.scheduledReport.findMany({
-            //     where: {
-            //         hospitalId,
-            //     },
-            //     orderBy: {
-            //         createdAt: 'desc',
-            //     },
-            // });
+            const reports = await prisma.scheduledReport.findMany({
+                where: {
+                    hospitalId,
+                },
+                orderBy: {
+                    createdAt: 'desc',
+                },
+            });
 
-            // For now, return empty array until model is created
-            return res.json({ reports: [] });
+            return res.json({ reports });
         } catch (error: any) {
             if (error.status) {
                 return res.status(error.status).json({ error: error.message });
@@ -93,29 +91,115 @@ router.post(
                 }
             }
 
-            // TODO: Implement scheduledReport model in Prisma schema
-            // const report = await prisma.scheduledReport.create({
-            //     data: {
-            //         hospitalId,
-            //         name,
-            //         reportType,
-            //         format,
-            //         frequency,
-            //         schedule: schedule || null,
-            //         dateRange: dateRange ? JSON.stringify(dateRange) : null,
-            //         filters: filters ? JSON.stringify(filters) : null,
-            //         recipients: recipients ? JSON.stringify(recipients) : null,
-            //         nextRunAt,
-            //     },
-            // });
+            const report = await prisma.scheduledReport.create({
+                data: {
+                    hospitalId,
+                    name,
+                    reportType,
+                    format,
+                    frequency,
+                    schedule: schedule || null,
+                    dateRange: dateRange ? JSON.stringify(dateRange) : null,
+                    filters: filters ? JSON.stringify(filters) : null,
+                    recipients: recipients ? JSON.stringify(recipients) : null,
+                    nextRunAt,
+                    status: 'ACTIVE',
+                },
+            });
 
-            // For now, return error until model is created
-            return res.status(501).json({ error: 'Scheduled reports not yet implemented - model needs to be added to Prisma schema' });
+            return res.status(201).json({ report });
         } catch (error: any) {
             if (error.status) {
                 return res.status(error.status).json({ error: error.message });
             }
             console.error('Error creating scheduled report:', error);
+            return res.status(500).json({ error: 'Internal server error' });
+        }
+    }
+);
+
+// PATCH /api/hospital/analytics/reports/:id
+// Update a scheduled report
+router.patch(
+    '/:id',
+    authenticate,
+    requireRole(ROLES.HOSPITAL),
+    async (req: AuthenticatedRequest, res: Response) => {
+        try {
+            const userId = req.user?.id;
+            const { id } = req.params;
+
+            if (!userId) {
+                return res.status(401).json({ error: 'Unauthorized' });
+            }
+
+            const hospitalContext = await requireHospitalSession(userId);
+            const hospitalId = hospitalContext.hospitalId;
+
+            const report = await prisma.scheduledReport.findUnique({
+                where: { id },
+            });
+
+            if (!report) {
+                return res.status(404).json({ error: 'Report not found' });
+            }
+
+            if (report.hospitalId !== hospitalId) {
+                return res.status(403).json({ error: 'Forbidden' });
+            }
+
+            const {
+                name,
+                reportType,
+                format,
+                frequency,
+                schedule,
+                dateRange,
+                filters,
+                recipients,
+                status,
+            } = req.body;
+
+            // Calculate nextRunAt if frequency changed
+            let nextRunAt = report.nextRunAt;
+            if (frequency && frequency !== report.frequency) {
+                if (frequency === 'ONCE' && schedule) {
+                    nextRunAt = new Date(schedule);
+                } else if (frequency !== 'ONCE') {
+                    nextRunAt = new Date();
+                    if (frequency === 'DAILY') {
+                        nextRunAt.setDate(nextRunAt.getDate() + 1);
+                    } else if (frequency === 'WEEKLY') {
+                        nextRunAt.setDate(nextRunAt.getDate() + 7);
+                    } else if (frequency === 'MONTHLY') {
+                        nextRunAt.setMonth(nextRunAt.getMonth() + 1);
+                    }
+                }
+            }
+
+            const updateData: any = {};
+            if (name !== undefined) updateData.name = name;
+            if (reportType !== undefined) updateData.reportType = reportType;
+            if (format !== undefined) updateData.format = format;
+            if (frequency !== undefined) updateData.frequency = frequency;
+            if (schedule !== undefined) updateData.schedule = schedule;
+            if (dateRange !== undefined) updateData.dateRange = dateRange ? JSON.stringify(dateRange) : null;
+            if (filters !== undefined) updateData.filters = filters ? JSON.stringify(filters) : null;
+            if (recipients !== undefined) updateData.recipients = recipients ? JSON.stringify(recipients) : null;
+            if (status !== undefined) updateData.status = status;
+            if (nextRunAt !== undefined) updateData.nextRunAt = nextRunAt;
+
+            const updatedReport = await prisma.scheduledReport.update({
+                where: { id },
+                data: updateData,
+            });
+
+            return res.json({ report: updatedReport });
+        } catch (error: any) {
+            if (error.status) {
+                return res.status(error.status).json({ error: error.message });
+            }
+            console.error('Error updating scheduled report:', error);
             return res.status(500).json({ error: 'Internal server error' });
         }
     }
@@ -139,25 +223,23 @@ router.delete(
             const hospitalContext = await requireHospitalSession(userId);
             const hospitalId = hospitalContext.hospitalId;
 
-            // TODO: Implement scheduledReport model in Prisma schema
-            // const report = await prisma.scheduledReport.findUnique({
-            //     where: { id },
-            // });
+            const report = await prisma.scheduledReport.findUnique({
+                where: { id },
+            });
 
-            // if (!report) {
-            //     return res.status(404).json({ error: 'Report not found' });
-            // }
+            if (!report) {
+                return res.status(404).json({ error: 'Report not found' });
+            }
 
-            // if (report.hospitalId !== hospitalId) {
-            //     return res.status(403).json({ error: 'Forbidden' });
-            // }
+            if (report.hospitalId !== hospitalId) {
+                return res.status(403).json({ error: 'Forbidden' });
+            }
 
-            // await prisma.scheduledReport.delete({
-            //     where: { id },
-            // });
+            await prisma.scheduledReport.delete({
+                where: { id },
+            });
 
-            // For now, return error until model is created
-            return res.status(501).json({ error: 'Scheduled reports not yet implemented - model needs to be added to Prisma schema' });
+            return res.json({ success: true });
         } catch (error: any) {
             if (error.status) {
                 return res.status(error.status).json({ error: error.message });

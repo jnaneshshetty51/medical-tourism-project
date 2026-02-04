@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
     LayoutList,
@@ -109,8 +109,40 @@ export default function CasesPage() {
     const router = useRouter();
     const [viewMode, setViewMode] = useState<'list' | 'kanban'>('kanban');
     const [searchTerm, setSearchTerm] = useState('');
+    const [cases, setCases] = useState<any[]>([]); // Using any[] for now as types need alignment
+    const [loading, setLoading] = useState(true);
 
-    const filteredCases = MOCK_CASES.filter(c =>
+    useEffect(() => {
+        const fetchCases = async () => {
+            try {
+                const res = await fetch('/api/hospital/cases?status=all');
+                if (res.ok) {
+                    const data = await res.json();
+
+                    // Map API data to component simplified format
+                    const mappedCases = data.cases.map((c: any) => ({
+                        id: c.caseId, // Use caseId for navigation? Or assignment ID? Using caseId.
+                        ref: c.ref,
+                        patient: c.patientName || 'Unknown',
+                        country: c.destinationCity || 'Unknown',
+                        treatment: c.treatmentType || 'General',
+                        status: c.status, // This is now CASE status
+                        priority: 'NORMAL', // API needs priority, defaulting for now
+                        assignedTo: 'N/A', // Assignments logic might be complex
+                        date: new Date(c.createdAt).toLocaleDateString()
+                    }));
+                    setCases(mappedCases);
+                }
+            } catch (error) {
+                console.error('Failed to load cases', error);
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchCases();
+    }, []);
+
+    const filteredCases = cases.filter(c =>
         c.patient.toLowerCase().includes(searchTerm.toLowerCase()) ||
         c.ref.toLowerCase().includes(searchTerm.toLowerCase())
     );
@@ -118,7 +150,7 @@ export default function CasesPage() {
     const KanbanBoard = () => (
         <div className={styles.kanbanBoard}>
             {CASE_LIFECYCLE.map(status => {
-                const columnCases = filteredCases.filter(c => c.status === status);
+                const columnCases = filteredCases.filter(c => (c.status as CaseStatus) === status);
 
                 return (
                     <div key={status} className={styles.column}>
@@ -192,11 +224,11 @@ export default function CasesPage() {
                                 <span
                                     className={styles.statusPill}
                                     style={{
-                                        backgroundColor: STATUS_COLORS[c.status] + '20',
-                                        color: STATUS_COLORS[c.status]
+                                        backgroundColor: STATUS_COLORS[c.status as CaseStatus] ? STATUS_COLORS[c.status as CaseStatus] + '20' : '#e2e8f0',
+                                        color: STATUS_COLORS[c.status as CaseStatus] || '#64748b'
                                     }}
                                 >
-                                    {STATUS_LABELS[c.status]}
+                                    {STATUS_LABELS[c.status as CaseStatus] || c.status}
                                 </span>
                             </td>
                             <td className={styles.td}>{c.assignedTo}</td>
