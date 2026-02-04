@@ -5,51 +5,51 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     const title = slug.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 
     return (
-        <div className="container section" style={{ maxWidth: '800px' }}>
-            <div style={{ marginBottom: '2rem' }}>
-                <Link href="/blog" style={{ color: 'var(--color-gray-500)', fontSize: '0.9rem' }}>
+        <div className="container mx-auto px-4 py-12 md:py-20 max-w-4xl">
+            <div className="mb-8">
+                <Link href="/blog" className="text-gray-500 hover:text-primary transition-colors text-sm font-medium inline-flex items-center gap-1">
                     &larr; Back to Blog
                 </Link>
             </div>
 
-            <h1 style={{ fontSize: '2.5rem', marginBottom: '1rem', color: 'var(--color-primary)', lineHeight: '1.2' }}>{title}</h1>
+            <h1 className="text-3xl md:text-5xl font-bold mb-6 text-primary leading-tight">{title}</h1>
 
-            <div style={{ display: 'flex', gap: '1rem', color: 'var(--color-gray-500)', marginBottom: '2rem', fontSize: '0.9rem' }}>
+            <div className="flex items-center gap-4 text-gray-500 mb-8 text-sm md:text-base">
                 <span>Oct 15, 2023</span>
                 <span>•</span>
                 <span>5 min read</span>
             </div>
 
-            <div style={{ height: '400px', background: 'var(--color-gray-100)', borderRadius: 'var(--radius)', marginBottom: '3rem', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-gray-400)' }}>
+            <div className="w-full h-64 md:h-96 bg-gray-100 rounded-2xl mb-12 flex items-center justify-center text-gray-400">
                 Cover Image
             </div>
 
-            <div style={{ fontSize: '1.1rem', lineHeight: '1.8', color: 'var(--color-gray-800)' }}>
-                <p style={{ marginBottom: '1.5rem' }}>
+            <div className="prose prose-lg max-w-none text-gray-800">
+                <p className="mb-6 leading-relaxed">
                     Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
                     Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
                 </p>
 
-                <h2 style={{ fontSize: '1.8rem', marginTop: '2.5rem', marginBottom: '1rem', color: 'var(--color-primary)' }}>Understanding the Process</h2>
-                <p style={{ marginBottom: '1.5rem' }}>
+                <h2 className="text-2xl md:text-3xl font-bold mt-12 mb-4 text-primary">Understanding the Process</h2>
+                <p className="mb-6 leading-relaxed">
                     Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
                     Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
                 </p>
 
-                <ul style={{ marginBottom: '1.5rem', paddingLeft: '1.5rem' }}>
-                    <li style={{ marginBottom: '0.5rem' }}>Step 1: Consultation</li>
-                    <li style={{ marginBottom: '0.5rem' }}>Step 2: Travel Planning</li>
-                    <li style={{ marginBottom: '0.5rem' }}>Step 3: Treatment</li>
+                <ul className="list-disc pl-6 mb-6 space-y-2">
+                    <li>Step 1: Consultation</li>
+                    <li>Step 2: Travel Planning</li>
+                    <li>Step 3: Treatment</li>
                 </ul>
 
-                <p>
+                <p className="leading-relaxed">
                     Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam.
                 </p>
             </div>
 
-            <div style={{ marginTop: '4rem', padding: '2rem', background: 'var(--color-gray-50)', borderRadius: 'var(--radius)', textAlign: 'center' }}>
-                <h3 style={{ marginBottom: '1rem' }}>Ready to start your medical journey?</h3>
-                <Link href="/get-treatment-plan" className="btn btn-primary">
+            <div className="mt-16 p-8 md:p-12 bg-gray-50 rounded-2xl text-center">
+                <h3 className="text-2xl font-bold mb-6">Ready to start your medical journey?</h3>
+                <Link href="/get-treatment-plan" className="btn btn-primary inline-flex items-center justify-center px-8 py-3 bg-primary text-white rounded-xl font-semibold hover:bg-primary-dark transition-all shadow-lg hover:shadow-xl">
                     Get a Free Treatment Plan
                 </Link>
             </div>

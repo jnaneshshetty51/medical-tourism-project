@@ -46,35 +46,32 @@ export const metadata: Metadata = {
 
 export default function BlogPage() {
     return (
-        <div className="container section">
-            <h1 style={{ fontSize: '2.5rem', marginBottom: '1rem', color: 'var(--color-primary)' }}>Medical Travel Blog</h1>
-            <p style={{ fontSize: '1.2rem', color: 'var(--color-gray-500)', marginBottom: '3rem', maxWidth: '800px' }}>
+        <div className="container mx-auto px-4 py-12 md:py-20">
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-primary">Medical Travel Blog</h1>
+            <p className="text-xl text-gray-500 mb-12 max-w-3xl">
                 Latest insights, guides, and news about medical treatment in India.
             </p>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '2rem' }}>
+            <div className="grid md:grid-cols-2 gap-8">
                 {posts.map((post) => (
-                    <div key={post.slug} style={{
-                        border: '1px solid var(--color-gray-200)',
-                        borderRadius: 'var(--radius)',
-                        overflow: 'hidden',
-                        transition: 'all 0.2s'
-                    }}>
-                        <div style={{ height: '200px', background: 'var(--color-gray-100)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-gray-400)' }}>
+                    <div key={post.slug} className="border border-gray-200 rounded-xl overflow-hidden transition-all hover:shadow-lg bg-white">
+                        <div className="h-48 bg-gray-100 flex items-center justify-center text-gray-400">
                             Blog Cover Image
                         </div>
-                        <div style={{ padding: '1.5rem' }}>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem', fontSize: '0.85rem', color: 'var(--color-gray-500)' }}>
-                                <span style={{ color: 'var(--color-primary)', fontWeight: 600 }}>{post.category}</span>
+                        <div className="p-6">
+                            <div className="flex justify-between mb-2 text-sm text-gray-500">
+                                <span className="text-primary font-semibold">{post.category}</span>
                                 <span>{post.date}</span>
                             </div>
-                            <h3 style={{ fontSize: '1.4rem', marginBottom: '0.5rem', lineHeight: '1.3' }}>
-                                <Link href={`/blog/${post.slug}`} style={{ textDecoration: 'none' }}>
+                            <h3 className="text-2xl font-bold mb-2 leading-tight">
+                                <Link href={`/blog/${post.slug}`} className="hover:text-primary transition-colors">
                                     {post.title}
                                 </Link>
                             </h3>
-                            <p style={{ color: 'var(--color-gray-500)', marginBottom: '1.5rem', lineHeight: '1.6' }}>{post.excerpt}</p>
-                            <Link href={`/blog/${post.slug}`} className="text-primary" style={{ fontWeight: 600 }}>
+                            <p className="text-gray-500 mb-6 leading-relaxed line-clamp-2">
+                                {post.excerpt}
+                            </p>
+                            <Link href={`/blog/${post.slug}`} className="text-primary font-semibold hover:underline inline-flex items-center gap-1">
                                 Read Article &rarr;
                             </Link>
                         </div>
