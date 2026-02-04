@@ -12,8 +12,10 @@ import {
 } from 'lucide-react';
 import styles from './cases.module.css';
 
+import { HospitalCase, CaseStatusType } from '@/types/hospital';
+
 // Lifecycle Constants matching Mobile App
-const CASE_LIFECYCLE = [
+const CASE_LIFECYCLE: CaseStatusType[] = [
     'NEW_REQUEST',
     'UNDER_REVIEW',
     'ADDITIONAL_INFO_REQUESTED',
@@ -25,9 +27,9 @@ const CASE_LIFECYCLE = [
     'DISCHARGED',
     'FOLLOW_UP',
     'CLOSED'
-] as const;
+];
 
-type CaseStatus = typeof CASE_LIFECYCLE[number];
+type CaseStatus = CaseStatusType;
 
 const STATUS_LABELS: Record<CaseStatus, string> = {
     NEW_REQUEST: 'New Request',
@@ -57,59 +59,11 @@ const STATUS_COLORS: Record<CaseStatus, string> = {
     CLOSED: '#1e293b'
 };
 
-// Mock Data
-const MOCK_CASES = [
-    {
-        id: '1',
-        ref: 'REF-2024-001',
-        patient: 'John Doe',
-        country: 'USA',
-        treatment: 'Knee Replacement',
-        status: 'NEW_REQUEST' as CaseStatus,
-        priority: 'NORMAL',
-        assignedTo: 'Dr. Smith',
-        date: '2024-03-10'
-    },
-    {
-        id: '2',
-        ref: 'REF-2024-002',
-        patient: 'Fatima Al-Sayed',
-        country: 'UAE',
-        treatment: 'Rhinoplasty',
-        status: 'OPINION_SUBMITTED' as CaseStatus,
-        priority: 'HIGH',
-        assignedTo: 'Dr. Sarah',
-        date: '2024-03-08'
-    },
-    {
-        id: '3',
-        ref: 'REF-2024-003',
-        patient: 'Li Wei',
-        country: 'China',
-        treatment: 'Cardiac Surgery',
-        status: 'TREATMENT_ONGOING' as CaseStatus,
-        priority: 'URGENT',
-        assignedTo: 'Dr. Wong',
-        date: '2024-03-01'
-    },
-    {
-        id: '4',
-        ref: 'REF-2024-004',
-        patient: 'Maria Garcia',
-        country: 'Spain',
-        treatment: 'IVF Treatment',
-        status: 'ADMISSION_SCHEDULED' as CaseStatus,
-        priority: 'NORMAL',
-        assignedTo: 'Dr. Lopez',
-        date: '2024-03-12'
-    }
-];
-
 export default function CasesPage() {
     const router = useRouter();
     const [viewMode, setViewMode] = useState<'list' | 'kanban'>('kanban');
     const [searchTerm, setSearchTerm] = useState('');
-    const [cases, setCases] = useState<any[]>([]); // Using any[] for now as types need alignment
+    const [cases, setCases] = useState<HospitalCase[]>([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
@@ -120,16 +74,22 @@ export default function CasesPage() {
                     const data = await res.json();
 
                     // Map API data to component simplified format
-                    const mappedCases = data.cases.map((c: any) => ({
-                        id: c.caseId, // Use caseId for navigation? Or assignment ID? Using caseId.
+                    const mappedCases: HospitalCase[] = data.cases.map((c: any) => ({
+                        id: c.id,
+                        caseId: c.caseId,
                         ref: c.ref,
-                        patient: c.patientName || 'Unknown',
-                        country: c.destinationCity || 'Unknown',
-                        treatment: c.treatmentType || 'General',
-                        status: c.status, // This is now CASE status
-                        priority: 'NORMAL', // API needs priority, defaulting for now
-                        assignedTo: 'N/A', // Assignments logic might be complex
-                        date: new Date(c.createdAt).toLocaleDateString()
+                        patientName: c.patientName || 'Unknown',
+                        patientEmail: c.patientEmail,
+                        destinationCity: c.destinationCity || 'Unknown',
+                        treatmentType: c.treatmentType || 'General',
+                        status: c.status as CaseStatusType,
+                        priority: 'NORMAL',
+                        assignedTo: 'N/A',
+                        hospitalName: c.hospitalName,
+                        assignmentStatus: c.assignmentStatus,
+                        instructions: c.instructions,
+                        dueDate: c.dueDate,
+                        createdAt: new Date(c.createdAt).toLocaleDateString()
                     }));
                     setCases(mappedCases);
                 }
@@ -143,7 +103,7 @@ export default function CasesPage() {
     }, []);
 
     const filteredCases = cases.filter(c =>
-        c.patient.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (c.patientName || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
         c.ref.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
@@ -177,10 +137,10 @@ export default function CasesPage() {
                                         {c.priority}
                                     </span>
                                 </div>
-                                <h4 className={styles.patientName}>{c.patient}</h4>
-                                <p className="text-sm text-gray-500 mb-2">{c.treatment}</p>
+                                <h4 className={styles.patientName}>{c.patientName}</h4>
+                                <p className="text-sm text-gray-500 mb-2">{c.treatmentType}</p>
                                 <div className="flex items-center justify-between text-xs text-gray-400 mt-2 pt-2 border-t border-gray-100">
-                                    <span>{c.country}</span>
+                                    <span>{c.destinationCity}</span>
                                     <span>{c.assignedTo}</span>
                                 </div>
                             </div>
@@ -216,10 +176,10 @@ export default function CasesPage() {
                         >
                             <td className={styles.td}>{c.ref}</td>
                             <td className={styles.td}>
-                                <div className="font-medium text-slate-700">{c.patient}</div>
+                                <div className="font-medium text-slate-700">{c.patientName}</div>
                             </td>
-                            <td className={styles.td}>{c.country}</td>
-                            <td className={styles.td}>{c.treatment}</td>
+                            <td className={styles.td}>{c.destinationCity}</td>
+                            <td className={styles.td}>{c.treatmentType}</td>
                             <td className={styles.td}>
                                 <span
                                     className={styles.statusPill}
@@ -237,7 +197,7 @@ export default function CasesPage() {
                                     {c.priority}
                                 </span>
                             </td>
-                            <td className={styles.td}>{c.date}</td>
+                            <td className={styles.td}>{c.createdAt as string}</td>
                             <td className={styles.td}>
                                 <button className="p-1 hover:bg-slate-100 rounded">
                                     <MoreHorizontal size={16} className="text-slate-400" />
