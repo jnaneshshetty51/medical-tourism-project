@@ -506,7 +506,7 @@ export default function BookingsScreen() {
                       setShowDetailsModal(false);
                       setShowEditModal(true);
                     }}
-                    variant="outline"
+                    variant="secondary"
                     style={styles.modalActionButton}
                   />
                   <Button
@@ -569,14 +569,14 @@ export default function BookingsScreen() {
                 label="Resource Name"
                 placeholder="e.g., OR-1, Consultation Room A"
                 value={newBooking.resourceName || ''}
-                onChangeText={(text) => setNewBooking({ ...newBooking, resourceName: text })}
+                onChangeText={(text: string) => setNewBooking({ ...newBooking, resourceName: text })}
               />
 
               <Input
                 label="Booking Date *"
                 placeholder="YYYY-MM-DD"
                 value={newBooking.bookingDate || ''}
-                onChangeText={(text) => setNewBooking({ ...newBooking, bookingDate: text })}
+                onChangeText={(text: string) => setNewBooking({ ...newBooking, bookingDate: text })}
               />
 
               <View style={styles.timeRow}>
@@ -585,7 +585,7 @@ export default function BookingsScreen() {
                     label="Start Time *"
                     placeholder="HH:MM"
                     value={newBooking.startTime || ''}
-                    onChangeText={(text) => setNewBooking({ ...newBooking, startTime: text })}
+                    onChangeText={(text: string) => setNewBooking({ ...newBooking, startTime: text })}
                   />
                 </View>
                 <View style={styles.timeInput}>
@@ -593,7 +593,7 @@ export default function BookingsScreen() {
                     label="End Time *"
                     placeholder="HH:MM"
                     value={newBooking.endTime || ''}
-                    onChangeText={(text) => setNewBooking({ ...newBooking, endTime: text })}
+                    onChangeText={(text: string) => setNewBooking({ ...newBooking, endTime: text })}
                   />
                 </View>
               </View>
@@ -602,21 +602,21 @@ export default function BookingsScreen() {
                 label="Case ID (Optional)"
                 placeholder="Case ID"
                 value={newBooking.caseId || ''}
-                onChangeText={(text) => setNewBooking({ ...newBooking, caseId: text })}
+                onChangeText={(text: string) => setNewBooking({ ...newBooking, caseId: text })}
               />
 
               <Input
                 label="Surgeon ID (Optional)"
                 placeholder="Surgeon ID"
                 value={newBooking.surgeonId || ''}
-                onChangeText={(text) => setNewBooking({ ...newBooking, surgeonId: text })}
+                onChangeText={(text: string) => setNewBooking({ ...newBooking, surgeonId: text })}
               />
 
               <Input
                 label="Notes"
                 placeholder="Additional notes..."
                 value={newBooking.notes || ''}
-                onChangeText={(text) => setNewBooking({ ...newBooking, notes: text })}
+                onChangeText={(text: string) => setNewBooking({ ...newBooking, notes: text })}
                 multiline
                 numberOfLines={3}
               />
@@ -637,7 +637,7 @@ export default function BookingsScreen() {
                 <Button
                   title="Check Conflicts"
                   onPress={handleCheckConflicts}
-                  variant="outline"
+                  variant="secondary"
                   loading={checkingConflicts}
                   style={styles.actionButton}
                 />
@@ -676,7 +676,7 @@ export default function BookingsScreen() {
                     label="Start Time"
                     placeholder="HH:MM"
                     value={selectedBooking.startTime}
-                    onChangeText={(text) =>
+                    onChangeText={(text: string) =>
                       setSelectedBooking({ ...selectedBooking, startTime: text })
                     }
                   />
@@ -684,7 +684,7 @@ export default function BookingsScreen() {
                     label="End Time"
                     placeholder="HH:MM"
                     value={selectedBooking.endTime}
-                    onChangeText={(text) =>
+                    onChangeText={(text: string) =>
                       setSelectedBooking({ ...selectedBooking, endTime: text })
                     }
                   />
@@ -692,7 +692,7 @@ export default function BookingsScreen() {
                     label="Notes"
                     placeholder="Additional notes..."
                     value={selectedBooking.notes || ''}
-                    onChangeText={(text) =>
+                    onChangeText={(text: string) =>
                       setSelectedBooking({ ...selectedBooking, notes: text })
                     }
                     multiline
@@ -751,7 +751,7 @@ export default function BookingsScreen() {
                 <Button
                   title="No, Keep Booking"
                   onPress={() => setShowCancelModal(false)}
-                  variant="outline"
+                  variant="secondary"
                   style={styles.cancelActionButton}
                 />
                 <Button

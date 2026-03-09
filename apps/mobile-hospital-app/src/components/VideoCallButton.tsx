@@ -114,7 +114,7 @@ export default function VideoCallButton({
   if (variant === 'icon') {
     return (
       <TouchableOpacity style={styles.iconButton} onPress={handleJoinCall}>
-        <Ionicons name={providerIcon} size={24} color={colors.primary.DEFAULT} />
+        <Ionicons name={providerIcon as any} size={24} color={colors.primary.DEFAULT} />
       </TouchableOpacity>
     );
   }
@@ -122,7 +122,7 @@ export default function VideoCallButton({
   if (variant === 'compact') {
     return (
       <TouchableOpacity style={styles.compactButton} onPress={handleJoinCall}>
-        <Ionicons name={providerIcon} size={18} color="#fff" />
+        <Ionicons name={providerIcon as any} size={18} color="#fff" />
         <Text style={styles.compactButtonText}>Join</Text>
       </TouchableOpacity>
     );
@@ -132,7 +132,7 @@ export default function VideoCallButton({
     <TouchableOpacity style={styles.button} onPress={handleJoinCall}>
       <View style={styles.buttonContent}>
         <View style={styles.iconContainer}>
-          <Ionicons name={providerIcon} size={24} color="#fff" />
+          <Ionicons name={providerIcon as any} size={24} color="#fff" />
         </View>
         <View style={styles.textContainer}>
           <Text style={styles.buttonTitle}>Join Video Call</Text>

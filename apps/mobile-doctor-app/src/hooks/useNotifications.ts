@@ -73,7 +73,7 @@ export function useNotifications() {
               // Mark as read if needed
               const notificationId = response.notification.request.content.data?.notificationId;
               if (notificationId) {
-                notificationsService.markAsRead(notificationId).catch(console.error);
+                notificationsService.markAsRead(notificationId as any).catch(console.error);
               }
             }
           );

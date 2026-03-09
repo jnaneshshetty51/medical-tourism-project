@@ -21,6 +21,7 @@ import {
   MediaStream,
 } from '../utils/webrtc-safe';
 import { getWebRTCConfiguration } from '../utils/webrtc-config';
+// @ts-ignore
 import { Platform, Alert } from 'react-native';
 const NativeCallRecorder = require('../utils/call-recorder');
 const { callRecorder } = NativeCallRecorder;
@@ -77,9 +78,9 @@ export function useWebRTC(config: WebRTCConfig): UseWebRTCReturn {
   const screenShareStreamRef = React.useRef<MediaStream | null>(null);
   const reconnectAttemptsRef = React.useRef(0);
   const maxReconnectAttempts = 5;
-  const reconnectTimeoutRef = React.useRef<NodeJS.Timeout | null>(null);
-  const qualityCheckIntervalRef = React.useRef<NodeJS.Timeout | null>(null);
-  const networkStatsIntervalRef = React.useRef<NodeJS.Timeout | null>(null);
+  const reconnectTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const qualityCheckIntervalRef = React.useRef<ReturnType<typeof setInterval> | null>(null);
+  const networkStatsIntervalRef = React.useRef<ReturnType<typeof setInterval> | null>(null);
   const recordingResultRef = React.useRef<{ audioPath?: string; videoPath?: string; duration: number } | null>(null);
 
   // Initialize media stream

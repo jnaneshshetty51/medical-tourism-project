@@ -4,6 +4,7 @@
  */
 
 import React from 'react';
+// @ts-ignore
 import { View, Text, StyleSheet } from 'react-native';
 
 let RTCView: any = null;

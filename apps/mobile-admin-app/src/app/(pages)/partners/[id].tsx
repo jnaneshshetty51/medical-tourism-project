@@ -185,7 +185,7 @@ export default function PartnerDetailScreen() {
                       { text: 'Cancel', style: 'cancel' },
                       {
                         text: 'Reject',
-                        onPress: (reason) => {
+                        onPress: (reason: any) => {
                           if (reason) {
                             rejectKYCMutation.mutate(reason);
                           }

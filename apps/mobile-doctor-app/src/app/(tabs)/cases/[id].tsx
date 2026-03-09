@@ -1085,7 +1085,7 @@ export default function CaseDetailsScreen() {
                       setApplyingTemplate(true);
                       // Apply template with variable substitution
                       const applied = await templatesService.apply(item.id, {
-                        patientName: data?.case?.patient?.name || 'Patient',
+                        patientName: (data as any)?.case?.patient?.name || 'Patient',
                         caseId: caseId || '',
                         // Add more variables as needed
                       });
@@ -1606,6 +1606,9 @@ const styles = StyleSheet.create({
     padding: 16,
     borderBottomWidth: 1,
     borderBottomColor: '#f0f0f0',
+  },
+  templateItemDisabled: {
+    opacity: 0.5,
   },
   templateItemContent: {
     flex: 1,

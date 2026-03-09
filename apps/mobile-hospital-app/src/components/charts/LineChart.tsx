@@ -104,9 +104,9 @@ export const LineChart = ({
               style={[
                 styles.segment,
                 {
-                  left: `${segment.x1}%`,
+                  left: `${segment.x1}%` as any,
                   top: segment.y1,
-                  width: segmentWidth + '%',
+                  width: (segmentWidth + '%') as any,
                   transform: [{ rotate: `${segment.angle}deg` }],
                 },
               ]}

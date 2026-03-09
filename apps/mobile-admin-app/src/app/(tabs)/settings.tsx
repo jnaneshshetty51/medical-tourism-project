@@ -12,7 +12,7 @@ export default function SettingsTabScreen() {
   const router = useRouter();
 
   useEffect(() => {
-    router.replace('/(pages)/settings');
+    router.replace('/(pages)/settings' as any);
   }, []);
 
   return (

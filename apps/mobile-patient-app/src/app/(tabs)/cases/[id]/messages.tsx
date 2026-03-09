@@ -103,7 +103,7 @@ export default function MessagesScreen() {
                 behavior={Platform.OS === 'ios' ? 'padding' : undefined}
                 keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
             >
-                <Surface style={styles.inputContainer} elevation={8}>
+                <Surface style={styles.inputContainer} elevation={4}>
                     <TextInput
                         mode="outlined"
                         placeholder="Type a message..."

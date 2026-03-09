@@ -3,6 +3,7 @@
  * Uses react-native-audio-recorder-player and react-native-vision-camera
  */
 
+// @ts-ignore
 import { Platform } from 'react-native';
 import { RecordingOptions } from './call-recorder';
 

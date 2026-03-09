@@ -16,7 +16,7 @@ export default function TabsLayout() {
                 options={{
                     title: 'Home',
                     tabBarLabel: 'Home',
-                    tabBarIcon: ({ color, size }) => (
+                    tabBarIcon: ({ color, size }: { color: string; size: number }) => (
                         <MaterialCommunityIcons name="home" color={color} size={size} />
                     ),
                 }}
@@ -26,7 +26,7 @@ export default function TabsLayout() {
                 options={{
                     title: 'Cases',
                     tabBarLabel: 'Cases',
-                    tabBarIcon: ({ color, size }) => (
+                    tabBarIcon: ({ color, size }: { color: string; size: number }) => (
                         <MaterialCommunityIcons name="medical-bag" color={color} size={size} />
                     ),
                 }}
@@ -57,7 +57,7 @@ export default function TabsLayout() {
                 options={{
                     title: 'Documents',
                     tabBarLabel: 'Documents',
-                    tabBarIcon: ({ color, size }) => (
+                    tabBarIcon: ({ color, size }: { color: string; size: number }) => (
                         <MaterialCommunityIcons name="file-document" color={color} size={size} />
                     ),
                 }}
@@ -67,7 +67,7 @@ export default function TabsLayout() {
                 options={{
                     title: 'Payments',
                     tabBarLabel: 'Payments',
-                    tabBarIcon: ({ color, size }) => (
+                    tabBarIcon: ({ color, size }: { color: string; size: number }) => (
                         <MaterialCommunityIcons name="credit-card" color={color} size={size} />
                     ),
                 }}
@@ -77,7 +77,7 @@ export default function TabsLayout() {
                 options={{
                     title: 'Profile',
                     tabBarLabel: 'Profile',
-                    tabBarIcon: ({ color, size }) => (
+                    tabBarIcon: ({ color, size }: { color: string; size: number }) => (
                         <MaterialCommunityIcons name="account-circle-outline" color={color} size={size} />
                     ),
                 }}

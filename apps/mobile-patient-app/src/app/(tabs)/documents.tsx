@@ -56,7 +56,8 @@ export default function DocumentsScreen() {
             const result = await DocumentPicker.getDocumentAsync({ copyToCacheDirectory: true });
             if (!result.canceled && result.assets[0]) {
                 setUploading(true);
-                await documentService.uploadDocument(targetCase.id, result.assets[0]);
+                const asset = result.assets[0];
+                await documentService.uploadDocument(targetCase.id, { uri: asset.uri, name: asset.name, type: asset.mimeType ?? 'application/octet-stream', size: asset.size });
                 queryClient.invalidateQueries({ queryKey: ['documents'] });
             }
         } catch {

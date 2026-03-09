@@ -7,6 +7,7 @@ import {
   Text,
   StyleSheet,
   FlatList,
+  ScrollView,
   TouchableOpacity,
   RefreshControl,
   Alert,
@@ -95,10 +96,10 @@ export default function QuoteTemplatesScreen() {
       CARDIOLOGY: colors.status.error,
       ORTHOPEDIC: colors.primary.DEFAULT,
       ONCOLOGY: colors.status.warning,
-      NEUROLOGY: colors.primary.light,
+      NEUROLOGY: colors.primary[100],
       COSMETIC: colors.secondary.DEFAULT,
       DENTAL: colors.status.success,
-      FERTILITY: colors.hospital.DEFAULT,
+      FERTILITY: colors.status.info,
       GENERAL: colors.gray[400],
     };
     return categoryColors[category] || colors.gray[400];
@@ -171,7 +172,7 @@ export default function QuoteTemplatesScreen() {
 
           <View style={styles.footer}>
             <Text style={styles.usageText}>
-              Used {item.usageCount || 0} {item.usageCount === 1 ? 'time' : 'times'}
+              Used {(item as any).usageCount || 0} {(item as any).usageCount === 1 ? 'time' : 'times'}
             </Text>
             <TouchableOpacity
               onPress={(e) => {

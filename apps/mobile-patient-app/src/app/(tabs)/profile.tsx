@@ -5,7 +5,7 @@ import { useAuthStore } from '../../store/authStore';
 import { useRouter } from 'expo-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import apiClient from '../../services/api/client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 
 interface Profile {
@@ -39,17 +39,20 @@ export default function ProfileScreen() {
             const res = await apiClient.get<{ user: Profile }>('/api/patient/profile');
             return res.data.user;
         },
-        onSuccess: (data) => {
-            setForm({
-                name: data.name,
-                phone: data.phone ?? '',
-                country: data.country ?? '',
-                city: data.city ?? '',
-                emergencyContact: data.emergencyContact ?? '',
-                emergencyPhone: data.emergencyPhone ?? '',
-            });
-        },
     });
+
+    useEffect(() => {
+        if (profile) {
+            setForm({
+                name: profile.name,
+                phone: profile.phone ?? '',
+                country: profile.country ?? '',
+                city: profile.city ?? '',
+                emergencyContact: profile.emergencyContact ?? '',
+                emergencyPhone: profile.emergencyPhone ?? '',
+            });
+        }
+    }, [profile]);
 
     const updateMutation = useMutation({
         mutationFn: async (payload: Partial<Profile>) => {

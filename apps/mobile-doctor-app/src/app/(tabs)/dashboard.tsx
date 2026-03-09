@@ -531,6 +531,46 @@ const styles = StyleSheet.create({
     color: '#1A1C1E',
     marginBottom: 12,
   },
+  metricsGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+    marginBottom: 16,
+  },
+  metricCard: {
+    flex: 1,
+    minWidth: '45%',
+    backgroundColor: '#fff',
+    borderRadius: 16,
+    padding: 16,
+  },
+  metricHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 8,
+  },
+  metricLabel: {
+    fontSize: 13,
+    color: '#666',
+    fontWeight: '500',
+    flex: 1,
+  },
+  metricValue: {
+    fontSize: 24,
+    fontWeight: '700',
+    color: '#1A1C1E',
+    marginBottom: 4,
+  },
+  metricTrend: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  metricTrendText: {
+    fontSize: 12,
+    color: '#666',
+  },
   kpiRow: {
     flexDirection: 'row',
     gap: 12,

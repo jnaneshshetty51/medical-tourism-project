@@ -797,7 +797,7 @@ export default function SettingsScreen() {
                 <Input
                   label="Quiet Hours Start (HH:mm)"
                   value={notificationPrefs.quietHoursStart}
-                  onChangeText={(text) =>
+                  onChangeText={(text: string) =>
                     setNotificationPrefs({ ...notificationPrefs, quietHoursStart: text })
                   }
                   placeholder="22:00"
@@ -805,7 +805,7 @@ export default function SettingsScreen() {
                 <Input
                   label="Quiet Hours End (HH:mm)"
                   value={notificationPrefs.quietHoursEnd}
-                  onChangeText={(text) =>
+                  onChangeText={(text: string) =>
                     setNotificationPrefs({ ...notificationPrefs, quietHoursEnd: text })
                   }
                   placeholder="08:00"
@@ -1043,7 +1043,7 @@ export default function SettingsScreen() {
             <Input
               label="Current Password"
               value={passwordData.currentPassword}
-              onChangeText={(text) =>
+              onChangeText={(text: string) =>
                 setPasswordData({ ...passwordData, currentPassword: text })
               }
               secureTextEntry
@@ -1052,7 +1052,7 @@ export default function SettingsScreen() {
             <Input
               label="New Password"
               value={passwordData.newPassword}
-              onChangeText={(text) =>
+              onChangeText={(text: string) =>
                 setPasswordData({ ...passwordData, newPassword: text })
               }
               secureTextEntry
@@ -1061,7 +1061,7 @@ export default function SettingsScreen() {
             <Input
               label="Confirm New Password"
               value={passwordData.confirmPassword}
-              onChangeText={(text) =>
+              onChangeText={(text: string) =>
                 setPasswordData({ ...passwordData, confirmPassword: text })
               }
               secureTextEntry
@@ -1106,7 +1106,7 @@ export default function SettingsScreen() {
                 <Input
                   label="Enter Password to Confirm"
                   value={deleteAccountData.password}
-                  onChangeText={(text) =>
+                  onChangeText={(text: string) =>
                     setDeleteAccountData({ ...deleteAccountData, password: text })
                   }
                   secureTextEntry
@@ -1115,7 +1115,7 @@ export default function SettingsScreen() {
                 <Input
                   label="Reason (Optional)"
                   value={deleteAccountData.reason}
-                  onChangeText={(text) =>
+                  onChangeText={(text: string) =>
                     setDeleteAccountData({ ...deleteAccountData, reason: text })
                   }
                   placeholder="Why are you deleting your account?"
@@ -1129,7 +1129,7 @@ export default function SettingsScreen() {
                       setShowDeleteAccount(false);
                       setDeleteAccountData({ password: '', reason: '' });
                     }}
-                    variant="outline"
+                    variant="secondary"
                   />
                   <View style={{ width: 10 }} />
                   <Button
@@ -1208,7 +1208,7 @@ export default function SettingsScreen() {
                 <Input
                   label="Enter 6-digit verification code"
                   value={twoFactorSetup.verificationCode}
-                  onChangeText={(text) =>
+                  onChangeText={(text: string) =>
                     setTwoFactorSetup({ ...twoFactorSetup, verificationCode: text.replace(/\D/g, '').slice(0, 6) })
                   }
                   placeholder="000000"
@@ -1222,7 +1222,7 @@ export default function SettingsScreen() {
                       setShow2FASetup(false);
                       setTwoFactorSetup({ secret: '', qrCodeUrl: '', manualEntryKey: '', verificationCode: '' });
                     }}
-                    variant="outline"
+                    variant="secondary"
                   />
                   <View style={{ width: 10 }} />
                   <Button
@@ -1423,7 +1423,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: 16,
-    backgroundColor: colors.status.errorLight,
+    backgroundColor: colors.status.error + '20',
     borderRadius: 12,
     gap: 8,
     marginTop: 8,
@@ -1468,12 +1468,12 @@ const styles = StyleSheet.create({
   },
   qrCodePlaceholder: {
     fontSize: 14,
-    color: colors.text.muted,
+    color: colors.text.tertiary,
     marginBottom: 8,
   },
   qrCodeNote: {
     fontSize: 10,
-    color: colors.text.muted,
+    color: colors.text.tertiary,
     textAlign: 'center',
   },
   manualEntryLabel: {

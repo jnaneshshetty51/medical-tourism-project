@@ -368,7 +368,7 @@ export default function SystemControlsScreen() {
               <View key={treatment.id} style={styles.treatmentCard}>
                 <View style={styles.treatmentHeader}>
                   <View style={styles.treatmentLeft}>
-                    <View style={[styles.treatmentIcon, { backgroundColor: treatment.enabled ? colors.status.successLight : colors.gray[100] }]}>
+                    <View style={[styles.treatmentIcon, { backgroundColor: treatment.enabled ? colors.status.success + '20' : colors.gray[100] }]}>
                       <Ionicons
                         name="medical"
                         size={24}

@@ -122,7 +122,7 @@ export default function TabsLayout() {
               name={fileName}
               options={{
                 title: activeTabConfig.title,
-                tabBarIcon: ({ color, size }) => (
+                tabBarIcon: ({ color, size }: { color: string; size: number }) => (
                   <Ionicons name={activeTabConfig.icon as any} size={24} color={color} />
                 ),
               }}

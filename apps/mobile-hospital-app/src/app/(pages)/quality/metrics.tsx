@@ -46,10 +46,11 @@ export default function QualityMetricsScreen() {
       reader.onloadend = async () => {
         const base64data = reader.result as string;
         const filename = `quality-metrics-${new Date().toISOString().split('T')[0]}.${format === 'excel' ? 'xlsx' : format}`;
-        const fileUri = `${FileSystem.documentDirectory}${filename}`;
+        const FS = FileSystem as any;
+        const fileUri = `${FS.documentDirectory ?? FS.cacheDirectory ?? ''}${filename}`;
 
-        await FileSystem.writeAsStringAsync(fileUri, base64data.split(',')[1], {
-          encoding: FileSystem.EncodingType.Base64,
+        await FS.writeAsStringAsync(fileUri, base64data.split(',')[1], {
+          encoding: FS.EncodingType?.Base64 ?? 'base64',
         });
 
         if (await Sharing.isAvailableAsync()) {

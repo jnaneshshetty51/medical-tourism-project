@@ -23,8 +23,8 @@ const CASE_LIFECYCLE = [
   { id: 'NEW_REQUEST', label: 'New Request', color: colors.status.info, step: 1 },
   { id: 'UNDER_REVIEW', label: 'Under Review', color: colors.status.warning, step: 2 },
   { id: 'ADDITIONAL_INFO_REQUESTED', label: 'Additional Info Requested', color: colors.secondary.DEFAULT, step: 3 },
-  { id: 'OPINION_SUBMITTED', label: 'Opinion Submitted', color: colors.primary.light, step: 4 },
-  { id: 'ESTIMATE_SUBMITTED', label: 'Estimate Submitted', color: colors.primary.light, step: 5 },
+  { id: 'OPINION_SUBMITTED', label: 'Opinion Submitted', color: colors.primary[100], step: 4 },
+  { id: 'ESTIMATE_SUBMITTED', label: 'Estimate Submitted', color: colors.primary[100], step: 5 },
   { id: 'PATIENT_CONFIRMED', label: 'Patient Confirmed', color: colors.status.success, step: 6 },
   { id: 'ADMISSION_SCHEDULED', label: 'Admission Scheduled', color: colors.status.success, step: 7 },
   { id: 'TREATMENT_ONGOING', label: 'Treatment Ongoing', color: colors.primary.DEFAULT, step: 8 },
@@ -157,6 +157,8 @@ export default function CaseDetailsScreen() {
     },
   });
 
+  const [showIncidentModal, setShowIncidentModal] = useState(false);
+
   // Discharge State
   const [showDischargeModal, setShowDischargeModal] = useState(false);
   const [activeDocType, setActiveDocType] = useState<string | null>(null);
@@ -199,7 +201,8 @@ export default function CaseDetailsScreen() {
         recommendation: '',
         procedureDetails: '',
         expectedStay: '',
-        risks: ''
+        risks: '',
+        recoveryTimeline: ''
       });
       Alert.alert('Opinion Submitted', 'The medical opinion has been logged and verified.');
     },
@@ -239,6 +242,18 @@ export default function CaseDetailsScreen() {
       queryClient.invalidateQueries({ queryKey: ['hospital-case', id] });
       setShowInvoiceModal(false);
       Alert.alert('Success', 'Final invoice uploaded and pending review');
+    },
+  });
+
+  const closeCaseMutation = useMutation({
+    mutationFn: () => casesService.updateStatus(id!, 'CLOSED'),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['hospital-case', id] });
+      queryClient.invalidateQueries({ queryKey: ['hospital-cases'] });
+      Alert.alert('Case Closed', 'The case has been successfully closed.');
+    },
+    onError: (error: any) => {
+      Alert.alert('Error', error.message || 'Failed to close case');
     },
   });
 
@@ -850,7 +865,7 @@ export default function CaseDetailsScreen() {
                   </View>
                   <View style={styles.priceCompareItem}>
                     <Text style={styles.priceCompareLabel}>Final Invoice</Text>
-                    <Text style={[styles.priceCompareValue, caseData.billingDetails.varianceAmount && caseData.billingDetails.varianceAmount > (caseData.billingDetails.estimateAmount * 0.05) && { color: colors.status.error }]}>
+                    <Text style={[styles.priceCompareValue, (caseData.billingDetails.varianceAmount && caseData.billingDetails.varianceAmount > (caseData.billingDetails.estimateAmount * 0.05)) ? { color: colors.status.error } : null]}>
                       {caseData.billingDetails.finalInvoice ? `$${caseData.billingDetails.finalInvoice.amount.toLocaleString()}` : 'Pending'}
                     </Text>
                   </View>
@@ -1132,7 +1147,7 @@ export default function CaseDetailsScreen() {
             style={styles.navTab}
             onPress={() => router.push(`/(pages)/cases/${id}/timeline`)}
           >
-            <View style={[styles.navIconContainer, { backgroundColor: colors.status.warningLight }]}>
+            <View style={[styles.navIconContainer, { backgroundColor: colors.status.warning + '20' }]}>
               <Ionicons name="time-outline" size={22} color={colors.status.warning} />
             </View>
             <Text style={styles.navTabText}>Progress</Text>
@@ -1447,7 +1462,7 @@ export default function CaseDetailsScreen() {
                 router.push(`/(pages)/cases/${id}/timeline`);
               }}
             >
-              <Ionicons name="time" size={24} color={colors.primary.light} />
+              <Ionicons name="time" size={24} color={colors.primary[100]} />
               <Text style={styles.quickActionText}>View Timeline</Text>
             </TouchableOpacity>
             <TouchableOpacity
@@ -2076,6 +2091,11 @@ const styles = StyleSheet.create({
     color: colors.text.primary,
     marginBottom: spacing.base,
   },
+  viewAllText: {
+    fontSize: typography.fontSize.sm,
+    color: colors.primary.DEFAULT,
+    fontWeight: typography.fontWeight.semibold,
+  },
   viewProfileButton: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -2179,12 +2199,6 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     borderRadius: 24,
   },
-  sectionHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: spacing.lg,
-  },
   historyButton: {
     padding: 8,
     borderRadius: 20,
@@ -2197,7 +2211,7 @@ const styles = StyleSheet.create({
     gap: 6,
     marginTop: 4,
     padding: 8,
-    backgroundColor: colors.background.tertiary,
+    backgroundColor: colors.background.secondary,
     borderRadius: 8,
   },
   attachmentText: {
@@ -2209,7 +2223,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.background.tertiary,
+    backgroundColor: colors.background.secondary,
     borderWidth: 1,
     borderColor: colors.gray[200],
     borderStyle: 'dashed',
@@ -3273,7 +3287,7 @@ const styles = StyleSheet.create({
   viewButtonSmall: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    backgroundColor: colors.background.tertiary,
+    backgroundColor: colors.background.secondary,
     borderRadius: 6,
     flexDirection: 'row',
     alignItems: 'center',
@@ -3289,5 +3303,154 @@ const styles = StyleSheet.create({
     paddingTop: spacing.md,
     borderTopWidth: 1,
     borderTopColor: colors.border.light,
+  },
+  lifecycleContainer: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.lg,
+  },
+  currentStatusBox: {
+    marginBottom: spacing.lg,
+  },
+  lifecycleLabel: {
+    fontSize: typography.fontSize.sm,
+    fontWeight: typography.fontWeight.semibold,
+    color: colors.text.tertiary,
+    textTransform: 'uppercase',
+    marginBottom: spacing.sm,
+  },
+  statusDisplayLarge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: spacing.md,
+    borderRadius: 12,
+    gap: spacing.sm,
+  },
+  statusDotLarge: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+  },
+  statusTextLarge: {
+    fontSize: typography.fontSize.md,
+    fontWeight: typography.fontWeight.bold,
+    flex: 1,
+  },
+  stepNumber: {
+    fontSize: typography.fontSize.sm,
+    color: colors.text.tertiary,
+  },
+  lifecycleActionArea: {
+    marginTop: spacing.md,
+  },
+  nextStageLabel: {
+    fontSize: typography.fontSize.sm,
+    fontWeight: typography.fontWeight.semibold,
+    color: colors.text.tertiary,
+    textTransform: 'uppercase',
+    marginBottom: spacing.sm,
+  },
+  nextStageButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: spacing.md,
+    backgroundColor: colors.primary.subtle,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.primary.DEFAULT,
+  },
+  nextStageContent: {
+    flex: 1,
+  },
+  nextStageTitle: {
+    fontSize: typography.fontSize.md,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.primary.DEFAULT,
+  },
+  nextStageSubtitle: {
+    fontSize: typography.fontSize.sm,
+    color: colors.primary.DEFAULT,
+    opacity: 0.7,
+  },
+  lifecycleWarning: {
+    fontSize: typography.fontSize.sm,
+    color: colors.status.warning,
+    textAlign: 'center',
+    marginTop: spacing.md,
+    paddingHorizontal: spacing.md,
+  },
+  completedState: {
+    alignItems: 'center',
+    paddingVertical: spacing.xl,
+    gap: spacing.md,
+  },
+  completedText: {
+    fontSize: typography.fontSize.lg,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.status.success,
+  },
+  lifecycleTimeline: {
+    marginTop: spacing.lg,
+    paddingTop: spacing.lg,
+    borderTopWidth: 1,
+    borderTopColor: colors.border.light,
+  },
+  timelineTitle: {
+    fontSize: typography.fontSize.sm,
+    fontWeight: typography.fontWeight.semibold,
+    color: colors.text.secondary,
+    marginBottom: spacing.md,
+  },
+  timelineItem: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    marginBottom: spacing.sm,
+  },
+  timelineDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    marginTop: 4,
+  },
+  timelineLine: {
+    width: 1,
+    backgroundColor: colors.border.light,
+    marginLeft: 4,
+    marginBottom: -8,
+  },
+  timelineText: {
+    fontSize: typography.fontSize.sm,
+    color: colors.text.secondary,
+    flex: 1,
+  },
+  modalBody: {
+    paddingHorizontal: spacing.md,
+    paddingBottom: spacing.lg,
+  },
+  historyCard: {
+    backgroundColor: colors.background.secondary,
+    borderRadius: 12,
+    padding: spacing.md,
+    marginBottom: spacing.sm,
+  },
+  historyHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: spacing.xs,
+  },
+  historyDate: {
+    fontSize: typography.fontSize.sm,
+    color: colors.text.tertiary,
+  },
+  historyAuthor: {
+    fontSize: typography.fontSize.sm,
+    color: colors.text.secondary,
+    fontWeight: typography.fontWeight.medium,
+  },
+  historyRecommendation: {
+    fontSize: typography.fontSize.base,
+    color: colors.text.primary,
+    marginTop: spacing.xs,
   },
 });

@@ -61,8 +61,9 @@ export default function AnalyticsScreen() {
       const blob = await analyticsService.exportReport({ period: timePeriod, format });
 
       // For mobile, we'll use the Share API
-      const fileUri = `${FileSystem.cacheDirectory}analytics-report.${format === 'pdf' ? 'pdf' : format === 'csv' ? 'csv' : 'xlsx'}`;
-      await FileSystem.writeAsStringAsync(fileUri, blob as any, { encoding: FileSystem.EncodingType.Base64 });
+      const FS = FileSystem as any;
+      const fileUri = `${FS.cacheDirectory ?? FS.documentDirectory ?? ''}analytics-report.${format === 'pdf' ? 'pdf' : format === 'csv' ? 'csv' : 'xlsx'}`;
+      await FS.writeAsStringAsync(fileUri, blob as any, { encoding: FS.EncodingType?.Base64 ?? 'base64' });
 
       if (await Sharing.isAvailableAsync()) {
         await Sharing.shareAsync(fileUri);

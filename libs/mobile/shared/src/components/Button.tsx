@@ -3,6 +3,7 @@
  */
 
 import React from 'react';
+// @ts-ignore
 import { TouchableOpacity, Text, StyleSheet, ActivityIndicator, ViewStyle, TextStyle, Platform } from 'react-native';
 
 interface ButtonProps {

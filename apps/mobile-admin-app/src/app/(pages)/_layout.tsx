@@ -17,7 +17,7 @@ export default function PagesLayout() {
           backgroundColor: '#FFFFFF',
         },
         headerTintColor: '#0F172A',
-        headerBackTitleVisible: false,
+        headerBackButtonDisplayMode: 'minimal' as any,
         headerShadowVisible: false,
         gestureEnabled: true,
         fullScreenGestureEnabled: true,
@@ -69,6 +69,14 @@ export default function PagesLayout() {
       {/* Documents & Audit */}
       <Stack.Screen name="documents/legal" options={{ title: 'Legal Documents' }} />
       <Stack.Screen name="audit" options={{ title: 'Audit Trails' }} />
+
+      {/* Doctors */}
+      <Stack.Screen name="doctors/[id]" options={{ title: 'Doctor Details' }} />
+      <Stack.Screen name="doctors/new/edit" options={{ title: 'Add Doctor' }} />
+
+      {/* Country & Treatment detail editors */}
+      <Stack.Screen name="settings/countries/[countryCode]" options={{ title: 'Edit Country Restrictions' }} />
+      <Stack.Screen name="settings/treatments/[treatmentId]" options={{ title: 'Edit Treatment Restrictions' }} />
 
       {/* Compliance & Legal */}
       <Stack.Screen name="compliance/index" options={{ title: 'Compliance Dashboard' }} />

@@ -97,8 +97,8 @@ export default function VideoConsultationScreen() {
           pathname: `/(tabs)/consultations/${appointmentId}/post-call`,
           params: {
             duration: callDuration.toString(),
-            callQuality: callQuality || 'Unknown',
-            networkQuality: networkQuality || 'Unknown',
+            callQuality: (callQuality || 'Unknown') as any,
+            networkQuality: (networkQuality || 'Unknown') as any,
           },
         });
       }, 1000);
@@ -139,8 +139,8 @@ export default function VideoConsultationScreen() {
             pathname: `/(tabs)/consultations/${appointmentId}/post-call`,
             params: {
               duration: callDuration.toString(),
-              callQuality: callQuality || 'Unknown',
-              networkQuality: networkQuality || 'Unknown',
+              callQuality: (callQuality || 'Unknown') as any,
+              networkQuality: (networkQuality || 'Unknown') as any,
             },
           });
         },

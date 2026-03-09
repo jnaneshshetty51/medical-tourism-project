@@ -83,7 +83,7 @@ export default function CaseMessagesScreen() {
     : data?.messages || [];
 
   const sendMutation = useMutation({
-    mutationFn: async (data: { content: string; attachments?: any[]; type?: string; metadata?: any }) => {
+    mutationFn: async (data: { content: string; attachments?: any[]; type?: 'GENERAL' | 'CLARIFICATION' | 'DOCUMENT_NOTE'; metadata?: any }) => {
       return messagesService.send(caseId!, data);
     },
     onSuccess: () => {

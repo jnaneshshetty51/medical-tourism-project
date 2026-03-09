@@ -47,12 +47,12 @@ export default function EditSurgeonScreen() {
         experience: surgeon.experience?.toString() || '',
         email: surgeon.email || '',
         phone: surgeon.phone || '',
-        licenseNumber: surgeon.licenseNumber || '',
-        bio: surgeon.bio || '',
+        licenseNumber: (surgeon as any).licenseNumber || '',
+        bio: (surgeon as any).bio || '',
         languages: surgeon.languages || [],
         workingDays: surgeon.workingDays || [],
-        workingHoursStart: surgeon.workingHours?.start || '',
-        workingHoursEnd: surgeon.workingHours?.end || '',
+        workingHoursStart: (surgeon as any).workingHours?.start || '',
+        workingHoursEnd: (surgeon as any).workingHours?.end || '',
         isActive: surgeon.isActive ?? true,
       });
     }

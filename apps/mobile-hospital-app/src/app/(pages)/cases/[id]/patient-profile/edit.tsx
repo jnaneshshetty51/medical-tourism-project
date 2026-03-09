@@ -466,7 +466,7 @@ export default function EditPatientProfileScreen() {
         <PremiumCard style={styles.sectionCard}>
           <View style={styles.sectionTitleContainer}>
             <View style={styles.sectionIconContainer}>
-              <Ionicons name="settings-outline" size={20} color={colors.tertiary} />
+              <Ionicons name="settings-outline" size={20} color={colors.text.tertiary} />
             </View>
             <Text style={styles.sectionTitle}>Preferences</Text>
           </View>

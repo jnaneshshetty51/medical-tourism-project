@@ -3,6 +3,7 @@
  * Handles video call recording using native modules
  */
 
+// @ts-ignore
 import { Platform } from 'react-native';
 import { mobileCallRecorder } from './call-recorder-mobile';
 

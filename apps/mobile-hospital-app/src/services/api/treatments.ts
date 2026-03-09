@@ -59,7 +59,7 @@ export const treatmentsService = {
   getById: async (id: string): Promise<Treatment> => {
     try {
       const response = await apiClient.get<{ treatment: Treatment }>(`/api/treatments/${id}`);
-      return response.data.treatment || response.data as Treatment;
+      return response.data.treatment || (response.data as unknown as Treatment);
     } catch (error: any) {
       console.error('Error fetching treatment:', error);
       throw error;

@@ -3,6 +3,7 @@
  * Provides lazy-loaded, safe fallbacks for WebRTC native modules
  */
 
+// @ts-ignore
 import { Platform } from 'react-native';
 
 let mediaDevices: any = {

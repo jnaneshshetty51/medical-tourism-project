@@ -10,9 +10,8 @@ export default function PagesLayout() {
                     backgroundColor: colors.background.primary,
                 },
                 headerTintColor: colors.text.primary,
-                headerBackTitleVisible: false,
                 headerShadowVisible: false,
-            }}
+            } as any}
         >
             {/* Modal Screens */}
             <Stack.Screen name="settings" options={{ presentation: 'modal', title: 'Settings' }} />

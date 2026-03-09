@@ -318,7 +318,7 @@ export default function AppointmentDetailsScreen() {
           <View style={styles.videoCallSection}>
             <VideoCallButton
               meetingLink={appointment.meetingLink}
-              provider={appointment.videoCallProvider}
+              provider={(appointment as any).videoCallProvider}
               appointmentTitle={appointment.title}
               variant="default"
             />
@@ -462,7 +462,7 @@ export default function AppointmentDetailsScreen() {
               <View style={styles.videoCallActionWrapper}>
                 <VideoCallButton
                   meetingLink={appointment.meetingLink}
-                  provider={appointment.videoCallProvider}
+                  provider={(appointment as any).videoCallProvider}
                   variant="compact"
                 />
               </View>

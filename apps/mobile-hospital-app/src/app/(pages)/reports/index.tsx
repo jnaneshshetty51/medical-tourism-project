@@ -89,10 +89,11 @@ export default function ReportsScreen() {
       });
 
       const fileName = `${type}_report_${new Date().toISOString().split('T')[0]}.csv`;
-      const fileUri = `${FileSystem.documentDirectory}${fileName}`;
+      const FS = FileSystem as any;
+      const fileUri = `${FS.documentDirectory ?? FS.cacheDirectory ?? ''}${fileName}`;
 
-      await FileSystem.writeAsStringAsync(fileUri, csvText, {
-        encoding: FileSystem.EncodingType.UTF8,
+      await FS.writeAsStringAsync(fileUri, csvText, {
+        encoding: FS.EncodingType?.UTF8 ?? 'utf8',
       });
 
       if (await Sharing.isAvailableAsync()) {
@@ -428,7 +429,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.lg,
   },
   title: {
-    fontSize: typography.fontSize.xxl,
+    fontSize: typography.fontSize['2xl'],
     fontWeight: typography.fontWeight.bold,
     color: colors.text.primary,
   },

@@ -37,9 +37,7 @@ export async function processSyncQueue(): Promise<SyncResult[]> {
           if (item.action === 'create') {
             // Submit opinion
             await casesService.submitOpinion(item.data.caseId, {
-              opinion: item.data.opinion,
-              diagnosis: item.data.diagnosis,
-              recommendations: item.data.recommendations,
+              medicalOpinion: item.data.opinion,
               treatmentPlan: item.data.treatmentPlan,
               supportingDocuments: item.data.supportingDocuments,
             });

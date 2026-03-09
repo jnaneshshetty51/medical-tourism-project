@@ -38,10 +38,11 @@ export default function ExportToAccountingScreen() {
           const base64data = reader.result as string;
           const extension = format === 'CSV' ? 'csv' : format === 'XLSX' ? 'xlsx' : 'json';
           const filename = `financial-export-${Date.now()}.${extension}`;
-          const fileUri = `${FileSystem.documentDirectory}${filename}`;
+          const FS = FileSystem as any;
+          const fileUri = `${FS.documentDirectory ?? FS.cacheDirectory ?? ''}${filename}`;
 
-          await FileSystem.writeAsStringAsync(fileUri, base64data.split(',')[1], {
-            encoding: FileSystem.EncodingType.Base64,
+          await FS.writeAsStringAsync(fileUri, base64data.split(',')[1], {
+            encoding: FS.EncodingType?.Base64 ?? 'base64',
           });
 
           if (await Sharing.isAvailableAsync()) {

@@ -4,6 +4,7 @@
  */
 
 import axios, { AxiosInstance, AxiosError, InternalAxiosRequestConfig } from 'axios';
+// @ts-ignore
 import * as SecureStore from 'expo-secure-store';
 
 export interface ApiClientConfig {

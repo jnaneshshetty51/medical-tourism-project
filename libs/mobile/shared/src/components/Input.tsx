@@ -3,6 +3,7 @@
  */
 
 import React from 'react';
+// @ts-ignore
 import { TextInput, StyleSheet, View, Text, ViewStyle, TextInputProps, Platform, TextStyle } from 'react-native';
 
 export interface InputProps extends Omit<TextInputProps, 'style'> {

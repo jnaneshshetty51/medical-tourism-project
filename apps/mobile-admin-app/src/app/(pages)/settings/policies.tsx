@@ -131,7 +131,7 @@ export default function PolicyRuleEngineScreen() {
       <View style={styles.ruleActions}>
         <TouchableOpacity
           style={styles.actionButton}
-          onPress={() => router.push(`/(pages)/settings/policies/${item.id}`)}
+          onPress={() => router.push(`/(pages)/settings/policies/${item.id}` as any)}
         >
           <Ionicons name="create" size={16} color={colors.primary.DEFAULT} />
           <Text style={styles.actionButtonText}>Edit</Text>
@@ -166,7 +166,7 @@ export default function PolicyRuleEngineScreen() {
         ListHeaderComponent={
           <TouchableOpacity
             style={styles.createButton}
-            onPress={() => router.push('/(pages)/settings/policies/create')}
+            onPress={() => router.push('/(pages)/settings/policies/create' as any)}
           >
             <Ionicons name="add-circle" size={24} color={colors.primary.DEFAULT} />
             <Text style={styles.createButtonText}>Create New Policy Rule</Text>
@@ -178,7 +178,7 @@ export default function PolicyRuleEngineScreen() {
             <Text style={styles.emptyText}>No policy rules found</Text>
             <TouchableOpacity
               style={styles.emptyButton}
-              onPress={() => router.push('/(pages)/settings/policies/create')}
+              onPress={() => router.push('/(pages)/settings/policies/create' as any)}
             >
               <Text style={styles.emptyButtonText}>Create Your First Rule</Text>
             </TouchableOpacity>

@@ -118,7 +118,7 @@ export default function AuditLogsScreen() {
               {categoryInfo.label}
             </Text>
           </View>
-          <View style={[styles.statusBadge, { backgroundColor: item.success ? colors.status.successLight : colors.status.errorLight }]}>
+          <View style={[styles.statusBadge, { backgroundColor: item.success ? colors.status.success + '20' : colors.status.error + '20' }]}>
             <Ionicons
               name={item.success ? 'checkmark-circle' : 'close-circle'}
               size={12}
@@ -412,7 +412,7 @@ export default function AuditLogsScreen() {
                 )}
                 <View style={styles.detailSection}>
                   <Text style={styles.detailLabel}>Status</Text>
-                  <View style={[styles.statusBadge, { backgroundColor: selectedLog.success ? colors.status.successLight : colors.status.errorLight }]}>
+                  <View style={[styles.statusBadge, { backgroundColor: selectedLog.success ? colors.status.success + '20' : colors.status.error + '20' }]}>
                     <Ionicons
                       name={selectedLog.success ? 'checkmark-circle' : 'close-circle'}
                       size={16}

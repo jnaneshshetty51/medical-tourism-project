@@ -435,8 +435,8 @@ export default function AvailabilityScreen() {
               styles.statusBadge,
               {
                 backgroundColor: item.isAvailable
-                  ? colors.status.successLight
-                  : colors.status.errorLight,
+                  ? colors.status.success + '20'
+                  : colors.status.error + '20',
               },
             ]}
           >
@@ -698,7 +698,7 @@ export default function AvailabilityScreen() {
           style={[
             styles.statusFilterChip,
             availabilityFilter === true && styles.statusFilterChipActive,
-            { backgroundColor: availabilityFilter === true ? colors.status.successLight : undefined },
+            { backgroundColor: availabilityFilter === true ? colors.status.success + '20' : undefined },
           ]}
           onPress={() => setAvailabilityFilter(availabilityFilter === true ? null : true)}
         >
@@ -721,7 +721,7 @@ export default function AvailabilityScreen() {
           style={[
             styles.statusFilterChip,
             availabilityFilter === false && styles.statusFilterChipActive,
-            { backgroundColor: availabilityFilter === false ? colors.status.errorLight : undefined },
+            { backgroundColor: availabilityFilter === false ? colors.status.error + '20' : undefined },
           ]}
           onPress={() => setAvailabilityFilter(availabilityFilter === false ? null : false)}
         >
@@ -762,7 +762,7 @@ export default function AvailabilityScreen() {
         />
       ) : (
         <AvailabilityCalendar
-          availabilities={filteredAvailabilities}
+          availabilities={filteredAvailabilities as any}
           view={calendarView}
           onViewChange={(v) => {
             setCalendarView(v);

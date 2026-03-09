@@ -600,9 +600,6 @@ const styles = StyleSheet.create({
   cancelButton: {
     backgroundColor: colors.background.secondary,
   },
-  releaseButton: {
-    backgroundColor: colors.status.success,
-  },
   modalButtonText: {
     fontSize: typography.fontSize.base,
     fontWeight: typography.fontWeight.semibold,

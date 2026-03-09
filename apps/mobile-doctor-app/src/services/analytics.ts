@@ -18,6 +18,7 @@ export interface AnalyticsEvent {
   timestamp: number;
   userId?: string;
   sessionId: string;
+  timeSpent?: number;
 }
 
 export interface UserEngagement {
@@ -67,19 +68,6 @@ class AnalyticsService {
     this.cleanupInterval = setInterval(() => {
       this.cleanupOldData();
     }, 24 * 60 * 60 * 1000);
-  }
-
-  /**
-   * Cleanup old data (older than 7 days)
-   */
-  private async cleanupOldData() {
-    try {
-      const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
-      this.events = this.events.filter((e) => e.timestamp > sevenDaysAgo);
-      await this.persistEvents();
-    } catch (error) {
-      console.error('Analytics cleanup error:', error);
-    }
   }
 
   private generateSessionId(): string {

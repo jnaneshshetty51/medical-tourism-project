@@ -370,7 +370,7 @@ export default function FinancialOverridesScreen() {
                             { text: 'Cancel', style: 'cancel' },
                             {
                               text: 'Reject',
-                              onPress: (reason) => {
+                              onPress: (reason: any) => {
                                 if (reason) {
                                   rejectMutation.mutate({ id: selectedOverride.id, reason });
                                 }

@@ -76,40 +76,6 @@ class PerformanceService {
     }, 24 * 60 * 60 * 1000);
   }
 
-  /**
-   * Cleanup old data (older than 7 days)
-   */
-  private async cleanupOldData() {
-    try {
-      const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
-      const initialMetrics = this.metrics.length;
-      const initialNetwork = this.networkMetrics.length;
-      const initialScreens = this.screenLoadMetrics.length;
-      const initialMemory = this.memoryMetrics.length;
-      const initialCrashes = this.crashReports.length;
-
-      this.metrics = this.metrics.filter((m) => m.timestamp > sevenDaysAgo);
-      this.networkMetrics = this.networkMetrics.filter((m) => m.timestamp > sevenDaysAgo);
-      this.screenLoadMetrics = this.screenLoadMetrics.filter((m) => m.timestamp > sevenDaysAgo);
-      this.memoryMetrics = this.memoryMetrics.filter((m) => m.timestamp > sevenDaysAgo);
-      this.crashReports = this.crashReports.filter((c) => c.timestamp > sevenDaysAgo);
-
-      const removedCount =
-        (initialMetrics - this.metrics.length) +
-        (initialNetwork - this.networkMetrics.length) +
-        (initialScreens - this.screenLoadMetrics.length) +
-        (initialMemory - this.memoryMetrics.length) +
-        (initialCrashes - this.crashReports.length);
-
-      if (removedCount > 0) {
-        await this.persistMetrics();
-        if (__DEV__) console.log(`Performance: Cleaned up ${removedCount} old metrics`);
-      }
-    } catch (error) {
-      console.error('Performance cleanup error:', error);
-    }
-  }
-
   private async initialize() {
     try {
       const stored = await AsyncStorage.getItem(PERFORMANCE_STORAGE_KEY);

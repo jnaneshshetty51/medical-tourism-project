@@ -272,7 +272,7 @@ const styles = StyleSheet.create({
   },
   roleBadge: {
     alignSelf: 'flex-start',
-    backgroundColor: colors.background.tertiary,
+    backgroundColor: colors.background.secondary,
     paddingHorizontal: spacing.s,
     paddingVertical: spacing.xs,
     borderRadius: 8,
@@ -299,7 +299,7 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: typography.fontSize.base,
-    color: colors.text.muted,
+    color: colors.text.tertiary,
     marginTop: spacing.base,
   },
   error: {

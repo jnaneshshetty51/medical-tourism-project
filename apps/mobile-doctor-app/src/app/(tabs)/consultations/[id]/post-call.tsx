@@ -26,7 +26,7 @@ interface PostCallParams {
 }
 
 export default function PostCallSummaryScreen() {
-  const { id: appointmentId, duration, callQuality, networkQuality } = useLocalSearchParams<PostCallParams>();
+  const { id: appointmentId, duration, callQuality, networkQuality } = useLocalSearchParams<Record<string, string>>();
   const router = useRouter();
   const queryClient = useQueryClient();
   const [notes, setNotes] = useState('');

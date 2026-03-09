@@ -51,7 +51,7 @@ export default function TabsLayout() {
         options={{
           title: 'Dashboard',
           headerShown: false, // Dashboard has its own custom header
-          tabBarIcon: ({ color, size }) => (
+          tabBarIcon: ({ color, size }: { color: string; size: number }) => (
             <Ionicons name="home" size={size} color={color} />
           ),
         }}
@@ -60,7 +60,7 @@ export default function TabsLayout() {
         name="cases"
         options={{
           title: 'Cases',
-          tabBarIcon: ({ color, size }) => (
+          tabBarIcon: ({ color, size }: { color: string; size: number }) => (
             <Ionicons name="folder-open" size={size} color={color} />
           ),
         }}
@@ -69,7 +69,7 @@ export default function TabsLayout() {
         name="quotes"
         options={{
           title: 'Quotes',
-          tabBarIcon: ({ color, size }) => (
+          tabBarIcon: ({ color, size }: { color: string; size: number }) => (
             <Ionicons name="receipt" size={size} color={color} />
           ),
         }}
@@ -78,7 +78,7 @@ export default function TabsLayout() {
         name="schedule"
         options={{
           title: 'Schedule',
-          tabBarIcon: ({ color, size }) => (
+          tabBarIcon: ({ color, size }: { color: string; size: number }) => (
             <Ionicons name="calendar" size={size} color={color} />
           ),
         }}
@@ -87,7 +87,7 @@ export default function TabsLayout() {
         name="team"
         options={{
           title: 'Team',
-          tabBarIcon: ({ color, size }) => (
+          tabBarIcon: ({ color, size }: { color: string; size: number }) => (
             <Ionicons name="people" size={size} color={color} />
           ),
         }}
@@ -96,7 +96,7 @@ export default function TabsLayout() {
         name="more"
         options={{
           title: 'More',
-          tabBarIcon: ({ color, size }) => (
+          tabBarIcon: ({ color, size }: { color: string; size: number }) => (
             <Ionicons name="menu" size={size} color={color} />
           ),
         }}

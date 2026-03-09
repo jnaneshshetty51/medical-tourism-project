@@ -247,7 +247,7 @@ export default function SystemControlsScreen() {
               style={styles.linkButton}
               onPress={() => router.push('/(pages)/settings/policies')}
             >
-              <Ionicons name="document-text" size={24} color={colors.tertiary} />
+              <Ionicons name="document-text" size={24} color={colors.primary.DEFAULT} />
               <Text style={styles.linkButtonText}>Policy & Rule Engine</Text>
               <Ionicons name="chevron-forward" size={20} color={colors.text.tertiary} />
             </TouchableOpacity>

@@ -112,7 +112,7 @@ export default function TeamInviteScreen() {
             label="Email Address *"
             placeholder="colleague@example.com"
             value={formData.email}
-            onChangeText={(text) => setFormData({ ...formData, email: text })}
+            onChangeText={(text: string) => setFormData({ ...formData, email: text })}
             keyboardType="email-address"
             autoCapitalize="none"
           />
@@ -121,7 +121,7 @@ export default function TeamInviteScreen() {
             label="Name (Optional)"
             placeholder="Full name"
             value={formData.name}
-            onChangeText={(text) => setFormData({ ...formData, name: text })}
+            onChangeText={(text: string) => setFormData({ ...formData, name: text })}
           />
 
           {/* Enhanced Role Selection */}
@@ -230,7 +230,7 @@ export default function TeamInviteScreen() {
                   label="Custom Message"
                   placeholder="Welcome to our team! We're excited to have you join us..."
                   value={formData.customMessage}
-                  onChangeText={(text) => setFormData({ ...formData, customMessage: text })}
+                  onChangeText={(text: string) => setFormData({ ...formData, customMessage: text })}
                   multiline
                   numberOfLines={4}
                   style={styles.emailInput}

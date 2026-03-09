@@ -34,7 +34,7 @@ export default function AuditTrailScreen() {
     <View style={styles.logCard}>
       <View style={styles.logHeader}>
         <View style={styles.logIconContainer}>
-          <Ionicons name={getEntityIcon(item.entityType)} size={24} color={getEntityColor(item.entityType)} />
+          <Ionicons name={getEntityIcon(item.entityType) as any} size={24} color={getEntityColor(item.entityType)} />
         </View>
         <View style={styles.logInfo}>
           <Text style={styles.logAction}>{item.action}</Text>

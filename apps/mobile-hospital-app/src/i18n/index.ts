@@ -514,8 +514,9 @@ const getInitialLanguage = (): string => {
       }
     }
     // Fallback: try deprecated locale property for older versions
-    if (Localization.locale) {
-      return Localization.locale.split('-')[0] || 'en';
+    const LocalizationAny = Localization as any;
+    if (LocalizationAny.locale) {
+      return LocalizationAny.locale.split('-')[0] || 'en';
     }
   } catch (error) {
     console.warn('Error getting locale:', error);
@@ -529,7 +530,7 @@ i18n
     resources,
     lng: getInitialLanguage(),
     fallbackLng: 'en',
-    compatibilityJSON: 'v3',
+    compatibilityJSON: 'v3' as any,
     interpolation: {
       escapeValue: false,
     },

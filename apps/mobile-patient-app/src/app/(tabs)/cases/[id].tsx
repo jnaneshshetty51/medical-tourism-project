@@ -107,8 +107,8 @@ export default function CaseDetailScreen() {
     const getStatusColor = (status: string) => {
         switch (status.toLowerCase()) {
             case 'active': return theme.colors.primary;
-            case 'pending': return theme.colors.warning;
-            case 'completed': return theme.colors.success;
+            case 'pending': return '#f59e0b';
+            case 'completed': return '#10b981';
             case 'rejected': return theme.colors.error;
             default: return theme.colors.outline;
         }
@@ -205,9 +205,7 @@ export default function CaseDetailScreen() {
                                         <View style={{ flex: 1 }}>
                                             <Text variant="titleSmall" style={{ fontWeight: 'bold' }}>{quote.hospitalName}</Text>
                                             <Text variant="bodySmall" style={{ color: theme.colors.outline }}>
-                                                {quote?.hospital?.city && quote?.hospital?.country
-                                                    ? `${quote.hospital.city}, ${quote.hospital.country}`
-                                                    : caseDetail?.destinationCity || 'Location TBD'}
+                                                {caseDetail?.destinationCity || 'Location TBD'}
                                             </Text>
                                         </View>
                                         <Text variant="titleMedium" style={{ color: theme.colors.primary, fontWeight: 'bold' }}>{quote.price}</Text>

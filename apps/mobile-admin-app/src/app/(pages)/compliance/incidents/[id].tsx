@@ -154,7 +154,7 @@ export default function IncidentDetailScreen() {
           {incident.caseId && (
             <TouchableOpacity
               style={styles.linkRow}
-              onPress={() => router.push(`/(pages)/cases/${incident.caseId}`)}
+              onPress={() => router.push(`/(pages)/cases/${incident.caseId}` as any)}
             >
               <Ionicons name="folder-open" size={16} color={colors.primary.DEFAULT} />
               <Text style={styles.linkText}>Case: {incident.caseId.substring(0, 8)}</Text>

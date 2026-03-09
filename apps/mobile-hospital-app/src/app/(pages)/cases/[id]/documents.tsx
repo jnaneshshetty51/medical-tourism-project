@@ -228,7 +228,8 @@ export default function CaseDocumentsScreen() {
       
       if (isAvailable) {
         // Download file to cache
-        const fileUri = FileSystem.documentDirectory + document.name;
+        const FS = FileSystem as any;
+        const fileUri = (FS.documentDirectory ?? FS.cacheDirectory ?? '') + document.name;
         const downloadResult = await FileSystem.downloadAsync(document.url, fileUri);
         
         // Share the file
@@ -275,7 +276,7 @@ export default function CaseDocumentsScreen() {
                   ? 'image'
                   : isPdf
                   ? 'document-text'
-                  : category?.icon || 'document'
+                  : (category?.icon || 'document') as any
               }
               size={28}
               color={colors.primary.DEFAULT}
@@ -291,7 +292,7 @@ export default function CaseDocumentsScreen() {
             {item.category && (
               <View style={styles.categoryBadge}>
                 <Ionicons
-                  name={category?.icon || 'document'}
+                  name={(category?.icon || 'document') as any}
                   size={12}
                   color={colors.primary.DEFAULT}
                 />
@@ -582,7 +583,7 @@ export default function CaseDocumentsScreen() {
                     onValueChange={setVisibleToPatient}
                     trackColor={{
                       false: colors.gray[300],
-                      true: colors.primary.light,
+                      true: colors.primary[100],
                     }}
                     thumbColor={visibleToPatient ? colors.primary.DEFAULT : colors.gray[400]}
                   />
@@ -1008,7 +1009,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xs,
     paddingVertical: 2,
     borderRadius: 8,
-    backgroundColor: colors.status.successLight,
+    backgroundColor: colors.status.success + '20',
   },
   visibleText: {
     fontSize: typography.fontSize.xs,

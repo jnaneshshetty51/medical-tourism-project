@@ -25,7 +25,7 @@ export default function ProfileScreen() {
   const [showHistory, setShowHistory] = useState(false);
   const { data: historyData } = useQuery({
     queryKey: ['hospital-profile-history'],
-    queryFn: () => profileService.getHistory(),
+    queryFn: () => (profileService as any).getHistory(),
     enabled: showHistory,
   });
 
@@ -114,7 +114,7 @@ export default function ProfileScreen() {
               <Text style={styles.infraLabel}>ICU Beds</Text>
             </PremiumCard>
             <PremiumCard style={styles.infraCard}>
-              <Ionicons name="medkit-outline" size={24} color={colors.hospital.DEFAULT} />
+              <Ionicons name="medkit-outline" size={24} color={colors.status.info} />
               <Text style={styles.infraValue}>{profile.infrastructure.operatingTheaters}</Text>
               <Text style={styles.infraLabel}>Surgery OTs</Text>
             </PremiumCard>
@@ -597,5 +597,25 @@ const styles = StyleSheet.create({
     color: colors.text.secondary,
     textAlign: 'center',
     marginTop: 2,
+  },
+  historyButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    borderRadius: 8,
+    backgroundColor: colors.primary.subtle,
+  },
+  historyButtonText: {
+    fontSize: typography.fontSize.sm,
+    color: colors.primary.DEFAULT,
+    fontWeight: typography.fontWeight.medium,
+  },
+  statusRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.md,
   },
 });

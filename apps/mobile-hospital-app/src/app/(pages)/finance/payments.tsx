@@ -127,19 +127,19 @@ export default function PaymentsScreen() {
           <View style={styles.summaryCard}>
             <Text style={styles.summaryLabel}>Total Revenue</Text>
             <Text style={styles.summaryValue}>
-              ${data.summary.totalRevenue?.toLocaleString() || data.summary.total?.toLocaleString() || '0'}
+              ${data.summary.totalRevenue?.toLocaleString() || (data.summary as any).total?.toLocaleString() || '0'}
             </Text>
           </View>
           <View style={styles.summaryCard}>
             <Text style={styles.summaryLabel}>Paid</Text>
             <Text style={[styles.summaryValue, { color: colors.status.success }]}>
-              ${data.summary.paidAmount?.toLocaleString() || data.summary.paid?.toLocaleString() || '0'}
+              ${data.summary.paidAmount?.toLocaleString() || (data.summary as any).paid?.toLocaleString() || '0'}
             </Text>
           </View>
           <View style={styles.summaryCard}>
             <Text style={styles.summaryLabel}>Pending</Text>
             <Text style={[styles.summaryValue, { color: colors.status.warning }]}>
-              ${data.summary.pendingAmount?.toLocaleString() || data.summary.pending?.toLocaleString() || '0'}
+              ${data.summary.pendingAmount?.toLocaleString() || (data.summary as any).pending?.toLocaleString() || '0'}
             </Text>
           </View>
         </View>

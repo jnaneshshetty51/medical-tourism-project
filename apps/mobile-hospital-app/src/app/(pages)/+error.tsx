@@ -43,7 +43,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   message: {
-    fontSize: typography.fontSize.m,
+    fontSize: typography.fontSize.base,
     color: colors.text.secondary,
     textAlign: 'center',
     lineHeight: 22,
@@ -60,7 +60,7 @@ const styles = StyleSheet.create({
   },
   retryText: {
     color: colors.text.inverse,
-    fontSize: typography.fontSize.m,
+    fontSize: typography.fontSize.base,
     fontWeight: '600',
   },
   backButton: {
@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
   },
   backText: {
     color: colors.primary.DEFAULT,
-    fontSize: typography.fontSize.m,
+    fontSize: typography.fontSize.base,
     fontWeight: '500',
   },
 });

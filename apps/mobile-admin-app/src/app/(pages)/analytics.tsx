@@ -59,8 +59,8 @@ export default function AnalyticsScreen() {
     );
   }
 
-  const metrics = data?.metrics;
-  const alerts = data?.alerts || [];
+  const metrics = (data?.kpis ?? undefined) as any;
+  const alerts = (data?.alerts || []) as any[];
 
   return (
     <ScrollView
@@ -99,7 +99,7 @@ export default function AnalyticsScreen() {
           <Text style={s.sectionTitle}>Case Status Breakdown</Text>
           <View style={s.card}>
             {Object.entries(metrics.casesByStatus).map(([status, count], i, arr) => {
-              const total = Object.values(metrics.casesByStatus).reduce((a: number, b: number) => a + (b as number), 0);
+              const total = (Object.values(metrics.casesByStatus) as number[]).reduce((a, b) => a + b, 0);
               const pct = total > 0 ? Math.round(((count as number) / total) * 100) : 0;
               return (
                 <React.Fragment key={status}>

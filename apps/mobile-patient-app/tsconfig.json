@@ -3,8 +3,6 @@
     "compilerOptions": {
         "strict": true,
         "baseUrl": ".",
-        "module": "Node16",
-        "moduleResolution": "node16",
         "resolveJsonModule": true,
         "allowSyntheticDefaultImports": true,
         "esModuleInterop": true,

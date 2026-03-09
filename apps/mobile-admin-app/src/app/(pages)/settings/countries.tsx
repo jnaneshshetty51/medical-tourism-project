@@ -108,7 +108,7 @@ export default function CountryTreatmentControlsScreen() {
       )}
       <TouchableOpacity
         style={styles.editButton}
-        onPress={() => router.push(`/(pages)/settings/countries/${item.countryCode}`)}
+        onPress={() => router.push(`/(pages)/settings/countries/${item.countryCode}` as any)}
       >
         <Text style={styles.editButtonText}>Edit Restrictions</Text>
         <Ionicons name="chevron-forward" size={16} color={colors.primary.DEFAULT} />
@@ -152,7 +152,7 @@ export default function CountryTreatmentControlsScreen() {
       )}
       <TouchableOpacity
         style={styles.editButton}
-        onPress={() => router.push(`/(pages)/settings/treatments/${item.treatmentId}`)}
+        onPress={() => router.push(`/(pages)/settings/treatments/${item.treatmentId}` as any)}
       >
         <Text style={styles.editButtonText}>Edit Restrictions</Text>
         <Ionicons name="chevron-forward" size={16} color={colors.primary.DEFAULT} />

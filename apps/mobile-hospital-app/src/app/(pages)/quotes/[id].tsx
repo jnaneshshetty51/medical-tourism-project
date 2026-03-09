@@ -51,13 +51,14 @@ export default function QuoteDetailsScreen() {
       return base64Data;
     },
     onSuccess: async (base64Data) => {
+      const FS = FileSystem as any;
       try {
         const fileName = `quote_${quote?.case?.caseReference || id}_${new Date().toISOString().split('T')[0]}.pdf`;
-        const fileUri = `${FileSystem.documentDirectory}${fileName}`;
+        const fileUri = `${FS.documentDirectory ?? FS.cacheDirectory ?? ''}${fileName}`;
 
         // Write base64 data to file
-        await FileSystem.writeAsStringAsync(fileUri, base64Data, {
-          encoding: FileSystem.EncodingType.Base64,
+        await FS.writeAsStringAsync(fileUri, base64Data, {
+          encoding: FS.EncodingType?.Base64 ?? 'base64',
         });
 
         // Share the file
@@ -102,10 +103,10 @@ Cost Breakdown:
           `.trim();
 
           const fileName = `quote_${quote?.case?.caseReference || id}_${new Date().toISOString().split('T')[0]}.txt`;
-          const fileUri = `${FileSystem.documentDirectory}${fileName}`;
-          
-          await FileSystem.writeAsStringAsync(fileUri, quoteText, {
-            encoding: FileSystem.EncodingType.UTF8,
+          const fileUri = `${FS.documentDirectory ?? FS.cacheDirectory ?? ''}${fileName}`;
+
+          await FS.writeAsStringAsync(fileUri, quoteText, {
+            encoding: FS.EncodingType?.UTF8 ?? 'utf8',
           });
 
           if (await Sharing.isAvailableAsync()) {
@@ -121,6 +122,7 @@ Cost Breakdown:
     },
     onError: (error: any) => {
       console.error('PDF export error:', error);
+      const FS2 = FileSystem as any;
       // Try fallback text export
       try {
         const quoteText = `
@@ -139,10 +141,10 @@ Created: ${quote?.createdAt ? new Date(quote.createdAt).toLocaleString() : 'N/A'
         `.trim();
 
         const fileName = `quote_${quote?.case?.caseReference || id}_${new Date().toISOString().split('T')[0]}.txt`;
-        const fileUri = `${FileSystem.documentDirectory}${fileName}`;
-        
-        FileSystem.writeAsStringAsync(fileUri, quoteText, {
-          encoding: FileSystem.EncodingType.UTF8,
+        const fileUri = `${FS2.documentDirectory ?? FS2.cacheDirectory ?? ''}${fileName}`;
+
+        FS2.writeAsStringAsync(fileUri, quoteText, {
+          encoding: FS2.EncodingType?.UTF8 ?? 'utf8',
         }).then(async () => {
           if (await Sharing.isAvailableAsync()) {
             await Sharing.shareAsync(fileUri);

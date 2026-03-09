@@ -471,10 +471,10 @@ export default function MedicalProfileScreen() {
                       {
                         backgroundColor:
                           allergy.severity === 'SEVERE'
-                            ? colors.status.errorLight
+                            ? colors.status.error + '20'
                             : allergy.severity === 'MODERATE'
-                            ? colors.status.warningLight
-                            : colors.status.infoLight,
+                            ? colors.status.warning + '20'
+                            : colors.status.info + '20',
                       },
                     ]}
                   >

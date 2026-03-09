@@ -65,7 +65,8 @@ export default function FinancialReportsScreen() {
         // For other formats, try to download
         try {
           const filename = `financial-report-${selectedReportType}-${Date.now()}.${selectedFormat}`;
-          const fileUri = `${FileSystem.documentDirectory}${filename}`;
+          const FS = FileSystem as any;
+          const fileUri = `${FS.documentDirectory ?? FS.cacheDirectory ?? ''}${filename}`;
           
           // In a real implementation, you would download the file from the server
           // For now, we'll show a success message

@@ -458,4 +458,23 @@ const styles = StyleSheet.create({
     marginTop: spacing.base,
     paddingHorizontal: spacing.xl,
   },
+  errorText: {
+    fontSize: typography.fontSize.md,
+    color: colors.status.error,
+    textAlign: 'center',
+    marginTop: spacing.md,
+    fontWeight: '600',
+  },
+  retryButton: {
+    marginTop: spacing.lg,
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.sm,
+    backgroundColor: colors.primary.DEFAULT,
+    borderRadius: 8,
+  },
+  retryButtonText: {
+    fontSize: typography.fontSize.base,
+    color: colors.text.inverse,
+    fontWeight: '600',
+  },
 });

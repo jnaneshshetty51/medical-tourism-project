@@ -19,8 +19,8 @@ export default function CasesScreen() {
     const getStatusColor = (status: string) => {
         switch (status) {
             case 'Active': return theme.colors.primary;
-            case 'Pending': return theme.colors.warning;
-            case 'Completed': return theme.colors.success;
+            case 'Pending': return '#f59e0b';
+            case 'Completed': return '#10b981';
             case 'Rejected': return theme.colors.error;
             default: return theme.colors.outline;
         }

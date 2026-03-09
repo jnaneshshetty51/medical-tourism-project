@@ -158,7 +158,7 @@ export default function LoginScreen() {
                 label="Email"
                 placeholder="Enter your email"
                 value={email}
-                onChangeText={(text) => {
+                onChangeText={(text: string) => {
                   setEmail(text);
                   if (emailError) setEmailError('');
                   clearError();
@@ -176,7 +176,7 @@ export default function LoginScreen() {
                 label="Password"
                 placeholder="Enter your password"
                 value={password}
-                onChangeText={(text) => {
+                onChangeText={(text: string) => {
                   setPassword(text);
                   if (passwordError) setPasswordError('');
                   clearError();

@@ -234,14 +234,14 @@ export default function EditTemplateScreen() {
             label="Template Name *"
             placeholder="e.g., Standard Heart Surgery"
             value={formData.name}
-            onChangeText={(text) => setFormData({ ...formData, name: text })}
+            onChangeText={(text: string) => setFormData({ ...formData, name: text })}
           />
 
           <Input
             label="Description"
             placeholder="Brief description of this template"
             value={formData.description}
-            onChangeText={(text) => setFormData({ ...formData, description: text })}
+            onChangeText={(text: string) => setFormData({ ...formData, description: text })}
             multiline
             numberOfLines={3}
             style={styles.textArea}
@@ -264,7 +264,7 @@ export default function EditTemplateScreen() {
             label="Procedure Name *"
             placeholder="e.g., Heart Bypass Surgery"
             value={formData.procedureName}
-            onChangeText={(text) => setFormData({ ...formData, procedureName: text })}
+            onChangeText={(text: string) => setFormData({ ...formData, procedureName: text })}
           />
         </PremiumCard>
 
@@ -290,7 +290,7 @@ export default function EditTemplateScreen() {
                 label="Hospital Stay (Days)"
                 placeholder="0"
                 value={formData.hospitalStayDays}
-                onChangeText={(text) => setFormData({ ...formData, hospitalStayDays: text })}
+                onChangeText={(text: string) => setFormData({ ...formData, hospitalStayDays: text })}
                 keyboardType="numeric"
               />
             </View>
@@ -299,7 +299,7 @@ export default function EditTemplateScreen() {
                 label="Total Stay (Days)"
                 placeholder="0"
                 value={formData.totalStayDays}
-                onChangeText={(text) => setFormData({ ...formData, totalStayDays: text })}
+                onChangeText={(text: string) => setFormData({ ...formData, totalStayDays: text })}
                 keyboardType="numeric"
               />
             </View>
@@ -309,7 +309,7 @@ export default function EditTemplateScreen() {
             label="Room Type"
             placeholder="e.g., Private Room, ICU"
             value={formData.roomType}
-            onChangeText={(text) => setFormData({ ...formData, roomType: text })}
+            onChangeText={(text: string) => setFormData({ ...formData, roomType: text })}
           />
         </PremiumCard>
 
@@ -368,7 +368,7 @@ export default function EditTemplateScreen() {
             label="Notes"
             placeholder="Additional notes or instructions"
             value={formData.notes}
-            onChangeText={(text) => setFormData({ ...formData, notes: text })}
+            onChangeText={(text: string) => setFormData({ ...formData, notes: text })}
             multiline
             numberOfLines={4}
             style={styles.textArea}
@@ -378,7 +378,7 @@ export default function EditTemplateScreen() {
             label="Terms & Conditions"
             placeholder="Terms and conditions for this template"
             value={formData.termsAndConditions}
-            onChangeText={(text) => setFormData({ ...formData, termsAndConditions: text })}
+            onChangeText={(text: string) => setFormData({ ...formData, termsAndConditions: text })}
             multiline
             numberOfLines={4}
             style={styles.textArea}

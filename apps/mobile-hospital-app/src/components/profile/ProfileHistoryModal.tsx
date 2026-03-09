@@ -2,7 +2,14 @@
 import { View, Text, StyleSheet, Modal, TouchableOpacity, ScrollView, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, typography, shadows } from '../../theme';
-import { ProfileVersion } from '../../services/api/profile';
+
+interface ProfileVersion {
+    id: string;
+    updatedAt: string;
+    updatedBy: string;
+    status: string;
+    changes: string[];
+}
 
 interface ProfileHistoryModalProps {
     visible: boolean;
@@ -49,7 +56,7 @@ export default function ProfileHistoryModal({ visible, onClose, history }: Profi
                                         <Text style={styles.userText}>Updated by {version.updatedBy}</Text>
                                     </View>
                                     <View style={styles.divider} />
-                                    {version.changes.map((change, i) => (
+                                    {version.changes.map((change: string, i: number) => (
                                         <View key={i} style={styles.changeItem}>
                                             <Ionicons name="git-commit-outline" size={16} color={colors.primary.DEFAULT} />
                                             <Text style={styles.changeText}>{change}</Text>

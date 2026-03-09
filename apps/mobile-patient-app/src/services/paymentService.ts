@@ -135,7 +135,7 @@ export const paymentService = {
      */
     getInvoice: async (paymentId: string): Promise<string> => {
         try {
-            const payment = await this.getPaymentById(paymentId);
+            const payment = await paymentService.getPaymentById(paymentId);
             return payment.invoiceUrl || payment.invoice?.url || '';
         } catch (error) {
             console.error('Error fetching invoice:', error);

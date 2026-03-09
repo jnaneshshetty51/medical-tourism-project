@@ -149,10 +149,11 @@ export default function CaseTimelineScreen() {
       ].join('\n');
 
       const fileName = `timeline_export_${caseId}_${new Date().toISOString().split('T')[0]}.csv`;
-      const fileUri = `${FileSystem.documentDirectory}${fileName}`;
+      const FS = FileSystem as any;
+      const fileUri = `${FS.documentDirectory ?? FS.cacheDirectory ?? ''}${fileName}`;
 
-      await FileSystem.writeAsStringAsync(fileUri, csvContent, {
-        encoding: FileSystem.EncodingType.UTF8,
+      await FS.writeAsStringAsync(fileUri, csvContent, {
+        encoding: FS.EncodingType?.UTF8 ?? 'utf8',
       });
 
       if (await Sharing.isAvailableAsync()) {
@@ -447,14 +448,14 @@ export default function CaseTimelineScreen() {
                 label="Event Name *"
                 placeholder="Enter event name"
                 value={newEvent.name}
-                onChangeText={(text) => setNewEvent({ ...newEvent, name: text })}
+                onChangeText={(text: string) => setNewEvent({ ...newEvent, name: text })}
               />
 
               <Input
                 label="Description"
                 placeholder="Enter description"
                 value={newEvent.description}
-                onChangeText={(text) => setNewEvent({ ...newEvent, description: text })}
+                onChangeText={(text: string) => setNewEvent({ ...newEvent, description: text })}
                 multiline
                 numberOfLines={3}
               />
@@ -488,7 +489,7 @@ export default function CaseTimelineScreen() {
                 label="Expected Date"
                 placeholder="YYYY-MM-DD"
                 value={newEvent.expectedDate}
-                onChangeText={(text) => setNewEvent({ ...newEvent, expectedDate: text })}
+                onChangeText={(text: string) => setNewEvent({ ...newEvent, expectedDate: text })}
               />
 
               <View style={styles.toggleSection}>
@@ -585,7 +586,7 @@ export default function CaseTimelineScreen() {
                   style={styles.dateInput}
                   placeholder="YYYY-MM-DD"
                   value={filters.dateFrom}
-                  onChangeText={(text) => setFilters({ ...filters, dateFrom: text })}
+                  onChangeText={(text: string) => setFilters({ ...filters, dateFrom: text })}
                 />
               </View>
 
@@ -595,7 +596,7 @@ export default function CaseTimelineScreen() {
                   style={styles.dateInput}
                   placeholder="YYYY-MM-DD"
                   value={filters.dateTo}
-                  onChangeText={(text) => setFilters({ ...filters, dateTo: text })}
+                  onChangeText={(text: string) => setFilters({ ...filters, dateTo: text })}
                 />
               </View>
 
@@ -603,7 +604,7 @@ export default function CaseTimelineScreen() {
                 <Button
                   title="Clear All"
                   onPress={() => setFilters({ status: 'ALL', category: 'ALL', dateFrom: '', dateTo: '' })}
-                  variant="outline"
+                  variant="secondary"
                   style={styles.filterButton}
                 />
                 <Button

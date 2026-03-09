@@ -491,9 +491,9 @@ export default function CreateQuoteScreen() {
                           </View>
                           <Text style={styles.templateProcedure}>{template.procedureName}</Text>
                         </View>
-                        {template.usageCount !== undefined && template.usageCount > 0 && (
+                        {(template as any).usageCount !== undefined && (template as any).usageCount > 0 && (
                           <Text style={styles.templateUsage}>
-                            Used {template.usageCount} {template.usageCount === 1 ? 'time' : 'times'}
+                            Used {(template as any).usageCount} {(template as any).usageCount === 1 ? 'time' : 'times'}
                           </Text>
                         )}
                       </View>

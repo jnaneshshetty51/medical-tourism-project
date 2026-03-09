@@ -693,7 +693,7 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 16,
-    color: colors.text.muted,
+    color: colors.text.tertiary,
     marginTop: 16,
   },
   error: {
@@ -762,7 +762,7 @@ const styles = StyleSheet.create({
     gap: 6,
     marginTop: 8,
     padding: 8,
-    backgroundColor: colors.status.infoLight,
+    backgroundColor: colors.status.info + '20',
     borderRadius: 8,
   },
   videoCallText: {
@@ -853,7 +853,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   selectOptionActive: {
-    backgroundColor: colors.status.infoLight,
+    backgroundColor: colors.status.info + '20',
     borderWidth: 2,
     borderColor: colors.primary.DEFAULT,
   },

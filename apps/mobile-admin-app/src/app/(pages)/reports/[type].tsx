@@ -45,7 +45,7 @@ export default function ReportDetailScreen() {
     timePeriod,
   };
 
-  const { data, isLoading, refetch } = useQuery({
+  const { data: rawData, isLoading, refetch } = useQuery<any>({
     queryKey: ['admin-report', type, filters],
     queryFn: () => {
       switch (type) {
@@ -65,6 +65,7 @@ export default function ReportDetailScreen() {
     },
     enabled: !!type,
   });
+  const data = rawData as any;
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -79,15 +80,17 @@ export default function ReportDetailScreen() {
 
       const extension = format === 'PDF' ? 'pdf' : format === 'CSV' ? 'csv' : 'xlsx';
       const filename = `${type}-${Date.now()}.${extension}`;
-      const fileUri = `${FileSystem.cacheDirectory}${filename}`;
+      const FS = FileSystem as any;
+      const cacheDir = FS.cacheDirectory ?? FS.documentDirectory ?? '';
+      const fileUri = `${cacheDir}${filename}`;
 
       // Clean base64 data (remove data URI prefix if present)
       const cleanBase64 = base64Data.includes(',')
         ? base64Data.split(',')[1]
         : base64Data;
 
-      await FileSystem.writeAsStringAsync(fileUri, cleanBase64, {
-        encoding: FileSystem.EncodingType.Base64,
+      await FS.writeAsStringAsync(fileUri, cleanBase64, {
+        encoding: (FS.EncodingType?.Base64 ?? 'base64'),
       });
 
       if (await Sharing.isAvailableAsync()) {

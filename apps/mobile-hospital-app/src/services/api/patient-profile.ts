@@ -179,8 +179,8 @@ export const patientProfileService = {
   /**
    * Add existing condition
    */
-  addCondition: async (patientId: string, data: AddConditionData): Promise<{ condition: MedicalProfile['existingConditions'][0] }> => {
-    const response = await apiClient.post<{ condition: MedicalProfile['existingConditions'][0] }>(
+  addCondition: async (patientId: string, data: AddConditionData): Promise<{ condition: NonNullable<MedicalProfile['existingConditions']>[0] }> => {
+    const response = await apiClient.post<{ condition: NonNullable<MedicalProfile['existingConditions']>[0] }>(
       `/api/hospital/patients/${patientId}/medical-profile/conditions`,
       data
     );
@@ -190,8 +190,8 @@ export const patientProfileService = {
   /**
    * Update existing condition
    */
-  updateCondition: async (patientId: string, conditionId: string, data: Partial<AddConditionData>): Promise<{ condition: MedicalProfile['existingConditions'][0] }> => {
-    const response = await apiClient.patch<{ condition: MedicalProfile['existingConditions'][0] }>(
+  updateCondition: async (patientId: string, conditionId: string, data: Partial<AddConditionData>): Promise<{ condition: NonNullable<MedicalProfile['existingConditions']>[0] }> => {
+    const response = await apiClient.patch<{ condition: NonNullable<MedicalProfile['existingConditions']>[0] }>(
       `/api/hospital/patients/${patientId}/medical-profile/conditions/${conditionId}`,
       data
     );
@@ -208,8 +208,8 @@ export const patientProfileService = {
   /**
    * Add past surgery
    */
-  addSurgery: async (patientId: string, data: AddSurgeryData): Promise<{ surgery: MedicalProfile['pastSurgeries'][0] }> => {
-    const response = await apiClient.post<{ surgery: MedicalProfile['pastSurgeries'][0] }>(
+  addSurgery: async (patientId: string, data: AddSurgeryData): Promise<{ surgery: NonNullable<MedicalProfile['pastSurgeries']>[0] }> => {
+    const response = await apiClient.post<{ surgery: NonNullable<MedicalProfile['pastSurgeries']>[0] }>(
       `/api/hospital/patients/${patientId}/medical-profile/surgeries`,
       data
     );
@@ -219,8 +219,8 @@ export const patientProfileService = {
   /**
    * Update past surgery
    */
-  updateSurgery: async (patientId: string, surgeryId: string, data: Partial<AddSurgeryData>): Promise<{ surgery: MedicalProfile['pastSurgeries'][0] }> => {
-    const response = await apiClient.patch<{ surgery: MedicalProfile['pastSurgeries'][0] }>(
+  updateSurgery: async (patientId: string, surgeryId: string, data: Partial<AddSurgeryData>): Promise<{ surgery: NonNullable<MedicalProfile['pastSurgeries']>[0] }> => {
+    const response = await apiClient.patch<{ surgery: NonNullable<MedicalProfile['pastSurgeries']>[0] }>(
       `/api/hospital/patients/${patientId}/medical-profile/surgeries/${surgeryId}`,
       data
     );
@@ -237,8 +237,8 @@ export const patientProfileService = {
   /**
    * Add allergy
    */
-  addAllergy: async (patientId: string, data: AddAllergyData): Promise<{ allergy: MedicalProfile['allergies'][0] }> => {
-    const response = await apiClient.post<{ allergy: MedicalProfile['allergies'][0] }>(
+  addAllergy: async (patientId: string, data: AddAllergyData): Promise<{ allergy: NonNullable<MedicalProfile['allergies']>[0] }> => {
+    const response = await apiClient.post<{ allergy: NonNullable<MedicalProfile['allergies']>[0] }>(
       `/api/hospital/patients/${patientId}/medical-profile/allergies`,
       data
     );
@@ -248,8 +248,8 @@ export const patientProfileService = {
   /**
    * Update allergy
    */
-  updateAllergy: async (patientId: string, allergyId: string, data: Partial<AddAllergyData>): Promise<{ allergy: MedicalProfile['allergies'][0] }> => {
-    const response = await apiClient.patch<{ allergy: MedicalProfile['allergies'][0] }>(
+  updateAllergy: async (patientId: string, allergyId: string, data: Partial<AddAllergyData>): Promise<{ allergy: NonNullable<MedicalProfile['allergies']>[0] }> => {
+    const response = await apiClient.patch<{ allergy: NonNullable<MedicalProfile['allergies']>[0] }>(
       `/api/hospital/patients/${patientId}/medical-profile/allergies/${allergyId}`,
       data
     );
@@ -266,8 +266,8 @@ export const patientProfileService = {
   /**
    * Add current medication
    */
-  addMedication: async (patientId: string, data: AddMedicationData): Promise<{ medication: MedicalProfile['currentMedications'][0] }> => {
-    const response = await apiClient.post<{ medication: MedicalProfile['currentMedications'][0] }>(
+  addMedication: async (patientId: string, data: AddMedicationData): Promise<{ medication: NonNullable<MedicalProfile['currentMedications']>[0] }> => {
+    const response = await apiClient.post<{ medication: NonNullable<MedicalProfile['currentMedications']>[0] }>(
       `/api/hospital/patients/${patientId}/medical-profile/medications`,
       data
     );
@@ -277,8 +277,8 @@ export const patientProfileService = {
   /**
    * Update current medication
    */
-  updateMedication: async (patientId: string, medicationId: string, data: Partial<AddMedicationData>): Promise<{ medication: MedicalProfile['currentMedications'][0] }> => {
-    const response = await apiClient.patch<{ medication: MedicalProfile['currentMedications'][0] }>(
+  updateMedication: async (patientId: string, medicationId: string, data: Partial<AddMedicationData>): Promise<{ medication: NonNullable<MedicalProfile['currentMedications']>[0] }> => {
+    const response = await apiClient.patch<{ medication: NonNullable<MedicalProfile['currentMedications']>[0] }>(
       `/api/hospital/patients/${patientId}/medical-profile/medications/${medicationId}`,
       data
     );
@@ -300,8 +300,8 @@ export const patientProfileService = {
     url: string;
     category: string;
     notes?: string;
-  }): Promise<{ report: MedicalProfile['reports'][0] }> => {
-    const response = await apiClient.post<{ report: MedicalProfile['reports'][0] }>(
+  }): Promise<{ report: NonNullable<MedicalProfile['reports']>[0] }> => {
+    const response = await apiClient.post<{ report: NonNullable<MedicalProfile['reports']>[0] }>(
       `/api/hospital/patients/${patientId}/medical-profile/reports`,
       data
     );

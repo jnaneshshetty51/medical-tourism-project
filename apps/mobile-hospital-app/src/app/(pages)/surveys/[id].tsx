@@ -61,8 +61,9 @@ export default function SurveyDetailsScreen() {
       setExporting(true);
       const blob = await surveysService.exportResponses(id!, format);
       
-      const fileUri = `${FileSystem.cacheDirectory}survey-responses-${id}.${format === 'pdf' ? 'pdf' : format === 'csv' ? 'csv' : 'xlsx'}`;
-      await FileSystem.writeAsStringAsync(fileUri, blob as any, { encoding: FileSystem.EncodingType.Base64 });
+      const FS = FileSystem as any;
+      const fileUri = `${FS.cacheDirectory ?? FS.documentDirectory ?? ''}survey-responses-${id}.${format === 'pdf' ? 'pdf' : format === 'csv' ? 'csv' : 'xlsx'}`;
+      await FS.writeAsStringAsync(fileUri, blob as any, { encoding: FS.EncodingType?.Base64 ?? 'base64' });
       
       if (await Sharing.isAvailableAsync()) {
         await Sharing.shareAsync(fileUri);

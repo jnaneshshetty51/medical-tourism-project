@@ -52,7 +52,7 @@ export default function ConsentLogsScreen() {
     return (
       <TouchableOpacity
         style={styles.consentCard}
-        onPress={() => router.push(`/(pages)/compliance/consents/${item.id}`)}
+        onPress={() => router.push(`/(pages)/compliance/consents/${item.id}` as any)}
       >
         <View style={styles.consentHeader}>
           <View style={[styles.consentIcon, { backgroundColor: colors.primary.DEFAULT + '20' }]}>

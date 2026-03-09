@@ -273,6 +273,13 @@ export default function CasesScreen() {
       dateTo: '',
       search: '',
       searchField: 'all',
+      priority: 'all',
+      assignedDoctor: 'all',
+      revenueMin: '',
+      revenueMax: '',
+      caseAge: 'all',
+      paymentStatus: 'all',
+      urgency: 'all',
     });
   };
 
@@ -357,10 +364,11 @@ export default function CasesScreen() {
       ].join('\n');
 
       const fileName = `cases_export_${new Date().toISOString().split('T')[0]}.csv`;
-      const fileUri = `${FileSystem.documentDirectory}${fileName}`;
+      const FS = FileSystem as any;
+      const fileUri = `${FS.documentDirectory ?? FS.cacheDirectory ?? ''}${fileName}`;
 
-      await FileSystem.writeAsStringAsync(fileUri, csvContent, {
-        encoding: FileSystem.EncodingType.UTF8,
+      await FS.writeAsStringAsync(fileUri, csvContent, {
+        encoding: FS.EncodingType?.UTF8 ?? 'utf8',
       });
 
       if (await Sharing.isAvailableAsync()) {
@@ -384,9 +392,10 @@ export default function CasesScreen() {
       try {
         const base64Data = await casesService.exportCases(caseIds, 'pdf');
         const fileName = `cases_export_${new Date().toISOString().split('T')[0]}.pdf`;
-        const fileUri = `${FileSystem.documentDirectory}${fileName}`;
-        await FileSystem.writeAsStringAsync(fileUri, base64Data, {
-          encoding: FileSystem.EncodingType.Base64,
+        const FS2 = FileSystem as any;
+        const fileUri = `${FS2.documentDirectory ?? FS2.cacheDirectory ?? ''}${fileName}`;
+        await FS2.writeAsStringAsync(fileUri, base64Data, {
+          encoding: FS2.EncodingType?.Base64 ?? 'base64',
         });
         if (await Sharing.isAvailableAsync()) {
           await Sharing.shareAsync(fileUri, { mimeType: 'application/pdf' });
@@ -397,9 +406,10 @@ export default function CasesScreen() {
           `${c.caseReference} | ${c.treatmentType} | ${c.patient?.name} | ${c.status}`
         ).join('\n');
         const fileName = `cases_export_${new Date().toISOString().split('T')[0]}.txt`;
-        const fileUri = `${FileSystem.documentDirectory}${fileName}`;
-        await FileSystem.writeAsStringAsync(fileUri, pdfContent, {
-          encoding: FileSystem.EncodingType.UTF8,
+        const FS3 = FileSystem as any;
+        const fileUri = `${FS3.documentDirectory ?? FS3.cacheDirectory ?? ''}${fileName}`;
+        await FS3.writeAsStringAsync(fileUri, pdfContent, {
+          encoding: FS3.EncodingType?.UTF8 ?? 'utf8',
         });
         if (await Sharing.isAvailableAsync()) {
           await Sharing.shareAsync(fileUri);
@@ -417,9 +427,10 @@ export default function CasesScreen() {
       try {
         const base64Data = await casesService.exportCases(caseIds, 'excel');
         const fileName = `cases_export_${new Date().toISOString().split('T')[0]}.xlsx`;
-        const fileUri = `${FileSystem.documentDirectory}${fileName}`;
-        await FileSystem.writeAsStringAsync(fileUri, base64Data, {
-          encoding: FileSystem.EncodingType.Base64,
+        const FS4 = FileSystem as any;
+        const fileUri = `${FS4.documentDirectory ?? FS4.cacheDirectory ?? ''}${fileName}`;
+        await FS4.writeAsStringAsync(fileUri, base64Data, {
+          encoding: FS4.EncodingType?.Base64 ?? 'base64',
         });
         if (await Sharing.isAvailableAsync()) {
           await Sharing.shareAsync(fileUri, { mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
@@ -576,7 +587,7 @@ export default function CasesScreen() {
                 </View>
               </View>
               <View style={[styles.statusBadge, { backgroundColor: getStatusColor(item.status) + '15' }]}>
-                <Ionicons name={statusIcon} size={14} color={getStatusColor(item.status)} style={styles.statusIcon} />
+                <Ionicons name={statusIcon as any} size={14} color={getStatusColor(item.status)} style={styles.statusIcon} />
                 <Text style={[styles.statusText, { color: getStatusColor(item.status) }]}>
                   {item.status.replace(/_/g, ' ')}
                 </Text>
@@ -646,14 +657,14 @@ export default function CasesScreen() {
 
   const getStatusConfig = (status: string) => {
     const configs: Record<string, { color: string; bgColor: string }> = {
-      'NEW_REQUEST': { color: colors.status.info, bgColor: colors.status.infoLight },
-      'PENDING_ASSIGNMENT': { color: colors.status.warning, bgColor: colors.status.warningLight },
-      'UNDER_REVIEW': { color: colors.primary.light, bgColor: colors.primary.subtle },
-      'ADDITIONAL_INFO_REQUESTED': { color: colors.primary.light, bgColor: colors.primary.subtle },
+      'NEW_REQUEST': { color: colors.status.info, bgColor: colors.status.info + '20' },
+      'PENDING_ASSIGNMENT': { color: colors.status.warning, bgColor: colors.status.warning + '20' },
+      'UNDER_REVIEW': { color: colors.primary[100], bgColor: colors.primary.subtle },
+      'ADDITIONAL_INFO_REQUESTED': { color: colors.primary[100], bgColor: colors.primary.subtle },
       'OPINION_SUBMITTED': { color: colors.primary.DEFAULT, bgColor: colors.primary.subtle },
       'ESTIMATE_SUBMITTED': { color: colors.primary.DEFAULT, bgColor: colors.primary.subtle },
-      'PATIENT_CONFIRMED': { color: colors.status.success, bgColor: colors.status.successLight },
-      'ADMISSION_SCHEDULED': { color: colors.status.success, bgColor: colors.status.successLight },
+      'PATIENT_CONFIRMED': { color: colors.status.success, bgColor: colors.status.success + '20' },
+      'ADMISSION_SCHEDULED': { color: colors.status.success, bgColor: colors.status.success + '20' },
       'TREATMENT_ONGOING': { color: colors.primary.DEFAULT, bgColor: colors.primary.subtle },
       'DISCHARGED': { color: colors.gray[400], bgColor: colors.gray[100] },
       'FOLLOW_UP': { color: colors.gray[400], bgColor: colors.gray[100] },
@@ -1248,8 +1259,8 @@ function getStatusColor(status: string): string {
   const statusColors: Record<string, string> = {
     'NEW_REQUEST': colors.status.info,
     'PENDING_ASSIGNMENT': colors.status.warning,
-    'UNDER_REVIEW': colors.primary.light,
-    'ADDITIONAL_INFO_REQUESTED': colors.primary.light,
+    'UNDER_REVIEW': colors.primary[100],
+    'ADDITIONAL_INFO_REQUESTED': colors.primary[100],
     'OPINION_SUBMITTED': colors.primary.DEFAULT,
     'ESTIMATE_SUBMITTED': colors.primary.DEFAULT,
     'PATIENT_CONFIRMED': colors.status.success,
@@ -1895,5 +1906,11 @@ const styles = StyleSheet.create({
     fontSize: typography.fontSize.xs,
     color: colors.text.tertiary,
     marginTop: halfXsSpacing,
+  },
+  modalLabel: {
+    fontSize: typography.fontSize.base,
+    fontWeight: typography.fontWeight.semibold,
+    color: colors.text.secondary,
+    marginVertical: spacing.sm,
   },
 });

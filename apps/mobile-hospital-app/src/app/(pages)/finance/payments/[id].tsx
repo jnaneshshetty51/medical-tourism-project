@@ -92,10 +92,11 @@ export default function PaymentDetailScreen() {
       reader.onloadend = async () => {
         const base64data = reader.result as string;
         const filename = `invoice-${id}-${Date.now()}.pdf`;
-        const fileUri = `${FileSystem.documentDirectory}${filename}`;
-        
-        await FileSystem.writeAsStringAsync(fileUri, base64data.split(',')[1], {
-          encoding: FileSystem.EncodingType.Base64,
+        const FS = FileSystem as any;
+        const fileUri = `${FS.documentDirectory ?? FS.cacheDirectory ?? ''}${filename}`;
+
+        await FS.writeAsStringAsync(fileUri, base64data.split(',')[1], {
+          encoding: FS.EncodingType?.Base64 ?? 'base64',
         });
 
         if (await Sharing.isAvailableAsync()) {
