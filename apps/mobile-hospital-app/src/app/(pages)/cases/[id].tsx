@@ -5,6 +5,7 @@
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Modal, TextInput, Alert, ActivityIndicator } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useAuthStore } from '../../../store/authStore';
 import { casesService } from '../../../services/api/cases';
 import { assignmentsService, CaseAssignment } from '../../../services/api/assignments';
 import { notesService, CaseNote } from '../../../services/api/notes';
@@ -19,17 +20,17 @@ import { PremiumButton } from '../../../components/PremiumButton';
 import IncidentReportModal from '../../../components/quality/IncidentReportModal';
 
 const CASE_LIFECYCLE = [
-  { id: 'NEW_REQUEST', label: 'New Request', color: '#007AFF', step: 1 },
-  { id: 'UNDER_REVIEW', label: 'Under Review', color: '#FF9500', step: 2 },
-  { id: 'ADDITIONAL_INFO_REQUESTED', label: 'Additional Info Requested', color: '#AF52DE', step: 3 },
-  { id: 'OPINION_SUBMITTED', label: 'Opinion Submitted', color: '#5856D6', step: 4 },
-  { id: 'ESTIMATE_SUBMITTED', label: 'Estimate Submitted', color: '#5856D6', step: 5 },
-  { id: 'PATIENT_CONFIRMED', label: 'Patient Confirmed', color: '#34C759', step: 6 },
-  { id: 'ADMISSION_SCHEDULED', label: 'Admission Scheduled', color: '#34C759', step: 7 },
-  { id: 'TREATMENT_ONGOING', label: 'Treatment Ongoing', color: '#5856D6', step: 8 },
-  { id: 'DISCHARGED', label: 'Discharged', color: '#8E8E93', step: 9 },
-  { id: 'FOLLOW_UP', label: 'Follow-up', color: '#8E8E93', step: 10 },
-  { id: 'CLOSED', label: 'Closed', color: '#333333', step: 11 },
+  { id: 'NEW_REQUEST', label: 'New Request', color: colors.status.info, step: 1 },
+  { id: 'UNDER_REVIEW', label: 'Under Review', color: colors.status.warning, step: 2 },
+  { id: 'ADDITIONAL_INFO_REQUESTED', label: 'Additional Info Requested', color: colors.secondary.DEFAULT, step: 3 },
+  { id: 'OPINION_SUBMITTED', label: 'Opinion Submitted', color: colors.primary.light, step: 4 },
+  { id: 'ESTIMATE_SUBMITTED', label: 'Estimate Submitted', color: colors.primary.light, step: 5 },
+  { id: 'PATIENT_CONFIRMED', label: 'Patient Confirmed', color: colors.status.success, step: 6 },
+  { id: 'ADMISSION_SCHEDULED', label: 'Admission Scheduled', color: colors.status.success, step: 7 },
+  { id: 'TREATMENT_ONGOING', label: 'Treatment Ongoing', color: colors.primary.DEFAULT, step: 8 },
+  { id: 'DISCHARGED', label: 'Discharged', color: colors.gray[400], step: 9 },
+  { id: 'FOLLOW_UP', label: 'Follow-up', color: colors.gray[400], step: 10 },
+  { id: 'CLOSED', label: 'Closed', color: colors.text.primary, step: 11 },
 ];
 
 const getStatusConfig = (statusId: string) => {
@@ -46,6 +47,7 @@ export default function CaseDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const queryClient = useQueryClient();
+  const { user } = useAuthStore();
 
   const [showStatusModal, setShowStatusModal] = useState(false);
   const [showAssignModal, setShowAssignModal] = useState(false);
@@ -187,7 +189,7 @@ export default function CaseDetailsScreen() {
   const opinionMutation = useMutation({
     mutationFn: () => casesService.submitMedicalOpinion(id!, {
       ...opinionData,
-      submittedBy: 'Dr. Robert Smith', // Mock current user
+      submittedBy: user?.name || 'Unknown',
     }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['hospital-case', id] });
@@ -271,7 +273,7 @@ export default function CaseDetailsScreen() {
   if (isLoading) {
     return (
       <View style={styles.center}>
-        <Text>Loading case details...</Text>
+        <ActivityIndicator size="large" color={colors.primary.DEFAULT} />
       </View>
     );
   }
@@ -775,15 +777,15 @@ export default function CaseDetailsScreen() {
             <View style={styles.progressTimeline}>
               <View style={styles.treatmentMilestoneRow}>
                 <View style={[styles.treatmentMilestoneDot, caseData.treatmentProgress.admissionCompleted && styles.treatmentMilestoneDotDone]}>
-                  {caseData.treatmentProgress.admissionCompleted && <Ionicons name="checkmark" size={12} color="#fff" />}
+                  {caseData.treatmentProgress.admissionCompleted && <Ionicons name="checkmark" size={12} color={colors.text.inverse} />}
                 </View>
                 <View style={[styles.treatmentMilestoneLine, caseData.treatmentProgress.surgeryCompleted && styles.treatmentMilestoneLineDone]} />
                 <View style={[styles.treatmentMilestoneDot, caseData.treatmentProgress.surgeryCompleted && styles.treatmentMilestoneDotDone]}>
-                  {caseData.treatmentProgress.surgeryCompleted && <Ionicons name="checkmark" size={12} color="#fff" />}
+                  {caseData.treatmentProgress.surgeryCompleted && <Ionicons name="checkmark" size={12} color={colors.text.inverse} />}
                 </View>
                 <View style={[styles.treatmentMilestoneLine, caseData.treatmentProgress.icuTransfer && styles.treatmentMilestoneLineDone]} />
                 <View style={[styles.treatmentMilestoneDot, caseData.treatmentProgress.icuTransfer && styles.treatmentMilestoneDotDone]}>
-                  {caseData.treatmentProgress.icuTransfer && <Ionicons name="checkmark" size={12} color="#fff" />}
+                  {caseData.treatmentProgress.icuTransfer && <Ionicons name="checkmark" size={12} color={colors.text.inverse} />}
                 </View>
               </View>
               <View style={styles.treatmentMilestoneLabels}>
@@ -1091,7 +1093,7 @@ export default function CaseDetailsScreen() {
                 ]);
               }}
             >
-              {acceptMutation.isPending ? <ActivityIndicator color="#fff" /> : <Text style={styles.acceptButtonText}>Accept Case</Text>}
+              {acceptMutation.isPending ? <ActivityIndicator color={colors.text.inverse} /> : <Text style={styles.acceptButtonText}>Accept Case</Text>}
             </TouchableOpacity>
           </View>
         ) : (
@@ -1121,8 +1123,8 @@ export default function CaseDetailsScreen() {
             style={styles.navTab}
             onPress={() => router.push(`/(pages)/cases/${id}/messages`)}
           >
-            <View style={[styles.navIconContainer, { backgroundColor: '#5856D610' }]}>
-              <Ionicons name="chatbubbles-outline" size={22} color="#5856D6" />
+            <View style={[styles.navIconContainer, { backgroundColor: colors.primary.subtle }]}>
+              <Ionicons name="chatbubbles-outline" size={22} color={colors.primary.DEFAULT} />
             </View>
             <Text style={styles.navTabText}>Messages</Text>
           </TouchableOpacity>
@@ -1130,8 +1132,8 @@ export default function CaseDetailsScreen() {
             style={styles.navTab}
             onPress={() => router.push(`/(pages)/cases/${id}/timeline`)}
           >
-            <View style={[styles.navIconContainer, { backgroundColor: '#FF950010' }]}>
-              <Ionicons name="time-outline" size={22} color="#FF9500" />
+            <View style={[styles.navIconContainer, { backgroundColor: colors.status.warningLight }]}>
+              <Ionicons name="time-outline" size={22} color={colors.status.warning} />
             </View>
             <Text style={styles.navTabText}>Progress</Text>
           </TouchableOpacity>
@@ -1150,7 +1152,7 @@ export default function CaseDetailsScreen() {
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Update Case Status</Text>
               <TouchableOpacity onPress={() => setShowStatusModal(false)}>
-                <Ionicons name="close" size={24} color="#333" />
+                <Ionicons name="close" size={24} color={colors.text.primary} />
               </TouchableOpacity>
             </View>
             <ScrollView>
@@ -1239,7 +1241,7 @@ export default function CaseDetailsScreen() {
             </ScrollView>
             {statusMutation.isPending && (
               <View style={styles.loadingOverlay}>
-                <ActivityIndicator size="large" color="#007AFF" />
+                <ActivityIndicator size="large" color={colors.primary.DEFAULT} />
               </View>
             )}
           </View>
@@ -1258,7 +1260,7 @@ export default function CaseDetailsScreen() {
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Assign Doctor</Text>
               <TouchableOpacity onPress={() => setShowAssignModal(false)}>
-                <Ionicons name="close" size={24} color="#333" />
+                <Ionicons name="close" size={24} color={colors.text.primary} />
               </TouchableOpacity>
             </View>
             <ScrollView style={styles.modalScroll}>
@@ -1277,7 +1279,7 @@ export default function CaseDetailsScreen() {
                     <Text style={styles.doctorSpecialty}>{doctor.specialization}</Text>
                   </View>
                   {selectedDoctor === doctor.id && (
-                    <Ionicons name="checkmark-circle" size={24} color="#007AFF" />
+                    <Ionicons name="checkmark-circle" size={24} color={colors.primary.DEFAULT} />
                   )}
                 </TouchableOpacity>
               ))}
@@ -1340,7 +1342,7 @@ export default function CaseDetailsScreen() {
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Case Notes</Text>
               <TouchableOpacity onPress={() => setShowNotesModal(false)}>
-                <Ionicons name="close" size={24} color="#333" />
+                <Ionicons name="close" size={24} color={colors.text.primary} />
               </TouchableOpacity>
             </View>
             <ScrollView style={styles.modalScroll}>
@@ -1405,7 +1407,7 @@ export default function CaseDetailsScreen() {
                 handleCreateQuote();
               }}
             >
-              <Ionicons name="document-text" size={24} color="#007AFF" />
+              <Ionicons name="document-text" size={24} color={colors.primary.DEFAULT} />
               <Text style={styles.quickActionText}>Create Quote</Text>
             </TouchableOpacity>
             <TouchableOpacity
@@ -1415,7 +1417,7 @@ export default function CaseDetailsScreen() {
                 setShowStatusModal(true);
               }}
             >
-              <Ionicons name="flag" size={24} color="#FF9500" />
+              <Ionicons name="flag" size={24} color={colors.status.warning} />
               <Text style={styles.quickActionText}>Update Status</Text>
             </TouchableOpacity>
             <TouchableOpacity
@@ -1425,7 +1427,7 @@ export default function CaseDetailsScreen() {
                 setShowAssignModal(true);
               }}
             >
-              <Ionicons name="person-add" size={24} color="#34C759" />
+              <Ionicons name="person-add" size={24} color={colors.status.success} />
               <Text style={styles.quickActionText}>Assign Doctor</Text>
             </TouchableOpacity>
             <TouchableOpacity
@@ -1435,7 +1437,7 @@ export default function CaseDetailsScreen() {
                 router.push(`/(pages)/cases/${id}/messages`);
               }}
             >
-              <Ionicons name="chatbubbles" size={24} color="#5856D6" />
+              <Ionicons name="chatbubbles" size={24} color={colors.primary.DEFAULT} />
               <Text style={styles.quickActionText}>Send Message</Text>
             </TouchableOpacity>
             <TouchableOpacity
@@ -1445,7 +1447,7 @@ export default function CaseDetailsScreen() {
                 router.push(`/(pages)/cases/${id}/timeline`);
               }}
             >
-              <Ionicons name="time" size={24} color="#AF52DE" />
+              <Ionicons name="time" size={24} color={colors.primary.light} />
               <Text style={styles.quickActionText}>View Timeline</Text>
             </TouchableOpacity>
             <TouchableOpacity
@@ -1474,7 +1476,7 @@ export default function CaseDetailsScreen() {
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Submit Medical Opinion</Text>
               <TouchableOpacity onPress={() => setShowOpinionModal(false)}>
-                <Ionicons name="close" size={24} color="#333" />
+                <Ionicons name="close" size={24} color={colors.text.primary} />
               </TouchableOpacity>
             </View>
             <ScrollView style={styles.modalScroll}>
@@ -1571,7 +1573,7 @@ export default function CaseDetailsScreen() {
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Schedule Admission</Text>
               <TouchableOpacity onPress={() => setShowAdmissionModal(false)}>
-                <Ionicons name="close" size={24} color="#333" />
+                <Ionicons name="close" size={24} color={colors.text.primary} />
               </TouchableOpacity>
             </View>
 
@@ -1642,7 +1644,7 @@ export default function CaseDetailsScreen() {
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Update Treatment Status</Text>
               <TouchableOpacity onPress={() => setShowTreatmentModal(false)}>
-                <Ionicons name="close" size={24} color="#333" />
+                <Ionicons name="close" size={24} color={colors.text.primary} />
               </TouchableOpacity>
             </View>
 
@@ -1738,7 +1740,7 @@ export default function CaseDetailsScreen() {
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Upload Final Invoice</Text>
               <TouchableOpacity onPress={() => setShowInvoiceModal(false)}>
-                <Ionicons name="close" size={24} color="#333" />
+                <Ionicons name="close" size={24} color={colors.text.primary} />
               </TouchableOpacity>
             </View>
 
@@ -1809,7 +1811,7 @@ export default function CaseDetailsScreen() {
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Upload Final Invoice</Text>
               <TouchableOpacity onPress={() => setShowInvoiceModal(false)}>
-                <Ionicons name="close" size={24} color="#333" />
+                <Ionicons name="close" size={24} color={colors.text.primary} />
               </TouchableOpacity>
             </View>
 
@@ -1882,7 +1884,7 @@ export default function CaseDetailsScreen() {
                 Upload {activeDocType?.replace(/([A-Z])/g, ' $1').trim()}
               </Text>
               <TouchableOpacity onPress={() => setShowDischargeModal(false)}>
-                <Ionicons name="close" size={24} color="#333" />
+                <Ionicons name="close" size={24} color={colors.text.primary} />
               </TouchableOpacity>
             </View>
 
@@ -1897,9 +1899,7 @@ export default function CaseDetailsScreen() {
               <TouchableOpacity
                 style={styles.uploadBox}
                 onPress={() => {
-                  // Simulate file selection
-                  const mockFile = { name: 'sample_document.pdf', uri: 'file://...' };
-                  uploadDischargeDocMutation.mutate({ docType: activeDocType!, file: mockFile });
+                  Alert.alert('Upload Document', 'File picker is not yet available. Please use the web portal to upload documents.');
                 }}
               >
                 <Ionicons name="cloud-upload" size={48} color={colors.primary.DEFAULT} />
@@ -1921,7 +1921,7 @@ export default function CaseDetailsScreen() {
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Opinion History</Text>
               <TouchableOpacity onPress={() => setShowHistoryModal(false)}>
-                <Ionicons name="close" size={24} color="#333" />
+                <Ionicons name="close" size={24} color={colors.text.primary} />
               </TouchableOpacity>
             </View>
             <ScrollView style={styles.modalScroll}>
@@ -1943,26 +1943,26 @@ export default function CaseDetailsScreen() {
 }
 
 function getStatusColor(status: string): string {
-  const colors: Record<string, string> = {
-    NEW: '#007AFF',
-    REVIEW: '#FF9500',
-    QUOTE_SHARED: '#34C759',
-    CONFIRMED: '#34C759',
-    COMPLETED: '#8E8E93',
-    CLOSED: '#8E8E93',
-    PENDING_ASSIGNMENT: '#FF9500',
+  const statusColors: Record<string, string> = {
+    NEW: colors.status.info,
+    REVIEW: colors.status.warning,
+    QUOTE_SHARED: colors.status.success,
+    CONFIRMED: colors.status.success,
+    COMPLETED: colors.gray[400],
+    CLOSED: colors.gray[400],
+    PENDING_ASSIGNMENT: colors.status.warning,
   };
-  return colors[status] || '#8E8E93';
+  return statusColors[status] || colors.gray[400];
 }
 
 function getSettlementColor(status: string): string {
-  const colors: Record<string, string> = {
-    PENDING: '#8E8E93',
-    IN_REVIEW: '#FF9500',
-    INITIATED: '#007AFF',
-    COMPLETED: '#34C759',
+  const settlementColors: Record<string, string> = {
+    PENDING: colors.gray[400],
+    IN_REVIEW: colors.status.warning,
+    INITIATED: colors.status.info,
+    COMPLETED: colors.status.success,
   };
-  return colors[status] || '#8E8E93';
+  return settlementColors[status] || colors.gray[400];
 }
 
 const styles = StyleSheet.create({
@@ -2104,7 +2104,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   avatarText: {
-    color: '#fff',
+    color: colors.text.inverse,
     fontSize: 20,
     fontWeight: 'bold',
   },
@@ -2558,7 +2558,7 @@ const styles = StyleSheet.create({
     fontWeight: typography.fontWeight.bold,
   },
   roleButtonTextSelected: {
-    color: '#fff',
+    color: colors.text.inverse,
   },
   textArea: {
     backgroundColor: colors.background.secondary,
@@ -2725,7 +2725,7 @@ const styles = StyleSheet.create({
     ...shadows.md,
   },
   acceptButtonText: {
-    color: '#fff',
+    color: colors.text.inverse,
     fontWeight: typography.fontWeight.bold,
     fontSize: typography.fontSize.sm,
   },
@@ -2790,7 +2790,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   opinionPromptText: {
-    color: '#fff',
+    color: colors.text.inverse,
     fontWeight: typography.fontWeight.bold,
     fontSize: typography.fontSize.sm,
   },

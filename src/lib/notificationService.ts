@@ -75,6 +75,37 @@ export async function createNotification(data: NotificationData) {
       }
     }
 
+    // Send web push notifications to user's subscribed devices
+    try {
+        const { sendPushNotification } = await import('@/lib/webPush');
+        const subscriptions = await prisma.pushSubscription.findMany({
+            where: { userId: data.userId },
+            select: { endpoint: true, p256dh: true, auth: true, id: true },
+        });
+
+        for (const sub of subscriptions) {
+            try {
+                await sendPushNotification(
+                    { endpoint: sub.endpoint, p256dh: sub.p256dh, auth: sub.auth },
+                    {
+                        title: data.title,
+                        body: data.message,
+                        url: data.link,
+                        tag: data.type,
+                    }
+                );
+            } catch (pushError: any) {
+                if (pushError.message === 'SUBSCRIPTION_EXPIRED') {
+                    // Remove expired subscription
+                    await prisma.pushSubscription.delete({ where: { id: sub.id } }).catch(() => {});
+                }
+            }
+        }
+    } catch (pushError) {
+        // Push notifications are non-critical — don't throw
+        console.error('Error sending push notifications:', pushError);
+    }
+
     return notification;
   } catch (error) {
     console.error('Error creating notification:', error);

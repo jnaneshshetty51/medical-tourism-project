@@ -22,7 +22,9 @@
     "start:api": "cd backend/api && npm run dev",
     "start:realtime": "cd backend/realtime && npm run dev",
     "start:patient-web": "npm run dev",
-    "analyze": "cross-env ANALYZE=true next build --webpack"
+    "analyze": "cross-env ANALYZE=true next build --webpack",
+    "dev:socket": "node server.js",
+    "start:socket": "NODE_ENV=production node server.js"
   },
   "dependencies": {
     "@aws-amplify/auth": "^6.17.2",
@@ -39,6 +41,7 @@
     "@types/nodemailer": "^7.0.4",
     "@types/qrcode": "^1.5.6",
     "@types/uuid": "^10.0.0",
+    "@types/web-push": "^3.6.4",
     "aws-amplify": "^6.15.10",
     "axios": "^1.13.2",
     "bcryptjs": "^3.0.3",
@@ -61,6 +64,7 @@
     "otplib": "^12.0.1",
     "peerjs": "^1.5.5",
     "prisma": "^5.22.0",
+    "puppeteer": "^24.37.5",
     "qrcode": "^1.5.4",
     "razorpay": "^2.9.6",
     "react": "19.1.0",
@@ -78,6 +82,7 @@
     "tesseract.js": "^6.0.1",
     "twilio": "^5.10.6",
     "uuid": "^13.0.0",
+    "web-push": "^3.6.7",
     "xlsx": "^0.18.5"
   },
   "devDependencies": {

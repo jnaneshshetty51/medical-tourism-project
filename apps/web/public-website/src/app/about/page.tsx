@@ -32,7 +32,7 @@ export default function AboutPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <Link href="/" className="text-2xl font-bold text-blue-600">
-              Hospenz
+              AstraVeda Global Care
             </Link>
             <div className="flex items-center space-x-6">
               <Link href="/" className="text-gray-700 hover:text-blue-600">
@@ -53,7 +53,7 @@ export default function AboutPage() {
       <div className="bg-gradient-to-br from-blue-50 to-indigo-100 py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
-            About Hospenz
+            About AstraVeda Global Care
           </h1>
           <p className="text-xl text-gray-600 max-w-3xl">
             Your trusted partner in medical tourism, connecting patients with
@@ -67,7 +67,7 @@ export default function AboutPage() {
         <div className="bg-white rounded-xl shadow-sm p-8 md:p-12 mb-16">
           <h2 className="text-3xl font-bold text-gray-900 mb-6">Our Mission</h2>
           <p className="text-lg text-gray-600 leading-relaxed mb-4">
-            At Hospenz, we believe that quality healthcare should be accessible
+            At AstraVeda Global Care, we believe that quality healthcare should be accessible
             to everyone, regardless of geographical boundaries. Our mission is to
             bridge the gap between patients seeking affordable, world-class medical
             care and top-tier healthcare providers around the globe.
@@ -105,7 +105,7 @@ export default function AboutPage() {
 
         {/* Why Choose Us */}
         <div className="bg-white rounded-xl shadow-sm p-8 md:p-12">
-          <h2 className="text-3xl font-bold text-gray-900 mb-6">Why Choose Hospenz?</h2>
+          <h2 className="text-3xl font-bold text-gray-900 mb-6">Why Choose AstraVeda Global Care?</h2>
           <div className="grid md:grid-cols-2 gap-6">
             <div className="flex items-start">
               <CheckCircle className="h-6 w-6 text-green-600 mr-3 mt-1 flex-shrink-0" />

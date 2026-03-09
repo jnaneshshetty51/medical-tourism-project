@@ -5,7 +5,6 @@
 import { Stack, useRouter } from 'expo-router';
 import { TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors } from '../../theme';
 
 export default function PagesLayout() {
   const router = useRouter();
@@ -15,9 +14,9 @@ export default function PagesLayout() {
       screenOptions={{
         headerShown: true,
         headerStyle: {
-          backgroundColor: colors.background.secondary,
+          backgroundColor: '#FFFFFF',
         },
-        headerTintColor: colors.text.primary,
+        headerTintColor: '#0F172A',
         headerBackTitleVisible: false,
         headerShadowVisible: false,
         gestureEnabled: true,
@@ -27,7 +26,7 @@ export default function PagesLayout() {
             onPress={() => router.back()}
             style={{ marginRight: 16 }}
           >
-            <Ionicons name="arrow-back" size={24} color={colors.text.primary} />
+            <Ionicons name="arrow-back" size={24} color="#0F172A" />
           </TouchableOpacity>
         ),
       }}

@@ -1,10 +1,11 @@
-import { View, StyleSheet, ScrollView, Alert } from 'react-native';
+import { View, StyleSheet, ScrollView, Alert, TouchableOpacity } from 'react-native';
 import { Text, Card, Button, Avatar, List, Divider, useTheme, Chip, ActivityIndicator, FAB, Surface, IconButton } from 'react-native-paper';
+import { format } from 'date-fns';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ScreenWrapper } from '../../../components/ScreenWrapper';
 import { caseService } from '../../../services/caseService';
-import { quoteService } from '../../../services/quoteService';
+import { quoteService, Quote } from '../../../services/quoteService';
 import { documentService } from '../../../services/documentService';
 import { LinearGradient } from 'expo-linear-gradient';
 
@@ -12,8 +13,9 @@ export default function CaseDetailScreen() {
     const { id } = useLocalSearchParams();
     const router = useRouter();
     const theme = useTheme();
+    const queryClient = useQueryClient();
 
-    const { data: caseDetail, isLoading: isLoadingCase } = useQuery({
+    const { data: caseDetail, isLoading: isLoadingCase, error: caseError, refetch: refetchCase } = useQuery({
         queryKey: ['case', id],
         queryFn: () => caseService.getCaseById(id as string),
     });
@@ -30,11 +32,72 @@ export default function CaseDetailScreen() {
         enabled: !!caseDetail,
     });
 
-    if (isLoadingCase || !caseDetail) {
+    const acceptMutation = useMutation({
+        mutationFn: (quoteId: string) => quoteService.acceptQuote(quoteId),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['quotes', id] });
+            queryClient.invalidateQueries({ queryKey: ['case', id] });
+            Alert.alert('Quote Accepted', 'The hospital has been notified. Your coordinator will reach out shortly.');
+        },
+        onError: () => Alert.alert('Error', 'Failed to accept quote. Please try again.'),
+    });
+
+    const rejectMutation = useMutation({
+        mutationFn: (quoteId: string) => quoteService.rejectQuote(quoteId),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['quotes', id] });
+            Alert.alert('Quote Declined', 'The quote has been declined.');
+        },
+        onError: () => Alert.alert('Error', 'Failed to decline quote. Please try again.'),
+    });
+
+    const handleAcceptQuote = (quote: Quote) => {
+        Alert.alert(
+            'Accept Quote',
+            `Accept the quote from ${quote.hospitalName} for ${quote.price}?`,
+            [
+                { text: 'Cancel', style: 'cancel' },
+                {
+                    text: 'Accept',
+                    onPress: () => acceptMutation.mutate(quote.id),
+                },
+            ]
+        );
+    };
+
+    const handleRejectQuote = (quote: Quote) => {
+        Alert.alert(
+            'Decline Quote',
+            `Decline the quote from ${quote.hospitalName}?`,
+            [
+                { text: 'Cancel', style: 'cancel' },
+                {
+                    text: 'Decline',
+                    style: 'destructive',
+                    onPress: () => rejectMutation.mutate(quote.id),
+                },
+            ]
+        );
+    };
+
+    if (isLoadingCase) {
         return (
             <ScreenWrapper>
                 <View style={styles.center}>
                     <ActivityIndicator size="large" />
+                </View>
+            </ScreenWrapper>
+        );
+    }
+
+    if (caseError || !caseDetail) {
+        return (
+            <ScreenWrapper>
+                <View style={styles.center}>
+                    <Text style={{ color: '#666', marginBottom: 16, textAlign: 'center' }}>Failed to load case details</Text>
+                    <TouchableOpacity onPress={() => refetchCase()} style={{ backgroundColor: theme.colors.primary, paddingHorizontal: 24, paddingVertical: 12, borderRadius: 8 }}>
+                        <Text style={{ color: '#fff', fontWeight: '600' }}>Retry</Text>
+                    </TouchableOpacity>
                 </View>
             </ScreenWrapper>
         );
@@ -106,7 +169,9 @@ export default function CaseDetailScreen() {
                                 <View style={[styles.timelineDot, { backgroundColor: theme.colors.primary }]} />
                                 <View style={{ flex: 1 }}>
                                     <Text variant="labelLarge" style={{ fontWeight: 'bold' }}>Request Submitted</Text>
-                                    <Text variant="bodySmall" style={{ color: theme.colors.outline }}>Jan 15, 2026</Text>
+                                    <Text variant="bodySmall" style={{ color: theme.colors.outline }}>
+                                        {caseDetail.createdAt ? format(new Date(caseDetail.createdAt), 'MMM dd, yyyy') : '—'}
+                                    </Text>
                                 </View>
                             </View>
                             <View style={styles.timelineConnector} />
@@ -139,20 +204,50 @@ export default function CaseDetailScreen() {
                                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                                         <View style={{ flex: 1 }}>
                                             <Text variant="titleSmall" style={{ fontWeight: 'bold' }}>{quote.hospitalName}</Text>
-                                            <Text variant="bodySmall" style={{ color: theme.colors.outline }}>Bangalore, India</Text>
+                                            <Text variant="bodySmall" style={{ color: theme.colors.outline }}>
+                                                {quote?.hospital?.city && quote?.hospital?.country
+                                                    ? `${quote.hospital.city}, ${quote.hospital.country}`
+                                                    : caseDetail?.destinationCity || 'Location TBD'}
+                                            </Text>
                                         </View>
                                         <Text variant="titleMedium" style={{ color: theme.colors.primary, fontWeight: 'bold' }}>{quote.price}</Text>
                                     </View>
                                     <Divider style={{ marginVertical: 8 }} />
                                     <Text variant="bodySmall" numberOfLines={2} style={{ color: '#666' }}>Includes: {quote.inclusions.join(', ')}</Text>
-                                    <Button
-                                        mode="contained-tonal"
-                                        compact
-                                        style={{ marginTop: 8, alignSelf: 'flex-start' }}
-                                        onPress={() => Alert.alert('Coming Soon', 'Detailed quote breakdown will be available in the next update.')}
-                                    >
-                                        View Details
-                                    </Button>
+                                    {(quote.status === 'Pending' || quote.status === 'PENDING') ? (
+                                        <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
+                                            <Button
+                                                mode="contained"
+                                                compact
+                                                onPress={() => handleAcceptQuote(quote)}
+                                                loading={acceptMutation.isPending}
+                                                disabled={acceptMutation.isPending || rejectMutation.isPending}
+                                                style={{ borderRadius: 8, flex: 1 }}
+                                                buttonColor={theme.colors.primary}
+                                            >
+                                                Accept
+                                            </Button>
+                                            <Button
+                                                mode="outlined"
+                                                compact
+                                                onPress={() => handleRejectQuote(quote)}
+                                                loading={rejectMutation.isPending}
+                                                disabled={acceptMutation.isPending || rejectMutation.isPending}
+                                                textColor={theme.colors.error}
+                                                style={{ borderRadius: 8, flex: 1, borderColor: theme.colors.error }}
+                                            >
+                                                Decline
+                                            </Button>
+                                        </View>
+                                    ) : (
+                                        <Chip
+                                            compact
+                                            style={{ marginTop: 8, alignSelf: 'flex-start', backgroundColor: (quote.status === 'Accepted' || quote.status === 'ACCEPTED') ? '#E8F5E9' : '#FFEBEE' }}
+                                            textStyle={{ color: (quote.status === 'Accepted' || quote.status === 'ACCEPTED') ? '#388E3C' : theme.colors.error, fontSize: 11 }}
+                                        >
+                                            {quote.status}
+                                        </Chip>
+                                    )}
                                 </View>
                             </View>
                         </Card>

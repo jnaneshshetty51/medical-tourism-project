@@ -1,137 +1,141 @@
-/**
- * Admin App - Login Screen
- */
-
-import { useState } from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
   TextInput,
   TouchableOpacity,
   StyleSheet,
-  Alert,
-  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
+  ActivityIndicator,
+  StatusBar,
 } from 'react-native';
-import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import { useAuthStore } from '@/store/authStore';
-import { colors, spacing, typography, shadows } from '@/theme';
-import { AdminRole } from '@/config/roles';
 
 export default function LoginScreen() {
-  const router = useRouter();
-  const { login, isLoading, error, clearError } = useAuthStore();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState('');
+  const { login, isLoading } = useAuthStore();
+  const router = useRouter();
 
   const handleLogin = async () => {
-    if (!email || !password) {
-      Alert.alert('Error', 'Please enter both email and password');
+    setError('');
+    if (!email.trim() || !password) {
+      setError('Please enter your email and password.');
       return;
     }
-
     try {
-      clearError();
-      await login(email, password);
+      await login(email.trim().toLowerCase(), password);
+      // Navigate to dashboard after successful login
       router.replace('/(tabs)/dashboard');
     } catch (err: any) {
-      Alert.alert('Login Failed', err.message || 'Invalid credentials');
+      setError(err?.message || 'Login failed. Please check your credentials.');
     }
   };
 
   return (
     <KeyboardAvoidingView
-      style={styles.container}
+      style={styles.root}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
-      <ScrollView contentContainerStyle={styles.scrollContent}>
-        <View style={styles.header}>
-          <View style={styles.iconContainer}>
-            <Ionicons name="shield-checkmark" size={64} color={colors.primary.DEFAULT} />
+      <StatusBar barStyle="dark-content" backgroundColor="#F8FAFC" />
+      <ScrollView
+        contentContainerStyle={styles.scroll}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Logo */}
+        <View style={styles.logoWrap}>
+          <View style={styles.logoCircle}>
+            <Ionicons name="shield-checkmark" size={36} color="#FFFFFF" />
           </View>
-          <Text style={styles.title}>Hospenz Admin</Text>
-          <Text style={styles.subtitle}>Super Admin Portal</Text>
+          <Text style={styles.brandName}>AstraVeda Admin</Text>
+          <Text style={styles.brandSub}>Secure Management Portal</Text>
         </View>
 
-        <View style={styles.form}>
-          <View style={styles.inputContainer}>
-            <Ionicons name="mail-outline" size={20} color={colors.text.secondary} style={styles.inputIcon} />
-            <TextInput
-              style={styles.input}
-              placeholder="Email"
-              placeholderTextColor={colors.text.tertiary}
-              value={email}
-              onChangeText={setEmail}
-              autoCapitalize="none"
-              keyboardType="email-address"
-              autoComplete="email"
-            />
-          </View>
+        {/* Card */}
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Sign In</Text>
+          <Text style={styles.cardSub}>Enter your credentials to continue</Text>
 
-          <View style={styles.inputContainer}>
-            <Ionicons name="lock-closed-outline" size={20} color={colors.text.secondary} style={styles.inputIcon} />
-            <TextInput
-              style={styles.input}
-              placeholder="Password"
-              placeholderTextColor={colors.text.tertiary}
-              value={password}
-              onChangeText={setPassword}
-              secureTextEntry={!showPassword}
-              autoCapitalize="none"
-              autoComplete="password"
-            />
-            <TouchableOpacity
-              onPress={() => setShowPassword(!showPassword)}
-              style={styles.eyeIcon}
-            >
-              <Ionicons
-                name={showPassword ? 'eye-outline' : 'eye-off-outline'}
-                size={20}
-                color={colors.text.secondary}
+          {/* Email */}
+          <View style={styles.fieldWrap}>
+            <Text style={styles.label}>Email Address</Text>
+            <View style={styles.inputRow}>
+              <Ionicons name="mail-outline" size={18} color="#94A3B8" style={styles.inputIcon} />
+              <TextInput
+                style={styles.input}
+                value={email}
+                onChangeText={t => { setEmail(t); setError(''); }}
+                placeholder="admin@astraveda.com"
+                placeholderTextColor="#CBD5E1"
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoComplete="email"
+                editable={!isLoading}
               />
-            </TouchableOpacity>
+            </View>
           </View>
 
-          {error && (
-            <View style={styles.errorContainer}>
-              <Ionicons name="alert-circle" size={16} color={colors.status.error} />
+          {/* Password */}
+          <View style={styles.fieldWrap}>
+            <Text style={styles.label}>Password</Text>
+            <View style={styles.inputRow}>
+              <Ionicons name="lock-closed-outline" size={18} color="#94A3B8" style={styles.inputIcon} />
+              <TextInput
+                style={styles.input}
+                value={password}
+                onChangeText={t => { setPassword(t); setError(''); }}
+                placeholder="••••••••"
+                placeholderTextColor="#CBD5E1"
+                secureTextEntry={!showPassword}
+                editable={!isLoading}
+              />
+              <TouchableOpacity onPress={() => setShowPassword(v => !v)} style={styles.eyeBtn}>
+                <Ionicons
+                  name={showPassword ? 'eye-off-outline' : 'eye-outline'}
+                  size={18}
+                  color="#94A3B8"
+                />
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          {/* Error */}
+          {error ? (
+            <View style={styles.errorBox}>
+              <Ionicons name="alert-circle" size={15} color="#ef4444" />
               <Text style={styles.errorText}>{error}</Text>
             </View>
-          )}
+          ) : null}
 
+          {/* Submit */}
           <TouchableOpacity
-            style={[styles.loginButton, isLoading && styles.loginButtonDisabled]}
+            style={[styles.btn, isLoading && styles.btnDisabled]}
             onPress={handleLogin}
             disabled={isLoading}
+            activeOpacity={0.85}
           >
             {isLoading ? (
-              <ActivityIndicator color={colors.text.inverse} />
+              <ActivityIndicator color="#FFFFFF" size="small" />
             ) : (
-              <Text style={styles.loginButtonText}>Login</Text>
+              <>
+                <Ionicons name="log-in-outline" size={18} color="#FFFFFF" style={{ marginRight: 8 }} />
+                <Text style={styles.btnText}>Sign In</Text>
+              </>
             )}
           </TouchableOpacity>
+        </View>
 
-          {/* Quick Login (Dev Only) */}
-          <TouchableOpacity
-            style={[styles.loginButton, { backgroundColor: colors.text.secondary, marginTop: spacing.m }]}
-            onPress={() => {
-              setEmail('admin@astraveda.com');
-              setPassword('admin123');
-            }}
-          >
-            <Text style={styles.loginButtonText}>Quick Login (Super Admin)</Text>
-          </TouchableOpacity>
-
-          <View style={styles.infoBox}>
-            <Ionicons name="information-circle-outline" size={16} color={colors.status.info} />
-            <Text style={styles.infoText}>
-              Internal use only. Authorized personnel only.
-            </Text>
-          </View>
+        {/* Footer */}
+        <View style={styles.footer}>
+          <Ionicons name="lock-closed" size={13} color="#94A3B8" />
+          <Text style={styles.footerText}>Authorized personnel only. All access is monitored and logged.</Text>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -139,107 +143,147 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
+  root: {
     flex: 1,
-    backgroundColor: colors.background.primary,
+    backgroundColor: '#F8FAFC',
   },
-  scrollContent: {
+  scroll: {
     flexGrow: 1,
     justifyContent: 'center',
-    padding: spacing.xl,
+    paddingHorizontal: 24,
+    paddingVertical: 48,
   },
-  header: {
+  logoWrap: {
     alignItems: 'center',
-    marginBottom: spacing.xxl,
+    marginBottom: 32,
   },
-  iconContainer: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    backgroundColor: colors.primary.DEFAULT + '20',
+  logoCircle: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: '#6366f1',
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: spacing.l,
+    marginBottom: 16,
+    shadowColor: '#6366f1',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.35,
+    shadowRadius: 12,
+    elevation: 8,
   },
-  title: {
-    fontSize: typography.fontSize['3xl'],
-    fontWeight: typography.fontWeight.bold,
-    color: colors.text.primary,
-    marginBottom: spacing.xs,
+  brandName: {
+    fontSize: 26,
+    fontWeight: '700',
+    color: '#0F172A',
+    letterSpacing: -0.5,
   },
-  subtitle: {
-    fontSize: typography.fontSize.base,
-    color: colors.text.secondary,
+  brandSub: {
+    fontSize: 14,
+    color: '#64748B',
+    marginTop: 4,
   },
-  form: {
-    width: '100%',
+  card: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
+    padding: 24,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 16,
+    elevation: 4,
   },
-  inputContainer: {
+  cardTitle: {
+    fontSize: 22,
+    fontWeight: '700',
+    color: '#0F172A',
+    marginBottom: 4,
+  },
+  cardSub: {
+    fontSize: 14,
+    color: '#64748B',
+    marginBottom: 24,
+  },
+  fieldWrap: {
+    marginBottom: 16,
+  },
+  label: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#374151',
+    marginBottom: 8,
+  },
+  inputRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.background.secondary,
+    backgroundColor: '#F8FAFC',
     borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.border.light,
-    marginBottom: spacing.m,
-    paddingHorizontal: spacing.m,
-    ...shadows.sm,
+    borderWidth: 1.5,
+    borderColor: '#E2E8F0',
+    height: 52,
+    paddingHorizontal: 14,
   },
   inputIcon: {
-    marginRight: spacing.s,
+    marginRight: 10,
   },
   input: {
     flex: 1,
-    height: 50,
-    color: colors.text.primary,
-    fontSize: typography.fontSize.base,
+    fontSize: 15,
+    color: '#0F172A',
+    height: '100%',
   },
-  eyeIcon: {
-    padding: spacing.xs,
+  eyeBtn: {
+    padding: 4,
   },
-  errorContainer: {
+  errorBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.status.error + '20',
-    padding: spacing.s,
-    borderRadius: 8,
-    marginBottom: spacing.m,
+    backgroundColor: '#FEF2F2',
+    borderRadius: 10,
+    padding: 12,
+    marginBottom: 16,
+    gap: 8,
   },
   errorText: {
-    color: colors.status.error,
-    fontSize: typography.fontSize.sm,
-    marginLeft: spacing.xs,
     flex: 1,
+    fontSize: 13,
+    color: '#ef4444',
+    fontWeight: '500',
   },
-  loginButton: {
-    backgroundColor: colors.primary.DEFAULT,
-    height: 50,
-    borderRadius: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: spacing.m,
-    ...shadows.md,
-  },
-  loginButtonDisabled: {
-    opacity: 0.6,
-  },
-  loginButtonText: {
-    color: colors.text.inverse,
-    fontSize: typography.fontSize.lg,
-    fontWeight: typography.fontWeight.bold,
-  },
-  infoBox: {
+  btn: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: spacing.l,
-    padding: spacing.m,
-    backgroundColor: colors.status.info + '20',
-    borderRadius: 8,
+    justifyContent: 'center',
+    backgroundColor: '#6366f1',
+    borderRadius: 14,
+    height: 54,
+    marginTop: 8,
+    shadowColor: '#6366f1',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 4,
   },
-  infoText: {
-    color: colors.status.info,
-    fontSize: typography.fontSize.sm,
-    marginLeft: spacing.xs,
+  btnDisabled: {
+    opacity: 0.7,
+  },
+  btnText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '700',
+    letterSpacing: 0.3,
+  },
+  footer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 28,
+    gap: 6,
+    paddingHorizontal: 16,
+  },
+  footerText: {
+    fontSize: 12,
+    color: '#94A3B8',
+    textAlign: 'center',
     flex: 1,
   },
 });

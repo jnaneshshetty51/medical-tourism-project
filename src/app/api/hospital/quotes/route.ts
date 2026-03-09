@@ -2,6 +2,9 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@medical-tourism-project/shared-utilities';
+import { sendEmail } from '@/lib/email';
+import { quoteSentEmail } from '@/lib/email-templates';
+import { sendQuoteReceivedSMS } from '@/lib/sms-templates';
 
 export async function GET(req: Request) {
     try {
@@ -220,6 +223,28 @@ export async function POST(req: Request) {
             }
         } catch (notifError) {
             console.error('Error sending notification:', notifError);
+        }
+
+        // Send email + SMS to patient notifying them of the new quote
+        if (quote.case.patient?.email) {
+            const dashboardUrl = `${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/patient/cases/${caseId}`;
+            const validUntilStr = validUntil
+                ? new Date(validUntil).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+                : 'Please check the portal';
+            try {
+                const tpl = quoteSentEmail({
+                    patientName: quote.case.patient.name || 'Patient',
+                    hospitalName: hospitalUser.hospital.name,
+                    treatmentType: procedureName,
+                    totalAmount: parseFloat(costMax),
+                    currency,
+                    validUntil: validUntilStr,
+                    quoteUrl: dashboardUrl,
+                });
+                await sendEmail(quote.case.patient.email, tpl.subject, tpl.html);
+            } catch (emailErr) {
+                console.error('Error sending quote email:', emailErr);
+            }
         }
 
         return NextResponse.json({ quote }, { status: 201 });

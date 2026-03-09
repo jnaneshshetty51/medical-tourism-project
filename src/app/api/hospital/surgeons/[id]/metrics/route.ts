@@ -47,7 +47,7 @@ export async function GET(
         case: {
           select: {
             id: true,
-            caseReference: true,
+            referenceNumber: true,
             treatmentType: true,
           },
         },
@@ -80,11 +80,11 @@ export async function GET(
     // Get satisfaction rating from reviews (if available)
     // For now, we'll use the surgeon's averageRating or calculate from case reviews
     let satisfactionRating: number | null = surgeon.averageRating || null;
-    
+
     // Try to get rating from case reviews
     const completedCases = await prisma.case.findMany({
       where: {
-        bookings: {
+        resourceBookings: {
           some: {
             surgeonId: id,
             status: 'COMPLETED',
@@ -97,7 +97,8 @@ export async function GET(
       include: {
         review: {
           select: {
-            overallRating: true,
+            ratingHospital: true,
+            ratingService: true,
           },
         },
       },
@@ -105,9 +106,12 @@ export async function GET(
 
     if (completedCases.length > 0) {
       const ratings = completedCases
-        .map((c) => c.review?.overallRating)
+        .map((c) => {
+          if (!c.review) return null;
+          return (c.review.ratingHospital + c.review.ratingService) / 2;
+        })
         .filter((r): r is number => r !== null && r !== undefined);
-      
+
       if (ratings.length > 0) {
         satisfactionRating = ratings.reduce((sum, r) => sum + r, 0) / ratings.length;
       }
@@ -118,7 +122,7 @@ export async function GET(
       id: b.id,
       createdAt: b.createdAt.toISOString(),
       treatmentType: b.case?.treatmentType || b.procedureType || 'N/A',
-      bookingReference: b.case?.caseReference || `BK-${b.id.substring(0, 8).toUpperCase()}`,
+      bookingReference: b.case?.referenceNumber || `BK-${b.id.substring(0, 8).toUpperCase()}`,
     }));
 
     return NextResponse.json({

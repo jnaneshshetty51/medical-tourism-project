@@ -43,76 +43,16 @@ export const surgeonsService = {
     specialization?: string;
     isActive?: boolean;
   }): Promise<SurgeonsResponse> => {
-    // In a real scenario, this would come from the API
-    // const response = await apiClient.get<SurgeonsResponse>('/api/hospital/surgeons', { params });
-    // return response.data;
-
-    // Returning mock data for development
-    return {
-      surgeons: [
-        {
-          id: 's1',
-          name: 'Dr. James Wilson',
-          specialization: 'Cardiac Surgery',
-          qualifications: 'MD, FACS',
-          experience: 15,
-          email: 'j.wilson@hospital.com',
-          phone: '+1 234 567 8901',
-          isActive: true,
-          languages: ['English', 'Spanish'],
-          workingDays: ['Monday', 'Wednesday', 'Friday'],
-        },
-        {
-          id: 's2',
-          name: 'Dr. Elena Rodriguez',
-          specialization: 'Orthopedics',
-          qualifications: 'MD, FAAOS',
-          experience: 10,
-          email: 'e.rodriguez@hospital.com',
-          phone: '+1 234 567 8903',
-          isActive: true,
-          languages: ['English', 'Portuguese'],
-          workingDays: ['Tuesday', 'Thursday', 'Saturday'],
-        },
-        {
-          id: 's3',
-          name: 'Dr. Sarah Smith',
-          specialization: 'Neurology',
-          qualifications: 'MD, PhD',
-          experience: 12,
-          email: 's.smith@hospital.com',
-          phone: '+1 234 567 8902',
-          isActive: true,
-          languages: ['English', 'French'],
-          workingDays: ['Monday', 'Tuesday', 'Wednesday'],
-        },
-      ],
-    };
+    const response = await apiClient.get<SurgeonsResponse>('/api/hospital/surgeons', { params });
+    return response.data;
   },
 
   /**
    * Get surgeon by ID
    */
   getById: async (id: string): Promise<{ surgeon: Surgeon }> => {
-    // In a real scenario, this would come from the API
-    // const response = await apiClient.get<{ surgeon: Surgeon }>(`/api/hospital/surgeons/${id}`);
-    // return response.data;
-
-    // Returning mock data for development
-    return {
-      surgeon: {
-        id,
-        name: 'Dr. James Wilson',
-        specialization: id.includes('2') ? 'Orthopedics' : 'Cardiac Surgery',
-        qualifications: 'MD, FACS',
-        experience: 15,
-        email: 'j.wilson@hospital.com',
-        phone: '+1 234 567 8901',
-        isActive: true,
-        languages: ['English', 'Spanish'],
-        workingDays: ['Monday', 'Wednesday', 'Friday'],
-      },
-    };
+    const response = await apiClient.get<{ surgeon: Surgeon }>(`/api/hospital/surgeons/${id}`);
+    return response.data;
   },
 
   /**
@@ -160,31 +100,7 @@ export const surgeonsService = {
    * Get surgeon performance metrics
    */
   getMetrics: async (id: string): Promise<SurgeonMetrics> => {
-    // In a real scenario, this would come from the API
-    // const response = await apiClient.get<SurgeonMetrics>(`/api/hospital/surgeons/${id}/metrics`);
-    // return response.data;
-
-    // Returning mock data for development
-    return {
-      totalBookings: 156,
-      activeBookings: 8,
-      completedBookings: 148,
-      availableSlots: 12,
-      satisfactionRating: 4.9,
-      recentBookings: [
-        {
-          id: 'b1',
-          createdAt: '2023-11-20T10:00:00Z',
-          treatmentType: 'Heart Bypass Surgery',
-          bookingReference: 'BK-7721',
-        },
-        {
-          id: 'b2',
-          createdAt: '2023-11-19T14:30:00Z',
-          treatmentType: 'Valve Replacement',
-          bookingReference: 'BK-6652',
-        },
-      ],
-    };
+    const response = await apiClient.get<SurgeonMetrics>(`/api/hospital/surgeons/${id}/metrics`);
+    return response.data;
   },
 };

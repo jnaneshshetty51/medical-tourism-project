@@ -18,8 +18,8 @@ export function useSocket() {
       return;
     }
 
-    // Get Socket.io server URL (default to port 3002)
-    const socketUrl = config.API_BASE_URL.replace(':3001', ':3002');
+    // Socket.IO is embedded in the same server as Next.js — same URL, no port override needed.
+    const socketUrl = config.API_BASE_URL;
 
     const socket = io(socketUrl, {
       auth: {
@@ -36,7 +36,7 @@ export function useSocket() {
     socketRef.current = socket;
 
     socket.on('connect', () => {
-      console.log('✅ Socket.io connected:', socket.id);
+      if (__DEV__) console.log('✅ Socket.io connected:', socket.id);
       setIsConnected(true);
       
       // Join user-specific room for real-time updates
@@ -47,7 +47,7 @@ export function useSocket() {
     });
 
     socket.on('disconnect', (reason) => {
-      console.log('❌ Socket.io disconnected:', reason);
+      if (__DEV__) console.log('❌ Socket.io disconnected:', reason);
       setIsConnected(false);
     });
 
@@ -57,7 +57,7 @@ export function useSocket() {
     });
 
     socket.on('reconnect', (attemptNumber) => {
-      console.log('✅ Socket.io reconnected after', attemptNumber, 'attempts');
+      if (__DEV__) console.log('✅ Socket.io reconnected after', attemptNumber, 'attempts');
       setIsConnected(true);
       
       // Rejoin room after reconnection
@@ -68,7 +68,7 @@ export function useSocket() {
     });
 
     return () => {
-      console.log('🔌 Disconnecting Socket.io...');
+      if (__DEV__) console.log('🔌 Disconnecting Socket.io...');
       socket.disconnect();
       socketRef.current = null;
       setIsConnected(false);

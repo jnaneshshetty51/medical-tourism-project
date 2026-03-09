@@ -23,7 +23,7 @@ export interface LoginResponse {
 export const authService = {
   login: async (credentials: LoginRequest): Promise<LoginResponse> => {
     try {
-      const response = await apiClient.post<LoginResponse>('/api/admin/auth/login', credentials);
+      const response = await apiClient.post<LoginResponse>('/api/auth/login', credentials);
 
       if (!response || !response.data) {
         throw new Error('Invalid response from server');
@@ -36,28 +36,11 @@ export const authService = {
       // Validate admin role
       const validRoles = Object.values(AdminRole);
       if (!validRoles.includes(response.data.user.role)) {
-        throw new Error('Invalid admin role. Access denied.');
+        throw new Error('Access denied. This portal is for admin users only.');
       }
 
       return response.data;
     } catch (error: any) {
-      // Mock login fallback for development
-      if (
-        credentials.email === 'admin@astraveda.com' &&
-        credentials.password === 'admin123'
-      ) {
-        console.warn('⚠️ Backend unreachable. Using MOCK login for development.');
-        return {
-          user: {
-            id: 'mock-admin-id',
-            email: 'admin@astraveda.com',
-            name: 'Super Admin (Mock)',
-            role: AdminRole.SUPER_ADMIN,
-          },
-          token: 'mock-jwt-token-' + Date.now(),
-        };
-      }
-
       if (error.response?.status === 401) {
         throw new Error('Invalid email or password');
       }
@@ -70,18 +53,14 @@ export const authService = {
 
   getCurrentUser: async () => {
     try {
-      const response = await apiClient.get('/api/admin/auth/me');
+      const response = await apiClient.get('/api/auth/me');
       return response.data;
     } catch (error: any) {
-      throw new Error('Failed to get current user');
+      throw new Error('Session expired. Please login again.');
     }
   },
 
   logout: async () => {
-    try {
-      await apiClient.post('/api/admin/auth/logout');
-    } catch (error) {
-      console.error('Logout error:', error);
-    }
+    // Server-side logout not required for JWT — just clear local token
   },
 };

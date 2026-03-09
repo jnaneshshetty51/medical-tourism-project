@@ -1,7 +1,7 @@
 import { MetadataRoute } from 'next';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://hospenz.com'; // Update with your actual domain
+  const baseUrl = 'https://astraveda-global-care.com'; // Update with your actual domain
 
   return [
     {

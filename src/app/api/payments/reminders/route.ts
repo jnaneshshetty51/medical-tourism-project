@@ -1,31 +1,38 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { isAdminRole } from '@/lib/rbac';
+import { isAdminRole, Role } from '@/lib/rbac';
 import { prisma } from '@medical-tourism-project/shared-utilities';
 import { sendEmail } from '@/lib/email';
 import { createNotification } from '@/lib/notificationService';
+import { paymentReminderEmail } from '@/lib/email-templates';
+import { sendPaymentReminderSMS } from '@/lib/sms-templates';
 
-export async function POST(req: Request) {
+export async function POST(request: Request) {
     try {
         const session = await getServerSession(authOptions);
 
-        // Allow admin or system (cron job) to trigger reminders
-        if (session && !isAdminRole(session.user?.role)) {
+        // Allow admin sessions OR unauthenticated cron requests with valid CRON_SECRET header
+        const cronSecret = request.headers.get('x-cron-secret');
+        const validCronSecret = process.env.CRON_SECRET && cronSecret === process.env.CRON_SECRET;
+
+        if (!session && !validCronSecret) {
+            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+        }
+
+        if (session && !isAdminRole(session.user?.role as Role)) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
         }
 
         const now = new Date();
-        const oneDayFromNow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
-        const threeDaysFromNow = new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000);
-        const sevenDaysFromNow = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+        const threeDaysAgo = new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000);
 
-        // Find pending payments
+        // Find pending payments older than 3 days
         const pendingPayments = await prisma.payment.findMany({
             where: {
                 status: 'PENDING',
                 createdAt: {
-                    lte: threeDaysFromNow, // Only send reminders for payments older than 3 days
+                    lte: threeDaysAgo,
                 },
             },
             include: {
@@ -85,55 +92,37 @@ export async function POST(req: Request) {
 
             const patient = payment.case.patient;
 
-            // Send email reminder
+            // Send email reminder via template
             try {
-                const emailHtml = `
-                    <!DOCTYPE html>
-                    <html>
-                    <head>
-                        <meta charset="utf-8">
-                        <style>
-                            body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
-                            .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-                            .header { background: ${urgency === 'urgent' ? '#ef4444' : 'linear-gradient(135deg, #0284C7, #0EA5E9)'}; color: white; padding: 30px; text-align: center; border-radius: 8px 8px 0 0; }
-                            .content { background: #f9fafb; padding: 30px; border-radius: 0 0 8px 8px; }
-                            .button { display: inline-block; padding: 12px 24px; background: #0284C7; color: white; text-decoration: none; border-radius: 6px; margin: 20px 0; }
-                            .info-box { background: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid ${urgency === 'urgent' ? '#ef4444' : '#10b981'}; }
-                            .footer { text-align: center; margin-top: 30px; color: #6b7280; font-size: 14px; }
-                            .urgent { color: #ef4444; font-weight: bold; }
-                        </style>
-                    </head>
-                    <body>
-                        <div class="container">
-                            <div class="header">
-                                <h1>${urgency === 'urgent' ? '⚠️ Payment Reminder' : 'Payment Reminder'}</h1>
-                            </div>
-                            <div class="content">
-                                <p>Dear ${patient.name},</p>
-                                <p>This is a friendly reminder that you have a pending payment.</p>
-                                ${urgency === 'urgent' ? '<p class="urgent">This payment is overdue. Please complete it as soon as possible to avoid any delays in your treatment.</p>' : ''}
-                                <div class="info-box">
-                                    <p><strong>Payment Details:</strong></p>
-                                    <p>Amount: <strong>${payment.currency} ${payment.amount.toFixed(2)}</strong></p>
-                                    <p>Description: ${payment.label || payment.description || 'Treatment Payment'}</p>
-                                    <p>Payment ID: ${payment.id.slice(0, 8)}</p>
-                                    <p>Created: ${new Date(payment.createdAt).toLocaleDateString()}</p>
-                                </div>
-                                <p style="text-align: center;">
-                                    <a href="${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/patient/payments" class="button">Pay Now</a>
-                                </p>
-                                <p>If you have already made this payment, please ignore this reminder. Our system will update automatically once payment is processed.</p>
-                                <p>Best regards,<br>The AstraVeda Global Care Team</p>
-                            </div>
-                            <div class="footer">
-                                <p>This is an automated email. Please do not reply directly to this message.</p>
-                            </div>
-                        </div>
-                    </body>
-                    </html>
-                `;
+                const paymentUrl = `${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/patient/payments`;
+                const tpl = paymentReminderEmail({
+                    patientName: patient.name || 'Patient',
+                    amount: payment.amount,
+                    currency: payment.currency,
+                    description: payment.label || payment.description || 'Treatment Payment',
+                    paymentId: payment.id,
+                    daysPending: daysSinceCreated,
+                    paymentUrl,
+                    urgent: urgency === 'urgent',
+                });
+                await sendEmail(patient.email || '', tpl.subject, tpl.html);
 
-                await sendEmail(patient.email || '', subject, emailHtml);
+                // Also send SMS reminder
+                if (payment.case.patient) {
+                    const patientRecord = await import('@medical-tourism-project/shared-utilities').then(m =>
+                        m.prisma.patient.findUnique({ where: { userId: payment.case.patient!.id }, select: { phone: true } })
+                    );
+                    if (patientRecord?.phone) {
+                        await sendPaymentReminderSMS({
+                            to: patientRecord.phone,
+                            patientName: patient.name || 'Patient',
+                            amount: payment.amount,
+                            currency: payment.currency,
+                            dueDate: new Date(payment.createdAt).toLocaleDateString(),
+                            paymentUrl,
+                        }).catch(() => {/* non-blocking */});
+                    }
+                }
 
                 // Create in-app notification
                 await createNotification({

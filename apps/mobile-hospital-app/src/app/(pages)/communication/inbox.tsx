@@ -22,24 +22,24 @@ import { colors, spacing, typography, shadows } from '@/theme';
 
 const ESCALATION_TYPES: { value: EscalationType | 'ALL'; label: string; icon: string; color: string }[] = [
   { value: 'ALL', label: 'All', icon: 'mail-outline', color: colors.primary.DEFAULT },
-  { value: 'PATIENT_ESCALATION', label: 'Patient Escalations', icon: 'person-outline', color: '#FF3B30' },
-  { value: 'HOSPITAL_ISSUE', label: 'Hospital Issues', icon: 'business-outline', color: '#FF9500' },
-  { value: 'DOCTOR_CLARIFICATION', label: 'Doctor Clarifications', icon: 'medical-outline', color: '#007AFF' },
-  { value: 'INTERNAL_NOTE', label: 'Internal Notes', icon: 'document-text-outline', color: '#34C759' },
+  { value: 'PATIENT_ESCALATION', label: 'Patient Escalations', icon: 'person-outline', color: colors.status.error },
+  { value: 'HOSPITAL_ISSUE', label: 'Hospital Issues', icon: 'business-outline', color: colors.status.warning },
+  { value: 'DOCTOR_CLARIFICATION', label: 'Doctor Clarifications', icon: 'medical-outline', color: colors.status.info },
+  { value: 'INTERNAL_NOTE', label: 'Internal Notes', icon: 'document-text-outline', color: colors.status.success },
 ];
 
 const SEVERITY_COLORS: Record<EscalationSeverity, string> = {
-  LOW: '#34C759',
-  MEDIUM: '#FF9500',
-  HIGH: '#FF3B30',
-  CRITICAL: '#8B0000',
+  LOW: colors.status.success,
+  MEDIUM: colors.status.warning,
+  HIGH: colors.status.error,
+  CRITICAL: colors.status.error,
 };
 
 const STATUS_COLORS: Record<EscalationStatus, string> = {
-  OPEN: '#FF3B30',
-  IN_PROGRESS: '#FF9500',
-  RESOLVED: '#34C759',
-  CLOSED: '#8E8E93',
+  OPEN: colors.status.error,
+  IN_PROGRESS: colors.status.warning,
+  RESOLVED: colors.status.success,
+  CLOSED: colors.gray[400],
 };
 
 export default function UnifiedInboxScreen() {
@@ -93,9 +93,9 @@ export default function UnifiedInboxScreen() {
     const diffMs = deadline.getTime() - now.getTime();
     const diffHours = Math.floor(diffMs / 3600000);
 
-    if (diffMs < 0) return { status: 'BREACHED', text: 'SLA Breached', color: '#8B0000' };
-    if (diffHours < 2) return { status: 'AT_RISK', text: `${diffHours}h left`, color: '#FF9500' };
-    return { status: 'ON_TIME', text: `${Math.floor(diffHours / 24)}d left`, color: '#34C759' };
+    if (diffMs < 0) return { status: 'BREACHED', text: 'SLA Breached', color: colors.status.error };
+    if (diffHours < 2) return { status: 'AT_RISK', text: `${diffHours}h left`, color: colors.status.warning };
+    return { status: 'ON_TIME', text: `${Math.floor(diffHours / 24)}d left`, color: colors.status.success };
   };
 
   const renderEscalationItem = ({ item }: { item: Escalation }) => {

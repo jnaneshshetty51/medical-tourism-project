@@ -146,72 +146,8 @@ export const financeService = {
     endDate?: string;
     paymentMethod?: string;
   }): Promise<PaymentsResponse> => {
-    try {
-      const response = await apiClient.get<PaymentsResponse>('/api/hospital/finance/payments', { params });
-      return response.data;
-    } catch (error: any) {
-      console.warn('GetPayments API failed, using mock fallback:', error.message);
-      return {
-        payments: [
-          {
-            id: 'p1',
-            amount: 5000,
-            currency: 'USD',
-            status: 'PAID',
-            paymentMethod: 'Credit Card',
-            transactionId: 'TXN-12345',
-            receiptNumber: 'REC-001',
-            type: 'ADVANCE',
-            createdAt: new Date(Date.now() - 86400000).toISOString(),
-            dueDate: null,
-            paidDate: new Date(Date.now() - 86400000).toISOString(),
-            notes: 'Initial deposit',
-            case: {
-              id: 'c1',
-              treatmentType: 'Heart Bypass Surgery',
-              patient: {
-                id: 'pat1',
-                name: 'John Doe',
-                email: 'john.doe@example.com',
-              },
-            },
-          },
-          {
-            id: 'p2',
-            amount: 7500,
-            currency: 'USD',
-            status: 'PENDING',
-            paymentMethod: null,
-            transactionId: null,
-            receiptNumber: null,
-            type: 'BALANCE',
-            createdAt: new Date(Date.now() - 172800000).toISOString(),
-            dueDate: new Date(Date.now() + 86400000).toISOString(),
-            paidDate: null,
-            notes: 'Final balance',
-            case: {
-              id: 'c2',
-              treatmentType: 'Valve Replacement',
-              patient: {
-                id: 'pat2',
-                name: 'Jane Smith',
-                email: 'jane.smith@example.com',
-              },
-            },
-          },
-        ],
-        summary: {
-          totalRevenue: 12500,
-          paidAmount: 5000,
-          pendingAmount: 7500,
-          refundedAmount: 0,
-          totalPayments: 2,
-          paidCount: 1,
-          pendingCount: 1,
-          overdueCount: 0,
-        },
-      };
-    }
+    const response = await apiClient.get<PaymentsResponse>('/api/hospital/finance/payments', { params });
+    return response.data;
   },
 
   /**

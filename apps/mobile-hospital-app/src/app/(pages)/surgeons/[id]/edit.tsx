@@ -2,7 +2,7 @@
  * Hospital App - Edit Surgeon Screen
  */
 
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Alert, ActivityIndicator } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { surgeonsService } from '../../../../services/api/surgeons';
@@ -134,7 +134,7 @@ export default function EditSurgeonScreen() {
   if (isLoading && !data) {
     return (
       <View style={styles.center}>
-        <Text>Loading...</Text>
+        <ActivityIndicator size="large" color={colors.primary.DEFAULT} />
       </View>
     );
   }

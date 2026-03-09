@@ -86,7 +86,7 @@ export default function HomePage() {
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center">
               <Link href="/" className="text-2xl font-bold text-blue-600">
-                Hospenz
+                AstraVeda Global Care
               </Link>
             </div>
             <div className="hidden md:flex items-center space-x-8">
@@ -216,7 +216,7 @@ export default function HomePage() {
           <div className="grid md:grid-cols-2 gap-12 items-center">
             <div>
               <h2 className="text-4xl font-bold text-gray-900 mb-6">
-                Why Choose Hospenz?
+                Why Choose AstraVeda Global Care?
               </h2>
               <p className="text-lg text-gray-600 mb-8">
                 We provide end-to-end support for your medical journey, from
@@ -298,7 +298,7 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid md:grid-cols-4 gap-8">
             <div>
-              <h3 className="text-2xl font-bold text-white mb-4">Hospenz</h3>
+              <h3 className="text-2xl font-bold text-white mb-4">AstraVeda Global Care</h3>
               <p className="text-gray-400">
                 Your trusted partner for medical tourism and healthcare
                 services.
@@ -368,7 +368,7 @@ export default function HomePage() {
                 </li>
                 <li className="flex items-center">
                   <Mail className="h-4 w-4 mr-2" />
-                  <span>info@hospenz.com</span>
+                  <span>info@astraveda-global-care.com</span>
                 </li>
                 <li className="flex items-center">
                   <MapPin className="h-4 w-4 mr-2" />
@@ -378,7 +378,7 @@ export default function HomePage() {
             </div>
           </div>
           <div className="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
-            <p>&copy; 2025 Hospenz. All rights reserved.</p>
+            <p>&copy; 2025 AstraVeda Global Care. All rights reserved.</p>
           </div>
         </div>
       </footer>

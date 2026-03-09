@@ -146,8 +146,8 @@ export async function PATCH(request: Request) {
                     pushEnabled: pushNotifications,
                     smsEnabled: smsNotifications,
                     caseAssignment,
-                    opinionRequested,
-                    caseUpdated,
+                    ...(typeof opinionRequested === 'boolean' && { opinionRequested }),
+                    ...(typeof caseUpdated === 'boolean' && { caseUpdated }),
                 },
             });
         }

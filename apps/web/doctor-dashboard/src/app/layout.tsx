@@ -6,8 +6,8 @@ import { Providers } from './providers';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'Hospenz Doctor Dashboard',
-  description: 'Doctor Dashboard for Hospenz Medical Tourism Platform',
+  title: 'AstraVeda Global Care Doctor Dashboard',
+  description: 'Doctor Dashboard for AstraVeda Global Care Medical Tourism Platform',
 };
 
 export default function RootLayout({

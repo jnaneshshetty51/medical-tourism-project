@@ -90,44 +90,7 @@ export const patientsService = {
       const response = await apiClient.get<PatientsResponse>('/api/admin/patients', { params });
       return response.data;
     } catch (error: any) {
-      // Mock data for development
-      return {
-        patients: [
-          {
-            id: '1',
-            anonymizedId: 'PAT-2024-001',
-            country: 'USA',
-            language: 'en',
-            consentAccepted: true,
-            legalAcceptance: {
-              termsAccepted: true,
-              privacyAccepted: true,
-              dataSharingAccepted: true,
-              medicalDisclaimerAccepted: true,
-              acceptedAt: new Date().toISOString(),
-            },
-            cases: [
-              {
-                id: 'case1',
-                patientId: '1',
-                status: 'TREATMENT',
-                treatmentType: 'Cardiac Surgery',
-                caseManager: { id: 'm1', name: 'John Manager', email: 'john@example.com' },
-                isLocked: false,
-                isPaused: false,
-                isCancelled: false,
-                createdAt: new Date().toISOString(),
-                updatedAt: new Date().toISOString(),
-              },
-            ],
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-          },
-        ],
-        total: 1,
-        page: 1,
-        limit: 20,
-      };
+      throw error;
     }
   },
 
@@ -198,8 +161,7 @@ export const patientsService = {
       const response = await apiClient.get<CaseTimelineEntry[]>(`/api/admin/cases/${caseId}/timeline`);
       return response.data;
     } catch (error: any) {
-      // Mock data
-      return [];
+      throw error;
     }
   },
 

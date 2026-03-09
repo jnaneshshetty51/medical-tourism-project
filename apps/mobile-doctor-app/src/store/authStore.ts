@@ -149,7 +149,7 @@ export const useAuthStore = create<AuthState>()(
                 await authService.getCurrentUser();
               } catch (error: any) {
                 // Token is invalid or expired, clear auth
-                console.log('Token validation failed:', error?.message);
+                console.error('Token validation failed:', error?.message);
                 get().logout();
               }
             } catch (parseError) {

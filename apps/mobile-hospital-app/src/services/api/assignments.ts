@@ -29,47 +29,10 @@ export const assignmentsService = {
    * Get all assignments for a case
    */
   getByCaseId: async (caseId: string): Promise<AssignmentsResponse> => {
-    // In a real scenario, this would come from the API
-    // const response = await apiClient.get<AssignmentsResponse>(
-    //   `/api/hospital/cases/${caseId}/assignments`
-    // );
-    // return response.data;
-
-    // Mock Data for development
-    return {
-      assignments: [
-        {
-          id: 'as1',
-          caseId,
-          doctorId: 'd1',
-          role: 'PRIMARY',
-          notes: 'Leading the cardiac surgery team.',
-          assignedBy: 'Admin',
-          assignedAt: '2023-11-20T10:00:00Z',
-          dueDate: null,
-          doctor: {
-            id: 'd1',
-            name: 'Dr. James Wilson',
-            specialization: 'Cardiac Surgery',
-          },
-        },
-        {
-          id: 'as2',
-          caseId,
-          doctorId: 'd2',
-          role: 'CONSULTANT',
-          notes: 'Providing neurological consultation.',
-          assignedBy: 'Admin',
-          assignedAt: '2023-11-21T09:00:00Z',
-          dueDate: null,
-          doctor: {
-            id: 'd2',
-            name: 'Dr. Sarah Smith',
-            specialization: 'Neurology',
-          },
-        },
-      ],
-    };
+    const response = await apiClient.get<AssignmentsResponse>(
+      `/api/hospital/cases/${caseId}/assignments`
+    );
+    return response.data;
   },
 
   /**

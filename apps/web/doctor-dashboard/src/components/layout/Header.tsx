@@ -37,7 +37,7 @@ export function Header() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           <Link href="/dashboard" className="flex items-center gap-2">
-            <span className="text-2xl font-bold text-blue-600">Hospenz</span>
+            <span className="text-2xl font-bold text-blue-600">AstraVeda Global Care</span>
             <span className="text-sm text-gray-500">Doctor Portal</span>
           </Link>
 

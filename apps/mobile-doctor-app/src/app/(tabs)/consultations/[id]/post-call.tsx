@@ -66,21 +66,14 @@ export default function PostCallSummaryScreen() {
   };
 
   const handleSaveNotes = async () => {
-    if (!appointmentId) return;
+    if (!appointmentId || !notes.trim()) return;
 
     setSaving(true);
     try {
-      // TODO: Implement API call to save post-call notes
-      // await appointmentsService.addPostCallNotes(appointmentId, notes);
-      
+      await appointmentsService.addPostCallNotes(appointmentId, notes.trim());
+      queryClient.invalidateQueries({ queryKey: ['appointment', appointmentId] });
       Alert.alert('Success', 'Notes saved successfully', [
-        {
-          text: 'OK',
-          onPress: () => {
-            queryClient.invalidateQueries({ queryKey: ['appointment', appointmentId] });
-            router.back();
-          },
-        },
+        { text: 'OK', onPress: () => router.back() },
       ]);
     } catch (error: any) {
       Alert.alert('Error', error.message || 'Failed to save notes');

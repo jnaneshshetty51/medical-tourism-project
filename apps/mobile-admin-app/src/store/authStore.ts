@@ -59,7 +59,7 @@ export const useAuthStore = create<AuthState>()(
       user: null,
       token: null,
       isAuthenticated: false,
-      isLoading: false,
+      isLoading: true, // start true — index.tsx waits for checkAuth() to validate with server
       error: null,
 
       login: async (email: string, password: string) => {
@@ -129,37 +129,44 @@ export const useAuthStore = create<AuthState>()(
       },
 
       checkAuth: async () => {
+        set({ isLoading: true });
         try {
           const token = await SecureStore.getItemAsync('auth_token');
-          const userStr = await SecureStore.getItemAsync('user');
 
-          if (token && userStr) {
-            try {
-              const user: AdminUser = JSON.parse(userStr);
+          if (!token) {
+            set({ user: null, token: null, isAuthenticated: false, isLoading: false });
+            return;
+          }
 
-              // Refresh permissions based on role
-              const permissions = getRolePermissions(user.role);
-              const updatedUser = { ...user, permissions };
+          // Validate the token against the server — never trust local storage alone
+          try {
+            const { authService } = await import('../services/api/auth');
+            const data = await authService.getCurrentUser();
+            const serverUser = data.user;
 
-              set({
-                user: updatedUser,
-                token,
-                isAuthenticated: true,
-              });
-            } catch (parseError) {
-              console.error('Error parsing user data:', parseError);
-              get().logout();
+            // Ensure the stored session is still an admin role
+            const validRoles = Object.values(AdminRole);
+            if (!serverUser || !validRoles.includes(serverUser.role)) {
+              await get().logout();
+              return;
             }
-          } else {
-            set({
-              user: null,
-              token: null,
-              isAuthenticated: false,
-            });
+
+            const permissions = getRolePermissions(serverUser.role as AdminRole);
+            const user: AdminUser = { ...serverUser, permissions };
+
+            // Refresh SecureStore with latest server data
+            await SecureStore.setItemAsync('user', JSON.stringify(user));
+
+            set({ user, token, isAuthenticated: true, isLoading: false });
+          } catch {
+            // Token rejected by server (expired / revoked) — force logout
+            await get().logout();
           }
         } catch (error) {
           console.error('Error checking auth:', error);
-          get().logout();
+          await get().logout();
+        } finally {
+          set({ isLoading: false });
         }
       },
 

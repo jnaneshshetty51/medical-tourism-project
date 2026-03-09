@@ -256,9 +256,9 @@ export default function PatientProfileScreen() {
         style={styles.medicalProfileButton}
         onPress={() => router.push(`/(pages)/cases/${id}/patient-profile/medical`)}
       >
-        <Ionicons name="medical-outline" size={20} color="#fff" />
+        <Ionicons name="medical-outline" size={20} color={colors.text.inverse} />
         <Text style={styles.medicalProfileButtonText}>View Medical Profile</Text>
-        <Ionicons name="chevron-forward" size={20} color="#fff" />
+        <Ionicons name="chevron-forward" size={20} color={colors.text.inverse} />
       </TouchableOpacity>
     </ScrollView>
   );

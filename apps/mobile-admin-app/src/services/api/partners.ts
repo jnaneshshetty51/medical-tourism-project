@@ -69,33 +69,7 @@ export const partnersService = {
       const response = await apiClient.get<PartnersResponse>('/api/admin/partners', { params });
       return response.data;
     } catch (error: any) {
-      // Mock data for development
-      return {
-        partners: [
-          {
-            id: '1',
-            name: 'Travel Partner ABC',
-            type: 'TRAVEL',
-            country: 'India',
-            city: 'Mumbai',
-            status: 'PENDING_APPROVAL',
-            onboardingStatus: 'KYC_PENDING',
-            kycStatus: 'PENDING',
-            licenseStatus: 'NOT_SUBMITTED',
-            accreditationStatus: 'NOT_SUBMITTED',
-            mouStatus: 'NOT_UPLOADED',
-            rateCardStatus: 'NOT_SUBMITTED',
-            goLiveStatus: 'PENDING',
-            contactEmail: 'contact@travelpartner.com',
-            contactPhone: '+91 1234567890',
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-          },
-        ],
-        total: 1,
-        page: 1,
-        limit: 20,
-      };
+      throw error;
     }
   },
 

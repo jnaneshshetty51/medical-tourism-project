@@ -202,22 +202,7 @@ export const reportsService = {
       const response = await apiClient.get<ScheduledReport[]>('/api/admin/reports/scheduled');
       return response.data;
     } catch (error: any) {
-      console.warn('⚠️ Backend unreachable. Using MOCK scheduled reports for development.');
-      return [
-        {
-          id: '1',
-          reportType: 'COUNTRY_WISE_CASES',
-          format: 'PDF',
-          frequency: 'weekly',
-          filters: {
-            timePeriod: '30d',
-          },
-          recipients: ['admin@astraveda.com'],
-          enabled: true,
-          nextRun: new Date(Date.now() + 86400000).toISOString(),
-          createdAt: new Date().toISOString(),
-        }
-      ];
+      throw error;
     }
   },
 

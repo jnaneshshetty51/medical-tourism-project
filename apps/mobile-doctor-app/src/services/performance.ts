@@ -103,7 +103,7 @@ class PerformanceService {
 
       if (removedCount > 0) {
         await this.persistMetrics();
-        console.log(`Performance: Cleaned up ${removedCount} old metrics`);
+        if (__DEV__) console.log(`Performance: Cleaned up ${removedCount} old metrics`);
       }
     } catch (error) {
       console.error('Performance cleanup error:', error);
@@ -513,7 +513,7 @@ class PerformanceService {
 
       if (removedCount > 0) {
         await this.persistMetrics();
-        console.log(`Performance: Cleaned up ${removedCount} old metrics`);
+        if (__DEV__) console.log(`Performance: Cleaned up ${removedCount} old metrics`);
       }
     } catch (error) {
       console.error('Performance cleanup error:', error);

@@ -6,31 +6,31 @@ import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'Hospenz - Medical Tourism Platform | Affordable World-Class Healthcare',
+  title: 'AstraVeda Global Care - Medical Tourism Platform | Affordable World-Class Healthcare',
   description: 'World-class medical treatments at affordable prices. Connect with top hospitals and doctors for your healthcare journey. Save up to 70% on medical costs.',
   keywords: 'medical tourism, healthcare, treatment, hospital, doctor, surgery, medical travel, affordable healthcare, international hospitals, medical tourism India',
-  authors: [{ name: 'Hospenz' }],
-  creator: 'Hospenz',
-  publisher: 'Hospenz',
+  authors: [{ name: 'AstraVeda Global Care' }],
+  creator: 'AstraVeda Global Care',
+  publisher: 'AstraVeda Global Care',
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: 'https://hospenz.com',
-    siteName: 'Hospenz',
-    title: 'Hospenz - Medical Tourism Platform',
+    url: 'https://astraveda-global-care.com',
+    siteName: 'AstraVeda Global Care',
+    title: 'AstraVeda Global Care - Medical Tourism Platform',
     description: 'World-class medical treatments at affordable prices. Connect with top hospitals and doctors for your healthcare journey.',
     images: [
       {
         url: '/og-image.jpg',
         width: 1200,
         height: 630,
-        alt: 'Hospenz Medical Tourism Platform',
+        alt: 'AstraVeda Global Care Medical Tourism Platform',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Hospenz - Medical Tourism Platform',
+    title: 'AstraVeda Global Care - Medical Tourism Platform',
     description: 'World-class medical treatments at affordable prices.',
     images: ['/og-image.jpg'],
   },

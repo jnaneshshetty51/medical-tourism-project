@@ -168,7 +168,7 @@ export function useSyncQueue() {
       const failCount = results.filter(r => !r.success).length;
       
       if (successCount > 0) {
-        console.log(`Synced ${successCount} item(s) successfully`);
+        if (__DEV__) console.log(`Synced ${successCount} item(s) successfully`);
       }
       if (failCount > 0) {
         console.warn(`${failCount} item(s) failed to sync`);

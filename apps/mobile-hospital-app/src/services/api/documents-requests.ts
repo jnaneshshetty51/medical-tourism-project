@@ -71,89 +71,12 @@ export const documentsRequestsService = {
     priority?: string;
     caseId?: string;
   }): Promise<DocumentsRequestsResponse> => {
-    // In a real scenario, this would come from the API
-    // const response = await apiClient.get<{ requests: DocumentRequest[] }>('/api/hospital/documents/requests', { params });
-    // const requests = response.data.requests;
+    const response = await apiClient.get<{ requests: DocumentRequest[] }>(
+      '/api/hospital/documents/requests',
+      { params }
+    );
+    const requests = response.data.requests;
 
-    // Mock Data for development
-    const requests: DocumentRequest[] = [
-      {
-        id: 'dr1',
-        documentType: 'PASSPORT_COPY',
-        description: 'Need a clear copy of the patient passport for visa processing.',
-        status: 'PENDING',
-        priority: 'HIGH',
-        expiryDate: '2024-06-30',
-        autoReminderEnabled: true,
-        reminderFrequency: 2,
-        createdAt: '2023-11-20T10:00:00Z',
-        updatedAt: '2023-11-20T10:00:00Z',
-        case: {
-          id: 'c1',
-          treatmentType: 'Heart Bypass Surgery',
-          patient: {
-            id: 'p1',
-            name: 'John Doe',
-            email: 'john.doe@example.com',
-            phone: '+1 234 567 8901',
-          },
-        },
-        fulfilledDocument: null,
-      },
-      {
-        id: 'dr2',
-        documentType: 'MEDICAL_RECORDS',
-        description: 'Previous cardiology reports and ECG results.',
-        status: 'COMPLETED',
-        priority: 'NORMAL',
-        expiryDate: null,
-        autoReminderEnabled: false,
-        reminderFrequency: 0,
-        createdAt: '2023-11-15T09:00:00Z',
-        updatedAt: '2023-11-18T14:30:00Z',
-        case: {
-          id: 'c1',
-          treatmentType: 'Heart Bypass Surgery',
-          patient: {
-            id: 'p1',
-            name: 'John Doe',
-            email: 'john.doe@example.com',
-            phone: '+1 234 567 8901',
-          },
-        },
-        fulfilledDocument: {
-          id: 'doc2',
-          name: 'ecg_report.pdf',
-          url: 'https://example.com/docs/ecg_report.pdf',
-        },
-      },
-      {
-        id: 'dr3',
-        documentType: 'VISA_DOCUMENT',
-        description: 'Patient visa for medical travel.',
-        status: 'OVERDUE',
-        priority: 'URGENT',
-        expiryDate: '2023-11-15',
-        autoReminderEnabled: true,
-        reminderFrequency: 1,
-        isOverdue: true,
-        createdAt: '2023-11-01T10:00:00Z',
-        updatedAt: '2023-11-01T10:00:00Z',
-        case: {
-          id: 'c2',
-          treatmentType: 'Knee Replacement',
-          patient: {
-            id: 'p2',
-            name: 'Jane Smith',
-            email: 'jane.smith@example.com',
-            phone: '+1 234 567 8902',
-          },
-        },
-        fulfilledDocument: null,
-      },
-    ];
-
-    // Calculate summary
     const summary = {
       total: requests.length,
       pending: requests.filter((r) => r.status === 'PENDING').length,
@@ -192,9 +115,11 @@ export const documentsRequestsService = {
    * Update document request status
    */
   updateStatus: async (id: string, status: string): Promise<{ request: DocumentRequest }> => {
-    // For now, return the request - backend endpoint may need to be added
-    const { request } = await documentsRequestsService.getById(id);
-    return { request: { ...request, status } };
+    const response = await apiClient.put<{ request: DocumentRequest }>(
+      `/api/hospital/documents/requests/${id}`,
+      { status }
+    );
+    return response.data;
   },
 
   /**

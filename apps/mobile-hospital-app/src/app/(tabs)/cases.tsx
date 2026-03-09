@@ -7,6 +7,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { casesService, HospitalCase } from '../../services/api/cases';
 import { doctorsService } from '../../services/api/doctors';
+import { assignmentsService } from '../../services/api/assignments';
 import { Ionicons } from '@expo/vector-icons';
 import { useState, useMemo, useEffect } from 'react';
 import { colors, spacing, typography, shadows } from '../../theme';
@@ -316,17 +317,13 @@ export default function CasesScreen() {
   // Bulk assign doctor mutation
   const bulkAssignMutation = useMutation({
     mutationFn: async ({ caseIds, doctorId }: { caseIds: string[]; doctorId: string }) => {
-      // Assign doctor to each case
-      const assignments = await Promise.all(
+      // Assign doctor to each case using authenticated API client
+      await Promise.all(
         caseIds.map(caseId =>
-          fetch(`/api/hospital/doctors/${doctorId}/assign`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ caseId, role: 'PRIMARY' }),
-          }).catch(() => ({ ok: false }))
+          assignmentsService.create(caseId, { doctorId, role: 'PRIMARY' })
         )
       );
-      return { success: assignments.every(a => a.ok) };
+      return { success: true };
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['hospital-cases'] });
@@ -649,18 +646,18 @@ export default function CasesScreen() {
 
   const getStatusConfig = (status: string) => {
     const configs: Record<string, { color: string; bgColor: string }> = {
-      'NEW_REQUEST': { color: '#007AFF', bgColor: '#007AFF15' },
-      'PENDING_ASSIGNMENT': { color: '#FF9500', bgColor: '#FF950015' },
-      'UNDER_REVIEW': { color: '#AF52DE', bgColor: '#AF52DE15' },
-      'ADDITIONAL_INFO_REQUESTED': { color: '#AF52DE', bgColor: '#AF52DE15' },
-      'OPINION_SUBMITTED': { color: '#5856D6', bgColor: '#5856D615' },
-      'ESTIMATE_SUBMITTED': { color: '#5856D6', bgColor: '#5856D615' },
-      'PATIENT_CONFIRMED': { color: '#34C759', bgColor: '#34C75915' },
-      'ADMISSION_SCHEDULED': { color: '#34C759', bgColor: '#34C75915' },
-      'TREATMENT_ONGOING': { color: '#5856D6', bgColor: '#5856D615' },
-      'DISCHARGED': { color: '#8E8E93', bgColor: '#8E8E9315' },
-      'FOLLOW_UP': { color: '#8E8E93', bgColor: '#8E8E9315' },
-      'CLOSED': { color: '#333333', bgColor: '#33333315' },
+      'NEW_REQUEST': { color: colors.status.info, bgColor: colors.status.infoLight },
+      'PENDING_ASSIGNMENT': { color: colors.status.warning, bgColor: colors.status.warningLight },
+      'UNDER_REVIEW': { color: colors.primary.light, bgColor: colors.primary.subtle },
+      'ADDITIONAL_INFO_REQUESTED': { color: colors.primary.light, bgColor: colors.primary.subtle },
+      'OPINION_SUBMITTED': { color: colors.primary.DEFAULT, bgColor: colors.primary.subtle },
+      'ESTIMATE_SUBMITTED': { color: colors.primary.DEFAULT, bgColor: colors.primary.subtle },
+      'PATIENT_CONFIRMED': { color: colors.status.success, bgColor: colors.status.successLight },
+      'ADMISSION_SCHEDULED': { color: colors.status.success, bgColor: colors.status.successLight },
+      'TREATMENT_ONGOING': { color: colors.primary.DEFAULT, bgColor: colors.primary.subtle },
+      'DISCHARGED': { color: colors.gray[400], bgColor: colors.gray[100] },
+      'FOLLOW_UP': { color: colors.gray[400], bgColor: colors.gray[100] },
+      'CLOSED': { color: colors.text.primary, bgColor: colors.gray[200] },
     };
     return configs[status] || { color: colors.text.secondary, bgColor: colors.gray[100] };
   };
@@ -699,7 +696,7 @@ export default function CasesScreen() {
             {error instanceof Error ? error.message : 'Unable to load cases. Please check your connection.'}
           </Text>
           <TouchableOpacity style={styles.retryButton} onPress={() => refetch()}>
-            <Ionicons name="refresh" size={20} color="#fff" />
+            <Ionicons name="refresh" size={20} color={colors.text.inverse} />
             <Text style={styles.retryText}>Retry</Text>
           </TouchableOpacity>
         </View>
@@ -1249,22 +1246,22 @@ export default function CasesScreen() {
 
 function getStatusColor(status: string): string {
   const statusColors: Record<string, string> = {
-    'NEW_REQUEST': '#007AFF',
-    'PENDING_ASSIGNMENT': '#FF9500',
-    'UNDER_REVIEW': '#AF52DE',
-    'ADDITIONAL_INFO_REQUESTED': '#AF52DE',
-    'OPINION_SUBMITTED': '#5856D6',
-    'ESTIMATE_SUBMITTED': '#5856D6',
-    'PATIENT_CONFIRMED': '#34C759',
-    'ADMISSION_SCHEDULED': '#34C759',
-    'TREATMENT_ONGOING': '#5856D6',
-    'DISCHARGED': '#8E8E93',
-    'FOLLOW_UP': '#8E8E93',
-    'CLOSED': '#333333',
-    'ACTIVE': '#007AFF',
-    'COMPLETED': '#8E8E93',
+    'NEW_REQUEST': colors.status.info,
+    'PENDING_ASSIGNMENT': colors.status.warning,
+    'UNDER_REVIEW': colors.primary.light,
+    'ADDITIONAL_INFO_REQUESTED': colors.primary.light,
+    'OPINION_SUBMITTED': colors.primary.DEFAULT,
+    'ESTIMATE_SUBMITTED': colors.primary.DEFAULT,
+    'PATIENT_CONFIRMED': colors.status.success,
+    'ADMISSION_SCHEDULED': colors.status.success,
+    'TREATMENT_ONGOING': colors.primary.DEFAULT,
+    'DISCHARGED': colors.gray[400],
+    'FOLLOW_UP': colors.gray[400],
+    'CLOSED': colors.text.primary,
+    'ACTIVE': colors.status.info,
+    'COMPLETED': colors.gray[400],
   };
-  return statusColors[status] || '#8E8E93';
+  return statusColors[status] || colors.gray[400];
 }
 
 // Calculate spacing values that require division
@@ -1305,7 +1302,7 @@ const styles = StyleSheet.create({
     fontWeight: typography.fontWeight.medium,
   },
   filterTextActive: {
-    color: '#fff',
+    color: colors.text.inverse,
   },
   actionButtons: {
     flexDirection: 'row',
@@ -1333,7 +1330,7 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#FF3B30',
+    backgroundColor: colors.status.error,
   },
   bulkActionsBar: {
     flexDirection: 'row',

@@ -28,11 +28,11 @@ import {
 import { colors, spacing, typography, shadows } from '@/theme';
 
 const CATEGORY_COLORS: Record<string, string> = {
-  FEATURE: '#007AFF',
-  INTEGRATION: '#34C759',
-  PAYMENT: '#FF3B30',
-  COMMUNICATION: '#FF9500',
-  ANALYTICS: '#8E8E93',
+  FEATURE: colors.status.info,
+  INTEGRATION: colors.status.success,
+  PAYMENT: colors.status.error,
+  COMMUNICATION: colors.status.warning,
+  ANALYTICS: colors.gray[400],
 };
 
 export default function SystemControlsScreen() {
@@ -135,11 +135,11 @@ export default function SystemControlsScreen() {
   const getStatusColor = (status: FeatureToggleStatus) => {
     switch (status) {
       case 'ENABLED':
-        return '#34C759';
+        return colors.status.success;
       case 'DISABLED':
-        return '#8E8E93';
+        return colors.gray[400];
       case 'CONDITIONAL':
-        return '#FF9500';
+        return colors.status.warning;
       default:
         return colors.text.secondary;
     }
@@ -263,7 +263,7 @@ export default function SystemControlsScreen() {
                       value={isEnabled}
                       onValueChange={(value) => handleFeatureToggle(toggle, value)}
                       trackColor={{ false: colors.gray[300], true: categoryColor }}
-                      thumbColor={isEnabled ? '#fff' : colors.gray[400]}
+                      thumbColor={isEnabled ? colors.text.inverse : colors.gray[400]}
                     />
                   </View>
                   <View style={styles.toggleFooter}>
@@ -307,7 +307,7 @@ export default function SystemControlsScreen() {
                     value={country.enabled}
                     onValueChange={(value) => handleCountryToggle(country, value)}
                     trackColor={{ false: colors.gray[300], true: colors.primary.DEFAULT }}
-                    thumbColor={country.enabled ? '#fff' : colors.gray[400]}
+                    thumbColor={country.enabled ? colors.text.inverse : colors.gray[400]}
                   />
                 </View>
 
@@ -326,7 +326,7 @@ export default function SystemControlsScreen() {
                             value={enabled}
                             onValueChange={(value) => handleCountryFeatureToggle(country, featureKey, value)}
                             trackColor={{ false: colors.gray[300], true: colors.primary.DEFAULT }}
-                            thumbColor={enabled ? '#fff' : colors.gray[400]}
+                            thumbColor={enabled ? colors.text.inverse : colors.gray[400]}
                           />
                         </View>
                       );
@@ -368,11 +368,11 @@ export default function SystemControlsScreen() {
               <View key={treatment.id} style={styles.treatmentCard}>
                 <View style={styles.treatmentHeader}>
                   <View style={styles.treatmentLeft}>
-                    <View style={[styles.treatmentIcon, { backgroundColor: treatment.enabled ? '#34C75920' : '#8E8E9320' }]}>
+                    <View style={[styles.treatmentIcon, { backgroundColor: treatment.enabled ? colors.status.successLight : colors.gray[100] }]}>
                       <Ionicons
                         name="medical"
                         size={24}
-                        color={treatment.enabled ? '#34C759' : '#8E8E93'}
+                        color={treatment.enabled ? colors.status.success : colors.gray[400]}
                       />
                     </View>
                     <View style={styles.treatmentInfo}>
@@ -385,7 +385,7 @@ export default function SystemControlsScreen() {
                     value={treatment.enabled}
                     onValueChange={(value) => handleTreatmentToggle(treatment, value)}
                     trackColor={{ false: colors.gray[300], true: colors.primary.DEFAULT }}
-                    thumbColor={treatment.enabled ? '#fff' : colors.gray[400]}
+                    thumbColor={treatment.enabled ? colors.text.inverse : colors.gray[400]}
                   />
                 </View>
 

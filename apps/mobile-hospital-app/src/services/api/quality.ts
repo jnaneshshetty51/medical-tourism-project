@@ -106,59 +106,8 @@ export const qualityService = {
   getTestimonials: async (params?: {
     status?: string;
   }): Promise<TestimonialsResponse> => {
-    // In a real scenario, this would come from the API
-    // const response = await apiClient.get<TestimonialsResponse>('/api/hospital/quality/testimonials', { params });
-    // return response.data;
-
-    // Returning mock data for development
-    return {
-      testimonials: [
-        {
-          id: '1',
-          patientName: 'John Smith',
-          patientCountry: 'USA',
-          patientAge: 45,
-          rating: 5,
-          title: 'Excellent Care',
-          content: 'The doctors and staff were amazing. The procedure went smoothly and I felt well taken care of.',
-          status: 'PUBLISHED',
-          isFeatured: true,
-          isVerified: true,
-          treatmentType: 'Cardiac Surgery',
-          treatmentDate: '2023-11-15',
-          photos: [],
-          helpfulCount: 12,
-          viewCount: 154,
-          hospitalResponse: 'Thank you John! We are glad you had a positive experience.',
-          createdAt: '2023-11-20T10:00:00Z',
-          updatedAt: '2023-11-20T10:00:00Z',
-        },
-        {
-          id: '2',
-          patientName: 'Sarah Wilson',
-          patientCountry: 'UK',
-          patientAge: 32,
-          rating: 4,
-          title: 'Great Experience',
-          content: 'Very professional clinic. The language barrier was minimal and the facilities are top notch.',
-          status: 'PUBLISHED',
-          isFeatured: false,
-          isVerified: true,
-          treatmentType: 'Orthopedics',
-          treatmentDate: '2023-10-10',
-          photos: [],
-          helpfulCount: 8,
-          viewCount: 89,
-          createdAt: '2023-10-15T14:30:00Z',
-          updatedAt: '2023-10-15T14:30:00Z',
-        },
-      ],
-      summary: {
-        averageRating: 4.8,
-        published: 24,
-        pending: 5,
-      },
-    };
+    const response = await apiClient.get<TestimonialsResponse>('/api/hospital/quality/testimonials', { params });
+    return response.data;
   },
 
   /**
@@ -202,80 +151,8 @@ export const qualityService = {
     includeTrends?: boolean;
     includeBenchmarks?: boolean;
   }): Promise<QualityMetricsResponse> => {
-    // In a real scenario, this would come from the API
-    // const response = await apiClient.get<QualityMetricsResponse>('/api/hospital/quality/metrics', { params });
-    // return response.data;
-
-    // Returning mock data for development
-    return {
-      metrics: [
-        {
-          id: '1',
-          treatmentType: 'Cardiac Surgery',
-          totalCases: 124,
-          successfulCases: 121,
-          successRate: 97.6,
-          satisfactionScore: 4.9,
-          complicationCount: 2,
-          periodStart: '2023-01-01',
-          periodEnd: '2023-12-31',
-        },
-        {
-          id: '2',
-          treatmentType: 'Orthopedics',
-          totalCases: 156,
-          successfulCases: 152,
-          successRate: 97.4,
-          satisfactionScore: 4.7,
-          complicationCount: 3,
-          periodStart: '2023-01-01',
-          periodEnd: '2023-12-31',
-        },
-        {
-          id: '3',
-          treatmentType: 'Neurology',
-          totalCases: 84,
-          successfulCases: 80,
-          successRate: 95.2,
-          satisfactionScore: 4.6,
-          complicationCount: 4,
-          periodStart: '2023-01-01',
-          periodEnd: '2023-12-31',
-        },
-      ],
-      overall: {
-        totalCases: 364,
-        overallSuccessRate: 96.8,
-        averageSatisfaction: 4.75,
-        totalComplications: 9,
-      },
-      trends: {
-        successRate: [
-          { period: '2023-Q1', value: 95.8 },
-          { period: '2023-Q2', value: 96.2 },
-          { period: '2023-Q3', value: 96.5 },
-          { period: '2023-Q4', value: 96.8 },
-        ],
-        satisfaction: [
-          { period: '2023-Q1', value: 4.6 },
-          { period: '2023-Q2', value: 4.65 },
-          { period: '2023-Q3', value: 4.7 },
-          { period: '2023-Q4', value: 4.75 },
-        ],
-        complications: [
-          { period: '2023-Q1', value: 3 },
-          { period: '2023-Q2', value: 2 },
-          { period: '2023-Q3', value: 2 },
-          { period: '2023-Q4', value: 2 },
-        ],
-      },
-      benchmarks: {
-        successRate: 94.5,
-        satisfaction: 4.5,
-        complicationRate: 4.2,
-        recoveryDays: 12,
-      },
-    };
+    const response = await apiClient.get<QualityMetricsResponse>('/api/hospital/quality/metrics', { params });
+    return response.data;
   },
 
   /**
@@ -298,44 +175,16 @@ export const qualityService = {
    * Report an incident
    */
   reportIncident: async (data: Omit<Incident, 'id' | 'createdAt' | 'status'>): Promise<Incident> => {
-    // const response = await apiClient.post('/api/hospital/quality/incidents', data);
-    // return response.data;
-    console.log('Reporting incident:', data);
-    return {
-      id: Math.random().toString(36).substring(7),
-      ...data,
-      status: 'OPEN',
-      createdAt: new Date().toISOString(),
-    };
+    const response = await apiClient.post<{ incident: Incident }>('/api/hospital/quality/incidents', data);
+    return response.data.incident;
   },
 
   /**
    * Get incidents
    */
   getIncidents: async (): Promise<Incident[]> => {
-    // const response = await apiClient.get('/api/hospital/quality/incidents');
-    // return response.data;
-    return [
-      {
-        id: '1',
-        caseId: '123',
-        type: 'SOP_VIOLATION',
-        severity: 'MEDIUM',
-        description: 'Patient discharge delayed due to missing paperwork.',
-        status: 'OPEN',
-        createdAt: new Date(Date.now() - 86400000).toISOString(),
-      },
-      {
-        id: '2',
-        caseId: '124',
-        type: 'COMPLICATION',
-        severity: 'CRITICAL',
-        description: 'Post-op infection detected. Immediate intervention required.',
-        status: 'ESCALATED',
-        createdAt: new Date(Date.now() - 172800000).toISOString(),
-        platformInterventionRequired: true,
-      }
-    ];
+    const response = await apiClient.get<{ incidents: Incident[] }>('/api/hospital/quality/incidents');
+    return response.data.incidents;
   }
 };
 

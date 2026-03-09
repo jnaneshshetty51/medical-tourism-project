@@ -61,6 +61,13 @@ export async function GET() {
 }
 
 /**
+ * PATCH - Update hospital user profile (alias for PUT)
+ */
+export async function PATCH(req: Request) {
+    return PUT(req);
+}
+
+/**
  * PUT - Update hospital user profile
  */
 export async function PUT(req: Request) {

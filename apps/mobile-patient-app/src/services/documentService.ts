@@ -22,6 +22,25 @@ interface DocumentsResponse {
 
 export const documentService = {
     /**
+     * Get all documents for the authenticated patient across all cases
+     */
+    getAllDocuments: async (): Promise<Document[]> => {
+        try {
+            const response = await retryRequest(() =>
+                apiClient.get<DocumentsResponse>('/api/patient/documents')
+            );
+            return response.data.documents || [];
+        } catch (error) {
+            console.error('Error fetching all documents:', error);
+            const apiError = error as ApiError;
+            if (apiError.type === ErrorType.UNAUTHORIZED || apiError.type === ErrorType.FORBIDDEN) {
+                throw apiError;
+            }
+            return [];
+        }
+    },
+
+    /**
      * Get all documents for a case
      */
     getDocuments: async (caseId: string): Promise<Document[]> => {

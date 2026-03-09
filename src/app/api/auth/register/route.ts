@@ -2,9 +2,19 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@medical-tourism-project/shared-utilities';
 import bcrypt from 'bcryptjs';
 import { createVerificationToken, sendVerificationEmail } from '@/lib/auth-utils';
+import { sendEmail } from '@/lib/email';
+import { welcomeEmail } from '@/lib/email-templates';
+import { checkRateLimit, getRateLimitKey, rateLimitExceededResponse } from '@/lib/rateLimit';
 
 export async function POST(req: Request) {
     try {
+        // Rate limiting: 5 registration attempts per IP per 15 minutes
+        const rateLimitKey = getRateLimitKey(req, 'auth:register');
+        const rateLimit = checkRateLimit(rateLimitKey, { limit: 5, windowSeconds: 900 });
+        if (!rateLimit.allowed) {
+            return rateLimitExceededResponse(rateLimit.resetAt);
+        }
+
         const { name, email, password } = await req.json();
 
         if (!email || !password) {
@@ -57,6 +67,18 @@ export async function POST(req: Request) {
         } catch (emailError) {
             console.error('Error sending verification email:', emailError);
             // Don't fail registration if email fails, but log it
+        }
+
+        // Send welcome email
+        try {
+            const welcomeTpl = welcomeEmail({
+                name: name || email,
+                role: 'PATIENT',
+                loginUrl: `${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/login`,
+            });
+            await sendEmail(email, welcomeTpl.subject, welcomeTpl.html);
+        } catch (emailError) {
+            console.error('Error sending welcome email:', emailError);
         }
 
         return NextResponse.json(

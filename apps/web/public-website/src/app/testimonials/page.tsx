@@ -251,7 +251,7 @@ export default function TestimonialsPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <Link href="/" className="text-2xl font-bold text-blue-600">
-              Hospenz
+              AstraVeda Global Care
             </Link>
             <div className="flex items-center space-x-6">
               <Link href="/" className="text-gray-700 hover:text-blue-600">
@@ -281,7 +281,7 @@ export default function TestimonialsPage() {
             Patient Testimonials
           </h1>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto mb-6">
-            Read real stories from patients who have successfully received treatment through Hospenz.
+            Read real stories from patients who have successfully received treatment through AstraVeda Global Care.
             Their experiences reflect our commitment to quality healthcare and exceptional service.
           </p>
           <button
@@ -501,7 +501,7 @@ export default function TestimonialsPage() {
                   className="mt-1 h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
                 />
                 <label htmlFor="hasPublishConsent" className="ml-2 text-sm text-gray-700">
-                  I consent to having my testimonial published on the Hospenz website (optional)
+                  I consent to having my testimonial published on the AstraVeda Global Care website (optional)
                 </label>
               </div>
 

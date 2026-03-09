@@ -2,7 +2,7 @@
  * Hospital App - Surgeons Screen
  */
 
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, RefreshControl, TextInput, Modal, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, RefreshControl, TextInput, Modal, ScrollView, ActivityIndicator } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { surgeonsService } from '../../services/api/surgeons';
@@ -151,7 +151,7 @@ export default function SurgeonsScreen() {
   if (isLoading && !data) {
     return (
       <View style={styles.center}>
-        <Text style={styles.loading}>Loading surgeons...</Text>
+        <ActivityIndicator size="large" color={colors.primary.DEFAULT} />
       </View>
     );
   }
@@ -160,6 +160,9 @@ export default function SurgeonsScreen() {
     return (
       <View style={styles.center}>
         <Text style={styles.error}>Error loading surgeons</Text>
+        <TouchableOpacity onPress={() => refetch()} style={styles.retryButton}>
+          <Text style={styles.retryText}>Retry</Text>
+        </TouchableOpacity>
       </View>
     );
   }
@@ -362,6 +365,19 @@ const styles = StyleSheet.create({
   error: {
     fontSize: typography.fontSize.md,
     color: colors.status.error,
+    marginBottom: spacing.base,
+    textAlign: 'center',
+  },
+  retryButton: {
+    backgroundColor: colors.primary.DEFAULT,
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.md,
+    borderRadius: 8,
+  },
+  retryText: {
+    color: '#fff',
+    fontSize: typography.fontSize.base,
+    fontWeight: typography.fontWeight.semibold,
   },
   // Search Bar
   searchContainer: {

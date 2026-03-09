@@ -27,43 +27,6 @@ export interface QuoteTemplatesResponse {
   templates: QuoteTemplate[];
 }
 
-const MOCK_TEMPLATES: QuoteTemplate[] = [
-  {
-    id: 't1',
-    name: 'General Consultation',
-    description: 'Standard consultation package',
-    category: 'Consultation',
-    procedureName: 'General Consultation',
-    currency: 'USD',
-    hospitalStayDays: 0,
-    totalStayDays: 1,
-    roomType: 'Outpatient',
-    inclusions: JSON.stringify(['Consultation fee', 'Basic Vitals']),
-    exclusions: JSON.stringify(['Lab tests', 'Medicines']),
-    notes: 'Please arrive 15 mins early',
-    termsAndConditions: 'Standard terms apply',
-    isDefault: true,
-    isActive: true,
-  },
-  {
-    id: 't2',
-    name: 'Standard Surgery',
-    description: 'Basic surgery package',
-    category: 'Surgery',
-    procedureName: 'Surgery',
-    currency: 'USD',
-    hospitalStayDays: 3,
-    totalStayDays: 5,
-    roomType: 'Private Room',
-    inclusions: JSON.stringify(['Surgery fee', 'Room charges', 'Nursing']),
-    exclusions: JSON.stringify(['Special equipment', 'Implants']),
-    notes: 'Fasting required 12 hours prior',
-    termsAndConditions: 'Advance payment required',
-    isDefault: false,
-    isActive: true,
-  }
-];
-
 export const quoteTemplatesService = {
   /**
    * Get all quote templates
@@ -73,28 +36,16 @@ export const quoteTemplatesService = {
     isActive?: boolean;
     approvalStatus?: string;
   }): Promise<QuoteTemplatesResponse> => {
-    try {
-      const response = await apiClient.get<QuoteTemplatesResponse>('/api/hospital/quotes/templates', { params });
-      return response.data;
-    } catch (error) {
-      console.log('Error fetching templates, using mock data:', error);
-      return { templates: MOCK_TEMPLATES };
-    }
+    const response = await apiClient.get<QuoteTemplatesResponse>('/api/hospital/quotes/templates', { params });
+    return response.data;
   },
 
   /**
    * Get quote template by ID
    */
   getById: async (id: string): Promise<QuoteTemplate> => {
-    try {
-      const response = await apiClient.get<{ template: QuoteTemplate }>(`/api/hospital/quotes/templates/${id}`);
-      return response.data.template;
-    } catch (error) {
-      console.log('Error fetching template by id, using mock data:', error);
-      const template = MOCK_TEMPLATES.find(t => t.id === id);
-      if (!template) throw new Error('Template not found');
-      return template;
-    }
+    const response = await apiClient.get<{ template: QuoteTemplate }>(`/api/hospital/quotes/templates/${id}`);
+    return response.data.template;
   },
 
   /**
@@ -105,7 +56,7 @@ export const quoteTemplatesService = {
       const response = await apiClient.post<{ template: QuoteTemplate }>('/api/hospital/quotes/templates', data);
       return response.data.template;
     } catch (error: any) {
-      console.log('Error creating template:', error);
+      console.error('Error creating template:', error);
       throw new Error(error.response?.data?.error || 'Failed to create template');
     }
   },
@@ -118,7 +69,7 @@ export const quoteTemplatesService = {
       const response = await apiClient.put<{ template: QuoteTemplate }>(`/api/hospital/quotes/templates/${id}`, data);
       return response.data.template;
     } catch (error: any) {
-      console.log('Error updating template:', error);
+      console.error('Error updating template:', error);
       throw new Error(error.response?.data?.error || 'Failed to update template');
     }
   },
@@ -130,7 +81,7 @@ export const quoteTemplatesService = {
     try {
       await apiClient.delete(`/api/hospital/quotes/templates/${id}`);
     } catch (error: any) {
-      console.log('Error deleting template:', error);
+      console.error('Error deleting template:', error);
       throw new Error(error.response?.data?.error || 'Failed to delete template');
     }
   },
@@ -147,7 +98,7 @@ export const quoteTemplatesService = {
       });
       return response.data;
     } catch (error: any) {
-      console.log('Error generating quote from template:', error);
+      console.error('Error generating quote from template:', error);
       throw new Error(error.response?.data?.error || 'Failed to generate quote');
     }
   },

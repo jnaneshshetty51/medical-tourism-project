@@ -1,22 +1,56 @@
-import { View, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, StyleSheet, KeyboardAvoidingView, Platform, Alert } from 'react-native';
 import { Text, TextInput, Button, Surface, useTheme, IconButton } from 'react-native-paper';
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { useAuthStore } from '../../store/authStore';
 import { GradientBackground } from '../../components/GradientBackground';
+import apiClient from '../../services/api/client';
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function LoginScreen() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState('');
     const theme = useTheme();
     const setAuth = useAuthStore(state => state.setAuth);
     const router = useRouter();
 
+    const validate = (): boolean => {
+        if (!email.trim()) { setError('Email is required'); return false; }
+        if (!EMAIL_REGEX.test(email.trim())) { setError('Please enter a valid email address'); return false; }
+        if (!password) { setError('Password is required'); return false; }
+        if (password.length < 6) { setError('Password must be at least 6 characters'); return false; }
+        return true;
+    };
+
     const handleLogin = async () => {
-        // Fake login
-        await setAuth({ email, name: 'Patient' }, 'fake-jwt-token');
-        router.replace('/(tabs)');
+        setError('');
+        if (!validate()) return;
+
+        setIsLoading(true);
+        try {
+            const response = await apiClient.post('/api/auth/login', {
+                email: email.trim().toLowerCase(),
+                password,
+            });
+            const { user, token } = response.data;
+            if (!token || !user) throw new Error('Invalid response from server');
+            await setAuth(user, token);
+            router.replace('/(tabs)');
+        } catch (err: any) {
+            if (err?.code === 'NETWORK_ERROR' || err?.code === 'CONNECTION_ERROR' || err?.code === 'TIMEOUT_ERROR') {
+                Alert.alert('Connection Error', 'Unable to reach the server. Please check your internet connection and try again.');
+            } else if (err?.status === 401 || err?.response?.status === 401) {
+                setError('Invalid email or password. Please try again.');
+            } else {
+                setError(err?.message || 'Login failed. Please try again.');
+            }
+        } finally {
+            setIsLoading(false);
+        }
     };
 
     return (
@@ -30,7 +64,7 @@ export default function LoginScreen() {
                     <Surface style={styles.logoContainer} elevation={4}>
                         <Text style={{ fontSize: 40 }}>🏥</Text>
                     </Surface>
-                    <Text variant="headlineMedium" style={styles.brandTitle}>Hospenz Patient Care</Text>
+                    <Text variant="headlineMedium" style={styles.brandTitle}>AstraVeda Global Care</Text>
                     <Text variant="bodyLarge" style={styles.subText}>Your Health, Our Priority.</Text>
                 </View>
 
@@ -40,26 +74,34 @@ export default function LoginScreen() {
                     <TextInput
                         label="Email Address"
                         value={email}
-                        onChangeText={setEmail}
+                        onChangeText={(t) => { setEmail(t); setError(''); }}
                         style={styles.input}
                         autoCapitalize="none"
+                        keyboardType="email-address"
+                        autoComplete="email"
                         mode="outlined"
                         outlineColor={theme.colors.outline}
                         activeOutlineColor={theme.colors.primary}
+                        editable={!isLoading}
                         left={<TextInput.Icon icon="email-outline" color={theme.colors.outline} />}
                     />
                     <TextInput
                         label="Password"
                         value={password}
-                        onChangeText={setPassword}
+                        onChangeText={(t) => { setPassword(t); setError(''); }}
                         secureTextEntry={!showPassword}
                         style={styles.input}
                         mode="outlined"
                         outlineColor={theme.colors.outline}
                         activeOutlineColor={theme.colors.primary}
+                        editable={!isLoading}
                         left={<TextInput.Icon icon="lock-outline" color={theme.colors.outline} />}
-                        right={<TextInput.Icon icon={showPassword ? "eye-off" : "eye"} onPress={() => setShowPassword(!showPassword)} />}
+                        right={<TextInput.Icon icon={showPassword ? 'eye-off' : 'eye'} onPress={() => setShowPassword(!showPassword)} />}
                     />
+
+                    {error ? (
+                        <Text style={styles.errorText}>{error}</Text>
+                    ) : null}
 
                     <View style={styles.forgotPasswordContainer}>
                         <Button
@@ -75,12 +117,14 @@ export default function LoginScreen() {
                     <Button
                         mode="contained"
                         onPress={handleLogin}
+                        loading={isLoading}
+                        disabled={isLoading}
                         style={styles.loginButton}
                         contentStyle={{ height: 56 }}
                         labelStyle={{ fontSize: 18, fontWeight: 'bold' }}
                         buttonColor={theme.colors.primary}
                     >
-                        Login
+                        {isLoading ? 'Signing in...' : 'Login'}
                     </Button>
 
                     <View style={styles.dividerContainer}>
@@ -90,14 +134,14 @@ export default function LoginScreen() {
                     </View>
 
                     <View style={styles.socialRow}>
-                        <IconButton icon="google" mode="contained" containerColor="#f5f5f5" iconColor="#DB4437" size={28} onPress={() => { }} />
-                        <IconButton icon="apple" mode="contained" containerColor="#f5f5f5" iconColor="black" size={28} onPress={() => { }} />
-                        <IconButton icon="facebook" mode="contained" containerColor="#f5f5f5" iconColor="#4267B2" size={28} onPress={() => { }} />
+                        <IconButton icon="google" mode="contained" containerColor="#f5f5f5" iconColor="#DB4437" size={28} onPress={() => Alert.alert('Coming Soon', 'Social login will be available soon.')} />
+                        <IconButton icon="apple" mode="contained" containerColor="#f5f5f5" iconColor="black" size={28} onPress={() => Alert.alert('Coming Soon', 'Social login will be available soon.')} />
+                        <IconButton icon="facebook" mode="contained" containerColor="#f5f5f5" iconColor="#4267B2" size={28} onPress={() => Alert.alert('Coming Soon', 'Social login will be available soon.')} />
                     </View>
                 </Surface>
 
                 <View style={styles.footer}>
-                    <Text style={{ color: 'rgba(255,255,255,0.9)', fontSize: 16 }}>New to Hospenz?</Text>
+                    <Text style={{ color: 'rgba(255,255,255,0.9)', fontSize: 16 }}>New to AstraVeda Global Care?</Text>
                     <Button
                         mode="text"
                         textColor={theme.colors.secondary}
@@ -162,6 +206,12 @@ const styles = StyleSheet.create({
     input: {
         marginBottom: 16,
         backgroundColor: '#FAFAFA',
+    },
+    errorText: {
+        color: '#B00020',
+        fontSize: 13,
+        marginBottom: 12,
+        marginLeft: 4,
     },
     forgotPasswordContainer: {
         alignItems: 'flex-end',

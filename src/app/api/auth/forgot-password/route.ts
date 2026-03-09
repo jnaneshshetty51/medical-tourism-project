@@ -1,9 +1,17 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@medical-tourism-project/shared-utilities';
 import { createVerificationToken, sendPasswordResetEmail } from '@/lib/auth-utils';
+import { checkRateLimit, getRateLimitKey, rateLimitExceededResponse } from '@/lib/rateLimit';
 
 export async function POST(req: Request) {
     try {
+        // Rate limiting: 3 requests per IP per 15 minutes
+        const rateLimitKey = getRateLimitKey(req, 'auth:forgot-password');
+        const rateLimit = checkRateLimit(rateLimitKey, { limit: 3, windowSeconds: 900 });
+        if (!rateLimit.allowed) {
+            return rateLimitExceededResponse(rateLimit.resetAt);
+        }
+
         const { email } = await req.json();
 
         if (!email) {

@@ -30,6 +30,7 @@ model User {
   // Security & Profile
   twoFactorEnabled        Boolean   @default(false)
   twoFactorSecret         String?
+  twoFactorBackupCodes    String?   // JSON array of hashed backup codes
   profileCompleted        Boolean   @default(false)
   profileOverride         Boolean   @default(false)
   phoneVerified           DateTime?
@@ -3402,6 +3403,8 @@ model NotificationPreference {
 
   // Event preferences (all default true)
   caseAssignment      Boolean @default(true)
+  opinionRequested    Boolean @default(true)
+  caseUpdated         Boolean @default(true)
   quoteAccepted       Boolean @default(true)
   quoteRejected       Boolean @default(true)
   paymentReceived     Boolean @default(true)

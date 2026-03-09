@@ -19,7 +19,7 @@ export default async function AdminLayout({
         redirect("/login");
     }
 
-    if (session.user.role !== "ADMIN" && session.user.role !== "SUPER_ADMIN") {
+    if (session.user.role !== "STAFF" && session.user.role !== "SUPER_ADMIN") {
         redirect("/");
     }
 

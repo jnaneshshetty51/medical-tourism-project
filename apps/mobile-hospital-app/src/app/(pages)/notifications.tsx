@@ -14,6 +14,7 @@ import {
   Modal,
   ScrollView,
   Switch,
+  ActivityIndicator,
 } from 'react-native';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { notificationsService } from '../../services/api/notifications';
@@ -252,7 +253,7 @@ export default function NotificationsScreen() {
   if (isLoading && !data) {
     return (
       <View style={styles.center}>
-        <Text>Loading notifications...</Text>
+        <ActivityIndicator size="large" color={colors.primary.DEFAULT} />
       </View>
     );
   }
@@ -261,6 +262,9 @@ export default function NotificationsScreen() {
     return (
       <View style={styles.center}>
         <Text style={styles.error}>Error loading notifications</Text>
+        <TouchableOpacity onPress={() => refetch()} style={styles.retryButton}>
+          <Text style={styles.retryText}>Retry</Text>
+        </TouchableOpacity>
       </View>
     );
   }
@@ -636,12 +640,12 @@ function getNotificationIcon(type: string): keyof typeof Ionicons.glyphMap {
 }
 
 function getPriorityColor(priority: string): string {
-  const colors: Record<string, string> = {
-    HIGH: '#ff3b30',
-    MEDIUM: '#FF9500',
-    LOW: '#007AFF',
+  const priorityColors: Record<string, string> = {
+    HIGH: colors.status.error,
+    MEDIUM: colors.status.warning,
+    LOW: colors.status.info,
   };
-  return colors[priority] || '#8E8E93';
+  return priorityColors[priority] || colors.gray[400];
 }
 
 const styles = StyleSheet.create({
@@ -865,6 +869,20 @@ const styles = StyleSheet.create({
   },
   error: {
     color: colors.status.error,
+    fontSize: typography.fontSize.md,
+    marginBottom: spacing.base,
+    textAlign: 'center',
+  },
+  retryButton: {
+    backgroundColor: colors.primary.DEFAULT,
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.md,
+    borderRadius: 8,
+  },
+  retryText: {
+    color: '#fff',
+    fontSize: typography.fontSize.base,
+    fontWeight: typography.fontWeight.semibold,
   },
   modalOverlay: {
     flex: 1,

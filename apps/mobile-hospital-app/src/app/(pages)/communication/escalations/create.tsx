@@ -24,17 +24,17 @@ import {
 import { colors, spacing, typography, shadows } from '@/theme';
 
 const ESCALATION_TYPES: { value: EscalationType; label: string; icon: string; color: string }[] = [
-  { value: 'PATIENT_ESCALATION', label: 'Patient Escalation', icon: 'person-outline', color: '#FF3B30' },
-  { value: 'HOSPITAL_ISSUE', label: 'Hospital Issue', icon: 'business-outline', color: '#FF9500' },
-  { value: 'DOCTOR_CLARIFICATION', label: 'Doctor Clarification', icon: 'medical-outline', color: '#007AFF' },
-  { value: 'INTERNAL_NOTE', label: 'Internal Note', icon: 'document-text-outline', color: '#34C759' },
+  { value: 'PATIENT_ESCALATION', label: 'Patient Escalation', icon: 'person-outline', color: colors.status.error },
+  { value: 'HOSPITAL_ISSUE', label: 'Hospital Issue', icon: 'business-outline', color: colors.status.warning },
+  { value: 'DOCTOR_CLARIFICATION', label: 'Doctor Clarification', icon: 'medical-outline', color: colors.status.info },
+  { value: 'INTERNAL_NOTE', label: 'Internal Note', icon: 'document-text-outline', color: colors.status.success },
 ];
 
 const SEVERITY_OPTIONS: { value: EscalationSeverity; label: string; description: string; color: string }[] = [
-  { value: 'LOW', label: 'Low', description: 'Minor issue, can be handled later', color: '#34C759' },
-  { value: 'MEDIUM', label: 'Medium', description: 'Standard priority', color: '#FF9500' },
-  { value: 'HIGH', label: 'High', description: 'Requires attention soon', color: '#FF3B30' },
-  { value: 'CRITICAL', label: 'Critical', description: 'Immediate action required', color: '#8B0000' },
+  { value: 'LOW', label: 'Low', description: 'Minor issue, can be handled later', color: colors.status.success },
+  { value: 'MEDIUM', label: 'Medium', description: 'Standard priority', color: colors.status.warning },
+  { value: 'HIGH', label: 'High', description: 'Requires attention soon', color: colors.status.error },
+  { value: 'CRITICAL', label: 'Critical', description: 'Immediate action required', color: colors.status.error },
 ];
 
 export default function CreateEscalationScreen() {

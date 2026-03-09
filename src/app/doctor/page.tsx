@@ -39,11 +39,21 @@ interface ClinicalTask {
     status: string;
 }
 
+interface TodayAppointment {
+    id: string;
+    title: string;
+    date: string;
+    type: string;
+    patient: string;
+    caseId: string;
+}
+
 export default function DoctorDashboard() {
     const { data: session } = useSession();
     const router = useRouter();
     const [stats, setStats] = useState<DashboardStats | null>(null);
     const [workQueue, setWorkQueue] = useState<ClinicalTask[]>([]);
+    const [todayAppointments, setTodayAppointments] = useState<TodayAppointment[]>([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
@@ -59,21 +69,20 @@ export default function DoctorDashboard() {
                     totalPatients: data.stats.patientCount,
                     avgResponseTime: data.stats.averageResponseTime,
                     revisionRequests: data.stats.revisionsRequested,
-                    slaWarnings: 0, // Not provided by API
+                    slaWarnings: 0,
                 });
 
-                // Map recent cases to work queue format
                 const recentTasks: ClinicalTask[] = data.recentCases.map((c: any) => ({
                     id: c.id,
-                    type: 'OPINION', // Simplified
+                    type: 'OPINION',
                     patientName: c.patient.name,
                     patientId: c.referenceNumber,
                     priority: c.status === 'PENDING_OPINION' ? 'HIGH' : 'NORMAL',
                     timeElapsed: new Date(c.assignedAt).toLocaleDateString(),
                     status: c.assignmentStatus
                 }));
-                // Combine with revisions if possible or just use recent cases
                 setWorkQueue(recentTasks);
+                setTodayAppointments(data.todayAppointments || []);
 
             } catch (error) {
                 console.error('Error loading doctor dashboard:', error);
@@ -257,22 +266,28 @@ export default function DoctorDashboard() {
                             <span>Today's Schedule</span>
                         </div>
                         <div className="space-y-2">
-                            <div className={styles.scheduleItem}>
-                                <span className={styles.timeLabel}>10:30</span>
-                                <div>
-                                    <p className="font-bold text-gray-800 text-sm">Case Clarification Call</p>
-                                    <p className="text-xs text-gray-500">Patient: Ahmed V. • Zoom</p>
-                                </div>
-                            </div>
-                            <div className={styles.scheduleItem}>
-                                <span className={styles.timeLabel}>14:15</span>
-                                <div>
-                                    <p className="font-bold text-gray-800 text-sm">Clinical Board Meeting</p>
-                                    <p className="text-xs text-gray-500">Quarterly Review • Hall-B</p>
-                                </div>
-                            </div>
+                            {todayAppointments.length === 0 ? (
+                                <p className="text-sm text-gray-400 text-center py-4">No appointments today</p>
+                            ) : (
+                                todayAppointments.map((apt) => (
+                                    <div key={apt.id} className={styles.scheduleItem}>
+                                        <span className={styles.timeLabel}>
+                                            {new Date(apt.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                        </span>
+                                        <div>
+                                            <p className="font-bold text-gray-800 text-sm">{apt.title}</p>
+                                            <p className="text-xs text-gray-500">
+                                                {apt.patient} • {apt.type.replace('_', ' ')}
+                                            </p>
+                                        </div>
+                                    </div>
+                                ))
+                            )}
                         </div>
-                        <button className="w-full mt-4 py-2.5 text-sm font-bold text-blue-600 hover:bg-white rounded-xl border border-blue-100 transition-all">
+                        <button
+                            className="w-full mt-4 py-2.5 text-sm font-bold text-blue-600 hover:bg-white rounded-xl border border-blue-100 transition-all"
+                            onClick={() => router.push('/doctor/schedule')}
+                        >
                             Full Schedule
                         </button>
                     </div>

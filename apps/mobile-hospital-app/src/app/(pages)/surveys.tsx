@@ -178,7 +178,7 @@ export default function SurveysScreen() {
   if (isLoading && !data) {
     return (
       <View style={styles.center}>
-        <Text style={styles.loading}>Loading surveys...</Text>
+        <ActivityIndicator size="large" color={colors.primary.DEFAULT} />
       </View>
     );
   }
@@ -187,6 +187,9 @@ export default function SurveysScreen() {
     return (
       <View style={styles.center}>
         <Text style={styles.error}>Error loading surveys</Text>
+        <TouchableOpacity onPress={() => refetch()} style={styles.retryButton}>
+          <Text style={styles.retryText}>Retry</Text>
+        </TouchableOpacity>
       </View>
     );
   }
@@ -746,6 +749,19 @@ const styles = StyleSheet.create({
   error: {
     fontSize: typography.fontSize.md,
     color: colors.status.error,
+    marginBottom: spacing.base,
+    textAlign: 'center',
+  },
+  retryButton: {
+    backgroundColor: colors.primary.DEFAULT,
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.md,
+    borderRadius: 8,
+  },
+  retryText: {
+    color: '#fff',
+    fontSize: typography.fontSize.base,
+    fontWeight: typography.fontWeight.semibold,
   },
   header: {
     flexDirection: 'row',

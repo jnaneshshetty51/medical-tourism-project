@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Medical Tourism Blog | Hospenz',
+  title: 'Medical Tourism Blog | AstraVeda Global Care',
   description: 'Stay informed with the latest news, guides, and insights about medical tourism, healthcare trends, and patient success stories.',
   alternates: {
     types: {
@@ -9,10 +9,10 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: 'Medical Tourism Blog | Hospenz',
+    title: 'Medical Tourism Blog | AstraVeda Global Care',
     description: 'Stay informed with the latest news, guides, and insights about medical tourism, healthcare trends, and patient success stories.',
     type: 'website',
-    url: 'https://hospenz.com/blog',
+    url: 'https://astraveda-global-care.com/blog',
   },
 };
 

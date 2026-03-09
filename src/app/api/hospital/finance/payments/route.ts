@@ -140,7 +140,7 @@ export async function POST(request: Request) {
     }
 
     // Generate receipt number
-    const receiptNumber = `REC-${Date.now()}-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
+    const receiptNumber = `REC-${Date.now()}-${crypto.randomUUID().split('-')[0].toUpperCase()}`;
 
     const payment = await prisma.payment.create({
       data: {

@@ -17,6 +17,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState, useEffect } from 'react';
 import { useAuthStore } from '../../store/authStore';
 import { settingsService } from '../../services/api/settings';
+import { config } from '../../config/env';
 import { Ionicons } from '@expo/vector-icons';
 import {
   checkBiometricAvailability,
@@ -548,7 +549,13 @@ export default function SettingsScreen() {
         <TouchableOpacity
           style={styles.settingRow}
           onPress={() => {
-            Alert.alert('Help & Support', 'Contact support for assistance');
+            Alert.alert(
+              'Help & Support',
+              'Email us at support@astraveda-global-care.com or visit the Help Center in your browser.',
+              [
+                { text: 'OK', style: 'default' },
+              ]
+            );
           }}
         >
           <View style={styles.settingInfo}>
@@ -564,7 +571,7 @@ export default function SettingsScreen() {
         <TouchableOpacity
           style={styles.settingRow}
           onPress={() => {
-            Alert.alert('About', 'Hospenz Global Care\nDoctor App\nVersion 1.0.0');
+            Alert.alert('About', `AstraVeda Global Care\nDoctor App\nVersion ${config.APP_VERSION}`);
           }}
         >
           <View style={styles.settingInfo}>

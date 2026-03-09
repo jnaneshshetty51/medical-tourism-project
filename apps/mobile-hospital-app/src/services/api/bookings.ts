@@ -75,98 +75,16 @@ export const bookingsService = {
     surgeonId?: string;
     resourceType?: string;
   }): Promise<BookingsResponse> => {
-    // In a real scenario, this would come from the API
-    // const response = await apiClient.get<BookingsResponse>('/api/hospital/bookings', { params });
-    // return response.data;
-
-    // Returning mock data for development
-    return {
-      bookings: [
-        {
-          id: 'b1',
-          bookingDate: '2023-11-21',
-          startTime: '09:00',
-          endTime: '11:00',
-          resourceType: 'OT',
-          resourceName: 'Operating Theater 1',
-          status: 'CONFIRMED',
-          duration: 120,
-          surgeon: {
-            id: 's1',
-            name: 'Dr. James Wilson',
-            specialization: 'Cardiac Surgery',
-          },
-          case: {
-            id: 'c1',
-            treatmentType: 'Heart Bypass Surgery',
-            patient: {
-              name: 'Michael Jordan',
-              email: 'mj@example.com',
-            },
-          },
-        },
-        {
-          id: 'b2',
-          bookingDate: '2023-11-21',
-          startTime: '13:00',
-          endTime: '14:30',
-          resourceType: 'OT',
-          resourceName: 'Operating Theater 2',
-          status: 'PENDING',
-          duration: 90,
-          surgeon: {
-            id: 's2',
-            name: 'Dr. Elena Rodriguez',
-            specialization: 'Orthopedics',
-          },
-          case: {
-            id: 'c2',
-            treatmentType: 'Knee Replacement',
-            patient: {
-              name: 'Serena Williams',
-              email: 'serena@example.com',
-            },
-          },
-        },
-      ],
-    };
+    const response = await apiClient.get<BookingsResponse>('/api/hospital/bookings', { params });
+    return response.data;
   },
 
   /**
    * Get booking by ID
    */
   getById: async (id: string): Promise<{ booking: Booking }> => {
-    // In a real scenario, this would come from the API
-    // const response = await apiClient.get(`/api/hospital/bookings/${id}`);
-    // return response.data;
-
-    // Returning mock data for development
-    return {
-      booking: {
-        id,
-        bookingDate: '2023-11-21',
-        startTime: '09:00',
-        endTime: '11:00',
-        resourceType: 'OT',
-        resourceName: 'Operating Theater 1',
-        status: 'CONFIRMED',
-        duration: 120,
-        notes: 'Pre-surgery preparation required.',
-        surgeon: {
-          id: 's1',
-          name: 'Dr. James Wilson',
-          specialization: 'Cardiac Surgery',
-        },
-        case: {
-          id: 'c1',
-          treatmentType: 'Heart Bypass Surgery',
-          patient: {
-            name: 'Michael Jordan',
-            email: 'mj@example.com',
-          },
-        },
-      },
-    };
+    const response = await apiClient.get<{ booking: Booking }>(`/api/hospital/bookings/${id}`);
+    return response.data;
   },
 
   /**

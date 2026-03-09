@@ -11,7 +11,7 @@ export default function CasesScreen() {
     const router = useRouter();
     const theme = useTheme();
 
-    const { data: cases, isLoading, error } = useQuery({
+    const { data: cases, isLoading, error, refetch } = useQuery({
         queryKey: ['cases'],
         queryFn: caseService.getCases,
     });
@@ -103,6 +103,13 @@ export default function CasesScreen() {
             {isLoading ? (
                 <View style={styles.center}>
                     <ActivityIndicator size="large" color={theme.colors.primary} />
+                </View>
+            ) : error ? (
+                <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24 }}>
+                    <Text style={{ color: '#666', marginBottom: 16, textAlign: 'center' }}>Failed to load cases</Text>
+                    <TouchableOpacity onPress={() => refetch()} style={{ backgroundColor: theme.colors.primary, paddingHorizontal: 24, paddingVertical: 12, borderRadius: 8 }}>
+                        <Text style={{ color: '#fff', fontWeight: '600' }}>Retry</Text>
+                    </TouchableOpacity>
                 </View>
             ) : (
                 <FlatList

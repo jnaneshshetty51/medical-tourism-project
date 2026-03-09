@@ -6,7 +6,6 @@ import { useEffect } from 'react';
 import { Redirect } from 'expo-router';
 import { View, ActivityIndicator, StyleSheet } from 'react-native';
 import { useAuthStore } from '../store/authStore';
-import { colors } from '../theme';
 
 export default function Index() {
   const { isAuthenticated, isLoading, checkAuth } = useAuthStore();
@@ -18,7 +17,7 @@ export default function Index() {
   if (isLoading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color={colors.primary.DEFAULT} />
+        <ActivityIndicator size="large" color="#6366f1" />
       </View>
     );
   }
@@ -35,6 +34,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: colors.background.primary,
+    backgroundColor: '#F8FAFC',
   },
 });

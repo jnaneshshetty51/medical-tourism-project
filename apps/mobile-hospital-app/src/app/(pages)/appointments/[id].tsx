@@ -2,7 +2,7 @@
  * Hospital App - Appointment Details Screen
  */
 
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, RefreshControl, Alert, Modal, TextInput, Linking } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, RefreshControl, Alert, Modal, TextInput, Linking, ActivityIndicator } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { appointmentsService } from '../../../services/api/appointments';
@@ -246,7 +246,7 @@ export default function AppointmentDetailsScreen() {
   if (isLoading && !data) {
     return (
       <View style={styles.center}>
-        <Text>Loading appointment details...</Text>
+        <ActivityIndicator size="large" color={colors.primary.DEFAULT} />
       </View>
     );
   }
@@ -769,13 +769,13 @@ export default function AppointmentDetailsScreen() {
 }
 
 function getStatusColor(status: string): string {
-  const colors: Record<string, string> = {
-    PENDING: '#FF9500',
-    CONFIRMED: '#007AFF',
-    COMPLETED: '#34C759',
-    CANCELLED: '#ff3b30',
+  const statusColors: Record<string, string> = {
+    PENDING: colors.status.warning,
+    CONFIRMED: colors.primary.DEFAULT,
+    COMPLETED: colors.status.success,
+    CANCELLED: colors.status.error,
   };
-  return colors[status] || '#8E8E93';
+  return statusColors[status] || colors.gray[400];
 }
 
 const styles = StyleSheet.create({
@@ -939,7 +939,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   confirmButton: {
-    backgroundColor: '#007AFF',
+    backgroundColor: colors.primary.DEFAULT,
   },
   completeButton: {
     backgroundColor: colors.status.success,
@@ -948,7 +948,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.status.error,
   },
   statusButtonText: {
-    color: '#fff',
+    color: colors.text.inverse,
     fontSize: typography.fontSize.base,
     fontWeight: typography.fontWeight.semibold,
   },

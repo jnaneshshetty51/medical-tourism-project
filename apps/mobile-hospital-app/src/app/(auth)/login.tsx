@@ -19,6 +19,7 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useAuthStore } from '../../store/authStore';
+import apiClient from '../../services/api/client';
 import { Button, Input } from '@medical-tourism-project/mobile-shared';
 import {
   checkBiometricAvailability,
@@ -153,27 +154,6 @@ export default function LoginScreen() {
     }
   };
 
-  const handleQuickLogin = async () => {
-    setIsLoading(true);
-    clearError();
-    try {
-      // Use test credentials for quick login (Hospital test user)
-      await login({
-        email: 'hospital1@test.com',
-        password: 'hospital123',
-      });
-      router.replace('/(tabs)/dashboard');
-    } catch (err: any) {
-      const errorMessage = err?.message || 'Quick login failed. Please try regular login.';
-      if (err?.code === 'NETWORK_ERROR') {
-        Alert.alert('Connection Error', 'Please check your internet connection.');
-      } else {
-        Alert.alert('Quick Login Failed', errorMessage + '\n\nMake sure test users are created:\nnpx tsx scripts/create-test-users-comprehensive.ts');
-      }
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   return (
     <KeyboardAvoidingView
@@ -181,7 +161,7 @@ export default function LoginScreen() {
       style={styles.container}
     >
       <LinearGradient
-        colors={[theme.colors.primary, theme.colors.tertiary]} // Hospenz Blue to Teal gradient
+        colors={[theme.colors.primary, theme.colors.tertiary]} // AstraVeda Global Care Blue to Teal gradient
         style={styles.background}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
@@ -193,7 +173,7 @@ export default function LoginScreen() {
             <Surface style={styles.iconContainer} elevation={4}>
               <Ionicons name="medical" size={48} color={theme.colors.primary} />
             </Surface>
-            <Text style={styles.title}>Hospenz</Text>
+            <Text style={styles.title}>AstraVeda Global Care</Text>
             <Text style={styles.subtitle}>Hospital Portal</Text>
             <Text style={styles.description}>Manage your hospital with ease</Text>
           </View>
@@ -290,15 +270,6 @@ export default function LoginScreen() {
               </TouchableOpacity>
             )}
 
-            {/* Quick Login Button for Testing */}
-            <TouchableOpacity
-              style={styles.quickLoginButton}
-              onPress={handleQuickLogin}
-              disabled={isLoading}
-            >
-              <Ionicons name="flash" size={20} color="#fff" />
-              <Text style={styles.quickLoginText}>Quick Login (Test)</Text>
-            </TouchableOpacity>
           </Surface>
         </View>
       </ScrollView>
@@ -330,13 +301,29 @@ export default function LoginScreen() {
               autoCapitalize="none"
             />
             <TouchableOpacity
-              style={styles.submitButton}
-              onPress={() => {
-                Alert.alert('Coming Soon', 'Password reset flow not implemented yet.');
-                setShowForgotPassword(false);
+              style={[styles.submitButton, forgotPasswordLoading && { opacity: 0.6 }]}
+              disabled={forgotPasswordLoading}
+              onPress={async () => {
+                if (!forgotPasswordEmail.trim()) {
+                  Alert.alert('Error', 'Please enter your email address.');
+                  return;
+                }
+                setForgotPasswordLoading(true);
+                try {
+                  const { data } = await apiClient.post('/api/auth/forgot-password', {
+                    email: forgotPasswordEmail.trim(),
+                  });
+                  Alert.alert('Email Sent', data.message || 'Check your inbox for reset instructions.');
+                  setShowForgotPassword(false);
+                  setForgotPasswordEmail('');
+                } catch (err: any) {
+                  Alert.alert('Error', err?.message || 'Failed to send reset email. Please try again.');
+                } finally {
+                  setForgotPasswordLoading(false);
+                }
               }}
             >
-              <Text style={styles.submitButtonText}>Send Reset Link</Text>
+              <Text style={styles.submitButtonText}>{forgotPasswordLoading ? 'Sending…' : 'Send Reset Link'}</Text>
             </TouchableOpacity>
           </Surface>
         </View>
@@ -491,27 +478,6 @@ const styles = StyleSheet.create({
   biometricText: {
     fontSize: 16,
     color: theme.colors.primary,
-    fontWeight: '600',
-  },
-  quickLoginButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#f7b32b', // Gold/amber color for test button
-    paddingVertical: 12,
-    paddingHorizontal: spacing.m,
-    borderRadius: 12,
-    marginTop: spacing.m,
-    gap: spacing.xs,
-    shadowColor: '#f7b32b',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  quickLoginText: {
-    color: '#fff',
-    fontSize: 14,
     fontWeight: '600',
   },
   error: {

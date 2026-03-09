@@ -269,7 +269,7 @@ export default function CaseMessagesScreen() {
               <Ionicons
                 name={isClarification ? "alert-circle" : "document-text"}
                 size={12}
-                color={isOwnMessage || isClarification ? '#fff' : colors.primary.DEFAULT}
+                color={isOwnMessage || isClarification ? colors.text.inverse : colors.primary.DEFAULT}
               />
               <Text style={[
                 styles.messageTypeText,
@@ -282,13 +282,13 @@ export default function CaseMessagesScreen() {
 
           {/* Metadata Display */}
           {isClarification && item.metadata?.subject && (
-            <Text style={[styles.subjectText, { color: '#fff' }]}>
+            <Text style={[styles.subjectText, { color: colors.text.inverse }]}>
               Subject: {item.metadata.subject}
             </Text>
           )}
 
           {isDocNote && item.metadata?.documentId && (
-            <Text style={[styles.subjectText, isOwnMessage && { color: '#fff' }]}>
+            <Text style={[styles.subjectText, isOwnMessage && { color: colors.text.inverse }]}>
               Ref: {item.metadata.documentId}
             </Text>
           )}
@@ -330,7 +330,7 @@ export default function CaseMessagesScreen() {
                       />
                     ) : (
                       <View style={styles.attachmentIcon}>
-                        <Ionicons name="document" size={24} color={isOwnMessage ? '#fff' : colors.primary.DEFAULT} />
+                        <Ionicons name="document" size={24} color={isOwnMessage ? colors.text.inverse : colors.primary.DEFAULT} />
                         <Text
                           style={[
                             styles.attachmentName,
@@ -514,7 +514,7 @@ export default function CaseMessagesScreen() {
           style={styles.actionButton}
           onPress={() => setShowClarificationModal(true)}
         >
-          <Ionicons name="help-circle" size={20} color="#FF9500" />
+          <Ionicons name="help-circle" size={20} color={colors.status.warning} />
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -524,7 +524,7 @@ export default function CaseMessagesScreen() {
             setShowDocNoteModal(true);
           }}
         >
-          <Ionicons name="document-text" size={20} color="#34C759" />
+          <Ionicons name="document-text" size={20} color={colors.status.success} />
         </TouchableOpacity>
 
         <TextInput
@@ -833,7 +833,7 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 4,
   },
   docNoteBubble: {
-    backgroundColor: '#34C759', // Green for valid info
+    backgroundColor: colors.status.success, // Green for valid info
     borderBottomLeftRadius: 4,
   },
   messageTypeBadge: {
@@ -850,7 +850,7 @@ const styles = StyleSheet.create({
     color: colors.text.primary,
   },
   ownMessageTypeText: {
-    color: '#fff',
+    color: colors.text.inverse,
   },
   subjectText: {
     fontSize: 13,
@@ -1042,7 +1042,7 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
   modalButtonText: {
-    color: '#fff',
+    color: colors.text.inverse,
     fontWeight: 'bold',
     fontSize: typography.fontSize.base,
   },

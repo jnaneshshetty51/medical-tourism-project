@@ -1,7 +1,7 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
-import { config } from '../config/env';
-import { useAuthStore } from '../store/authStore';
-import { categorizeError, ApiError, requiresAuth } from './errorHandler';
+import { config } from '../../config/env';
+import { useAuthStore } from '../../store/authStore';
+import { categorizeError, requiresAuth } from './errorHandler';
 
 const apiClient = axios.create({
     baseURL: config.API_BASE_URL,
@@ -32,14 +32,7 @@ apiClient.interceptors.response.use(
 
         // Handle authentication errors - could trigger logout here
         if (requiresAuth(apiError)) {
-            // Optionally clear auth state and redirect to login
-            // This can be handled by the app's auth flow
-            const authStore = useAuthStore.getState();
-            if (authStore.logout) {
-                // Only logout if we're not already on the login screen
-                // This prevents infinite loops
-                console.warn('Authentication failed, user may need to re-login');
-            }
+            useAuthStore.getState().clearAuth();
         }
 
         // Return categorized error for services to handle

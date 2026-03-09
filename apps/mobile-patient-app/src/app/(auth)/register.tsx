@@ -1,20 +1,63 @@
-import { View, StyleSheet, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { View, StyleSheet, KeyboardAvoidingView, Platform, ScrollView, Alert } from 'react-native';
 import { Text, TextInput, Button, Surface, useTheme, IconButton } from 'react-native-paper';
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { GradientBackground } from '../../components/GradientBackground';
+import apiClient from '../../services/api/client';
+import { useAuthStore } from '../../store/authStore';
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function RegisterScreen() {
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
+    const [showConfirm, setShowConfirm] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState('');
     const router = useRouter();
     const theme = useTheme();
+    const setAuth = useAuthStore(state => state.setAuth);
 
-    const handleRegister = () => {
-        // Implement registration logic
-        router.replace('/(auth)/login');
+    const validate = (): boolean => {
+        if (!name.trim()) { setError('Full name is required'); return false; }
+        if (!email.trim()) { setError('Email is required'); return false; }
+        if (!EMAIL_REGEX.test(email.trim())) { setError('Please enter a valid email address'); return false; }
+        if (!password) { setError('Password is required'); return false; }
+        if (password.length < 6) { setError('Password must be at least 6 characters'); return false; }
+        if (password !== confirmPassword) { setError('Passwords do not match'); return false; }
+        return true;
+    };
+
+    const handleRegister = async () => {
+        setError('');
+        if (!validate()) return;
+
+        setIsLoading(true);
+        try {
+            const response = await apiClient.post('/api/auth/register', {
+                name: name.trim(),
+                email: email.trim().toLowerCase(),
+                password,
+                role: 'PATIENT',
+            });
+            const { user, token } = response.data;
+            if (!token || !user) throw new Error('Invalid response from server');
+            await setAuth(user, token);
+            router.replace('/(tabs)');
+        } catch (err: any) {
+            if (err?.code === 'NETWORK_ERROR' || err?.code === 'CONNECTION_ERROR') {
+                Alert.alert('Connection Error', 'Unable to reach the server. Please check your internet connection.');
+            } else if (err?.status === 409 || err?.response?.status === 409) {
+                setError('An account with this email already exists.');
+            } else {
+                setError(err?.message || 'Registration failed. Please try again.');
+            }
+        } finally {
+            setIsLoading(false);
+        }
     };
 
     return (
@@ -31,53 +74,75 @@ export default function RegisterScreen() {
                             <Text style={{ fontSize: 32 }}>📝</Text>
                         </Surface>
                         <Text variant="headlineSmall" style={styles.title}>Create Account</Text>
-                        <Text variant="bodyLarge" style={styles.subText}>Start your wellness journey with Hospenz.</Text>
+                        <Text variant="bodyLarge" style={styles.subText}>Start your wellness journey with AstraVeda Global Care.</Text>
                     </View>
 
                     <Surface style={styles.formCard} elevation={5}>
                         <TextInput
                             label="Full Name"
                             value={name}
-                            onChangeText={setName}
+                            onChangeText={(t) => { setName(t); setError(''); }}
                             style={styles.input}
                             mode="outlined"
                             outlineColor={theme.colors.outline}
                             activeOutlineColor={theme.colors.primary}
+                            editable={!isLoading}
                             left={<TextInput.Icon icon="account-outline" color={theme.colors.outline} />}
                         />
                         <TextInput
                             label="Email Address"
                             value={email}
-                            onChangeText={setEmail}
+                            onChangeText={(t) => { setEmail(t); setError(''); }}
                             style={styles.input}
                             autoCapitalize="none"
+                            keyboardType="email-address"
+                            autoComplete="email"
                             mode="outlined"
                             outlineColor={theme.colors.outline}
                             activeOutlineColor={theme.colors.primary}
+                            editable={!isLoading}
                             left={<TextInput.Icon icon="email-outline" color={theme.colors.outline} />}
                         />
                         <TextInput
                             label="Password"
                             value={password}
-                            onChangeText={setPassword}
+                            onChangeText={(t) => { setPassword(t); setError(''); }}
                             secureTextEntry={!showPassword}
                             style={styles.input}
                             mode="outlined"
                             outlineColor={theme.colors.outline}
                             activeOutlineColor={theme.colors.primary}
+                            editable={!isLoading}
                             left={<TextInput.Icon icon="lock-outline" color={theme.colors.outline} />}
                             right={<TextInput.Icon icon={showPassword ? "eye-off" : "eye"} onPress={() => setShowPassword(!showPassword)} />}
                         />
+                        <TextInput
+                            label="Confirm Password"
+                            value={confirmPassword}
+                            onChangeText={(t) => { setConfirmPassword(t); setError(''); }}
+                            secureTextEntry={!showConfirm}
+                            style={styles.input}
+                            mode="outlined"
+                            outlineColor={theme.colors.outline}
+                            activeOutlineColor={theme.colors.primary}
+                            editable={!isLoading}
+                            left={<TextInput.Icon icon="lock-check-outline" color={theme.colors.outline} />}
+                            right={<TextInput.Icon icon={showConfirm ? "eye-off" : "eye"} onPress={() => setShowConfirm(!showConfirm)} />}
+                        />
+
+                        {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
                         <Button
                             mode="contained"
                             onPress={handleRegister}
+                            loading={isLoading}
+                            disabled={isLoading}
                             style={styles.registerButton}
                             contentStyle={{ height: 56 }}
                             labelStyle={{ fontSize: 18, fontWeight: 'bold' }}
                             buttonColor={theme.colors.primary}
                         >
-                            Sign Up
+                            {isLoading ? 'Creating Account...' : 'Sign Up'}
                         </Button>
 
                         <View style={styles.dividerContainer}>
@@ -87,8 +152,8 @@ export default function RegisterScreen() {
                         </View>
 
                         <View style={styles.socialRow}>
-                            <IconButton icon="google" mode="contained" containerColor="#f5f5f5" iconColor="#DB4437" size={28} onPress={() => { }} />
-                            <IconButton icon="apple" mode="contained" containerColor="#f5f5f5" iconColor="black" size={28} onPress={() => { }} />
+                            <IconButton icon="google" mode="contained" containerColor="#f5f5f5" iconColor="#DB4437" size={28} onPress={() => Alert.alert('Coming Soon', 'Social login will be available soon.')} />
+                            <IconButton icon="apple" mode="contained" containerColor="#f5f5f5" iconColor="black" size={28} onPress={() => Alert.alert('Coming Soon', 'Social login will be available soon.')} />
                         </View>
                     </Surface>
 
@@ -159,6 +224,12 @@ const styles = StyleSheet.create({
     input: {
         marginBottom: 16,
         backgroundColor: '#FAFAFA',
+    },
+    errorText: {
+        color: '#B00020',
+        fontSize: 13,
+        marginBottom: 12,
+        marginLeft: 4,
     },
     registerButton: {
         borderRadius: 16,

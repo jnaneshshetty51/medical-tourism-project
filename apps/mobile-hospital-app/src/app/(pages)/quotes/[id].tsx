@@ -158,7 +158,7 @@ Created: ${quote?.createdAt ? new Date(quote.createdAt).toLocaleString() : 'N/A'
   if (isLoading) {
     return (
       <View style={styles.center}>
-        <Text>Loading quote details...</Text>
+        <ActivityIndicator size="large" color={colors.primary.DEFAULT} />
       </View>
     );
   }
@@ -606,12 +606,12 @@ Created: ${quote?.createdAt ? new Date(quote.createdAt).toLocaleString() : 'N/A'
 }
 
 function getStatusColor(status: string): string {
-  const colors: Record<string, string> = {
-    PENDING: '#FF9500',
-    ACCEPTED: '#34C759',
-    REJECTED: '#ff3b30',
+  const statusColors: Record<string, string> = {
+    PENDING: colors.status.warning,
+    ACCEPTED: colors.status.success,
+    REJECTED: colors.status.error,
   };
-  return colors[status] || '#8E8E93';
+  return statusColors[status] || colors.gray[400];
 }
 
 const styles = StyleSheet.create({

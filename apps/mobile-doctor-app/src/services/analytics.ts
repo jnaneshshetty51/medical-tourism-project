@@ -403,7 +403,7 @@ class AnalyticsService {
       
       if (removedCount > 0) {
         await this.persistEvents();
-        console.log(`Analytics: Cleaned up ${removedCount} old events`);
+        if (__DEV__) console.log(`Analytics: Cleaned up ${removedCount} old events`);
       }
     } catch (error) {
       console.error('Analytics cleanup error:', error);

@@ -113,15 +113,7 @@ export const auditLogsService = {
       const response = await apiClient.get<AuditLogsResponse>('/api/admin/audit-logs', { params });
       return response.data;
     } catch (error: any) {
-      console.error('Error fetching audit logs:', error);
-      // Return empty response on error
-      return {
-        logs: [],
-        total: 0,
-        page: 1,
-        pageSize: 20,
-        hasMore: false,
-      };
+      throw error;
     }
   },
 
@@ -147,21 +139,7 @@ export const auditLogsService = {
       });
       return response.data;
     } catch (error: any) {
-      console.error('Error fetching audit log stats:', error);
-      // Return default stats on error
-      return {
-        totalLogs: 0,
-        byCategory: {
-          AUTHENTICATION: 0,
-          DATA_ACCESS: 0,
-          CASE_MANAGEMENT: 0,
-          FINANCIAL: 0,
-          SYSTEM: 0,
-        },
-        byAction: {},
-        recentActivity: 0,
-        failedActions: 0,
-      };
+      throw error;
     }
   },
 
@@ -173,11 +151,7 @@ export const auditLogsService = {
       const response = await apiClient.post('/api/admin/audit-logs/export', filters);
       return response.data;
     } catch (error: any) {
-      // Mock export for now
-      return {
-        url: 'https://storage.example.com/exports/audit-logs-2024-01-15.csv',
-        expiresAt: new Date(Date.now() + 3600000).toISOString(),
-      };
+      throw error;
     }
   },
 };

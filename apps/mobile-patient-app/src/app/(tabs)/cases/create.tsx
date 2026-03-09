@@ -1,4 +1,4 @@
-import { View, StyleSheet, ScrollView, Platform, KeyboardAvoidingView } from 'react-native';
+import { View, StyleSheet, ScrollView, Platform, KeyboardAvoidingView, Alert } from 'react-native';
 import { Text, TextInput, Button, HelperText, useTheme, Surface, IconButton } from 'react-native-paper';
 import { useRouter } from 'expo-router';
 import { useForm, Controller } from 'react-hook-form';
@@ -34,9 +34,8 @@ export default function CreateCaseScreen() {
         try {
             await caseService.createCase(data);
             router.replace('/(tabs)/cases');
-        } catch (error) {
-            console.error(error);
-            // Show error toast
+        } catch (error: any) {
+            Alert.alert('Error', error?.message || 'Failed to create case. Please try again.');
         } finally {
             setIsSubmitting(false);
         }

@@ -1,52 +1,85 @@
-import { View, StyleSheet, FlatList, Alert } from 'react-native';
-import { Text, Card, Button, useTheme, Surface, IconButton } from 'react-native-paper';
+import { View, StyleSheet, FlatList, Alert, Linking, TouchableOpacity } from 'react-native';
+import { Text, Button, useTheme, Surface, IconButton, ActivityIndicator } from 'react-native-paper';
 import { ScreenWrapper } from '../../components/ScreenWrapper';
-import { paymentService } from '../../services/paymentService';
+import { paymentService, Payment } from '../../services/paymentService';
 import { useQuery } from '@tanstack/react-query';
 import { LinearGradient } from 'expo-linear-gradient';
 
 export default function PaymentsScreen() {
     const theme = useTheme();
-    // Mock case ID
-    const caseId = '1';
 
-    const { data: payments } = useQuery({
-        queryKey: ['payments', caseId],
-        queryFn: () => paymentService.getPayments(caseId),
+    const { data: payments, isLoading: isLoadingPayments, error: paymentsError, refetch: refetchPayments } = useQuery({
+        queryKey: ['payments'],
+        queryFn: () => paymentService.getPayments(),
     });
 
-    const handlePay = (paymentId: string) => {
-        // Implement payment flow (e.g. Stripe sheet)
-        Alert.alert('Payment Initialization', 'This will launch the secure payment gateway.');
+    const { data: stats } = useQuery({
+        queryKey: ['paymentStats'],
+        queryFn: () => paymentService.getPaymentStats(),
+    });
+
+    const handlePay = async (payment: Payment) => {
+        try {
+            const { orderId } = await paymentService.createPaymentIntent(
+                payment.amount ?? 0,
+                payment.currency,
+                payment.case?.id,
+            );
+            // Open Razorpay checkout or a WebView — for now inform user
+            Alert.alert(
+                'Payment Ready',
+                `Order #${orderId} created. Proceed to complete payment.`,
+                [{ text: 'OK' }]
+            );
+        } catch {
+            Alert.alert('Error', 'Could not initiate payment. Please try again.');
+        }
     };
 
-    const RenderPaymentItem = ({ item }: { item: any }) => (
+    const handleDownloadInvoice = async (payment: Payment) => {
+        const url = payment.invoiceUrl || payment.invoice?.url;
+        if (url) {
+            await Linking.openURL(url);
+        } else {
+            Alert.alert('Invoice', 'Invoice is not available yet.');
+        }
+    };
+
+    const isCompleted = (status: string) =>
+        status === 'SUCCESS' || status === 'COMPLETED';
+
+    const isPending = (status: string) =>
+        status === 'PENDING';
+
+    const RenderPaymentItem = ({ item }: { item: Payment }) => (
         <Surface style={styles.paymentCard} elevation={1}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 12 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                    <Surface style={[styles.iconBox, { backgroundColor: item.status === 'Completed' ? '#E8F5E9' : '#FFF3E0' }]} elevation={0}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1, marginRight: 8 }}>
+                    <Surface style={[styles.iconBox, { backgroundColor: isCompleted(item.status) ? '#E8F5E9' : '#FFF3E0' }]} elevation={0}>
                         <IconButton
-                            icon={item.status === 'Completed' ? 'check-circle' : 'clock-outline'}
-                            iconColor={item.status === 'Completed' ? theme.colors.success : theme.colors.warning}
+                            icon={isCompleted(item.status) ? 'check-circle' : 'clock-outline'}
+                            iconColor={isCompleted(item.status) ? theme.colors.tertiary : '#F59E0B'}
                             size={20}
                         />
                     </Surface>
-                    <View style={{ marginLeft: 12 }}>
-                        <Text variant="titleSmall" style={{ fontWeight: 'bold' }}>{item.description}</Text>
+                    <View style={{ marginLeft: 12, flex: 1 }}>
+                        <Text variant="titleSmall" style={{ fontWeight: 'bold' }} numberOfLines={1}>
+                            {item.description || item.case?.treatmentType || 'Payment'}
+                        </Text>
                         <Text variant="bodySmall" style={{ color: theme.colors.outline }}>
-                            Invocation Date: {new Date(item.date).toLocaleDateString()}
+                            {new Date(item.createdAt || item.date || Date.now()).toLocaleDateString()}
                         </Text>
                     </View>
                 </View>
-                <Text variant="titleLarge" style={{ fontWeight: 'bold', color: theme.colors.primary }}>
-                    {item.currency}{item.amount}
+                <Text variant="titleMedium" style={{ fontWeight: 'bold', color: theme.colors.primary }}>
+                    {item.currency} {item.amount?.toLocaleString() ?? '—'}
                 </Text>
             </View>
 
-            {item.status === 'Pending' ? (
+            {isPending(item.status) ? (
                 <Button
                     mode="contained"
-                    onPress={() => handlePay(item.id)}
+                    onPress={() => handlePay(item)}
                     style={{ borderRadius: 8 }}
                     contentStyle={{ height: 40 }}
                 >
@@ -55,7 +88,7 @@ export default function PaymentsScreen() {
             ) : (
                 <Button
                     mode="outlined"
-                    onPress={() => Alert.alert('Download', 'Invoice download started...')}
+                    onPress={() => handleDownloadInvoice(item)}
                     icon="download"
                     textColor={theme.colors.secondary}
                     style={{ borderRadius: 8, borderColor: theme.colors.outlineVariant }}
@@ -82,23 +115,44 @@ export default function PaymentsScreen() {
                     <Surface style={styles.summaryCard} elevation={2}>
                         <View>
                             <Text variant="labelMedium" style={{ color: '#555' }}>Total Outstanding</Text>
-                            <Text variant="headlineMedium" style={{ fontWeight: 'bold', color: theme.colors.error }}>$1,200.00</Text>
+                            <Text variant="headlineMedium" style={{ fontWeight: 'bold', color: theme.colors.error }}>
+                                ${(stats?.pendingAmount ?? 0).toLocaleString()}
+                            </Text>
                         </View>
                         <View style={{ alignItems: 'flex-end' }}>
                             <Text variant="labelMedium" style={{ color: '#555' }}>Paid to Date</Text>
-                            <Text variant="titleMedium" style={{ fontWeight: 'bold', color: theme.colors.success }}>$500.00</Text>
+                            <Text variant="titleMedium" style={{ fontWeight: 'bold', color: theme.colors.tertiary }}>
+                                ${(stats?.totalPaid ?? 0).toLocaleString()}
+                            </Text>
                         </View>
                     </Surface>
                 </LinearGradient>
             </Surface>
 
-            <FlatList
-                data={payments}
-                keyExtractor={(item) => item.id}
-                renderItem={RenderPaymentItem}
-                contentContainerStyle={styles.list}
-                ListHeaderComponent={() => <Text variant="titleMedium" style={styles.sectionTitle}>Recent Transactions</Text>}
-            />
+            {isLoadingPayments ? (
+                <ActivityIndicator style={{ marginTop: 48 }} />
+            ) : paymentsError ? (
+                <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24 }}>
+                    <Text style={{ color: '#666', marginBottom: 16, textAlign: 'center' }}>Failed to load payments</Text>
+                    <TouchableOpacity onPress={() => refetchPayments()} style={{ backgroundColor: theme.colors.primary, paddingHorizontal: 24, paddingVertical: 12, borderRadius: 8 }}>
+                        <Text style={{ color: '#fff', fontWeight: '600' }}>Retry</Text>
+                    </TouchableOpacity>
+                </View>
+            ) : (
+                <FlatList
+                    data={payments}
+                    keyExtractor={(item) => item.id}
+                    renderItem={RenderPaymentItem}
+                    contentContainerStyle={styles.list}
+                    ListHeaderComponent={() => <Text variant="titleMedium" style={styles.sectionTitle}>Recent Transactions</Text>}
+                    ListEmptyComponent={
+                        <View style={{ alignItems: 'center', marginTop: 48 }}>
+                            <IconButton icon="credit-card-outline" size={48} iconColor={theme.colors.outline} />
+                            <Text style={{ color: theme.colors.outline }}>No transactions yet</Text>
+                        </View>
+                    }
+                />
+            )}
         </ScreenWrapper>
     );
 }

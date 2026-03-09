@@ -53,4 +53,15 @@ export const appointmentsService = {
     );
     return response.data;
   },
+
+  /**
+   * Save post-call notes for an appointment
+   */
+  addPostCallNotes: async (id: string, notes: string): Promise<{ appointment: Appointment }> => {
+    const response = await apiClient.patch<{ appointment: Appointment }>(
+      `/api/doctor/appointments/${id}`,
+      { postCallNotes: notes, status: 'COMPLETED' }
+    );
+    return response.data;
+  },
 };

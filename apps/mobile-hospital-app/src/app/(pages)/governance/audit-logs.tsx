@@ -29,22 +29,22 @@ import { colors, spacing, typography, shadows } from '@/theme';
 
 const CATEGORIES: { value: AuditLogCategory | 'ALL'; label: string; icon: string; color: string }[] = [
   { value: 'ALL', label: 'All', icon: 'list-outline', color: colors.primary.DEFAULT },
-  { value: 'AUTHENTICATION', label: 'Login Activity', icon: 'log-in-outline', color: '#007AFF' },
-  { value: 'DATA_ACCESS', label: 'Data Access', icon: 'eye-outline', color: '#34C759' },
-  { value: 'CASE_MANAGEMENT', label: 'Case Edits', icon: 'folder-outline', color: '#FF9500' },
-  { value: 'FINANCIAL', label: 'Financial Actions', icon: 'cash-outline', color: '#FF3B30' },
-  { value: 'SYSTEM', label: 'System', icon: 'settings-outline', color: '#8E8E93' },
+  { value: 'AUTHENTICATION', label: 'Login Activity', icon: 'log-in-outline', color: colors.status.info },
+  { value: 'DATA_ACCESS', label: 'Data Access', icon: 'eye-outline', color: colors.status.success },
+  { value: 'CASE_MANAGEMENT', label: 'Case Edits', icon: 'folder-outline', color: colors.status.warning },
+  { value: 'FINANCIAL', label: 'Financial Actions', icon: 'cash-outline', color: colors.status.error },
+  { value: 'SYSTEM', label: 'System', icon: 'settings-outline', color: colors.gray[400] },
 ];
 
 const ACTION_COLORS: Record<string, string> = {
-  LOGIN: '#007AFF',
-  LOGOUT: '#8E8E93',
-  CASE_EDIT: '#FF9500',
-  DATA_ACCESS: '#34C759',
-  QUOTE_APPROVE: '#34C759',
-  PAYMENT_CREATE: '#FF3B30',
-  DOCUMENT_UPLOAD: '#007AFF',
-  ESCALATION_CREATE: '#FF9500',
+  LOGIN: colors.status.info,
+  LOGOUT: colors.gray[400],
+  CASE_EDIT: colors.status.warning,
+  DATA_ACCESS: colors.status.success,
+  QUOTE_APPROVE: colors.status.success,
+  PAYMENT_CREATE: colors.status.error,
+  DOCUMENT_UPLOAD: colors.status.info,
+  ESCALATION_CREATE: colors.status.warning,
 };
 
 export default function AuditLogsScreen() {
@@ -118,13 +118,13 @@ export default function AuditLogsScreen() {
               {categoryInfo.label}
             </Text>
           </View>
-          <View style={[styles.statusBadge, { backgroundColor: item.success ? '#34C75920' : '#FF3B3020' }]}>
+          <View style={[styles.statusBadge, { backgroundColor: item.success ? colors.status.successLight : colors.status.errorLight }]}>
             <Ionicons
               name={item.success ? 'checkmark-circle' : 'close-circle'}
               size={12}
-              color={item.success ? '#34C759' : '#FF3B30'}
+              color={item.success ? colors.status.success : colors.status.error}
             />
-            <Text style={[styles.statusText, { color: item.success ? '#34C759' : '#FF3B30' }]}>
+            <Text style={[styles.statusText, { color: item.success ? colors.status.success : colors.status.error }]}>
               {item.success ? 'Success' : 'Failed'}
             </Text>
           </View>
@@ -296,7 +296,7 @@ export default function AuditLogsScreen() {
           ]}
           onPress={() => setShowSuccessFilter(showSuccessFilter === true ? null : true)}
         >
-          <Ionicons name="checkmark-circle" size={16} color={showSuccessFilter === true ? '#34C759' : colors.text.secondary} />
+          <Ionicons name="checkmark-circle" size={16} color={showSuccessFilter === true ? colors.status.success : colors.text.secondary} />
           <Text style={styles.secondaryFilterText}>Success Only</Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -306,7 +306,7 @@ export default function AuditLogsScreen() {
           ]}
           onPress={() => setShowSuccessFilter(showSuccessFilter === false ? null : false)}
         >
-          <Ionicons name="close-circle" size={16} color={showSuccessFilter === false ? '#FF3B30' : colors.text.secondary} />
+          <Ionicons name="close-circle" size={16} color={showSuccessFilter === false ? colors.status.error : colors.text.secondary} />
           <Text style={styles.secondaryFilterText}>Failed Only</Text>
         </TouchableOpacity>
       </View>
@@ -412,13 +412,13 @@ export default function AuditLogsScreen() {
                 )}
                 <View style={styles.detailSection}>
                   <Text style={styles.detailLabel}>Status</Text>
-                  <View style={[styles.statusBadge, { backgroundColor: selectedLog.success ? '#34C75920' : '#FF3B3020' }]}>
+                  <View style={[styles.statusBadge, { backgroundColor: selectedLog.success ? colors.status.successLight : colors.status.errorLight }]}>
                     <Ionicons
                       name={selectedLog.success ? 'checkmark-circle' : 'close-circle'}
                       size={16}
-                      color={selectedLog.success ? '#34C759' : '#FF3B30'}
+                      color={selectedLog.success ? colors.status.success : colors.status.error}
                     />
-                    <Text style={[styles.statusText, { color: selectedLog.success ? '#34C759' : '#FF3B30' }]}>
+                    <Text style={[styles.statusText, { color: selectedLog.success ? colors.status.success : colors.status.error }]}>
                       {selectedLog.success ? 'Success' : 'Failed'}
                     </Text>
                   </View>

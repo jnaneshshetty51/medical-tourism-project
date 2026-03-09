@@ -3,6 +3,9 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@medical-tourism-project/shared-utilities';
 import { logCaseHistory } from '@/lib/notifications';
+import { sendEmail } from '@/lib/email';
+import { appointmentCancellationEmail } from '@/lib/email-templates';
+import { sendCaseUpdateSMS } from '@/lib/sms-templates';
 
 export async function POST(
     request: Request,
@@ -91,80 +94,56 @@ export async function POST(
 
         // Send cancellation notifications
         try {
-            const { sendEmail } = await import('@/lib/email');
             const patient = cancelledAppointment.case.patient;
             const staff = cancelledAppointment.case.assignedTo;
 
             const appointmentDate = new Date(cancelledAppointment.date);
             const formattedDate = appointmentDate.toLocaleDateString('en-US', {
-                weekday: 'long',
-                year: 'numeric',
-                month: 'long',
-                day: 'numeric',
+                weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
             });
             const formattedTime = appointmentDate.toLocaleTimeString('en-US', {
-                hour: '2-digit',
-                minute: '2-digit',
+                hour: '2-digit', minute: '2-digit',
             });
+            const dashboardUrl = `${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/patient/appointments`;
 
-            // Email to patient
+            // Email to patient via template
             if (patient?.email) {
-                await sendEmail(
-                    patient.email,
-                    `Appointment Cancelled - ${cancelledAppointment.title}`,
-                    `
-                        <h2>Appointment Cancelled</h2>
-                        <p>Dear ${patient.name || 'Patient'},</p>
-                        <p>Your appointment has been cancelled.</p>
-                        <div style="background-color: #fee2e2; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #ef4444;">
-                            <h3 style="margin-top: 0; color: #991b1b;">Cancelled Appointment</h3>
-                            <p><strong>Title:</strong> ${cancelledAppointment.title}</p>
-                            <p><strong>Date:</strong> ${formattedDate}</p>
-                            <p><strong>Time:</strong> ${formattedTime}</p>
-                            ${reason ? `<p><strong>Cancellation Reason:</strong> ${reason}</p>` : ''}
-                        </div>
-                        <p>You can schedule a new appointment at your convenience.</p>
-                        <p><a href="${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/patient/appointments">View Appointments</a></p>
-                        <p>If you have any questions, please contact our support team.</p>
-                        <p>— AstraVeda Global Care Care Team</p>
-                    `
-                );
+                const tpl = appointmentCancellationEmail({
+                    patientName: patient.name || 'Patient',
+                    appointmentTitle: cancelledAppointment.title,
+                    appointmentDate: formattedDate,
+                    appointmentTime: formattedTime,
+                    reason: reason || undefined,
+                    dashboardUrl,
+                });
+                await sendEmail(patient.email, tpl.subject, tpl.html);
             }
 
-            // Email to staff
+            // Brief staff notification
             if (staff?.email) {
                 await sendEmail(
                     staff.email,
-                    `Appointment Cancelled - ${cancelledAppointment.title}`,
-                    `
-                        <h2>Appointment Cancelled</h2>
-                        <p>The following appointment has been cancelled:</p>
-                        <div style="background-color: #fee2e2; padding: 20px; border-radius: 8px; margin: 20px 0;">
-                            <p><strong>Patient:</strong> ${patient?.name || 'N/A'}</p>
-                            <p><strong>Title:</strong> ${cancelledAppointment.title}</p>
-                            <p><strong>Date:</strong> ${formattedDate}</p>
-                            <p><strong>Time:</strong> ${formattedTime}</p>
-                            ${reason ? `<p><strong>Cancellation Reason:</strong> ${reason}</p>` : ''}
-                            <p><strong>Cancelled By:</strong> Patient</p>
-                        </div>
-                    `
+                    `Appointment Cancelled — ${cancelledAppointment.title}`,
+                    `<p>Patient <strong>${patient?.name || 'N/A'}</strong> cancelled their appointment <strong>${cancelledAppointment.title}</strong> on ${formattedDate} at ${formattedTime}.${reason ? ` Reason: ${reason}` : ''}</p>`
                 );
             }
 
-            // Send SMS notification
+            // SMS to patient via typed template
             if (patient?.phone) {
                 try {
-                    const { sendSMS } = await import('@/lib/sms');
-                    const smsMessage = `Appointment Cancelled: ${cancelledAppointment.title} on ${formattedDate} at ${formattedTime}. ${reason ? `Reason: ${reason}` : ''}`;
-                    await sendSMS(patient.phone, smsMessage);
+                    await sendCaseUpdateSMS({
+                        to: patient.phone,
+                        patientName: patient.name || 'Patient',
+                        caseId: appointment.caseId,
+                        newStatus: 'APPOINTMENT_CANCELLED',
+                        dashboardUrl,
+                    });
                 } catch (smsError) {
                     console.error('Error sending SMS:', smsError);
-                    // Don't fail cancellation if SMS fails
                 }
             }
         } catch (emailError) {
             console.error('Error sending cancellation notifications:', emailError);
-            // Don't fail cancellation if email fails
         }
 
         // Create notification for appointment cancellation

@@ -3,16 +3,34 @@ import { Text, TextInput, Button, Surface, useTheme, IconButton } from 'react-na
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { GradientBackground } from '../../components/GradientBackground';
+import apiClient from '../../services/api/client';
 
 export default function ForgotPasswordScreen() {
     const [email, setEmail] = useState('');
     const [isSubmitted, setIsSubmitted] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState('');
     const router = useRouter();
     const theme = useTheme();
 
-    const handleReset = () => {
-        // Implement password reset logic here
-        setIsSubmitted(true);
+    const handleReset = async () => {
+        setError('');
+        if (!email.trim() || !email.includes('@')) {
+            setError('Please enter a valid email address');
+            return;
+        }
+        setIsLoading(true);
+        try {
+            await apiClient.post('/api/auth/forgot-password', {
+                email: email.trim().toLowerCase(),
+            });
+            setIsSubmitted(true);
+        } catch (err: any) {
+            // Always show success UI to prevent email enumeration
+            setIsSubmitted(true);
+        } finally {
+            setIsLoading(false);
+        }
     };
 
     return (
@@ -45,24 +63,29 @@ export default function ForgotPasswordScreen() {
                                 <TextInput
                                     label="Email"
                                     value={email}
-                                    onChangeText={setEmail}
+                                    onChangeText={(t) => { setEmail(t); setError(''); }}
                                     style={styles.input}
                                     autoCapitalize="none"
+                                    keyboardType="email-address"
+                                    autoComplete="email"
                                     mode="outlined"
                                     outlineColor={theme.colors.outline}
                                     activeOutlineColor={theme.colors.primary}
+                                    editable={!isLoading}
                                     left={<TextInput.Icon icon="email-outline" color={theme.colors.outline} />}
                                 />
+                                {error ? <Text style={styles.errorText}>{error}</Text> : null}
                                 <Button
                                     mode="contained"
                                     onPress={handleReset}
+                                    loading={isLoading}
+                                    disabled={isLoading || !email.trim()}
                                     style={styles.button}
                                     contentStyle={{ height: 56 }}
                                     labelStyle={{ fontSize: 18, fontWeight: 'bold' }}
                                     buttonColor={theme.colors.primary}
-                                    disabled={!email || !email.includes('@')}
                                 >
-                                    Send Instructions
+                                    {isLoading ? 'Sending...' : 'Send Instructions'}
                                 </Button>
                             </>
                         ) : (
@@ -137,6 +160,12 @@ const styles = StyleSheet.create({
     input: {
         marginBottom: 16,
         backgroundColor: '#FAFAFA',
+    },
+    errorText: {
+        color: '#B00020',
+        fontSize: 13,
+        marginBottom: 12,
+        marginLeft: 4,
     },
     button: {
         borderRadius: 16,

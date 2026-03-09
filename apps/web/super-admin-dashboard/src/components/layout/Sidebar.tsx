@@ -49,7 +49,7 @@ export function Sidebar() {
             <span className="text-white font-bold text-sm">AV</span>
           </div>
           <div>
-            <h1 className="text-sm font-bold text-gray-900">Hospenz</h1>
+            <h1 className="text-sm font-bold text-gray-900">AstraVeda Global Care</h1>
             <p className="text-xs text-gray-500">Super Admin</p>
           </div>
         </div>

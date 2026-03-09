@@ -110,7 +110,7 @@ export async function POST(request: Request) {
     }
 
     // Generate unique survey token
-    const surveyToken = `survey-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+    const surveyToken = `survey-${crypto.randomUUID()}`;
 
     // Set expiry (30 days from now)
     const expiresAt = new Date();

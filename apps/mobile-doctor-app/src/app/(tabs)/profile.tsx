@@ -28,7 +28,7 @@ export default function ProfileScreen() {
   const queryClient = useQueryClient();
   const [isEditing, setIsEditing] = useState(false);
 
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['doctor-profile'],
     queryFn: () => profileService.get(),
   });
@@ -152,6 +152,9 @@ export default function ProfileScreen() {
       <View style={styles.center}>
         <Ionicons name="alert-circle" size={48} color="#FF3B30" />
         <Text style={styles.errorText}>Error loading profile</Text>
+        <TouchableOpacity onPress={() => refetch()} style={{ marginTop: 16, backgroundColor: '#007AFF', paddingHorizontal: 24, paddingVertical: 12, borderRadius: 8 }}>
+          <Text style={{ color: '#fff', fontWeight: '600' }}>Retry</Text>
+        </TouchableOpacity>
       </View>
     );
   }

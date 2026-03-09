@@ -51,6 +51,7 @@ export async function GET(request: Request) {
                                 id: true,
                                 name: true,
                                 email: true,
+                                role: true,
                             },
                         },
                         assignedTo: {
@@ -83,7 +84,7 @@ export async function GET(request: Request) {
         const conversations = await Promise.all(
             assignments.map(async (assignment) => {
                 const caseData = assignment.case;
-                
+
                 // Get unread count
                 const unreadCount = await prisma.message.count({
                     where: {
@@ -109,12 +110,12 @@ export async function GET(request: Request) {
                     participantRole: participant?.role || 'PATIENT',
                     lastMessage: lastMessage
                         ? {
-                              id: lastMessage.id,
-                              content: lastMessage.content,
-                              type: lastMessage.type,
-                              createdAt: lastMessage.createdAt,
-                              sender: lastMessage.sender,
-                          }
+                            id: lastMessage.id,
+                            content: lastMessage.content,
+                            type: lastMessage.type,
+                            createdAt: lastMessage.createdAt,
+                            sender: lastMessage.sender,
+                        }
                         : undefined,
                     unreadCount,
                     case: {

@@ -1,14 +1,20 @@
 /**
- * Admin App - Patients Master View
+ * Admin App - Patients Master View (Clean Minimal Redesign)
  */
 
 import { useState } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, RefreshControl } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, RefreshControl, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
 import { patientsService, Patient } from '../../services/api/patients';
-import { colors, spacing, typography, shadows } from '../../theme';
+
+const C = {
+  bg: '#F8FAFC', white: '#FFFFFF', primary: '#6366f1',
+  text1: '#0F172A', text2: '#64748B', text3: '#94A3B8', border: '#E2E8F0',
+  success: '#10b981', warning: '#f59e0b', error: '#ef4444', info: '#3b82f6',
+  purple: '#8b5cf6',
+};
 
 export default function PatientsScreen() {
   const router = useRouter();
@@ -26,118 +32,120 @@ export default function PatientsScreen() {
     setRefreshing(false);
   };
 
+  if (isLoading && !data) {
+    return (
+      <View style={s.center}>
+        <ActivityIndicator size="large" color={C.primary} />
+      </View>
+    );
+  }
+
   const renderPatient = ({ item }: { item: Patient }) => {
     const activeCases = item.cases?.filter(c => !c.isCancelled && c.status !== 'CLOSED').length || 0;
-    const pastCases = item.cases?.filter(c => c.isCancelled || c.status === 'CLOSED').length || 0;
+    const totalCases = item.cases?.length || 0;
+    const consented = item.consentAccepted;
+
+    const legalItems = [
+      { key: 'terms', label: 'Terms', ok: item.legalAcceptance.termsAccepted },
+      { key: 'privacy', label: 'Privacy', ok: item.legalAcceptance.privacyAccepted },
+      { key: 'data', label: 'Data', ok: item.legalAcceptance.dataSharingAccepted },
+      { key: 'medical', label: 'Medical', ok: item.legalAcceptance.medicalDisclaimerAccepted },
+    ];
 
     return (
       <TouchableOpacity
-        style={styles.patientCard}
-        onPress={() => router.push(`/(pages)/patients/${item.id}`)}
+        style={s.card}
+        onPress={() => router.push(`/(pages)/patients/${item.id}` as any)}
+        activeOpacity={0.8}
       >
-        <View style={styles.patientHeader}>
-          <View style={styles.patientIdContainer}>
-            <Ionicons name="person-circle" size={32} color={colors.primary.DEFAULT} />
-            <View style={styles.patientInfo}>
-              <Text style={styles.patientId}>{item.anonymizedId}</Text>
-              <View style={styles.patientMeta}>
-                <Ionicons name="globe" size={14} color={colors.text.tertiary} />
-                <Text style={styles.patientMetaText}>{item.country}</Text>
-                <Ionicons name="language" size={14} color={colors.text.tertiary} style={styles.metaIcon} />
-                <Text style={styles.patientMetaText}>{item.language.toUpperCase()}</Text>
-              </View>
+        {/* Header: avatar + ID + meta + consent badge */}
+        <View style={s.cardHeader}>
+          <View style={s.avatar}>
+            <Ionicons name="person" size={22} color={C.purple} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={s.patientId}>{item.anonymizedId}</Text>
+            <View style={s.metaRow}>
+              <Ionicons name="globe-outline" size={12} color={C.text3} />
+              <Text style={s.metaText}>{item.country}</Text>
+              <Text style={s.metaSep}>·</Text>
+              <Ionicons name="language-outline" size={12} color={C.text3} />
+              <Text style={s.metaText}>{item.language.toUpperCase()}</Text>
             </View>
           </View>
-          <View style={[styles.consentBadge, { backgroundColor: item.consentAccepted ? colors.status.success + '20' : colors.status.error + '20' }]}>
-            <Ionicons
-              name={item.consentAccepted ? 'checkmark-circle' : 'close-circle'}
-              size={16}
-              color={item.consentAccepted ? colors.status.success : colors.status.error}
-            />
-            <Text style={[styles.consentText, { color: item.consentAccepted ? colors.status.success : colors.status.error }]}>
-              {item.consentAccepted ? 'Consented' : 'Pending'}
+          <View style={[s.consentBadge, { backgroundColor: consented ? C.success + '15' : C.warning + '15' }]}>
+            <Ionicons name={consented ? 'checkmark-circle' : 'time-outline'} size={12} color={consented ? C.success : C.warning} />
+            <Text style={[s.consentText, { color: consented ? C.success : C.warning }]}>
+              {consented ? 'Consented' : 'Pending'}
             </Text>
           </View>
         </View>
 
-        <View style={styles.casesSummary}>
-          <View style={styles.caseStat}>
-            <Ionicons name="folder-open" size={16} color={colors.status.info} />
-            <Text style={styles.caseStatText}>{activeCases} Active</Text>
+        {/* Case stats */}
+        <View style={s.statsRow}>
+          <View style={s.statItem}>
+            <Text style={[s.statNum, { color: C.info }]}>{activeCases}</Text>
+            <Text style={s.statLabel}>Active</Text>
           </View>
-          <View style={styles.caseStat}>
-            <Ionicons name="archive" size={16} color={colors.text.tertiary} />
-            <Text style={styles.caseStatText}>{pastCases} Past</Text>
+          <View style={s.statDivider} />
+          <View style={s.statItem}>
+            <Text style={[s.statNum, { color: C.text3 }]}>{totalCases - activeCases}</Text>
+            <Text style={s.statLabel}>Past</Text>
           </View>
-          <View style={styles.caseStat}>
-            <Ionicons name="document-text" size={16} color={colors.text.tertiary} />
-            <Text style={styles.caseStatText}>{item.cases?.length || 0} Total</Text>
+          <View style={s.statDivider} />
+          <View style={s.statItem}>
+            <Text style={[s.statNum, { color: C.text1 }]}>{totalCases}</Text>
+            <Text style={s.statLabel}>Total</Text>
           </View>
         </View>
 
-        <View style={styles.legalStatus}>
-          <Text style={styles.legalLabel}>Legal Acceptance:</Text>
-          <View style={styles.legalItems}>
-            {item.legalAcceptance.termsAccepted && (
-              <View style={styles.legalItem}>
-                <Ionicons name="checkmark" size={12} color={colors.status.success} />
-                <Text style={styles.legalItemText}>Terms</Text>
+        {/* Legal chips */}
+        {legalItems.some(l => l.ok) && (
+          <View style={s.legalRow}>
+            {legalItems.filter(l => l.ok).map(l => (
+              <View key={l.key} style={s.legalChip}>
+                <Ionicons name="checkmark" size={10} color={C.success} />
+                <Text style={s.legalLabel}>{l.label}</Text>
               </View>
-            )}
-            {item.legalAcceptance.privacyAccepted && (
-              <View style={styles.legalItem}>
-                <Ionicons name="checkmark" size={12} color={colors.status.success} />
-                <Text style={styles.legalItemText}>Privacy</Text>
-              </View>
-            )}
-            {item.legalAcceptance.dataSharingAccepted && (
-              <View style={styles.legalItem}>
-                <Ionicons name="checkmark" size={12} color={colors.status.success} />
-                <Text style={styles.legalItemText}>Data Sharing</Text>
-              </View>
-            )}
-            {item.legalAcceptance.medicalDisclaimerAccepted && (
-              <View style={styles.legalItem}>
-                <Ionicons name="checkmark" size={12} color={colors.status.success} />
-                <Text style={styles.legalItemText}>Medical</Text>
-              </View>
-            )}
+            ))}
           </View>
-        </View>
+        )}
       </TouchableOpacity>
     );
   };
 
   return (
-    <View style={styles.container}>
-      {/* Search Bar */}
-      <View style={styles.searchContainer}>
-        <Ionicons name="search" size={20} color={colors.text.tertiary} style={styles.searchIcon} />
-        <TextInput
-          style={styles.searchInput}
-          placeholder="Search by ID, country..."
-          placeholderTextColor={colors.text.tertiary}
-          value={searchQuery}
-          onChangeText={setSearchQuery}
-        />
-        {searchQuery.length > 0 && (
-          <TouchableOpacity onPress={() => setSearchQuery('')}>
-            <Ionicons name="close-circle" size={20} color={colors.text.tertiary} />
-          </TouchableOpacity>
-        )}
+    <View style={s.root}>
+      {/* Search */}
+      <View style={s.searchWrap}>
+        <View style={s.searchBar}>
+          <Ionicons name="search" size={18} color={C.text3} />
+          <TextInput
+            style={s.searchInput}
+            placeholder="Search by ID, country..."
+            placeholderTextColor={C.text3}
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+          />
+          {searchQuery.length > 0 && (
+            <TouchableOpacity onPress={() => setSearchQuery('')}>
+              <Ionicons name="close-circle" size={18} color={C.text3} />
+            </TouchableOpacity>
+          )}
+        </View>
       </View>
 
-      {/* Patients List */}
+      {/* List */}
       <FlatList
         data={data?.patients || []}
         renderItem={renderPatient}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={styles.list}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+        keyExtractor={item => item.id}
+        contentContainerStyle={s.list}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={C.primary} />}
         ListEmptyComponent={
-          <View style={styles.empty}>
-            <Ionicons name="people-outline" size={64} color={colors.text.tertiary} />
-            <Text style={styles.emptyText}>No patients found</Text>
+          <View style={s.empty}>
+            <Ionicons name="people-outline" size={56} color={C.text3} />
+            <Text style={s.emptyText}>No patients found</Text>
           </View>
         }
       />
@@ -145,141 +153,42 @@ export default function PatientsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background.primary,
+const s = StyleSheet.create({
+  root: { flex: 1, backgroundColor: C.bg },
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+
+  searchWrap: { backgroundColor: C.white, paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: C.border },
+  searchBar: {
+    flexDirection: 'row', alignItems: 'center', gap: 10,
+    backgroundColor: C.bg, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10,
+    borderWidth: 1, borderColor: C.border,
   },
-  searchContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.background.secondary,
-    borderRadius: 12,
-    paddingHorizontal: spacing.m,
-    margin: spacing.m,
-    borderWidth: 1,
-    borderColor: colors.border.light,
+  searchInput: { flex: 1, fontSize: 14, color: C.text1 },
+
+  list: { padding: 16, paddingBottom: 40 },
+  card: {
+    backgroundColor: C.white, borderRadius: 16, padding: 16, marginBottom: 10,
+    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2,
   },
-  searchIcon: {
-    marginRight: spacing.s,
-  },
-  searchInput: {
-    flex: 1,
-    height: 44,
-    color: colors.text.primary,
-    fontSize: typography.fontSize.base,
-  },
-  list: {
-    padding: spacing.m,
-  },
-  patientCard: {
-    backgroundColor: colors.background.secondary,
-    borderRadius: 12,
-    padding: spacing.m,
-    marginBottom: spacing.m,
-    ...shadows.md,
-    borderWidth: 1,
-    borderColor: colors.border.light,
-  },
-  patientHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: spacing.m,
-  },
-  patientIdContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 1,
-  },
-  patientInfo: {
-    marginLeft: spacing.m,
-    flex: 1,
-  },
-  patientId: {
-    fontSize: typography.fontSize.lg,
-    fontWeight: typography.fontWeight.bold,
-    color: colors.text.primary,
-    marginBottom: spacing.xs,
-  },
-  patientMeta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-  },
-  metaIcon: {
-    marginLeft: spacing.s,
-  },
-  patientMetaText: {
-    fontSize: typography.fontSize.sm,
-    color: colors.text.tertiary,
-  },
-  consentBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: spacing.s,
-    paddingVertical: spacing.xs,
-    borderRadius: 8,
-    gap: spacing.xs,
-  },
-  consentText: {
-    fontSize: typography.fontSize.xs,
-    fontWeight: typography.fontWeight.semibold,
-  },
-  casesSummary: {
-    flexDirection: 'row',
-    gap: spacing.m,
-    marginBottom: spacing.m,
-    paddingTop: spacing.m,
-    borderTopWidth: 1,
-    borderTopColor: colors.border.light,
-  },
-  caseStat: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-  },
-  caseStatText: {
-    fontSize: typography.fontSize.sm,
-    color: colors.text.secondary,
-  },
-  legalStatus: {
-    paddingTop: spacing.m,
-    borderTopWidth: 1,
-    borderTopColor: colors.border.light,
-  },
-  legalLabel: {
-    fontSize: typography.fontSize.sm,
-    fontWeight: typography.fontWeight.medium,
-    color: colors.text.secondary,
-    marginBottom: spacing.xs,
-  },
-  legalItems: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.s,
-  },
-  legalItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    backgroundColor: colors.background.primary,
-    paddingHorizontal: spacing.s,
-    paddingVertical: spacing.xs,
-    borderRadius: 6,
-  },
-  legalItemText: {
-    fontSize: typography.fontSize.xs,
-    color: colors.text.secondary,
-  },
-  empty: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: spacing.xxl,
-  },
-  emptyText: {
-    fontSize: typography.fontSize.base,
-    color: colors.text.tertiary,
-    marginTop: spacing.m,
-  },
+  cardHeader: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 12 },
+  avatar: { width: 46, height: 46, borderRadius: 23, backgroundColor: '#8b5cf620', justifyContent: 'center', alignItems: 'center' },
+  patientId: { fontSize: 15, fontWeight: '700', color: C.text1, marginBottom: 3 },
+  metaRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  metaText: { fontSize: 12, color: C.text3 },
+  metaSep: { fontSize: 12, color: C.text3 },
+  consentBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 99, paddingHorizontal: 8, paddingVertical: 4, alignSelf: 'flex-start' },
+  consentText: { fontSize: 10, fontWeight: '700' },
+
+  statsRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 10, paddingBottom: 10, borderTopWidth: 1, borderTopColor: C.border, paddingTop: 10 },
+  statItem: { flex: 1, alignItems: 'center' },
+  statNum: { fontSize: 18, fontWeight: '800', marginBottom: 1 },
+  statLabel: { fontSize: 11, color: C.text3 },
+  statDivider: { width: 1, height: 32, backgroundColor: C.border },
+
+  legalRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  legalChip: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: C.success + '15', borderRadius: 99, paddingHorizontal: 8, paddingVertical: 3 },
+  legalLabel: { fontSize: 11, color: C.success, fontWeight: '500' },
+
+  empty: { alignItems: 'center', paddingVertical: 60, gap: 12 },
+  emptyText: { fontSize: 14, color: C.text2 },
 });

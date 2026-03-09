@@ -63,17 +63,11 @@ export default function HospitalDashboard() {
     : 0;
   const monthlyRevenue = data?.stats?.revenue?.received || 0;
 
-  // Mock Chart Data
-  const weeklyData = [
-    { label: 'Mon', value: 12 },
-    { label: 'Tue', value: 15 },
-    { label: 'Wed', value: 18 },
-    { label: 'Thu', value: 14 },
-    { label: 'Fri', value: 20 },
-    { label: 'Sat', value: 8 },
-    { label: 'Sun', value: 6 },
-  ];
-  const maxWeeklyValue = Math.max(...weeklyData.map(d => d.value));
+  const weeklyData = (data?.weeklyInquiries || []).map(w => ({
+    label: w.day.substring(0, 3),
+    value: w.inquiries,
+  }));
+  const maxWeeklyValue = weeklyData.length > 0 ? Math.max(...weeklyData.map(d => d.value)) : 1;
 
   if (isLoading && !refreshing) {
     return (
@@ -92,7 +86,7 @@ export default function HospitalDashboard() {
       >
         {/* Header Section with Gradient */}
         <LinearGradient
-          colors={[theme.colors.primary, theme.colors.tertiary]} // Hospenz Blue to Teal
+          colors={[theme.colors.primary, theme.colors.tertiary]} // AstraVeda Global Care Blue to Teal
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.headerGradient}
@@ -250,11 +244,11 @@ export default function HospitalDashboard() {
                 </View>
                 <View style={styles.circularProgressContainer}>
                   <View style={styles.circularProgress}>
-                    <Text style={styles.occupancyValue}>{data ? Math.round((data.bedOccupancy.occupied / data.bedOccupancy.total) * 100) : 0}%</Text>
+                    <Text style={styles.occupancyValue}>{Math.round(((data?.bedOccupancy?.occupied || 0) / (data?.bedOccupancy?.total || 1)) * 100)}%</Text>
                     <Text style={styles.occupancyLabel}>Occupied</Text>
                   </View>
                   <View style={styles.occupancyDetails}>
-                    <Text style={styles.detailText}><Text style={{ fontWeight: '700', color: '#2196F3' }}>{data?.bedOccupancy.occupied}</Text> / {data?.bedOccupancy.total}</Text>
+                    <Text style={styles.detailText}><Text style={{ fontWeight: '700', color: '#2196F3' }}>{data?.bedOccupancy?.occupied}</Text> / {data?.bedOccupancy?.total}</Text>
                     <Text style={styles.detailLabel}>Total Beds</Text>
                   </View>
                 </View>
@@ -274,21 +268,21 @@ export default function HospitalDashboard() {
                   <Text style={styles.statTitleSmall}>Patient Rating</Text>
                 </View>
                 <View style={styles.ratingContainer}>
-                  <Text style={styles.ratingValue}>{data?.patientRating.average}</Text>
+                  <Text style={styles.ratingValue}>{data?.patientRating?.average}</Text>
                   <View style={styles.starsRow}>
                     {[1, 2, 3, 4, 5].map((star) => (
                       <Ionicons
                         key={star}
-                        name={star <= (data?.patientRating.average || 0) ? "star" : (star - 0.5 <= (data?.patientRating.average || 0) ? "star-half" : "star-outline")}
+                        name={star <= (data?.patientRating?.average || 0) ? "star" : (star - 0.5 <= (data?.patientRating?.average || 0) ? "star-half" : "star-outline")}
                         size={16}
                         color="#FFC107"
                       />
                     ))}
                   </View>
-                  <Text style={styles.ratingCount}>Based on {data?.patientRating.count} reviews</Text>
+                  <Text style={styles.ratingCount}>Based on {data?.patientRating?.count} reviews</Text>
                   <View style={styles.trendBadge}>
                     <Ionicons name="trending-up" size={12} color="#4CAF50" />
-                    <Text style={styles.trendText}>+{data?.patientRating.trend} this month</Text>
+                    <Text style={styles.trendText}>+{data?.patientRating?.trend} this month</Text>
                   </View>
                 </View>
               </Surface>
@@ -300,7 +294,7 @@ export default function HospitalDashboard() {
             <Text style={styles.sectionTitle}>Department Performance</Text>
           </View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.deptScroll} contentContainerStyle={styles.deptScrollContent}>
-            {data?.departments.map((dept: any, index: number) => (
+            {data?.departments?.map((dept: any, index: number) => (
               <TouchableOpacity
                 key={index}
                 onPress={() => router.push(`/(pages)/departments/${dept.id}`)}
@@ -329,11 +323,11 @@ export default function HospitalDashboard() {
           {/* Recent Activity Feed */}
           <Text style={styles.sectionTitle}>Recent Activity</Text>
           <Surface style={styles.activityCard} elevation={1}>
-            {data?.recentActivity.map((activity: any, index: number) => (
+            {data?.recentActivity?.map((activity: any, index: number) => (
               <View key={index} style={styles.activityItem}>
                 <View style={styles.activityTimeline}>
                   <View style={[styles.activityDot, { backgroundColor: activity.type === 'quote' ? theme.colors.primary : activity.type === 'payment' ? '#4CAF50' : activity.type === 'message' ? '#9C27B0' : '#FF9800' }]} />
-                  {index < (data?.recentActivity.length || 0) - 1 && <View style={styles.activityLine} />}
+                  {index < (data?.recentActivity?.length || 0) - 1 && <View style={styles.activityLine} />}
                 </View>
                 <View style={styles.activityContent}>
                   <View style={styles.activityHeader}>
@@ -475,9 +469,8 @@ export default function HospitalDashboard() {
           {/* Advanced Charts with Date Range */}
           <Text style={styles.sectionTitle}>Analytics & Trends</Text>
           <AdvancedCharts
-            onDateRangeChange={(range, startDate, endDate) => {
-              // In production, refetch dashboard data with date range
-              console.log('Date range changed:', range, startDate, endDate);
+            onDateRangeChange={(_range, _startDate, _endDate) => {
+              // Date range change handler - refetch dashboard data with date range in production
             }}
           />
 
@@ -512,15 +505,21 @@ export default function HospitalDashboard() {
             </View>
             <View style={styles.chartSummary}>
               <View style={styles.chartSummaryItem}>
-                <Text style={styles.chartSummaryValue}>225</Text>
+                <Text style={styles.chartSummaryValue}>
+                  {data?.weeklyInquiries?.reduce((sum: number, d: any) => sum + (d.inquiries || 0), 0) ?? 0}
+                </Text>
                 <Text style={styles.chartSummaryLabel}>Total Inquiries</Text>
               </View>
               <View style={styles.chartSummaryItem}>
-                <Text style={styles.chartSummaryValue}>152</Text>
+                <Text style={styles.chartSummaryValue}>
+                  {data?.weeklyInquiries?.reduce((sum: number, d: any) => sum + (d.quotes || 0), 0) ?? 0}
+                </Text>
                 <Text style={styles.chartSummaryLabel}>Quotes Sent</Text>
               </View>
               <View style={styles.chartSummaryItem}>
-                <Text style={[styles.chartSummaryValue, { color: '#4CAF50' }]}>74</Text>
+                <Text style={[styles.chartSummaryValue, { color: '#4CAF50' }]}>
+                  {data?.weeklyInquiries?.reduce((sum: number, d: any) => sum + (d.conversions || 0), 0) ?? 0}
+                </Text>
                 <Text style={styles.chartSummaryLabel}>Conversions</Text>
               </View>
             </View>

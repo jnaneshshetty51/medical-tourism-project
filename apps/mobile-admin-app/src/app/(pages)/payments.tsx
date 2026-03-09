@@ -1,15 +1,19 @@
 /**
- * Admin App - Payments Screen
- * View and manage all payments across the platform
+ * Admin App - Payments Screen (Clean Minimal Redesign)
  */
 
 import { useState } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, RefreshControl, TextInput, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, RefreshControl, ScrollView, ActivityIndicator } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { financeService, Payment } from '../../services/api/finance';
-import { colors, spacing, typography, shadows } from '../../theme';
+
+const C = {
+  bg: '#F8FAFC', white: '#FFFFFF', primary: '#6366f1',
+  text1: '#0F172A', text2: '#64748B', text3: '#94A3B8', border: '#E2E8F0',
+  success: '#10b981', warning: '#f59e0b', error: '#ef4444',
+};
 
 const STATUS_FILTERS = [
   { value: '', label: 'All' },
@@ -19,11 +23,17 @@ const STATUS_FILTERS = [
   { value: 'REFUNDED', label: 'Refunded' },
 ];
 
+const STATUS_COLORS: Record<string, string> = {
+  PAID: C.success, PENDING: C.warning, FAILED: C.error, REFUNDED: C.text3,
+};
+
+const fmt = (amount: number, currency = 'USD') =>
+  new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(amount);
+
 export default function PaymentsScreen() {
   const router = useRouter();
   const [page, setPage] = useState(1);
   const [statusFilter, setStatusFilter] = useState('');
-  const [searchQuery, setSearchQuery] = useState('');
   const [refreshing, setRefreshing] = useState(false);
 
   const { data, isLoading, error, refetch } = useQuery({
@@ -37,341 +47,190 @@ export default function PaymentsScreen() {
     setRefreshing(false);
   };
 
-  const formatCurrency = (amount: number, currency: string = 'USD') => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency,
-    }).format(amount);
-  };
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'PAID':
-        return colors.status.success;
-      case 'PENDING':
-        return colors.status.warning;
-      case 'FAILED':
-        return colors.status.error;
-      case 'REFUNDED':
-        return colors.text.tertiary;
-      default:
-        return colors.text.secondary;
-    }
-  };
-
-  const renderPayment = ({ item }: { item: Payment }) => (
-    <TouchableOpacity
-      style={styles.paymentCard}
-      onPress={() => router.push(`/(pages)/cases/${item.caseId}`)}
-      activeOpacity={0.7}
-    >
-      <View style={styles.paymentHeader}>
-        <View>
-          <Text style={styles.paymentAmount}>{formatCurrency(item.amount, item.currency)}</Text>
-          <Text style={styles.paymentCase}>
-            Case #{item.caseId.substring(0, 8)} • {item.case?.treatmentType || 'N/A'}
-          </Text>
-        </View>
-        <View style={[styles.statusBadge, { backgroundColor: getStatusColor(item.status) + '20' }]}>
-          <Text style={[styles.statusText, { color: getStatusColor(item.status) }]}>{item.status}</Text>
-        </View>
-      </View>
-
-      {item.case?.patient && (
-        <View style={styles.patientInfo}>
-          <Ionicons name="person" size={14} color={colors.text.secondary} />
-          <Text style={styles.patientText}>{item.case.patient.name}</Text>
-        </View>
-      )}
-
-      <View style={styles.paymentDetails}>
-        {item.paymentMethod && (
-          <View style={styles.detailItem}>
-            <Ionicons name="card" size={14} color={colors.text.tertiary} />
-            <Text style={styles.detailText}>{item.paymentMethod}</Text>
-          </View>
-        )}
-        {item.paidDate && (
-          <View style={styles.detailItem}>
-            <Ionicons name="calendar" size={14} color={colors.text.tertiary} />
-            <Text style={styles.detailText}>{new Date(item.paidDate).toLocaleDateString()}</Text>
-          </View>
-        )}
-        {item.receiptNumber && (
-          <View style={styles.detailItem}>
-            <Ionicons name="receipt" size={14} color={colors.text.tertiary} />
-            <Text style={styles.detailText}>{item.receiptNumber}</Text>
-          </View>
-        )}
-      </View>
-
-      {item.refundAmount && item.refundAmount > 0 && (
-        <View style={styles.refundInfo}>
-          <Ionicons name="arrow-undo" size={14} color={colors.status.error} />
-          <Text style={styles.refundText}>Refunded: {formatCurrency(item.refundAmount, item.currency)}</Text>
-        </View>
-      )}
-    </TouchableOpacity>
-  );
-
   if (isLoading && !data) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" color={colors.primary.DEFAULT} />
-        <Text style={styles.loadingText}>Loading payments...</Text>
+      <View style={s.center}>
+        <ActivityIndicator size="large" color={C.primary} />
+        <Text style={s.loadingText}>Loading payments...</Text>
       </View>
     );
   }
 
   if (error) {
     return (
-      <View style={styles.center}>
-        <Ionicons name="alert-circle" size={48} color={colors.status.error} />
-        <Text style={styles.errorText}>Error loading payments</Text>
-        <TouchableOpacity style={styles.retryButton} onPress={() => refetch()}>
-          <Text style={styles.retryText}>Retry</Text>
+      <View style={s.center}>
+        <Ionicons name="alert-circle" size={48} color={C.error} />
+        <Text style={s.errorText}>Error loading payments</Text>
+        <TouchableOpacity style={s.retryBtn} onPress={() => refetch()}>
+          <Text style={s.retryText}>Retry</Text>
         </TouchableOpacity>
       </View>
     );
   }
 
-  return (
-    <View style={styles.container}>
-      {/* Summary */}
-      {data?.summary && (
-        <View style={styles.summary}>
-          <View style={styles.summaryCard}>
-            <Text style={styles.summaryLabel}>Total Amount</Text>
-            <Text style={styles.summaryValue}>{formatCurrency(data.summary.totalAmount)}</Text>
+  const renderPayment = ({ item }: { item: Payment }) => {
+    const statusColor = STATUS_COLORS[item.status] || C.text2;
+    return (
+      <TouchableOpacity
+        style={s.card}
+        onPress={() => router.push(`/(pages)/cases/${item.caseId}` as any)}
+        activeOpacity={0.8}
+      >
+        {/* Amount + status */}
+        <View style={s.cardTop}>
+          <View>
+            <Text style={s.amount}>{fmt(item.amount, item.currency)}</Text>
+            <Text style={s.caseRef}>Case #{item.caseId.substring(0, 8)}</Text>
+            {item.case?.treatmentType && (
+              <Text style={s.treatment}>{item.case.treatmentType}</Text>
+            )}
           </View>
-          <View style={styles.summaryCard}>
-            <Text style={styles.summaryLabel}>Net Amount</Text>
-            <Text style={styles.summaryValue}>{formatCurrency(data.summary.netAmount)}</Text>
-          </View>
-          <View style={styles.summaryCard}>
-            <Text style={styles.summaryLabel}>Total Payments</Text>
-            <Text style={styles.summaryValue}>{data.summary.count}</Text>
+          <View style={[s.badge, { backgroundColor: statusColor + '15' }]}>
+            <Text style={[s.badgeText, { color: statusColor }]}>{item.status}</Text>
           </View>
         </View>
+
+        {/* Patient info */}
+        {item.case?.patient && (
+          <View style={s.patientRow}>
+            <Ionicons name="person-outline" size={13} color={C.text3} />
+            <Text style={s.patientText}>{item.case.patient.name}</Text>
+          </View>
+        )}
+
+        {/* Footer details */}
+        <View style={s.footer}>
+          {item.paymentMethod && (
+            <View style={s.footerItem}>
+              <Ionicons name="card-outline" size={12} color={C.text3} />
+              <Text style={s.footerText}>{item.paymentMethod}</Text>
+            </View>
+          )}
+          {item.paidDate && (
+            <View style={s.footerItem}>
+              <Ionicons name="calendar-outline" size={12} color={C.text3} />
+              <Text style={s.footerText}>{new Date(item.paidDate).toLocaleDateString()}</Text>
+            </View>
+          )}
+          {item.receiptNumber && (
+            <View style={s.footerItem}>
+              <Ionicons name="receipt-outline" size={12} color={C.text3} />
+              <Text style={s.footerText}>{item.receiptNumber}</Text>
+            </View>
+          )}
+        </View>
+
+        {item.refundAmount && item.refundAmount > 0 && (
+          <View style={s.refundRow}>
+            <Ionicons name="arrow-undo-outline" size={12} color={C.error} />
+            <Text style={s.refundText}>Refunded: {fmt(item.refundAmount, item.currency)}</Text>
+          </View>
+        )}
+      </TouchableOpacity>
+    );
+  };
+
+  return (
+    <View style={s.root}>
+      {/* Summary strip */}
+      {data?.summary && (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}
+          style={s.summaryStrip} contentContainerStyle={s.summaryContent}>
+          <View style={s.sumCard}>
+            <Text style={s.sumLabel}>Total</Text>
+            <Text style={s.sumVal}>{fmt(data.summary.totalAmount)}</Text>
+          </View>
+          <View style={s.sumCard}>
+            <Text style={s.sumLabel}>Net</Text>
+            <Text style={[s.sumVal, { color: C.success }]}>{fmt(data.summary.netAmount)}</Text>
+          </View>
+          <View style={s.sumCard}>
+            <Text style={s.sumLabel}>Count</Text>
+            <Text style={s.sumVal}>{data.summary.count}</Text>
+          </View>
+        </ScrollView>
       )}
 
-      {/* Filters */}
-      <View style={styles.filters}>
-        <FlatList
-          horizontal
-          data={STATUS_FILTERS}
-          keyExtractor={(item) => item.value}
-          renderItem={({ item }) => (
-            <TouchableOpacity
-              style={[styles.filterChip, statusFilter === item.value && styles.filterChipActive]}
-              onPress={() => setStatusFilter(item.value)}
-            >
-              <Text style={[styles.filterText, statusFilter === item.value && styles.filterTextActive]}>
-                {item.label}
-              </Text>
-            </TouchableOpacity>
-          )}
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.filterList}
-        />
-      </View>
+      {/* Filter chips */}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false}
+        style={s.filterStrip} contentContainerStyle={s.filterContent}>
+        {STATUS_FILTERS.map(f => (
+          <TouchableOpacity
+            key={f.value}
+            style={[s.chip, statusFilter === f.value && s.chipActive]}
+            onPress={() => setStatusFilter(f.value)}
+          >
+            <Text style={[s.chipText, statusFilter === f.value && s.chipTextActive]}>{f.label}</Text>
+          </TouchableOpacity>
+        ))}
+      </ScrollView>
 
-      {/* Payments List */}
+      {/* List */}
       <FlatList
         data={data?.payments || []}
         renderItem={renderPayment}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={styles.list}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+        keyExtractor={item => item.id}
+        contentContainerStyle={s.list}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={C.primary} />}
         ListEmptyComponent={
-          <View style={styles.empty}>
-            <Ionicons name="card-outline" size={64} color={colors.text.tertiary} />
-            <Text style={styles.emptyText}>No payments found</Text>
+          <View style={s.empty}>
+            <Ionicons name="card-outline" size={56} color={C.text3} />
+            <Text style={s.emptyText}>No payments found</Text>
           </View>
         }
-        onEndReached={() => {
-          if (data && data.payments.length < data.total) {
-            setPage(page + 1);
-          }
-        }}
+        onEndReached={() => { if (data && data.payments.length < data.total) setPage(p => p + 1); }}
         onEndReachedThreshold={0.5}
       />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background.primary,
+const s = StyleSheet.create({
+  root: { flex: 1, backgroundColor: C.bg },
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 12 },
+  loadingText: { fontSize: 14, color: C.text2 },
+  errorText: { fontSize: 14, color: C.error },
+  retryBtn: { backgroundColor: C.primary, borderRadius: 8, paddingHorizontal: 20, paddingVertical: 10 },
+  retryText: { color: C.white, fontWeight: '600' },
+
+  summaryStrip: { backgroundColor: C.white, borderBottomWidth: 1, borderBottomColor: C.border, maxHeight: 72 },
+  summaryContent: { paddingHorizontal: 16, paddingVertical: 10, gap: 10 },
+  sumCard: {
+    backgroundColor: C.bg, borderRadius: 12, paddingHorizontal: 20, paddingVertical: 8, alignItems: 'center',
+    shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.04, shadowRadius: 4, elevation: 1,
   },
-  center: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: spacing.m,
+  sumLabel: { fontSize: 11, color: C.text3, marginBottom: 2 },
+  sumVal: { fontSize: 16, fontWeight: '800', color: C.text1 },
+
+  filterStrip: { backgroundColor: C.white, borderBottomWidth: 1, borderBottomColor: C.border, maxHeight: 52 },
+  filterContent: { paddingHorizontal: 16, paddingVertical: 10, gap: 8 },
+  chip: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 99, borderWidth: 1, borderColor: C.border, backgroundColor: C.white },
+  chipActive: { backgroundColor: C.primary + '15', borderColor: C.primary },
+  chipText: { fontSize: 13, color: C.text2 },
+  chipTextActive: { color: C.primary, fontWeight: '600' },
+
+  list: { padding: 16, paddingBottom: 40 },
+  card: {
+    backgroundColor: C.white, borderRadius: 16, padding: 16, marginBottom: 10,
+    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2,
   },
-  loadingText: {
-    fontSize: typography.fontSize.base,
-    color: colors.text.secondary,
-  },
-  errorText: {
-    fontSize: typography.fontSize.base,
-    color: colors.status.error,
-  },
-  retryButton: {
-    marginTop: spacing.m,
-    paddingHorizontal: spacing.l,
-    paddingVertical: spacing.s,
-    backgroundColor: colors.primary.DEFAULT,
-    borderRadius: 8,
-  },
-  retryText: {
-    color: colors.text.inverse,
-    fontWeight: typography.fontWeight.semibold,
-  },
-  summary: {
-    flexDirection: 'row',
-    padding: spacing.m,
-    gap: spacing.s,
-    backgroundColor: colors.background.secondary,
-  },
-  summaryCard: {
-    flex: 1,
-    backgroundColor: colors.background.primary,
-    borderRadius: 8,
-    padding: spacing.m,
-    alignItems: 'center',
-  },
-  summaryLabel: {
-    fontSize: typography.fontSize.sm,
-    color: colors.text.secondary,
-    marginBottom: spacing.xs,
-  },
-  summaryValue: {
-    fontSize: typography.fontSize.lg,
-    fontWeight: typography.fontWeight.bold,
-    color: colors.text.primary,
-  },
-  filters: {
-    paddingVertical: spacing.s,
-    backgroundColor: colors.background.secondary,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border.light,
-  },
-  filterList: {
-    paddingHorizontal: spacing.m,
-    gap: spacing.s,
-  },
-  filterChip: {
-    paddingHorizontal: spacing.m,
-    paddingVertical: spacing.s,
-    borderRadius: 20,
-    backgroundColor: colors.background.primary,
-    borderWidth: 1,
-    borderColor: colors.border.light,
-    marginRight: spacing.s,
-  },
-  filterChipActive: {
-    backgroundColor: colors.primary.DEFAULT,
-    borderColor: colors.primary.DEFAULT,
-  },
-  filterText: {
-    fontSize: typography.fontSize.sm,
-    color: colors.text.secondary,
-  },
-  filterTextActive: {
-    color: colors.text.inverse,
-    fontWeight: typography.fontWeight.semibold,
-  },
-  list: {
-    padding: spacing.m,
-  },
-  paymentCard: {
-    backgroundColor: colors.background.secondary,
-    borderRadius: 12,
-    padding: spacing.m,
-    marginBottom: spacing.m,
-    ...shadows.md,
-    borderWidth: 1,
-    borderColor: colors.border.light,
-  },
-  paymentHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: spacing.s,
-  },
-  paymentAmount: {
-    fontSize: typography.fontSize.xl,
-    fontWeight: typography.fontWeight.bold,
-    color: colors.text.primary,
-    marginBottom: spacing.xs,
-  },
-  paymentCase: {
-    fontSize: typography.fontSize.sm,
-    color: colors.text.secondary,
-  },
-  statusBadge: {
-    paddingHorizontal: spacing.s,
-    paddingVertical: spacing.xs,
-    borderRadius: 12,
-  },
-  statusText: {
-    fontSize: typography.fontSize.xs,
-    fontWeight: typography.fontWeight.semibold,
-  },
-  patientInfo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    marginBottom: spacing.s,
-  },
-  patientText: {
-    fontSize: typography.fontSize.sm,
-    color: colors.text.secondary,
-  },
-  paymentDetails: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.m,
-    marginTop: spacing.s,
-    paddingTop: spacing.s,
-    borderTopWidth: 1,
-    borderTopColor: colors.border.light,
-  },
-  detailItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-  },
-  detailText: {
-    fontSize: typography.fontSize.xs,
-    color: colors.text.tertiary,
-  },
-  refundInfo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    marginTop: spacing.s,
-    paddingTop: spacing.s,
-    borderTopWidth: 1,
-    borderTopColor: colors.border.light,
-  },
-  refundText: {
-    fontSize: typography.fontSize.sm,
-    color: colors.status.error,
-    fontWeight: typography.fontWeight.medium,
-  },
-  empty: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingVertical: spacing['3xl'],
-  },
-  emptyText: {
-    fontSize: typography.fontSize.base,
-    color: colors.text.secondary,
-    marginTop: spacing.m,
-  },
+  cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 },
+  amount: { fontSize: 20, fontWeight: '800', color: C.text1, marginBottom: 2 },
+  caseRef: { fontSize: 12, color: C.text3 },
+  treatment: { fontSize: 12, color: C.text2 },
+  badge: { borderRadius: 99, paddingHorizontal: 10, paddingVertical: 4 },
+  badgeText: { fontSize: 10, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.3 },
+
+  patientRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginBottom: 8 },
+  patientText: { fontSize: 13, color: C.text2 },
+
+  footer: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingTop: 8, borderTopWidth: 1, borderTopColor: C.border },
+  footerItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  footerText: { fontSize: 11, color: C.text3 },
+
+  refundRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 6 },
+  refundText: { fontSize: 12, color: C.error, fontWeight: '500' },
+
+  empty: { alignItems: 'center', paddingVertical: 60, gap: 12 },
+  emptyText: { fontSize: 14, color: C.text2 },
 });

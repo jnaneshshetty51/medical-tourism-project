@@ -1,18 +1,68 @@
 /**
- * Admin App - Super Admin Dashboard with Global KPIs and Real-Time Alerts
+ * Admin App - Dashboard (Clean Minimal Redesign)
  */
 
 import { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, RefreshControl, Modal } from 'react-native';
+import {
+  View, Text, StyleSheet, ScrollView, TouchableOpacity,
+  RefreshControl, Modal, ActivityIndicator,
+} from 'react-native';
 import { useRouter } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuthStore } from '../../store/authStore';
 import { AdminRole } from '../../config/roles';
-import { colors, spacing, typography, shadows } from '../../theme';
 import { BarChart } from '../../components/charts';
 import { dashboardService, Alert } from '../../services/api/dashboard';
 import { useSocket } from '../../hooks/useSocket';
+
+const C = {
+  bg: '#F8FAFC',
+  white: '#FFFFFF',
+  primary: '#6366f1',
+  success: '#10b981',
+  warning: '#f59e0b',
+  error: '#ef4444',
+  info: '#3b82f6',
+  purple: '#8b5cf6',
+  text1: '#0F172A',
+  text2: '#64748B',
+  text3: '#94A3B8',
+  border: '#E2E8F0',
+};
+
+const getGreeting = () => {
+  const h = new Date().getHours();
+  return h < 12 ? 'Good Morning' : h < 18 ? 'Good Afternoon' : 'Good Evening';
+};
+
+const alertColor = (severity: Alert['severity']) => {
+  switch (severity) {
+    case 'CRITICAL': return C.error;
+    case 'HIGH': return C.warning;
+    case 'MEDIUM': return C.info;
+    default: return C.text3;
+  }
+};
+
+const alertIcon = (type: Alert['type']): any => {
+  switch (type) {
+    case 'SLA_VIOLATION': return 'time-outline';
+    case 'COMPLICATION': return 'medical-outline';
+    case 'PAYMENT_DISPUTE': return 'card-outline';
+    case 'COMPLIANCE_RISK': return 'shield-checkmark-outline';
+    default: return 'alert-circle-outline';
+  }
+};
+
+const quickActions = [
+  { label: 'Patients', icon: 'people', color: C.primary, route: '/(pages)/patients' },
+  { label: 'Hospitals', icon: 'medical', color: C.info, route: '/(pages)/hospitals' },
+  { label: 'Compliance', icon: 'shield-checkmark', color: C.warning, route: '/(pages)/compliance/index' },
+  { label: 'Finance', icon: 'cash', color: C.success, route: '/(pages)/finance/overrides' },
+  { label: 'Content', icon: 'document-text', color: C.purple, route: '/(pages)/content' },
+  { label: 'Partners', icon: 'business', color: C.warning, route: '/(pages)/partners/onboarding' },
+];
 
 export default function DashboardScreen() {
   const router = useRouter();
@@ -28,37 +78,16 @@ export default function DashboardScreen() {
     queryFn: () => dashboardService.getDashboardData(),
   });
 
-  // Real-time dashboard updates via Socket.io
   useEffect(() => {
     if (!socket || !isConnected) return;
-
-    const handleDashboardUpdate = (data: any) => {
-      console.log('📊 Dashboard update received:', data);
-      // Invalidate and refetch dashboard data
-      queryClient.invalidateQueries({ queryKey: ['admin-dashboard'] });
-    };
-
-    const handleNewAlert = (data: { alert: Alert }) => {
-      console.log('🚨 New alert received:', data);
-      // Invalidate and refetch dashboard data to get new alerts
-      queryClient.invalidateQueries({ queryKey: ['admin-dashboard'] });
-    };
-
-    const handleCaseUpdate = (data: any) => {
-      console.log('📋 Case update received:', data);
-      // Invalidate dashboard to refresh case metrics
-      queryClient.invalidateQueries({ queryKey: ['admin-dashboard'] });
-    };
-
-    // Listen for dashboard updates
-    socket.on('dashboard:update', handleDashboardUpdate);
-    socket.on('alert:new', handleNewAlert);
-    socket.on('case:updated', handleCaseUpdate);
-
+    const invalidate = () => queryClient.invalidateQueries({ queryKey: ['admin-dashboard'] });
+    socket.on('dashboard:update', invalidate);
+    socket.on('alert:new', invalidate);
+    socket.on('case:updated', invalidate);
     return () => {
-      socket.off('dashboard:update', handleDashboardUpdate);
-      socket.off('alert:new', handleNewAlert);
-      socket.off('case:updated', handleCaseUpdate);
+      socket.off('dashboard:update', invalidate);
+      socket.off('alert:new', invalidate);
+      socket.off('case:updated', invalidate);
     };
   }, [socket, isConnected, queryClient]);
 
@@ -68,49 +97,13 @@ export default function DashboardScreen() {
     setRefreshing(false);
   };
 
-  const getAlertIcon = (type: Alert['type']) => {
-    switch (type) {
-      case 'SLA_VIOLATION':
-        return 'time-outline';
-      case 'COMPLICATION':
-        return 'medical-outline';
-      case 'PAYMENT_DISPUTE':
-        return 'card-outline';
-      case 'COMPLIANCE_RISK':
-        return 'shield-checkmark-outline';
-      default:
-        return 'alert-circle-outline';
-    }
-  };
-
-  const getAlertColor = (severity: Alert['severity']) => {
-    switch (severity) {
-      case 'CRITICAL':
-        return colors.status.error;
-      case 'HIGH':
-        return colors.status.warning;
-      case 'MEDIUM':
-        return colors.status.info;
-      case 'LOW':
-        return colors.text.secondary;
-      default:
-        return colors.text.tertiary;
-    }
-  };
-
-  // Only show Super Admin dashboard for Super Admin role
   if (role !== AdminRole.SUPER_ADMIN) {
     return (
-      <ScrollView style={styles.container}>
-        <View style={styles.header}>
-          <Text style={styles.name}>{user?.name || 'Admin'}</Text>
-          <Text style={styles.role}>{role.replace('_', ' ')} Dashboard</Text>
-        </View>
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Dashboard</Text>
-          <Text style={styles.emptyText}>Role-specific dashboard coming soon</Text>
-        </View>
-      </ScrollView>
+      <View style={s.center}>
+        <Ionicons name="grid-outline" size={48} color={C.text3} />
+        <Text style={s.emptyTitle}>Role Dashboard</Text>
+        <Text style={s.emptyText}>{role.replace(/_/g, ' ')} view coming soon</Text>
+      </View>
     );
   }
 
@@ -119,783 +112,354 @@ export default function DashboardScreen() {
 
   return (
     <ScrollView
-      style={styles.container}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+      style={s.root}
+      contentContainerStyle={{ paddingBottom: 32 }}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={C.primary} />}
     >
-      {/* Header */}
-      <View style={styles.header}>
-        <View style={styles.headerContent}>
-          <Text style={styles.greeting}>Good {new Date().getHours() < 12 ? 'Morning' : new Date().getHours() < 18 ? 'Afternoon' : 'Evening'},</Text>
-          <Text style={styles.name}>{user?.name?.split(' ')[0] || 'Admin'}</Text>
-          <View style={[styles.statusBadge, { backgroundColor: isConnected ? colors.status.success + '15' : colors.text.tertiary + '15' }]}>
-            <View style={[styles.statusDot, { backgroundColor: isConnected ? colors.status.success : colors.text.tertiary }]} />
-            <Text style={[styles.statusText, { color: isConnected ? colors.status.success : colors.text.tertiary }]}>
-              {isConnected ? 'System Online' : 'System Offline'}
+      {/* ── Header ─────────────────────────────── */}
+      <View style={s.header}>
+        <View style={{ flex: 1 }}>
+          <Text style={s.greeting}>{getGreeting()}</Text>
+          <Text style={s.name}>{user?.name?.split(' ')[0] || 'Admin'} 👋</Text>
+          <View style={[s.badge, { backgroundColor: isConnected ? '#D1FAE5' : '#F1F5F9' }]}>
+            <View style={[s.dot, { backgroundColor: isConnected ? C.success : C.text3 }]} />
+            <Text style={[s.badgeText, { color: isConnected ? C.success : C.text3 }]}>
+              {isConnected ? 'Live' : 'Offline'}
             </Text>
           </View>
         </View>
-        <TouchableOpacity
-          style={styles.profileButton}
-          onPress={() => router.push('/(pages)/profile')}
-        >
-          <View style={styles.avatarContainer}>
-            <Ionicons name="person" size={24} color={colors.primary.DEFAULT} />
-          </View>
+        <TouchableOpacity style={s.avatar} onPress={() => router.push('/(pages)/profile')}>
+          <Text style={s.avatarText}>{(user?.name || 'A')[0].toUpperCase()}</Text>
         </TouchableOpacity>
       </View>
 
-      {/* Real-Time Alerts */}
+      {/* ── KPI Strip ─────────────────────────── */}
+      {isLoading ? (
+        <ActivityIndicator color={C.primary} style={{ marginVertical: 24 }} />
+      ) : (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.kpiStrip}>
+          {[
+            { label: 'SLA Breaches', value: kpis?.slaBreaches ?? 0, color: C.error, icon: 'alert-circle' },
+            { label: 'Escalations', value: kpis?.openEscalations ?? 0, color: C.warning, icon: 'warning' },
+            { label: 'Active Cases', value: kpis?.activeCasesByStage?.reduce((a: number, b: any) => a + b.count, 0) ?? 0, color: C.primary, icon: 'folder-open' },
+            { label: 'Net Position', value: `$${((kpis?.financialSummary?.netPosition ?? 0) / 1000).toFixed(0)}K`, color: C.success, icon: 'cash' },
+          ].map((k, i) => (
+            <View key={i} style={s.kpiCard}>
+              <View style={[s.kpiIcon, { backgroundColor: k.color + '15' }]}>
+                <Ionicons name={k.icon as any} size={20} color={k.color} />
+              </View>
+              <Text style={[s.kpiValue, { color: k.color }]}>{k.value}</Text>
+              <Text style={s.kpiLabel}>{k.label}</Text>
+            </View>
+          ))}
+        </ScrollView>
+      )}
+
+      {/* ── Alerts ────────────────────────────── */}
       {alerts.length > 0 && (
-        <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Real-Time Alerts</Text>
-            <TouchableOpacity onPress={() => router.push('/(pages)/alerts')}>
-              <Text style={styles.viewAllText}>See All</Text>
-            </TouchableOpacity>
+        <View style={s.section}>
+          <View style={s.sectionRow}>
+            <Text style={s.sectionTitle}>Alerts</Text>
+            <View style={[s.alertCount, { backgroundColor: C.error + '15' }]}>
+              <Text style={[s.alertCountText, { color: C.error }]}>{alerts.length}</Text>
+            </View>
           </View>
-          {alerts.slice(0, 4).map((alert) => (
-            <TouchableOpacity
-              key={alert.id}
-              style={styles.alertCard}
-              onPress={() => setSelectedAlert(alert)}
-            >
-              <View style={[styles.alertIcon, { backgroundColor: getAlertColor(alert.severity) + '15' }]}>
-                <Ionicons name={getAlertIcon(alert.type) as any} size={22} color={getAlertColor(alert.severity)} />
-              </View>
-              <View style={styles.alertContent}>
-                <View style={styles.alertHeader}>
-                  <Text style={styles.alertTitle} numberOfLines={1}>{alert.title}</Text>
-                  <View style={[styles.severityPill, { backgroundColor: getAlertColor(alert.severity) + '15' }]}>
-                    <Text style={[styles.severityText, { color: getAlertColor(alert.severity) }]}>
-                      {alert.severity}
-                    </Text>
-                  </View>
+          {alerts.slice(0, 4).map((alert) => {
+            const ac = alertColor(alert.severity);
+            return (
+              <TouchableOpacity key={alert.id} style={[s.alertCard, { borderLeftColor: ac }]} onPress={() => setSelectedAlert(alert)}>
+                <View style={[s.alertIconWrap, { backgroundColor: ac + '12' }]}>
+                  <Ionicons name={alertIcon(alert.type)} size={18} color={ac} />
                 </View>
-                <Text style={styles.alertMessage} numberOfLines={2}>{alert.message}</Text>
-                <Text style={styles.alertTime}>
-                  {new Date(alert.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} • {new Date(alert.timestamp).toLocaleDateString()}
-                </Text>
+                <View style={{ flex: 1 }}>
+                  <View style={s.alertRow}>
+                    <Text style={s.alertTitle} numberOfLines={1}>{alert.title}</Text>
+                    <View style={[s.pill, { backgroundColor: ac + '15' }]}>
+                      <Text style={[s.pillText, { color: ac }]}>{alert.severity}</Text>
+                    </View>
+                  </View>
+                  <Text style={s.alertMsg} numberOfLines={1}>{alert.message}</Text>
+                  <Text style={s.alertTime}>{new Date(alert.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</Text>
+                </View>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      )}
+
+      {/* ── Charts ────────────────────────────── */}
+      <View style={s.section}>
+        <Text style={s.sectionTitle}>Analytics</Text>
+
+        {/* Cases by Stage */}
+        {kpis?.activeCasesByStage && (
+          <View style={s.chartCard}>
+            <View style={s.chartHeader}>
+              <Ionicons name="folder-open" size={18} color={C.primary} />
+              <Text style={s.chartTitle}>Active Cases by Stage</Text>
+            </View>
+            <BarChart
+              data={kpis.activeCasesByStage.map((i: any) => ({ label: i.stage, value: i.count }))}
+              height={160}
+              color={C.primary}
+            />
+          </View>
+        )}
+
+        {/* Conversion Funnel */}
+        {kpis?.conversionFunnel && (
+          <View style={s.chartCard}>
+            <View style={s.chartHeader}>
+              <Ionicons name="trending-up" size={18} color={C.success} />
+              <Text style={s.chartTitle}>Conversion Funnel</Text>
+            </View>
+            {kpis.conversionFunnel.map((stage: any, idx: number) => (
+              <View key={idx} style={{ marginBottom: 12 }}>
+                <View style={s.funnelBarBg}>
+                  <View style={[s.funnelBarFill, { width: `${stage.percentage}%`, backgroundColor: C.success }]} />
+                </View>
+                <View style={s.funnelMeta}>
+                  <Text style={s.funnelLabel}>{stage.stage}</Text>
+                  <Text style={s.funnelVal}>{stage.count.toLocaleString()} ({stage.percentage}%)</Text>
+                </View>
               </View>
+            ))}
+          </View>
+        )}
+
+        {/* Country Demand */}
+        {kpis?.countryDemand && (
+          <View style={s.chartCard}>
+            <View style={s.chartHeader}>
+              <Ionicons name="globe" size={18} color={C.info} />
+              <Text style={s.chartTitle}>Country-wise Demand</Text>
+            </View>
+            <BarChart
+              data={kpis.countryDemand.map((i: any) => ({ label: i.country, value: i.count }))}
+              height={160}
+              color={C.info}
+            />
+          </View>
+        )}
+
+        {/* Treatment Revenue */}
+        {kpis?.treatmentRevenue && (
+          <View style={s.chartCard}>
+            <View style={s.chartHeader}>
+              <Ionicons name="cash" size={18} color={C.success} />
+              <Text style={s.chartTitle}>Treatment Revenue ($K)</Text>
+            </View>
+            <BarChart
+              data={kpis.treatmentRevenue.map((i: any) => ({ label: i.treatment.substring(0, 8), value: Math.round(i.revenue / 1000) }))}
+              height={160}
+              color={C.success}
+            />
+          </View>
+        )}
+
+        {/* Hospital Ranking */}
+        {kpis?.hospitalRanking && (
+          <View style={s.chartCard}>
+            <View style={s.chartHeader}>
+              <Ionicons name="trophy" size={18} color={C.warning} />
+              <Text style={s.chartTitle}>Hospital Ranking</Text>
+            </View>
+            {kpis.hospitalRanking.map((h: any, idx: number) => (
+              <View key={idx} style={s.rankRow}>
+                <View style={[s.rankNum, { backgroundColor: idx === 0 ? C.warning : C.primary }]}>
+                  <Text style={s.rankNumText}>{idx + 1}</Text>
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={s.rankName}>{h.hospital}</Text>
+                  <Text style={s.rankMeta}>Score {h.score} · {h.cases} cases</Text>
+                </View>
+                {idx === 0 && <Ionicons name="star" size={18} color={C.warning} />}
+              </View>
+            ))}
+          </View>
+        )}
+
+        {/* Financial Summary */}
+        {kpis?.financialSummary && (
+          <View style={s.chartCard}>
+            <View style={s.chartHeader}>
+              <Ionicons name="wallet" size={18} color={C.success} />
+              <Text style={s.chartTitle}>Financial Summary</Text>
+            </View>
+            {[
+              { label: 'Receivables', value: kpis.financialSummary.receivables, color: C.success },
+              { label: 'Payables', value: kpis.financialSummary.payables, color: C.error },
+              { label: 'Net Position', value: kpis.financialSummary.netPosition, color: kpis.financialSummary.netPosition >= 0 ? C.success : C.error },
+            ].map((row, i) => (
+              <View key={i} style={[s.finRow, i === 2 && s.finRowTotal]}>
+                <Text style={s.finLabel}>{row.label}</Text>
+                <Text style={[s.finValue, { color: row.color }]}>${(row.value / 1000).toFixed(0)}K</Text>
+              </View>
+            ))}
+          </View>
+        )}
+      </View>
+
+      {/* ── Quick Actions ──────────────────────── */}
+      <View style={s.section}>
+        <Text style={s.sectionTitle}>Quick Actions</Text>
+        <View style={s.actionsGrid}>
+          {quickActions.map((a, i) => (
+            <TouchableOpacity key={i} style={s.actionCard} onPress={() => router.push(a.route as any)} activeOpacity={0.8}>
+              <View style={[s.actionIcon, { backgroundColor: a.color + '15' }]}>
+                <Ionicons name={a.icon as any} size={24} color={a.color} />
+              </View>
+              <Text style={s.actionLabel}>{a.label}</Text>
             </TouchableOpacity>
           ))}
         </View>
-      )}
-
-      {/* Global KPIs */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Global KPIs</Text>
-
-        {/* Active Cases by Stage */}
-        <View style={styles.kpiCard}>
-          <View style={styles.kpiHeader}>
-            <Ionicons name="folder-open" size={20} color={colors.primary.DEFAULT} />
-            <Text style={styles.kpiTitle}>Active Cases by Stage</Text>
-          </View>
-          {kpis?.activeCasesByStage && (
-            <BarChart
-              data={kpis.activeCasesByStage.map(item => ({
-                label: item.stage,
-                value: item.count,
-              }))}
-              height={180}
-              color={colors.primary.DEFAULT}
-            />
-          )}
-        </View>
-
-        {/* Conversion Funnel */}
-        <View style={styles.kpiCard}>
-          <View style={styles.kpiHeader}>
-            <Ionicons name="trending-up" size={20} color={colors.status.success} />
-            <Text style={styles.kpiTitle}>Conversion Funnel (Lead → Treatment)</Text>
-          </View>
-          {kpis?.conversionFunnel && (
-            <View style={styles.funnelContainer}>
-              {kpis.conversionFunnel.map((stage, index) => (
-                <View key={index} style={styles.funnelStage}>
-                  <View style={styles.funnelBar}>
-                    <View
-                      style={[
-                        styles.funnelFill,
-                        {
-                          width: `${stage.percentage}%`,
-                          backgroundColor: colors.status.success,
-                        },
-                      ]}
-                    />
-                  </View>
-                  <View style={styles.funnelInfo}>
-                    <Text style={styles.funnelLabel}>{stage.stage}</Text>
-                    <Text style={styles.funnelValue}>
-                      {stage.count.toLocaleString()} ({stage.percentage}%)
-                    </Text>
-                  </View>
-                </View>
-              ))}
-            </View>
-          )}
-        </View>
-
-        {/* Country-wise Demand */}
-        <View style={styles.kpiCard}>
-          <View style={styles.kpiHeader}>
-            <Ionicons name="globe" size={20} color={colors.status.info} />
-            <Text style={styles.kpiTitle}>Country-wise Demand</Text>
-          </View>
-          {kpis?.countryDemand && (
-            <BarChart
-              data={kpis.countryDemand.map(item => ({
-                label: item.country,
-                value: item.count,
-              }))}
-              height={180}
-              color={colors.status.info}
-            />
-          )}
-        </View>
-
-        {/* Treatment-wise Revenue */}
-        <View style={styles.kpiCard}>
-          <View style={styles.kpiHeader}>
-            <Ionicons name="cash" size={20} color={colors.status.success} />
-            <Text style={styles.kpiTitle}>Treatment-wise Revenue</Text>
-          </View>
-          {kpis?.treatmentRevenue && (
-            <BarChart
-              data={kpis.treatmentRevenue.map(item => ({
-                label: item.treatment.substring(0, 10),
-                value: item.revenue / 1000, // Convert to thousands
-              }))}
-              height={180}
-              color={colors.status.success}
-            />
-          )}
-          {kpis?.treatmentRevenue && (
-            <View style={styles.revenueLabels}>
-              {kpis.treatmentRevenue.map((item, index) => (
-                <Text key={index} style={styles.revenueLabel}>
-                  {item.treatment}: ${(item.revenue / 1000).toFixed(0)}K
-                </Text>
-              ))}
-            </View>
-          )}
-        </View>
-
-        {/* Hospital Performance Ranking */}
-        <View style={styles.kpiCard}>
-          <View style={styles.kpiHeader}>
-            <Ionicons name="trophy" size={20} color={colors.secondary.DEFAULT} />
-            <Text style={styles.kpiTitle}>Hospital Performance Ranking</Text>
-          </View>
-          {kpis?.hospitalRanking && (
-            <View style={styles.rankingContainer}>
-              {kpis.hospitalRanking.map((hospital, index) => (
-                <View key={index} style={styles.rankingItem}>
-                  <View style={styles.rankingPosition}>
-                    <Text style={styles.rankingNumber}>{index + 1}</Text>
-                  </View>
-                  <View style={styles.rankingInfo}>
-                    <Text style={styles.rankingName}>{hospital.hospital}</Text>
-                    <View style={styles.rankingStats}>
-                      <Text style={styles.rankingScore}>Score: {hospital.score}</Text>
-                      <Text style={styles.rankingCases}>Cases: {hospital.cases}</Text>
-                    </View>
-                  </View>
-                  <Ionicons name="star" size={20} color={colors.secondary.DEFAULT} />
-                </View>
-              ))}
-            </View>
-          )}
-        </View>
-
-        {/* Key Metrics Grid */}
-        <View style={styles.metricsGrid}>
-          <View style={styles.metricCard}>
-            <Ionicons name="alert-circle" size={24} color={colors.status.error} />
-            <Text style={styles.metricValue}>{kpis?.slaBreaches || 0}</Text>
-            <Text style={styles.metricLabel}>SLA Breaches</Text>
-          </View>
-          <View style={styles.metricCard}>
-            <Ionicons name="warning" size={24} color={colors.status.warning} />
-            <Text style={styles.metricValue}>{kpis?.openEscalations || 0}</Text>
-            <Text style={styles.metricLabel}>Open Escalations</Text>
-          </View>
-        </View>
-
-        {/* Financial Summary */}
-        <View style={styles.kpiCard}>
-          <View style={styles.kpiHeader}>
-            <Ionicons name="wallet" size={20} color={colors.status.success} />
-            <Text style={styles.kpiTitle}>Financial Summary</Text>
-          </View>
-          {kpis?.financialSummary && (
-            <View style={styles.financialContainer}>
-              <View style={styles.financialRow}>
-                <Text style={styles.financialLabel}>Receivables:</Text>
-                <Text style={[styles.financialValue, { color: colors.status.success }]}>
-                  ${(kpis.financialSummary.receivables / 1000).toFixed(0)}K
-                </Text>
-              </View>
-              <View style={styles.financialRow}>
-                <Text style={styles.financialLabel}>Payables:</Text>
-                <Text style={[styles.financialValue, { color: colors.status.error }]}>
-                  ${(kpis.financialSummary.payables / 1000).toFixed(0)}K
-                </Text>
-              </View>
-              <View style={[styles.financialRow, styles.financialRowTotal]}>
-                <Text style={styles.financialLabel}>Net Position:</Text>
-                <Text
-                  style={[
-                    styles.financialValue,
-                    {
-                      color:
-                        kpis.financialSummary.netPosition >= 0
-                          ? colors.status.success
-                          : colors.status.error,
-                    },
-                  ]}
-                >
-                  ${(kpis.financialSummary.netPosition / 1000).toFixed(0)}K
-                </Text>
-              </View>
-            </View>
-          )}
-        </View>
       </View>
 
-      {/* Quick Actions */}
-      {role === AdminRole.SUPER_ADMIN && (
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Quick Actions</Text>
-          <View style={styles.actionsGrid}>
-            <TouchableOpacity
-              style={styles.actionCard}
-              onPress={() => router.push('/(pages)/patients')}
-            >
-              <View style={[styles.actionIcon, { backgroundColor: colors.primary.DEFAULT + '20' }]}>
-                <Ionicons name="people" size={28} color={colors.primary.DEFAULT} />
-              </View>
-              <Text style={styles.actionTitle}>Patient Management</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.actionCard}
-              onPress={() => router.push('/(pages)/hospitals')}
-            >
-              <View style={[styles.actionIcon, { backgroundColor: colors.status.info + '20' }]}>
-                <Ionicons name="medical" size={28} color={colors.status.info} />
-              </View>
-              <Text style={styles.actionTitle}>Hospital Management</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.actionCard}
-              onPress={() => router.push('/(pages)/compliance/index')}
-            >
-              <View style={[styles.actionIcon, { backgroundColor: colors.status.warning + '20' }]}>
-                <Ionicons name="shield-checkmark" size={28} color={colors.status.warning} />
-              </View>
-              <Text style={styles.actionTitle}>Compliance & Legal</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.actionCard}
-              onPress={() => router.push('/(pages)/finance/overrides')}
-            >
-              <View style={[styles.actionIcon, { backgroundColor: colors.status.success + '20' }]}>
-                <Ionicons name="cash" size={28} color={colors.status.success} />
-              </View>
-              <Text style={styles.actionTitle}>Financial Overrides</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.actionCard}
-              onPress={() => router.push('/(pages)/content')}
-            >
-              <View style={[styles.actionIcon, { backgroundColor: colors.secondary.DEFAULT + '20' }]}>
-                <Ionicons name="document-text" size={28} color={colors.secondary.DEFAULT} />
-              </View>
-              <Text style={styles.actionTitle}>Content Management</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.actionCard}
-              onPress={() => router.push('/(pages)/partners/onboarding')}
-            >
-              <View style={[styles.actionIcon, { backgroundColor: colors.status.warning + '20' }]}>
-                <Ionicons name="business" size={28} color={colors.status.warning} />
-              </View>
-              <Text style={styles.actionTitle}>Partner Onboarding</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      )}
-
-      {/* Alert Detail Modal */}
-      <Modal
-        visible={selectedAlert !== null}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setSelectedAlert(null)}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
+      {/* ── Alert Modal ───────────────────────── */}
+      <Modal visible={selectedAlert !== null} transparent animationType="fade" onRequestClose={() => setSelectedAlert(null)}>
+        <TouchableOpacity style={s.overlay} activeOpacity={1} onPress={() => setSelectedAlert(null)}>
+          <View style={s.modal}>
             {selectedAlert && (
               <>
-                <View style={styles.modalHeader}>
-                  <Text style={styles.modalTitle}>{selectedAlert.title}</Text>
+                <View style={s.modalTop}>
+                  <View style={[s.modalIcon, { backgroundColor: alertColor(selectedAlert.severity) + '15' }]}>
+                    <Ionicons name={alertIcon(selectedAlert.type)} size={22} color={alertColor(selectedAlert.severity)} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={s.modalTitle}>{selectedAlert.title}</Text>
+                    <View style={[s.pill, { backgroundColor: alertColor(selectedAlert.severity) + '15', alignSelf: 'flex-start', marginTop: 4 }]}>
+                      <Text style={[s.pillText, { color: alertColor(selectedAlert.severity) }]}>{selectedAlert.severity}</Text>
+                    </View>
+                  </View>
                   <TouchableOpacity onPress={() => setSelectedAlert(null)}>
-                    <Ionicons name="close" size={24} color={colors.text.primary} />
+                    <Ionicons name="close" size={22} color={C.text3} />
                   </TouchableOpacity>
                 </View>
-                <View style={styles.modalBody}>
-                  <Text style={styles.modalMessage}>{selectedAlert.message}</Text>
-                  <View style={styles.modalMeta}>
-                    <Text style={styles.modalMetaLabel}>Severity:</Text>
-                    <Text style={[styles.modalMetaValue, { color: getAlertColor(selectedAlert.severity) }]}>
-                      {selectedAlert.severity}
-                    </Text>
-                  </View>
-                  <Text style={styles.modalTime}>
-                    {new Date(selectedAlert.timestamp).toLocaleString()}
-                  </Text>
-                  {selectedAlert.caseId && (
-                    <TouchableOpacity
-                      style={styles.modalButton}
-                      onPress={() => {
-                        setSelectedAlert(null);
-                        router.push(`/(pages)/cases/${selectedAlert.caseId}`);
-                      }}
-                    >
-                      <Text style={styles.modalButtonText}>View Case</Text>
-                    </TouchableOpacity>
-                  )}
-                </View>
+                <Text style={s.modalMsg}>{selectedAlert.message}</Text>
+                <Text style={s.modalTime}>{new Date(selectedAlert.timestamp).toLocaleString()}</Text>
+                {selectedAlert.caseId && (
+                  <TouchableOpacity style={s.modalBtn} onPress={() => { setSelectedAlert(null); router.push(`/(pages)/cases/${selectedAlert.caseId}` as any); }}>
+                    <Text style={s.modalBtnText}>View Case</Text>
+                  </TouchableOpacity>
+                )}
               </>
             )}
           </View>
-        </View>
+        </TouchableOpacity>
       </Modal>
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background.primary,
-  },
+const s = StyleSheet.create({
+  root: { flex: 1, backgroundColor: C.bg },
+  center: { flex: 1, backgroundColor: C.bg, justifyContent: 'center', alignItems: 'center', gap: 8 },
+  emptyTitle: { fontSize: 18, fontWeight: '700', color: C.text1, marginTop: 12 },
+  emptyText: { fontSize: 14, color: C.text2 },
+
+  // Header
   header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    padding: spacing.xl,
-    paddingTop: spacing.xxl,
-    backgroundColor: colors.background.secondary,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border.light,
+    flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between',
+    backgroundColor: C.white, paddingHorizontal: 20, paddingTop: 20, paddingBottom: 20,
+    borderBottomWidth: 1, borderBottomColor: C.border,
   },
-  headerContent: {
-    flex: 1,
+  greeting: { fontSize: 13, color: C.text2, fontWeight: '500', marginBottom: 2 },
+  name: { fontSize: 24, fontWeight: '800', color: C.text1, marginBottom: 8, letterSpacing: -0.5 },
+  badge: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 99, alignSelf: 'flex-start' },
+  dot: { width: 6, height: 6, borderRadius: 3, marginRight: 6 },
+  badgeText: { fontSize: 12, fontWeight: '600' },
+  avatar: {
+    width: 44, height: 44, borderRadius: 22, backgroundColor: C.primary,
+    justifyContent: 'center', alignItems: 'center',
+    shadowColor: C.primary, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 4,
   },
-  greeting: {
-    fontSize: typography.fontSize.sm,
-    color: colors.text.secondary,
-    marginBottom: 4,
-    textTransform: 'uppercase',
-    letterSpacing: 1,
-  },
-  name: {
-    fontSize: typography.fontSize['3xl'],
-    fontWeight: typography.fontWeight.bold,
-    color: colors.text.primary,
-    marginBottom: spacing.s,
-  },
-  role: {
-    display: 'none', // Hidden in new design
-  },
-  statusBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 4,
-    borderRadius: 100,
-    alignSelf: 'flex-start',
-  },
-  statusDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    marginRight: 6,
-  },
-  statusText: {
-    fontSize: typography.fontSize.xs,
-    fontWeight: typography.fontWeight.medium,
-  },
-  // Legacy styles kept for safety, but hidden or unused
-  connectionStatus: { display: 'none' },
-  connectionText: { display: 'none' },
+  avatarText: { color: '#FFF', fontSize: 18, fontWeight: '700' },
 
-  profileButton: {
-    marginLeft: spacing.m,
-  },
-  avatarContainer: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: colors.primary.DEFAULT + '15',
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: colors.primary.DEFAULT + '30',
-  },
-  section: {
-    padding: spacing.l,
-    paddingTop: spacing.xl,
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: spacing.m,
-  },
-  sectionTitle: {
-    fontSize: typography.fontSize.xl,
-    fontWeight: typography.fontWeight.bold,
-    color: colors.text.primary,
-  },
-  viewAllText: {
-    fontSize: typography.fontSize.sm,
-    color: colors.primary.DEFAULT,
-    fontWeight: typography.fontWeight.bold,
-  },
-  alertCard: {
-    flexDirection: 'row',
-    backgroundColor: colors.background.secondary,
-    borderRadius: 16,
-    padding: spacing.m,
-    marginBottom: spacing.m,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 12,
-    elevation: 3,
-    borderWidth: 1,
-    borderColor: colors.border.light,
-  },
-  alertIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: spacing.m,
-  },
-  alertContent: {
-    flex: 1,
-    justifyContent: 'center',
-  },
-  alertHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 4,
-  },
-  alertTitle: {
-    fontSize: typography.fontSize.base,
-    fontWeight: typography.fontWeight.bold,
-    color: colors.text.primary,
-    flex: 1,
-    marginRight: spacing.s,
-  },
-  severityPill: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 6,
-  },
-  // Legacy severity styles
-  severityBadge: { display: 'none' },
-
-  severityText: {
-    fontSize: 10,
-    fontWeight: typography.fontWeight.bold,
-    textTransform: 'uppercase',
-  },
-  alertMessage: {
-    fontSize: typography.fontSize.sm,
-    color: colors.text.secondary,
-    marginBottom: 8,
-    lineHeight: 20,
-  },
-  alertTime: {
-    fontSize: typography.fontSize.xs,
-    color: colors.text.tertiary,
-    fontWeight: typography.fontWeight.medium,
-  },
+  // KPI strip
+  kpiStrip: { paddingHorizontal: 20, paddingVertical: 16, gap: 12 },
   kpiCard: {
-    backgroundColor: colors.background.secondary,
-    borderRadius: 16,
-    padding: spacing.l,
-    marginBottom: spacing.l,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 12,
-    elevation: 3,
-    borderWidth: 1,
-    borderColor: colors.border.light,
-  },
-  kpiHeader: {
-    flexDirection: 'row',
+    backgroundColor: C.white, borderRadius: 16, padding: 16, minWidth: 120,
     alignItems: 'center',
-    marginBottom: spacing.l,
-    paddingBottom: spacing.m,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border.light,
+    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 8, elevation: 3,
   },
-  kpiTitle: {
-    fontSize: typography.fontSize.base,
-    fontWeight: typography.fontWeight.bold,
-    color: colors.text.primary,
-    marginLeft: spacing.s,
+  kpiIcon: { width: 40, height: 40, borderRadius: 20, justifyContent: 'center', alignItems: 'center', marginBottom: 8 },
+  kpiValue: { fontSize: 22, fontWeight: '800', letterSpacing: -0.5, marginBottom: 2 },
+  kpiLabel: { fontSize: 11, color: C.text2, fontWeight: '500', textAlign: 'center' },
+
+  // Sections
+  section: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 4 },
+  sectionRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 12, gap: 8 },
+  sectionTitle: { fontSize: 18, fontWeight: '800', color: C.text1, marginBottom: 12, letterSpacing: -0.3 },
+  alertCount: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 99 },
+  alertCountText: { fontSize: 12, fontWeight: '700' },
+
+  // Alert cards
+  alertCard: {
+    flexDirection: 'row', alignItems: 'flex-start', backgroundColor: C.white,
+    borderRadius: 14, padding: 14, marginBottom: 10,
+    borderLeftWidth: 4,
+    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 6, elevation: 2,
+    gap: 12,
   },
-  funnelContainer: {
-    gap: spacing.s,
+  alertIconWrap: { width: 36, height: 36, borderRadius: 10, justifyContent: 'center', alignItems: 'center' },
+  alertRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 },
+  alertTitle: { fontSize: 14, fontWeight: '700', color: C.text1, flex: 1, marginRight: 8 },
+  alertMsg: { fontSize: 13, color: C.text2, marginBottom: 4 },
+  alertTime: { fontSize: 11, color: C.text3 },
+
+  // Pills
+  pill: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 99 },
+  pillText: { fontSize: 10, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.3 },
+
+  // Charts
+  chartCard: {
+    backgroundColor: C.white, borderRadius: 16, padding: 16, marginBottom: 14,
+    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 8, elevation: 3,
   },
-  funnelStage: {
-    marginBottom: spacing.s,
-  },
-  funnelBar: {
-    height: 24,
-    backgroundColor: colors.background.primary,
-    borderRadius: 12,
-    overflow: 'hidden',
-    marginBottom: spacing.xs,
-  },
-  funnelFill: {
-    height: '100%',
-    borderRadius: 12,
-  },
-  funnelInfo: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  funnelLabel: {
-    fontSize: typography.fontSize.sm,
-    color: colors.text.secondary,
-  },
-  funnelValue: {
-    fontSize: typography.fontSize.sm,
-    fontWeight: typography.fontWeight.medium,
-    color: colors.text.primary,
-  },
-  revenueLabels: {
-    marginTop: spacing.s,
-    gap: spacing.xs,
-  },
-  revenueLabel: {
-    fontSize: typography.fontSize.xs,
-    color: colors.text.secondary,
-  },
-  rankingContainer: {
-    gap: spacing.s,
-  },
-  rankingItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.background.primary,
-    borderRadius: 8,
-    padding: spacing.s,
-  },
-  rankingPosition: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: colors.primary.DEFAULT,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: spacing.m,
-  },
-  rankingNumber: {
-    fontSize: typography.fontSize.base,
-    fontWeight: typography.fontWeight.bold,
-    color: colors.text.inverse,
-  },
-  rankingInfo: {
-    flex: 1,
-  },
-  rankingName: {
-    fontSize: typography.fontSize.base,
-    fontWeight: typography.fontWeight.semibold,
-    color: colors.text.primary,
-    marginBottom: spacing.xs,
-  },
-  rankingStats: {
-    flexDirection: 'row',
-    gap: spacing.m,
-  },
-  rankingScore: {
-    fontSize: typography.fontSize.sm,
-    color: colors.text.secondary,
-  },
-  rankingCases: {
-    fontSize: typography.fontSize.sm,
-    color: colors.text.secondary,
-  },
-  metricsGrid: {
-    flexDirection: 'row',
-    gap: spacing.m,
-    marginBottom: spacing.m,
-  },
-  metricCard: {
-    flex: 1,
-    backgroundColor: colors.background.secondary,
-    borderRadius: 12,
-    padding: spacing.m,
-    alignItems: 'center',
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 12,
-    elevation: 3,
-    borderWidth: 1,
-    borderColor: colors.border.light,
-  },
-  metricValue: {
-    fontSize: typography.fontSize['2xl'],
-    fontWeight: typography.fontWeight.bold,
-    color: colors.text.primary,
-    marginTop: spacing.s,
-  },
-  metricLabel: {
-    fontSize: typography.fontSize.sm,
-    color: colors.text.secondary,
-    marginTop: spacing.xs,
-    textAlign: 'center',
-  },
-  financialContainer: {
-    gap: spacing.m,
-  },
-  financialRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: spacing.s,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border.light,
-  },
-  financialRowTotal: {
-    borderBottomWidth: 0,
-    borderTopWidth: 2,
-    borderTopColor: colors.border.DEFAULT,
-    paddingTop: spacing.m,
-    marginTop: spacing.xs,
-  },
-  financialLabel: {
-    fontSize: typography.fontSize.base,
-    color: colors.text.secondary,
-  },
-  financialValue: {
-    fontSize: typography.fontSize.lg,
-    fontWeight: typography.fontWeight.bold,
-  },
-  emptyText: {
-    fontSize: typography.fontSize.base,
-    color: colors.text.tertiary,
-    textAlign: 'center',
-    padding: spacing.xl,
-  },
-  actionsGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.m,
-  },
+  chartHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 16, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: C.border },
+  chartTitle: { fontSize: 15, fontWeight: '700', color: C.text1 },
+
+  // Funnel
+  funnelBarBg: { height: 20, backgroundColor: '#F1F5F9', borderRadius: 10, overflow: 'hidden', marginBottom: 4 },
+  funnelBarFill: { height: '100%', borderRadius: 10 },
+  funnelMeta: { flexDirection: 'row', justifyContent: 'space-between' },
+  funnelLabel: { fontSize: 12, color: C.text2 },
+  funnelVal: { fontSize: 12, fontWeight: '600', color: C.text1 },
+
+  // Ranking
+  rankRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: C.border },
+  rankNum: { width: 30, height: 30, borderRadius: 15, justifyContent: 'center', alignItems: 'center' },
+  rankNumText: { color: '#FFF', fontSize: 13, fontWeight: '700' },
+  rankName: { fontSize: 14, fontWeight: '600', color: C.text1 },
+  rankMeta: { fontSize: 12, color: C.text2, marginTop: 1 },
+
+  // Financial
+  finRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: C.border },
+  finRowTotal: { borderBottomWidth: 0, borderTopWidth: 2, borderTopColor: '#E2E8F0', marginTop: 4, paddingTop: 14 },
+  finLabel: { fontSize: 14, color: C.text2, fontWeight: '500' },
+  finValue: { fontSize: 17, fontWeight: '800' },
+
+  // Quick actions
+  actionsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   actionCard: {
-    width: '47%',
-    backgroundColor: colors.background.secondary,
-    borderRadius: 16,
-    padding: spacing.l,
+    width: '30%', backgroundColor: C.white, borderRadius: 14, padding: 14,
     alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
-    borderWidth: 1,
-    borderColor: colors.border.light,
+    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 6, elevation: 2,
   },
-  actionIcon: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: spacing.s,
+  actionIcon: { width: 48, height: 48, borderRadius: 24, justifyContent: 'center', alignItems: 'center', marginBottom: 8 },
+  actionLabel: { fontSize: 11, fontWeight: '600', color: C.text1, textAlign: 'center' },
+
+  // Modal
+  overlay: { flex: 1, backgroundColor: 'rgba(15,23,42,0.4)', justifyContent: 'center', alignItems: 'center' },
+  modal: {
+    backgroundColor: C.white, borderRadius: 20, padding: 24, width: '90%', maxWidth: 400,
+    shadowColor: '#000', shadowOffset: { width: 0, height: 20 }, shadowOpacity: 0.15, shadowRadius: 40, elevation: 20,
   },
-  actionTitle: {
-    fontSize: typography.fontSize.sm,
-    fontWeight: typography.fontWeight.medium,
-    color: colors.text.primary,
-    textAlign: 'center',
-  },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  modalContent: {
-    backgroundColor: colors.background.secondary,
-    borderRadius: 16,
-    padding: spacing.xl,
-    width: '90%',
-    maxWidth: 400,
-    ...shadows.xl,
-  },
-  modalHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: spacing.m,
-  },
-  modalTitle: {
-    fontSize: typography.fontSize.xl,
-    fontWeight: typography.fontWeight.bold,
-    color: colors.text.primary,
-    flex: 1,
-  },
-  modalBody: {
-    gap: spacing.m,
-  },
-  modalMessage: {
-    fontSize: typography.fontSize.base,
-    color: colors.text.secondary,
-    lineHeight: 24,
-  },
-  modalMeta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.s,
-  },
-  modalMetaLabel: {
-    fontSize: typography.fontSize.sm,
-    color: colors.text.secondary,
-  },
-  modalMetaValue: {
-    fontSize: typography.fontSize.sm,
-    fontWeight: typography.fontWeight.bold,
-    textTransform: 'uppercase',
-  },
-  modalTime: {
-    fontSize: typography.fontSize.sm,
-    color: colors.text.tertiary,
-  },
-  modalButton: {
-    backgroundColor: colors.primary.DEFAULT,
-    borderRadius: 8,
-    padding: spacing.m,
-    alignItems: 'center',
-    marginTop: spacing.s,
-  },
-  modalButtonText: {
-    fontSize: typography.fontSize.base,
-    fontWeight: typography.fontWeight.bold,
-    color: colors.text.inverse,
-  },
+  modalTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginBottom: 16 },
+  modalIcon: { width: 44, height: 44, borderRadius: 12, justifyContent: 'center', alignItems: 'center' },
+  modalTitle: { fontSize: 16, fontWeight: '700', color: C.text1, flex: 1 },
+  modalMsg: { fontSize: 14, color: C.text2, lineHeight: 22, marginBottom: 12 },
+  modalTime: { fontSize: 12, color: C.text3, marginBottom: 16 },
+  modalBtn: { backgroundColor: C.primary, borderRadius: 12, padding: 14, alignItems: 'center' },
+  modalBtnText: { color: '#FFF', fontSize: 15, fontWeight: '700' },
 });

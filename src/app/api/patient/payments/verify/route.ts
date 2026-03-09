@@ -4,8 +4,16 @@ import { authOptions } from '@/lib/auth';
 import { prisma } from '@medical-tourism-project/shared-utilities';
 import crypto from 'crypto';
 import { sendEmail } from '@/lib/email';
+import { checkRateLimit, getRateLimitKey, rateLimitExceededResponse } from '@/lib/rateLimit';
 
 export async function POST(req: Request) {
+    // Rate limit: 10 requests per IP per 60 seconds
+    const rateLimitKey = getRateLimitKey(req, 'payment:verify');
+    const rateLimit = checkRateLimit(rateLimitKey, { limit: 10, windowSeconds: 60 });
+    if (!rateLimit.allowed) {
+        return rateLimitExceededResponse(rateLimit.resetAt);
+    }
+
     try {
         const session = await getServerSession(authOptions);
 

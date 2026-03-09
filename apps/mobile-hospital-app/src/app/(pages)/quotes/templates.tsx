@@ -91,17 +91,17 @@ export default function QuoteTemplatesScreen() {
   };
 
   const getCategoryColor = (category: string) => {
-    const colors: Record<string, string> = {
-      CARDIOLOGY: '#FF3B30',
-      ORTHOPEDIC: '#007AFF',
-      ONCOLOGY: '#FF9500',
-      NEUROLOGY: '#5856D6',
-      COSMETIC: '#FF2D55',
-      DENTAL: '#34C759',
-      FERTILITY: '#AF52DE',
-      GENERAL: '#8E8E93',
+    const categoryColors: Record<string, string> = {
+      CARDIOLOGY: colors.status.error,
+      ORTHOPEDIC: colors.primary.DEFAULT,
+      ONCOLOGY: colors.status.warning,
+      NEUROLOGY: colors.primary.light,
+      COSMETIC: colors.secondary.DEFAULT,
+      DENTAL: colors.status.success,
+      FERTILITY: colors.hospital.DEFAULT,
+      GENERAL: colors.gray[400],
     };
-    return colors[category] || colors.GENERAL;
+    return categoryColors[category] || colors.gray[400];
   };
 
   const renderTemplate = ({ item }: { item: QuoteTemplate }) => {

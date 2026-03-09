@@ -7,8 +7,9 @@ import { useState, useRef, useEffect } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 
 export default function MessagesScreen() {
-    const { id } = useLocalSearchParams();
+    const { id, coordinator } = useLocalSearchParams();
     const caseId = id as string;
+    const coordinatorName = (coordinator as string) || 'Care Coordinator';
     const theme = useTheme();
     const router = useRouter();
     const [text, setText] = useState('');
@@ -49,7 +50,7 @@ export default function MessagesScreen() {
                 isMe ? styles.myMessageContainer : styles.theirMessageContainer
             ]}>
                 {!isMe && (
-                    <Avatar.Image size={32} source={{ uri: 'https://i.pravatar.cc/150?img=32' }} style={{ marginRight: 8, alignSelf: 'flex-end' }} />
+                    <Avatar.Icon size={32} icon="account" style={{ marginRight: 8, alignSelf: 'flex-end', backgroundColor: theme.colors.secondaryContainer }} color={theme.colors.secondary} />
                 )}
                 <Surface style={[
                     styles.messageBubble,
@@ -83,7 +84,7 @@ export default function MessagesScreen() {
                 >
                     <IconButton icon="arrow-left" iconColor="white" onPress={() => router.back()} style={{ marginLeft: -8 }} />
                     <View style={{ flex: 1, marginLeft: 8 }}>
-                        <Text variant="titleMedium" style={{ color: 'white', fontWeight: 'bold' }}>Dr. Sarah Smith</Text>
+                        <Text variant="titleMedium" style={{ color: 'white', fontWeight: 'bold' }}>{coordinatorName}</Text>
                         <Text variant="labelMedium" style={{ color: theme.colors.secondaryContainer }}>Case #{caseId}</Text>
                     </View>
                     <IconButton icon="dots-vertical" iconColor="white" />

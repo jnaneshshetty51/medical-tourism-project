@@ -3,8 +3,6 @@
  */
 
 import { Stack } from 'expo-router';
-import { useEffect } from 'react';
-import { useAuthStore } from '../store/authStore';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { PaperProvider } from 'react-native-paper';
 import { theme } from '../theme';
@@ -19,11 +17,6 @@ const queryClient = new QueryClient({
 });
 
 export default function RootLayout() {
-  const { checkAuth } = useAuthStore();
-
-  useEffect(() => {
-    checkAuth();
-  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>

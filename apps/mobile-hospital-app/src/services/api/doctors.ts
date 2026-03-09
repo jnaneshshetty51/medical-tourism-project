@@ -33,92 +33,16 @@ export const doctorsService = {
     specialization?: string;
     isAvailable?: boolean;
   }): Promise<DoctorsResponse> => {
-    // In a real scenario, this would come from the API
-    // const response = await apiClient.get<DoctorsResponse>('/api/hospital/doctors', { params });
-    // return response.data;
-
-    // Returning mock data for development
-    return {
-      doctors: [
-        {
-          id: 'd1',
-          name: 'Dr. James Wilson',
-          email: 'j.wilson@hospital.com',
-          phone: '+1 234 567 8901',
-          title: 'Senior Cardiac Surgeon',
-          specialization: 'Cardiology',
-          subSpecialty: 'Cardiovascular Surgery',
-          yearsExperience: 15,
-          isAvailable: true,
-          isVerified: true,
-          consultationFee: 250,
-          certifications: ['ABCS Certified', 'Fellow of the American College of Surgeons'],
-          languages: ['English', 'Spanish'],
-          treatmentTypes: ['Heart Bypass Surgery', 'Valve Replacement', 'Angioplasty'],
-        },
-        {
-          id: 'd2',
-          name: 'Dr. Sarah Smith',
-          email: 's.smith@hospital.com',
-          phone: '+1 234 567 8902',
-          title: 'Lead Neurologist',
-          specialization: 'Neurology',
-          subSpecialty: 'Neuro-oncology',
-          yearsExperience: 12,
-          isAvailable: true,
-          isVerified: true,
-          consultationFee: 200,
-          certifications: ['Board Certified Neurologist'],
-          languages: ['English', 'French'],
-          treatmentTypes: ['Brain Tumor Surgery', 'Spinal Surgery', 'Deep Brain Stimulation'],
-        },
-        {
-          id: 'd3',
-          name: 'Dr. Elena Rodriguez',
-          email: 'e.rodriguez@hospital.com',
-          phone: '+1 234 567 8903',
-          title: 'Consultant Orthopedic Surgeon',
-          specialization: 'Orthopedics',
-          subSpecialty: 'Sports Medicine',
-          yearsExperience: 10,
-          isAvailable: true,
-          isVerified: true,
-          consultationFee: 180,
-          certifications: ['FAAOS Certified'],
-          languages: ['English', 'Portuguese'],
-          treatmentTypes: ['Knee Replacement', 'Hip Replacement', 'ACL Reconstruction'],
-        },
-      ],
-    };
+    const response = await apiClient.get<DoctorsResponse>('/api/hospital/doctors', { params });
+    return response.data;
   },
 
   /**
    * Get doctor by ID
    */
   getById: async (id: string): Promise<{ doctor: Doctor }> => {
-    // In a real scenario, this would come from the API
-    // const response = await apiClient.get<{ doctor: Doctor }>(`/api/hospital/doctors/${id}`);
-    // return response.data;
-
-    // Returning mock data for development
-    return {
-      doctor: {
-        id,
-        name: 'Dr. James Wilson',
-        email: 'j.wilson@hospital.com',
-        phone: '+1 234 567 8901',
-        title: 'Senior Cardiac Surgeon',
-        specialization: 'Cardiology',
-        subSpecialty: 'Cardiovascular Surgery',
-        yearsExperience: 15,
-        isAvailable: true,
-        isVerified: true,
-        consultationFee: 250,
-        certifications: ['ABCS Certified', 'Fellow of the American College of Surgeons'],
-        languages: ['English', 'Spanish'],
-        treatmentTypes: ['Heart Bypass Surgery', 'Valve Replacement', 'Angioplasty'],
-      },
-    };
+    const response = await apiClient.get<{ doctor: Doctor }>(`/api/hospital/doctors/${id}`);
+    return response.data;
   },
 
   /**
@@ -140,38 +64,8 @@ export const doctorsService = {
       };
     }>;
   }> => {
-    // In a real scenario, this would come from the API
-    // const response = await apiClient.get(`/api/hospital/doctors/${id}/metrics`);
-    // return response.data;
-
-    // Returning mock data for development
-    return {
-      totalCases: 245,
-      activeCases: 42,
-      completedCases: 198,
-      avgResponseTime: 3.5,
-      satisfactionRating: 4.8,
-      recentAssignments: [
-        {
-          id: 'a1',
-          assignedAt: '2023-11-20T10:00:00Z',
-          case: {
-            id: 'c1',
-            treatmentType: 'Heart Bypass Surgery',
-            caseReference: 'CASE-4928',
-          },
-        },
-        {
-          id: 'a2',
-          assignedAt: '2023-11-19T14:30:00Z',
-          case: {
-            id: 'c2',
-            treatmentType: 'Valve Replacement',
-            caseReference: 'CASE-3321',
-          },
-        },
-      ],
-    };
+    const response = await apiClient.get(`/api/hospital/doctors/${id}/metrics`);
+    return response.data;
   },
 
   /**
@@ -224,47 +118,8 @@ export const doctorsService = {
       };
     }>;
   }> => {
-    // In a real scenario, this would come from the API
-    // const response = await apiClient.get(`/api/hospital/doctors/${id}/assignments`);
-    // return response.data;
-
-    // Returning mock data for development
-    return {
-      assignments: [
-        {
-          id: 'as1',
-          caseId: 'c1',
-          role: 'PRIMARY',
-          assignedAt: '2023-11-20T10:00:00Z',
-          case: {
-            id: 'c1',
-            caseReference: 'CASE-4928',
-            treatmentType: 'Heart Bypass Surgery',
-            status: 'ACTIVE',
-            patient: {
-              name: 'John Doe',
-              country: 'USA',
-            },
-          },
-        },
-        {
-          id: 'as2',
-          caseId: 'c2',
-          role: 'CONSULTANT',
-          assignedAt: '2023-11-19T14:30:00Z',
-          case: {
-            id: 'c2',
-            caseReference: 'CASE-3321',
-            treatmentType: 'Valve Replacement',
-            status: 'PENDING',
-            patient: {
-              name: 'Jane Smith',
-              country: 'UK',
-            },
-          },
-        },
-      ],
-    };
+    const response = await apiClient.get(`/api/hospital/doctors/${id}/assignments`);
+    return response.data;
   },
 
   /**
@@ -284,38 +139,7 @@ export const doctorsService = {
       createdAt: string;
     }>;
   }> => {
-    // In a real scenario, this would come from the API
-    // const response = await apiClient.get(`/api/hospital/doctors/${id}/testimonials`);
-    // return response.data;
-
-    // Returning mock data for development
-    return {
-      testimonials: [
-        {
-          id: 't1',
-          patientName: 'Jane Smith',
-          rating: 5,
-          title: 'Life changing experience',
-          content: 'Dr. Wilson and his team provided exceptional care throughout my bypass surgery. I am forever grateful.',
-          treatmentType: 'Heart Bypass Surgery',
-          treatmentDate: '2023-10-15',
-          isVerified: true,
-          isPublished: true,
-          createdAt: '2023-10-20T10:00:00Z',
-        },
-        {
-          id: 't2',
-          patientName: 'Robert Brown',
-          rating: 4,
-          title: 'Professional and caring',
-          content: 'Very satisfied with the procedure and the follow-up care.',
-          treatmentType: 'Valve Replacement',
-          treatmentDate: '2023-09-12',
-          isVerified: true,
-          isPublished: true,
-          createdAt: '2023-09-20T14:30:00Z',
-        },
-      ],
-    };
+    const response = await apiClient.get(`/api/hospital/doctors/${id}/testimonials`);
+    return response.data;
   },
 };

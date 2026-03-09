@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Hospenz - Doctor Portal",
-    "slug": "hospenz-doctor",
+    "name": "AstraVeda Global Care - Doctor Portal",
+    "slug": "astraveda-global-care-doctor",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -16,7 +16,7 @@
     ],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.hospenz.doctor",
+      "bundleIdentifier": "com.astraveda-global-care.doctor",
       "infoPlist": {
         "NSMicrophoneUsageDescription": "We need access to your microphone to record consultations and video calls",
         "NSCameraUsageDescription": "We need access to your camera for video consultations"
@@ -27,7 +27,7 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#0d4f6e"
       },
-      "package": "com.hospenz.doctor",
+      "package": "com.astraveda-global-care.doctor",
       "permissions": [
         "android.permission.RECORD_AUDIO",
         "android.permission.CAMERA",
@@ -48,13 +48,13 @@
       ],
       "expo-localization"
     ],
-    "scheme": "hospenz-doctor",
+    "scheme": "astraveda-global-care-doctor",
     "extra": {
       "router": {
         "origin": false
       },
       "eas": {
-        "projectId": "hospenz-doctor-app"
+        "projectId": "astraveda-global-care-doctor-app"
       }
     }
   }

@@ -9,6 +9,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ['/api/', '/admin/'],
       },
     ],
-    sitemap: 'https://hospenz.com/sitemap.xml', // Update with your actual domain
+    sitemap: 'https://astraveda-global-care.com/sitemap.xml', // Update with your actual domain
   };
 }

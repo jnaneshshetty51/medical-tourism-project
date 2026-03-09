@@ -3,12 +3,14 @@
  * Revenue, Cases, and Quotes trend charts with custom date ranges
  */
 
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Dimensions, ActivityIndicator } from 'react-native';
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
 import { LineChart, BarChart, PieChart } from 'react-native-chart-kit';
-import { format, subDays, startOfDay, endOfDay } from 'date-fns';
+import { format, subDays, parseISO } from 'date-fns';
 import { theme } from '../../theme';
+import { analyticsService } from '../../services/api/analytics';
 
 const { width } = Dimensions.get('window');
 const CHART_WIDTH = width - 40;
@@ -45,40 +47,57 @@ export default function AdvancedCharts({ onDateRangeChange }: AdvancedChartsProp
     }
   };
 
-  const { start, end } = getDateRange(selectedRange);
-
-  // Mock data - In production, fetch from API based on date range
-  const generateChartData = (type: ChartType) => {
-    const days = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
-    const labels: string[] = [];
-    const values: number[] = [];
-
-    for (let i = 0; i < days; i++) {
-      const date = new Date(start);
-      date.setDate(date.getDate() + i);
-      labels.push(format(date, 'MMM dd'));
-      
-      // Generate mock data
-      switch (type) {
-        case 'revenue':
-          values.push(Math.floor(Math.random() * 50000) + 10000);
-          break;
-        case 'cases':
-          values.push(Math.floor(Math.random() * 20) + 5);
-          break;
-        case 'quotes':
-          values.push(Math.floor(Math.random() * 15) + 3);
-          break;
-        case 'conversion':
-          values.push(Math.floor(Math.random() * 30) + 10);
-          break;
+  const { data: analytics, isLoading } = useQuery({
+    queryKey: ['analytics', selectedRange, customStartDate?.toISOString(), customEndDate?.toISOString()],
+    queryFn: () => {
+      const params: Parameters<typeof analyticsService.getAnalytics>[0] = {
+        period: selectedRange === 'custom' ? 'custom' : selectedRange,
+      };
+      if (selectedRange === 'custom') {
+        if (customStartDate) params.startDate = format(customStartDate, 'yyyy-MM-dd');
+        if (customEndDate) params.endDate = format(customEndDate, 'yyyy-MM-dd');
       }
-    }
+      return analyticsService.getAnalytics(params);
+    },
+  });
 
-    return { labels, values };
+  const getChartData = (type: ChartType) => {
+    if (!analytics) return { labels: [], values: [] };
+
+    switch (type) {
+      case 'revenue': {
+        const trend = analytics.revenue.trend || [];
+        return {
+          labels: trend.map(item => {
+            try { return format(parseISO(item.date), 'MMM dd'); } catch { return item.date; }
+          }),
+          values: trend.map(item => item.value),
+        };
+      }
+      case 'cases': {
+        const trend = analytics.cases.completionTrend || [];
+        return {
+          labels: trend.map(item => {
+            try { return format(parseISO(item.date), 'MMM dd'); } catch { return item.date; }
+          }),
+          values: trend.map(item => item.total),
+        };
+      }
+      case 'quotes': {
+        const timeline = analytics.timeline || [];
+        return {
+          labels: timeline.map(item => item.month),
+          values: timeline.map(item => item.count),
+        };
+      }
+      case 'conversion':
+        return { labels: [], values: [] };
+      default:
+        return { labels: [], values: [] };
+    }
   };
 
-  const chartData = generateChartData(selectedChart);
+  const chartData = getChartData(selectedChart);
 
   const handleRangeChange = (range: DateRange) => {
     setSelectedRange(range);
@@ -104,11 +123,46 @@ export default function AdvancedCharts({ onDateRangeChange }: AdvancedChartsProp
   };
 
   const renderChart = () => {
+    if (isLoading) {
+      return <ActivityIndicator size="large" color={theme.colors.primary} style={{ marginVertical: 80 }} />;
+    }
+
+    if (selectedChart === 'conversion') {
+      const conversionData = [
+        { name: 'Converted', population: analytics?.quotes.accepted ?? 0, color: '#4CAF50', legendFontColor: '#7F7F7F' },
+        { name: 'Pending', population: analytics?.quotes.pending ?? 0, color: '#FF9800', legendFontColor: '#7F7F7F' },
+        { name: 'Rejected', population: analytics?.quotes.rejected ?? 0, color: '#F44336', legendFontColor: '#7F7F7F' },
+      ];
+      const hasData = conversionData.some(d => d.population > 0);
+      if (!hasData) {
+        return <Text style={styles.emptyText}>No conversion data available</Text>;
+      }
+      return (
+        <PieChart
+          data={conversionData}
+          width={CHART_WIDTH}
+          height={220}
+          chartConfig={chartConfig}
+          accessor="population"
+          backgroundColor="transparent"
+          paddingLeft="15"
+          style={styles.chart}
+        />
+      );
+    }
+
+    if (!chartData.values.length) {
+      return <Text style={styles.emptyText}>No data available for this period</Text>;
+    }
+
+    const displayLabels = chartData.labels.slice(-7);
+    const displayValues = chartData.values.slice(-7);
+
     const data = {
-      labels: chartData.labels.slice(-7), // Show last 7 labels for readability
+      labels: displayLabels,
       datasets: [
         {
-          data: chartData.values,
+          data: displayValues.length ? displayValues : [0],
           color: (opacity = 1) => `rgba(13, 79, 110, ${opacity})`,
           strokeWidth: 2,
         },
@@ -147,28 +201,28 @@ export default function AdvancedCharts({ onDateRangeChange }: AdvancedChartsProp
             showValuesOnTopOfBars={true}
           />
         );
-      case 'conversion':
-        const conversionData = [
-          { name: 'Converted', population: 65, color: '#4CAF50', legendFontColor: '#7F7F7F' },
-          { name: 'Pending', population: 25, color: '#FF9800', legendFontColor: '#7F7F7F' },
-          { name: 'Rejected', population: 10, color: '#F44336', legendFontColor: '#7F7F7F' },
-        ];
-        return (
-          <PieChart
-            data={conversionData}
-            width={CHART_WIDTH}
-            height={220}
-            chartConfig={chartConfig}
-            accessor="population"
-            backgroundColor="transparent"
-            paddingLeft="15"
-            style={styles.chart}
-          />
-        );
       default:
         return null;
     }
   };
+
+  const getConversionRate = () => {
+    if (!analytics) return '0%';
+    return `${analytics.quotes.conversionRate.toFixed(1)}%`;
+  };
+
+  const getSummaryValues = () => {
+    const values = chartData.values;
+    if (!values.length) return { total: 0, average: 0, peak: 0 };
+    const total = values.reduce((a, b) => a + b, 0);
+    return {
+      total,
+      average: Math.round(total / values.length),
+      peak: Math.max(...values),
+    };
+  };
+
+  const summary = getSummaryValues();
 
   return (
     <View style={styles.container}>
@@ -247,8 +301,7 @@ export default function AdvancedCharts({ onDateRangeChange }: AdvancedChartsProp
             <TouchableOpacity
               style={styles.customDateButton}
               onPress={() => {
-                // In production, show date picker
-                Alert.alert('Date Picker', 'Date picker will be implemented');
+                // Date picker integration point
               }}
             >
               <Ionicons name="calendar" size={16} color={theme.colors.primary} />
@@ -270,30 +323,30 @@ export default function AdvancedCharts({ onDateRangeChange }: AdvancedChartsProp
           </Text>
           <Text style={styles.summaryValue}>
             {selectedChart === 'revenue'
-              ? `$${chartData.values.reduce((a, b) => a + b, 0).toLocaleString()}`
+              ? `$${summary.total.toLocaleString()}`
               : selectedChart === 'conversion'
-              ? '65%'
-              : chartData.values.reduce((a, b) => a + b, 0)}
+              ? getConversionRate()
+              : summary.total}
           </Text>
         </View>
         <View style={styles.summaryItem}>
           <Text style={styles.summaryLabel}>Average</Text>
           <Text style={styles.summaryValue}>
             {selectedChart === 'revenue'
-              ? `$${Math.round(chartData.values.reduce((a, b) => a + b, 0) / chartData.values.length).toLocaleString()}`
+              ? `$${summary.average.toLocaleString()}`
               : selectedChart === 'conversion'
-              ? '65%'
-              : Math.round(chartData.values.reduce((a, b) => a + b, 0) / chartData.values.length)}
+              ? getConversionRate()
+              : summary.average}
           </Text>
         </View>
         <View style={styles.summaryItem}>
           <Text style={styles.summaryLabel}>Peak</Text>
           <Text style={styles.summaryValue}>
             {selectedChart === 'revenue'
-              ? `$${Math.max(...chartData.values).toLocaleString()}`
+              ? `$${summary.peak.toLocaleString()}`
               : selectedChart === 'conversion'
-              ? '65%'
-              : Math.max(...chartData.values)}
+              ? getConversionRate()
+              : summary.peak}
           </Text>
         </View>
       </View>
@@ -382,6 +435,12 @@ const styles = StyleSheet.create({
   },
   chart: {
     borderRadius: 16,
+  },
+  emptyText: {
+    textAlign: 'center',
+    color: '#999',
+    fontSize: 14,
+    marginVertical: 80,
   },
   summaryContainer: {
     flexDirection: 'row',

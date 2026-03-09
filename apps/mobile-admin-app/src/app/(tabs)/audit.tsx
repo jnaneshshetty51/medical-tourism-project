@@ -1,41 +1,49 @@
 /**
- * Admin App - Audit Screen (Compliance Admin)
- * Full audit log viewer with filters and details
+ * Admin App - Audit Screen (Clean Minimal Redesign)
  */
 
 import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-  TouchableOpacity,
-  RefreshControl,
-  ActivityIndicator,
-  Modal,
-  ScrollView,
+  View, Text, StyleSheet, FlatList, TouchableOpacity,
+  RefreshControl, ActivityIndicator, Modal, ScrollView,
 } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { auditService, AuditLog } from '../../services/api/audit';
-import { colors, spacing, typography, shadows } from '../../theme';
+
+const C = {
+  bg: '#F8FAFC', white: '#FFFFFF', primary: '#6366f1',
+  text1: '#0F172A', text2: '#64748B', text3: '#94A3B8', border: '#E2E8F0',
+  success: '#10b981', warning: '#f59e0b', error: '#ef4444', info: '#3b82f6',
+};
 
 const RESOURCES = [
-  { value: '', label: 'All', icon: 'list-outline', color: colors.primary.DEFAULT },
-  { value: 'Case', label: 'Cases', icon: 'folder-outline', color: '#f59e0b' },
-  { value: 'Payment', label: 'Payments', icon: 'cash-outline', color: '#ef4444' },
-  { value: 'User', label: 'Users', icon: 'person-outline', color: '#3b82f6' },
-  { value: 'Quote', label: 'Quotes', icon: 'document-outline', color: '#10b981' },
+  { value: '', label: 'All', icon: 'list-outline' as const, color: C.primary },
+  { value: 'Case', label: 'Cases', icon: 'folder-outline' as const, color: C.warning },
+  { value: 'Payment', label: 'Payments', icon: 'cash-outline' as const, color: C.error },
+  { value: 'User', label: 'Users', icon: 'person-outline' as const, color: C.info },
+  { value: 'Quote', label: 'Quotes', icon: 'document-outline' as const, color: C.success },
 ];
 
 const ACTION_COLORS: Record<string, string> = {
-  CREATE: '#10b981',
-  UPDATE: '#3b82f6',
-  DELETE: '#ef4444',
-  LOGIN: '#3b82f6',
-  LOGOUT: '#64748b',
-  FINANCIAL_OVERRIDE: '#ef4444',
-  CASE_MERGED: '#f59e0b',
+  CREATE: C.success, UPDATE: C.info, DELETE: C.error,
+  LOGIN: C.info, LOGOUT: C.text3,
+  FINANCIAL_OVERRIDE: C.error, CASE_MERGED: C.warning,
+};
+
+const getActionColor = (action: string) => ACTION_COLORS[action] || C.text2;
+
+const formatTimestamp = (timestamp: string) => {
+  const date = new Date(timestamp);
+  const diffMs = Date.now() - date.getTime();
+  const diffMins = Math.floor(diffMs / 60000);
+  const diffHours = Math.floor(diffMs / 3600000);
+  const diffDays = Math.floor(diffMs / 86400000);
+  if (diffMins < 1) return 'Just now';
+  if (diffMins < 60) return `${diffMins}m ago`;
+  if (diffHours < 24) return `${diffHours}h ago`;
+  if (diffDays < 7) return `${diffDays}d ago`;
+  return date.toLocaleDateString();
 };
 
 export default function AuditScreen() {
@@ -46,11 +54,7 @@ export default function AuditScreen() {
 
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['admin-audit', page, selectedResource],
-    queryFn: () => auditService.getLogs({
-      page,
-      limit: 20,
-      resource: selectedResource || undefined,
-    }),
+    queryFn: () => auditService.getLogs({ page, limit: 20, resource: selectedResource || undefined }),
   });
 
   const { data: stats } = useQuery({
@@ -64,243 +68,166 @@ export default function AuditScreen() {
     setRefreshing(false);
   };
 
-  const formatTimestamp = (timestamp: string) => {
-    const date = new Date(timestamp);
-    const now = new Date();
-    const diffMs = now.getTime() - date.getTime();
-    const diffMins = Math.floor(diffMs / 60000);
-    const diffHours = Math.floor(diffMs / 3600000);
-    const diffDays = Math.floor(diffMs / 86400000);
-
-    if (diffMins < 1) return 'Just now';
-    if (diffMins < 60) return `${diffMins}m ago`;
-    if (diffHours < 24) return `${diffHours}h ago`;
-    if (diffDays < 7) return `${diffDays}d ago`;
-    return date.toLocaleString();
-  };
-
-  const getActionColor = (action: string) => {
-    return ACTION_COLORS[action] || colors.text.secondary;
-  };
-
-  const renderLogItem = ({ item }: { item: AuditLog }) => {
-    const resourceInfo = RESOURCES.find((r) => r.value === item.resource) || RESOURCES[0];
-    const actionColor = getActionColor(item.action);
-
-    return (
-      <TouchableOpacity
-        style={styles.logCard}
-        onPress={() => setSelectedLog(item)}
-        activeOpacity={0.7}
-      >
-        <View style={styles.logHeader}>
-          <View style={[styles.resourceBadge, { backgroundColor: resourceInfo.color + '20' }]}>
-            <Ionicons name={resourceInfo.icon as any} size={14} color={resourceInfo.color} />
-            <Text style={[styles.resourceText, { color: resourceInfo.color }]}>
-              {item.resource}
-            </Text>
-          </View>
-          <View style={[styles.actionBadge, { backgroundColor: actionColor + '20' }]}>
-            <Text style={[styles.actionText, { color: actionColor }]}>
-              {item.action.replace(/_/g, ' ')}
-            </Text>
-          </View>
-        </View>
-
-        <View style={styles.logContent}>
-          {item.user && (
-            <Text style={styles.userText}>
-              by {item.user.name} ({item.user.role})
-            </Text>
-          )}
-          {item.resourceId && (
-            <Text style={styles.resourceIdText} numberOfLines={1}>
-              {item.resource} #{item.resourceId.substring(0, 8)}
-            </Text>
-          )}
-        </View>
-
-        <View style={styles.logFooter}>
-          <View style={styles.footerLeft}>
-            {item.ipAddress && (
-              <View style={styles.infoItem}>
-                <Ionicons name="globe-outline" size={12} color={colors.text.tertiary} />
-                <Text style={styles.infoText}>{item.ipAddress}</Text>
-              </View>
-            )}
-          </View>
-          <Text style={styles.timeText}>{formatTimestamp(item.createdAt)}</Text>
-        </View>
-      </TouchableOpacity>
-    );
-  };
-
   if (isLoading && !data) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" color={colors.primary.DEFAULT} />
-        <Text style={styles.loadingText}>Loading audit logs...</Text>
+      <View style={s.center}>
+        <ActivityIndicator size="large" color={C.primary} />
+        <Text style={s.loadingText}>Loading audit logs...</Text>
       </View>
     );
   }
 
   if (error) {
     return (
-      <View style={styles.center}>
-        <Ionicons name="alert-circle" size={48} color={colors.status.error} />
-        <Text style={styles.error}>Error loading audit logs</Text>
-        <TouchableOpacity style={styles.retryButton} onPress={() => refetch()}>
-          <Text style={styles.retryText}>Retry</Text>
+      <View style={s.center}>
+        <Ionicons name="alert-circle" size={48} color={C.error} />
+        <Text style={s.errorText}>Error loading audit logs</Text>
+        <TouchableOpacity style={s.retryBtn} onPress={() => refetch()}>
+          <Text style={s.retryText}>Retry</Text>
         </TouchableOpacity>
       </View>
     );
   }
 
-  return (
-    <View style={styles.container}>
-      {/* Header */}
-      <View style={styles.header}>
-        <View style={styles.headerCenter}>
-          <Text style={styles.headerTitle}>Audit Trails</Text>
-          {stats && (
-            <Text style={styles.headerSubtitle}>
-              {stats.totalLogs} total logs
-            </Text>
+  const renderLogItem = ({ item }: { item: AuditLog }) => {
+    const resourceInfo = RESOURCES.find(r => r.value === item.resource) || RESOURCES[0];
+    const actionColor = getActionColor(item.action);
+
+    return (
+      <TouchableOpacity style={s.logCard} onPress={() => setSelectedLog(item)} activeOpacity={0.75}>
+        {/* Left colored border accent */}
+        <View style={[s.logAccent, { backgroundColor: actionColor }]} />
+        <View style={s.logBody}>
+          {/* Top row: action + resource + time */}
+          <View style={s.logTop}>
+            <View style={{ flex: 1 }}>
+              <Text style={s.logAction}>{item.action.replace(/_/g, ' ')}</Text>
+              <View style={s.logResourceRow}>
+                <Ionicons name={resourceInfo.icon} size={12} color={resourceInfo.color} />
+                <Text style={[s.logResource, { color: resourceInfo.color }]}>{item.resource}</Text>
+                {item.resourceId && (
+                  <Text style={s.logResourceId} numberOfLines={1}>
+                    #{item.resourceId.substring(0, 8)}
+                  </Text>
+                )}
+              </View>
+            </View>
+            <Text style={s.logTime}>{formatTimestamp(item.createdAt)}</Text>
+          </View>
+
+          {/* User info */}
+          {item.user && (
+            <View style={s.logUser}>
+              <View style={s.userDot}>
+                <Text style={s.userDotText}>{item.user.name[0]?.toUpperCase()}</Text>
+              </View>
+              <Text style={s.userText}>{item.user.name}</Text>
+              <Text style={s.userRole}>• {item.user.role.replace(/_/g, ' ')}</Text>
+            </View>
+          )}
+
+          {/* Footer: IP */}
+          {item.ipAddress && (
+            <View style={s.logFooter}>
+              <Ionicons name="globe-outline" size={11} color={C.text3} />
+              <Text style={s.ipText}>{item.ipAddress}</Text>
+            </View>
           )}
         </View>
-      </View>
+      </TouchableOpacity>
+    );
+  };
 
-      {/* Stats Cards */}
+  return (
+    <View style={s.root}>
+      {/* Stats strip */}
       {stats && (
-        <View style={styles.statsContainer}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.statsList}>
-            <View style={styles.statCard}>
-              <Text style={styles.statValue}>{stats.totalLogs}</Text>
-              <Text style={styles.statLabel}>Total Logs</Text>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}
+          style={s.statsStrip} contentContainerStyle={s.statsContent}>
+          <View style={s.statCard}>
+            <Text style={s.statVal}>{stats.totalLogs}</Text>
+            <Text style={s.statLabel}>Total</Text>
+          </View>
+          {Object.entries(stats.byAction).slice(0, 4).map(([action, count]) => (
+            <View key={action} style={s.statCard}>
+              <Text style={[s.statVal, { color: getActionColor(action) }]}>{count}</Text>
+              <Text style={s.statLabel}>{action}</Text>
             </View>
-            {stats.byAction.slice(0, 3).map((item) => (
-              <View key={item.action} style={styles.statCard}>
-                <Text style={styles.statValue}>{item.count}</Text>
-                <Text style={styles.statLabel}>{item.action}</Text>
-              </View>
-            ))}
-          </ScrollView>
-        </View>
+          ))}
+        </ScrollView>
       )}
 
-      {/* Resource Filter */}
-      <View style={styles.filterContainer}>
-        <FlatList
-          horizontal
-          data={RESOURCES}
-          keyExtractor={(item) => item.value}
-          renderItem={({ item }) => (
-            <TouchableOpacity
-              style={[
-                styles.filterChip,
-                selectedResource === item.value && styles.filterChipActive,
-                { borderColor: item.color },
-              ]}
-              onPress={() => setSelectedResource(item.value)}
-            >
-              <Ionicons
-                name={item.icon as any}
-                size={16}
-                color={selectedResource === item.value ? item.color : colors.text.secondary}
-              />
-              <Text
-                style={[
-                  styles.filterChipText,
-                  selectedResource === item.value && { color: item.color },
-                ]}
-              >
-                {item.label}
-              </Text>
-            </TouchableOpacity>
-          )}
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.filterList}
-        />
-      </View>
+      {/* Resource filter chips */}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false}
+        style={s.filterStrip} contentContainerStyle={s.filterContent}>
+        {RESOURCES.map(r => (
+          <TouchableOpacity
+            key={r.value}
+            style={[s.chip, selectedResource === r.value && { backgroundColor: r.color + '15', borderColor: r.color }]}
+            onPress={() => setSelectedResource(r.value)}
+          >
+            <Ionicons name={r.icon} size={14} color={selectedResource === r.value ? r.color : C.text3} />
+            <Text style={[s.chipText, selectedResource === r.value && { color: r.color, fontWeight: '600' }]}>
+              {r.label}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </ScrollView>
 
-      {/* Logs List */}
+      {/* List */}
       <FlatList
         data={data?.logs || []}
         renderItem={renderLogItem}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={styles.listContent}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+        keyExtractor={item => item.id}
+        contentContainerStyle={s.list}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={C.primary} />}
         ListEmptyComponent={
-          <View style={styles.empty}>
-            <Ionicons name="document-text-outline" size={64} color={colors.text.tertiary} />
-            <Text style={styles.emptyText}>No audit logs found</Text>
+          <View style={s.empty}>
+            <Ionicons name="document-text-outline" size={56} color={C.text3} />
+            <Text style={s.emptyText}>No audit logs found</Text>
           </View>
         }
         onEndReached={() => {
-          if (data && data.logs.length < data.total) {
-            setPage(page + 1);
-          }
+          if (data && data.logs.length < data.total) setPage(p => p + 1);
         }}
         onEndReachedThreshold={0.5}
       />
 
-      {/* Log Detail Modal */}
-      <Modal
-        visible={selectedLog !== null}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setSelectedLog(null)}
-      >
+      {/* Detail Modal */}
+      <Modal visible={selectedLog !== null} transparent animationType="slide" onRequestClose={() => setSelectedLog(null)}>
         {selectedLog && (
-          <View style={styles.modalOverlay}>
-            <View style={styles.modalContent}>
-              <View style={styles.modalHeader}>
-                <Text style={styles.modalTitle}>Log Details</Text>
-                <TouchableOpacity onPress={() => setSelectedLog(null)}>
-                  <Ionicons name="close" size={24} color={colors.text.secondary} />
+          <View style={s.overlay}>
+            <View style={s.modal}>
+              <View style={s.modalHeader}>
+                <Text style={s.modalTitle}>Log Details</Text>
+                <TouchableOpacity onPress={() => setSelectedLog(null)} style={s.closeBtn}>
+                  <Ionicons name="close" size={20} color={C.text2} />
                 </TouchableOpacity>
               </View>
-              <ScrollView style={styles.modalBody}>
-                <View style={styles.detailSection}>
-                  <Text style={styles.detailLabel}>Action</Text>
-                  <Text style={styles.detailValue}>{selectedLog.action.replace(/_/g, ' ')}</Text>
-                </View>
-                <View style={styles.detailSection}>
-                  <Text style={styles.detailLabel}>Resource</Text>
-                  <Text style={styles.detailValue}>{selectedLog.resource}</Text>
-                  {selectedLog.resourceId && (
-                    <Text style={styles.detailSubValue}>ID: {selectedLog.resourceId}</Text>
-                  )}
-                </View>
-                {selectedLog.user && (
-                  <View style={styles.detailSection}>
-                    <Text style={styles.detailLabel}>User</Text>
-                    <Text style={styles.detailValue}>{selectedLog.user.name}</Text>
-                    <Text style={styles.detailSubValue}>
-                      {selectedLog.user.email} ({selectedLog.user.role})
-                    </Text>
+              <ScrollView style={{ padding: 20 }}>
+                {[
+                  { label: 'Action', value: selectedLog.action.replace(/_/g, ' ') },
+                  { label: 'Resource', value: selectedLog.resource + (selectedLog.resourceId ? ` #${selectedLog.resourceId}` : '') },
+                  { label: 'User', value: selectedLog.user ? `${selectedLog.user.name} (${selectedLog.user.email})` : 'System' },
+                  { label: 'Role', value: selectedLog.user?.role?.replace(/_/g, ' ') || '—' },
+                  { label: 'Timestamp', value: new Date(selectedLog.createdAt).toLocaleString() },
+                  { label: 'IP Address', value: selectedLog.ipAddress || '—' },
+                ].map(row => (
+                  <View key={row.label} style={s.detailRow}>
+                    <Text style={s.detailLabel}>{row.label}</Text>
+                    <Text style={s.detailValue}>{row.value}</Text>
                   </View>
-                )}
-                <View style={styles.detailSection}>
-                  <Text style={styles.detailLabel}>Timestamp</Text>
-                  <Text style={styles.detailValue}>{new Date(selectedLog.createdAt).toLocaleString()}</Text>
-                </View>
-                {selectedLog.ipAddress && (
-                  <View style={styles.detailSection}>
-                    <Text style={styles.detailLabel}>IP Address</Text>
-                    <Text style={styles.detailValue}>{selectedLog.ipAddress}</Text>
-                  </View>
-                )}
+                ))}
                 {selectedLog.userAgent && (
-                  <View style={styles.detailSection}>
-                    <Text style={styles.detailLabel}>User Agent</Text>
-                    <Text style={styles.detailSubValue}>{selectedLog.userAgent}</Text>
+                  <View style={s.detailRow}>
+                    <Text style={s.detailLabel}>User Agent</Text>
+                    <Text style={[s.detailValue, { fontSize: 11, color: C.text3 }]}>{selectedLog.userAgent}</Text>
                   </View>
                 )}
                 {selectedLog.details && (
-                  <View style={styles.detailSection}>
-                    <Text style={styles.detailLabel}>Details</Text>
-                    <Text style={styles.detailSubValue}>
+                  <View style={s.detailRow}>
+                    <Text style={s.detailLabel}>Details</Text>
+                    <Text style={[s.detailValue, { fontSize: 11, color: C.text3, fontFamily: 'monospace' }]}>
                       {JSON.stringify(selectedLog.details, null, 2)}
                     </Text>
                   </View>
@@ -314,245 +241,69 @@ export default function AuditScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background.secondary,
-  },
-  center: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: spacing.m,
-  },
-  loadingText: {
-    fontSize: typography.fontSize.base,
-    color: colors.text.secondary,
-    marginTop: spacing.m,
-  },
-  error: {
-    fontSize: typography.fontSize.base,
-    color: colors.status.error,
-    marginTop: spacing.m,
-  },
-  retryButton: {
-    marginTop: spacing.m,
-    paddingHorizontal: spacing.l,
-    paddingVertical: spacing.s,
-    backgroundColor: colors.primary.DEFAULT,
-    borderRadius: 8,
-  },
-  retryText: {
-    color: colors.text.inverse,
-    fontWeight: typography.fontWeight.semibold,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: spacing.m,
-    backgroundColor: colors.background.primary,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border.light,
-    ...shadows.sm,
-  },
-  headerCenter: {
-    flex: 1,
-    alignItems: 'center',
-  },
-  headerTitle: {
-    fontSize: typography.fontSize.xl,
-    fontWeight: typography.fontWeight.bold,
-    color: colors.text.primary,
-  },
-  headerSubtitle: {
-    fontSize: typography.fontSize.sm,
-    color: colors.text.secondary,
-    marginTop: spacing.xs,
-  },
-  statsContainer: {
-    backgroundColor: colors.background.primary,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border.light,
-    paddingVertical: spacing.s,
-  },
-  statsList: {
-    paddingHorizontal: spacing.m,
-    gap: spacing.s,
-  },
+const s = StyleSheet.create({
+  root: { flex: 1, backgroundColor: C.bg },
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 12 },
+  loadingText: { fontSize: 14, color: C.text2 },
+  errorText: { fontSize: 14, color: C.error },
+  retryBtn: { backgroundColor: C.primary, borderRadius: 8, paddingHorizontal: 20, paddingVertical: 10 },
+  retryText: { color: C.white, fontWeight: '600' },
+
+  statsStrip: { backgroundColor: C.white, borderBottomWidth: 1, borderBottomColor: C.border, maxHeight: 80 },
+  statsContent: { paddingHorizontal: 16, paddingVertical: 12, gap: 10 },
   statCard: {
-    backgroundColor: colors.background.secondary,
-    borderRadius: 8,
-    padding: spacing.m,
-    minWidth: 100,
-    alignItems: 'center',
-    marginRight: spacing.s,
+    backgroundColor: C.bg, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 10,
+    alignItems: 'center', minWidth: 80,
+    shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.05, shadowRadius: 4, elevation: 1,
   },
-  statValue: {
-    fontSize: typography.fontSize['2xl'],
-    fontWeight: typography.fontWeight.bold,
-    color: colors.primary.DEFAULT,
+  statVal: { fontSize: 20, fontWeight: '800', color: C.primary },
+  statLabel: { fontSize: 10, color: C.text3, marginTop: 2, textTransform: 'uppercase', letterSpacing: 0.5 },
+
+  filterStrip: { backgroundColor: C.white, borderBottomWidth: 1, borderBottomColor: C.border, maxHeight: 56 },
+  filterContent: { paddingHorizontal: 16, paddingVertical: 10, gap: 8 },
+  chip: {
+    flexDirection: 'row', alignItems: 'center', gap: 5,
+    paddingHorizontal: 12, paddingVertical: 6, borderRadius: 99,
+    borderWidth: 1, borderColor: C.border, backgroundColor: C.white,
   },
-  statLabel: {
-    fontSize: typography.fontSize.xs,
-    color: colors.text.secondary,
-    marginTop: spacing.xs,
-  },
-  filterContainer: {
-    backgroundColor: colors.background.primary,
-    paddingVertical: spacing.s,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border.light,
-  },
-  filterList: {
-    paddingHorizontal: spacing.m,
-    gap: spacing.s,
-  },
-  filterChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: spacing.m,
-    paddingVertical: spacing.s,
-    borderRadius: 20,
-    borderWidth: 1,
-    marginRight: spacing.s,
-    gap: spacing.xs,
-  },
-  filterChipActive: {
-    backgroundColor: colors.primary.DEFAULT + '10',
-  },
-  filterChipText: {
-    fontSize: typography.fontSize.sm,
-    color: colors.text.secondary,
-  },
-  listContent: {
-    padding: spacing.m,
-  },
+  chipText: { fontSize: 13, color: C.text2 },
+
+  list: { padding: 16, paddingBottom: 40 },
   logCard: {
-    backgroundColor: colors.background.primary,
-    borderRadius: 12,
-    padding: spacing.m,
-    marginBottom: spacing.s,
-    ...shadows.sm,
+    flexDirection: 'row', backgroundColor: C.white, borderRadius: 14, marginBottom: 10,
+    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2,
+    overflow: 'hidden',
   },
-  logHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: spacing.s,
-  },
-  resourceBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: spacing.s,
-    paddingVertical: spacing.xs,
-    borderRadius: 12,
-    gap: spacing.xs,
-  },
-  resourceText: {
-    fontSize: typography.fontSize.xs,
-    fontWeight: typography.fontWeight.semibold,
-  },
-  actionBadge: {
-    paddingHorizontal: spacing.s,
-    paddingVertical: spacing.xs,
-    borderRadius: 12,
-  },
-  actionText: {
-    fontSize: typography.fontSize.xs,
-    fontWeight: typography.fontWeight.semibold,
-  },
-  logContent: {
-    marginBottom: spacing.s,
-  },
-  userText: {
-    fontSize: typography.fontSize.sm,
-    color: colors.text.secondary,
-    marginBottom: spacing.xs,
-  },
-  resourceIdText: {
-    fontSize: typography.fontSize.sm,
-    color: colors.text.tertiary,
-  },
-  logFooter: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingTop: spacing.s,
-    borderTopWidth: 1,
-    borderTopColor: colors.border.light,
-  },
-  footerLeft: {
-    flexDirection: 'row',
-    gap: spacing.m,
-  },
-  infoItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-  },
-  infoText: {
-    fontSize: typography.fontSize.xs,
-    color: colors.text.tertiary,
-  },
-  timeText: {
-    fontSize: typography.fontSize.xs,
-    color: colors.text.tertiary,
-  },
-  empty: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingVertical: spacing['3xl'],
-  },
-  emptyText: {
-    fontSize: typography.fontSize.base,
-    color: colors.text.secondary,
-    marginTop: spacing.m,
-  },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'flex-end',
-  },
-  modalContent: {
-    backgroundColor: colors.background.primary,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    maxHeight: '90%',
-  },
+  logAccent: { width: 4, borderRadius: 4 },
+  logBody: { flex: 1, padding: 14 },
+  logTop: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 8 },
+  logAction: { fontSize: 14, fontWeight: '700', color: C.text1, marginBottom: 3, textTransform: 'capitalize' },
+  logResourceRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  logResource: { fontSize: 12, fontWeight: '600' },
+  logResourceId: { fontSize: 11, color: C.text3 },
+  logTime: { fontSize: 11, color: C.text3, marginLeft: 8 },
+
+  logUser: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 },
+  userDot: { width: 20, height: 20, borderRadius: 10, backgroundColor: C.primary + '20', justifyContent: 'center', alignItems: 'center' },
+  userDotText: { fontSize: 10, fontWeight: '700', color: C.primary },
+  userText: { fontSize: 12, color: C.text2, fontWeight: '500' },
+  userRole: { fontSize: 11, color: C.text3 },
+
+  logFooter: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
+  ipText: { fontSize: 11, color: C.text3 },
+
+  empty: { alignItems: 'center', paddingVertical: 60, gap: 12 },
+  emptyText: { fontSize: 14, color: C.text2 },
+
+  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' },
+  modal: { backgroundColor: C.white, borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '85%' },
   modalHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: spacing.m,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border.light,
+    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
+    padding: 20, borderBottomWidth: 1, borderBottomColor: C.border,
   },
-  modalTitle: {
-    fontSize: typography.fontSize.xl,
-    fontWeight: typography.fontWeight.bold,
-    color: colors.text.primary,
-  },
-  modalBody: {
-    padding: spacing.m,
-  },
-  detailSection: {
-    marginBottom: spacing.m,
-  },
-  detailLabel: {
-    fontSize: typography.fontSize.sm,
-    fontWeight: typography.fontWeight.semibold,
-    color: colors.text.secondary,
-    marginBottom: spacing.xs,
-  },
-  detailValue: {
-    fontSize: typography.fontSize.base,
-    color: colors.text.primary,
-  },
-  detailSubValue: {
-    fontSize: typography.fontSize.sm,
-    color: colors.text.secondary,
-    marginTop: spacing.xs,
-  },
+  modalTitle: { fontSize: 17, fontWeight: '700', color: C.text1 },
+  closeBtn: { width: 32, height: 32, borderRadius: 16, backgroundColor: C.bg, justifyContent: 'center', alignItems: 'center' },
+  detailRow: { marginBottom: 16 },
+  detailLabel: { fontSize: 11, fontWeight: '700', color: C.text3, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 4 },
+  detailValue: { fontSize: 14, color: C.text1 },
 });

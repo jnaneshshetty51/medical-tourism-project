@@ -2,7 +2,7 @@
  * Hospital App - Team Screen
  */
 
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, RefreshControl } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, RefreshControl, ActivityIndicator } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { teamService } from '../../services/api/team';
@@ -33,7 +33,7 @@ export default function TeamScreen() {
     >
       <View style={styles.memberInfo}>
         <View style={styles.avatar}>
-          <Ionicons name="person" size={24} color="#007AFF" />
+          <Ionicons name="person" size={24} color={colors.primary.DEFAULT} />
         </View>
         <View style={styles.memberDetails}>
           <Text style={styles.memberName}>{item.user?.name || 'N/A'}</Text>
@@ -43,7 +43,7 @@ export default function TeamScreen() {
           </View>
         </View>
       </View>
-      <View style={[styles.statusBadge, { backgroundColor: item.status === 'ACTIVE' ? '#34C759' : '#FF9500' }]}>
+      <View style={[styles.statusBadge, { backgroundColor: item.status === 'ACTIVE' ? colors.status.success : colors.status.warning }]}>
         <Text style={styles.statusText}>{item.status}</Text>
       </View>
     </TouchableOpacity>
@@ -52,7 +52,7 @@ export default function TeamScreen() {
   if (isLoading && !data) {
     return (
       <View style={styles.center}>
-        <Text>Loading team members...</Text>
+        <ActivityIndicator size="large" color={colors.primary.DEFAULT} />
       </View>
     );
   }
@@ -140,7 +140,7 @@ export default function TeamScreen() {
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
           ListEmptyComponent={
             <View style={styles.empty}>
-              <Ionicons name="people-outline" size={64} color="#ccc" />
+              <Ionicons name="people-outline" size={64} color={colors.gray[300]} />
               <Text style={styles.emptyText}>No team members yet</Text>
             </View>
           }
@@ -228,33 +228,31 @@ const styles = StyleSheet.create({
     color: colors.text.primary,
   },
   list: {
-    padding: 16,
+    padding: spacing.base,
   },
   memberCard: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#fff',
-    padding: 16,
+    backgroundColor: colors.background.primary,
+    padding: spacing.base,
     borderRadius: 12,
-    marginBottom: 12,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+    marginBottom: spacing.s,
+    borderWidth: 1,
+    borderColor: colors.border.DEFAULT,
+    ...shadows.sm,
   },
   memberInfo: {
     flexDirection: 'row',
     alignItems: 'center',
     flex: 1,
-    gap: 12,
+    gap: spacing.s,
   },
   avatar: {
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: '#f0f0f0',
+    backgroundColor: colors.primary.subtle,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -262,37 +260,37 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   memberName: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#333',
-    marginBottom: 4,
+    fontSize: typography.fontSize.base,
+    fontWeight: typography.fontWeight.semibold,
+    color: colors.text.primary,
+    marginBottom: spacing.xs,
   },
   memberEmail: {
-    fontSize: 14,
-    color: '#666',
-    marginBottom: 8,
+    fontSize: typography.fontSize.sm,
+    color: colors.text.secondary,
+    marginBottom: spacing.s,
   },
   roleBadge: {
     alignSelf: 'flex-start',
-    backgroundColor: '#f0f0f0',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    backgroundColor: colors.background.tertiary,
+    paddingHorizontal: spacing.s,
+    paddingVertical: spacing.xs,
     borderRadius: 8,
   },
   roleText: {
-    fontSize: 12,
-    color: '#666',
-    fontWeight: '500',
+    fontSize: typography.fontSize.xs,
+    color: colors.text.tertiary,
+    fontWeight: typography.fontWeight.medium,
   },
   statusBadge: {
-    paddingHorizontal: 12,
-    paddingVertical: 4,
+    paddingHorizontal: spacing.s,
+    paddingVertical: spacing.xs,
     borderRadius: 12,
   },
   statusText: {
-    color: '#fff',
-    fontSize: 12,
-    fontWeight: '600',
+    color: colors.text.inverse,
+    fontSize: typography.fontSize.xs,
+    fontWeight: typography.fontWeight.semibold,
   },
   empty: {
     alignItems: 'center',
@@ -300,23 +298,23 @@ const styles = StyleSheet.create({
     paddingVertical: 60,
   },
   emptyText: {
-    fontSize: 16,
-    color: '#999',
-    marginTop: 16,
+    fontSize: typography.fontSize.base,
+    color: colors.text.muted,
+    marginTop: spacing.base,
   },
   error: {
-    color: '#ff3b30',
-    marginBottom: 16,
+    color: colors.status.error,
+    marginBottom: spacing.base,
   },
   retryButton: {
-    backgroundColor: '#007AFF',
-    paddingHorizontal: 24,
-    paddingVertical: 12,
+    backgroundColor: colors.primary.DEFAULT,
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.s,
     borderRadius: 8,
   },
   retryText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
+    color: colors.text.inverse,
+    fontSize: typography.fontSize.base,
+    fontWeight: typography.fontWeight.semibold,
   },
 });

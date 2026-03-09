@@ -42,7 +42,7 @@ export function useNotifications() {
           listenersRef.current = setupNotificationListeners(
             // Handle notification received
             async (notification) => {
-              console.log('📬 Notification received:', notification);
+              if (__DEV__) console.log('📬 Notification received:', notification);
               
               // Update badge count
               const { unreadCount } = await notificationsService.getAll();
@@ -67,7 +67,7 @@ export function useNotifications() {
             },
             // Handle notification tapped
             (response) => {
-              console.log('👆 Notification tapped:', response);
+              if (__DEV__) console.log('👆 Notification tapped:', response);
               handleNotificationNavigation(response.notification, router);
               
               // Mark as read if needed

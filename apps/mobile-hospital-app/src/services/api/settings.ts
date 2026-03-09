@@ -56,24 +56,8 @@ export const settingsService = {
    * Get hospital settings
    */
   getSettings: async (): Promise<SettingsResponse> => {
-    // In a real scenario, this would come from the API
-    // const response = await apiClient.get<SettingsResponse>('/api/hospital/settings');
-    // return response.data;
-
-    // Returning mock data for development
-    return {
-      hospital: {
-        id: 'h1',
-        name: 'Hospenz International Hospital',
-        address: '123 Healthcare Avenue, Medical City',
-        phone: '+1 555 123 4567',
-        email: 'contact@hospenz.com',
-        websiteUrl: 'https://hospenz-hospital.com',
-        accreditations: 'JCI, NABH',
-        specialties: 'Cardiology, Oncology, Orthopedics, Neurology, IVF',
-        bedCount: 500,
-      },
-    };
+    const response = await apiClient.get<SettingsResponse>('/api/hospital/settings');
+    return response.data;
   },
 
   /**
@@ -88,40 +72,10 @@ export const settingsService = {
    * Get notification preferences
    */
   getNotificationPreferences: async (): Promise<NotificationPreferencesResponse> => {
-    // In a real scenario, this would come from the API
-    // const response = await apiClient.get<NotificationPreferencesResponse>(
-    //   '/api/hospital/settings/notifications'
-    // );
-    // return response.data;
-
-    // Returning mock data for development
-    return {
-      preferences: {
-        id: 'pref1',
-        userId: 'u1',
-        emailEnabled: true,
-        pushEnabled: true,
-        smsEnabled: false,
-        inAppEnabled: true,
-        caseAssignment: true,
-        quoteAccepted: true,
-        quoteRejected: true,
-        paymentReceived: true,
-        documentUploaded: true,
-        urgentMessage: true,
-        slaBreach: true,
-        appointmentReminder: true,
-        leadActivity: true,
-        taskDue: true,
-        dailyDigest: false,
-        weeklyDigest: true,
-        digestTime: '08:00',
-        quietHoursEnabled: true,
-        quietHoursStart: '22:00',
-        quietHoursEnd: '06:00',
-        soundEnabled: true,
-      },
-    };
+    const response = await apiClient.get<NotificationPreferencesResponse>(
+      '/api/hospital/notifications/preferences'
+    );
+    return response.data;
   },
 
   /**

@@ -3,11 +3,13 @@
  */
 
 import { Stack } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { View, ActivityIndicator } from 'react-native';
 import { useAuthStore } from '../store/authStore';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { PaperProvider } from 'react-native-paper';
 import { theme } from '../theme';
+import { colors } from '../theme/colors';
 import '../i18n'; // Initialize i18n
 
 // Create QueryClient instance at module level (singleton pattern)
@@ -30,10 +32,19 @@ function getQueryClient() {
 
 export default function RootLayout() {
   const { checkAuth } = useAuthStore();
+  const [authChecked, setAuthChecked] = useState(false);
 
   useEffect(() => {
-    checkAuth();
+    checkAuth().finally(() => setAuthChecked(true));
   }, []);
+
+  if (!authChecked) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.background.primary }}>
+        <ActivityIndicator size="large" color={colors.primary.DEFAULT} />
+      </View>
+    );
+  }
 
   return (
     <QueryClientProvider client={getQueryClient()}>

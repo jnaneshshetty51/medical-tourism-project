@@ -3,6 +3,8 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@medical-tourism-project/shared-utilities';
 import { generateTOTPSecret, generateTOTPQRCode } from '@/lib/auth-utils';
+import { sendEmail } from '@/lib/email';
+import { twoFASetupEmail } from '@/lib/email-templates';
 
 export async function GET() {
     try {
@@ -76,6 +78,19 @@ export async function POST(req: Request) {
                 twoFactorSecret: secret,
             },
         });
+
+        // Send 2FA enabled confirmation email
+        try {
+            if (session.user.email) {
+                const tpl = twoFASetupEmail({
+                    name: session.user.name || session.user.email,
+                    action: 'ENABLED',
+                });
+                await sendEmail(session.user.email, tpl.subject, tpl.html);
+            }
+        } catch (emailErr) {
+            console.error('Error sending 2FA setup email:', emailErr);
+        }
 
         return NextResponse.json({
             success: true,

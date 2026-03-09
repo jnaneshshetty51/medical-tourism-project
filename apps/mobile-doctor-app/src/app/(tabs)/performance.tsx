@@ -166,7 +166,7 @@ export default function PerformanceScreen() {
           <View style={styles.metricCard}>
             <Ionicons name="alert-circle" size={24} color="#FF9500" />
             <Text style={styles.metricValue}>
-              {(errorRate * 100).toFixed(2)}%
+              {((errorRate ?? 0) * 100).toFixed(2)}%
             </Text>
             <Text style={styles.metricLabel}>Overall Error Rate</Text>
           </View>

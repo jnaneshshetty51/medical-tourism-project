@@ -73,138 +73,16 @@ export const surveysService = {
     status?: string;
     caseId?: string;
   }): Promise<SurveysResponse> => {
-    // In a real scenario, this would come from the API
-    // const response = await apiClient.get<SurveysResponse>('/api/hospital/surveys', { params });
-    // return response.data;
-
-    // Returning mock data for development
-    return {
-      surveys: [
-        {
-          id: 's1',
-          surveyType: 'PATIENT_SATISFACTION',
-          status: 'COMPLETED',
-          case: {
-            id: 'c1',
-            treatmentType: 'Heart Bypass Surgery',
-            patient: {
-              name: 'John Doe',
-              email: 'john.doe@example.com',
-            },
-          },
-          responses: [1, 2, 3, 4, 5],
-          createdAt: '2023-11-15T10:00:00Z',
-        },
-        {
-          id: 's2',
-          surveyType: 'PRE_OP_REVIEW',
-          status: 'SENT',
-          case: {
-            id: 'c2',
-            treatmentType: 'Knee Replacement',
-            patient: {
-              name: 'Jane Smith',
-              email: 'jane.smith@example.com',
-            },
-          },
-          responses: [],
-          createdAt: '2023-11-18T14:30:00Z',
-        },
-        {
-          id: 's3',
-          surveyType: 'POST_OP_FOLLOWUP',
-          status: 'PENDING',
-          case: {
-            id: 'c3',
-            treatmentType: 'Dental Implant',
-            patient: {
-              name: 'Robert Brown',
-              email: 'robert.b@example.com',
-            },
-          },
-          responses: [],
-          createdAt: '2023-11-19T09:00:00Z',
-        },
-      ],
-      summary: {
-        totalSent: 45,
-        totalResponses: 32,
-        responseRate: 71.1,
-      },
-    };
+    const response = await apiClient.get<SurveysResponse>('/api/hospital/surveys', { params });
+    return response.data;
   },
 
   /**
    * Get survey by ID
    */
   getById: async (id: string): Promise<{ survey: SurveyDetail }> => {
-    // In a real scenario, this would come from the API
-    // const response = await apiClient.get<{ survey: SurveyDetail }>(`/api/hospital/surveys/${id}`);
-    // return response.data;
-
-    // Returning mock data for development
-    return {
-      survey: {
-        id,
-        surveyType: 'PATIENT_SATISFACTION',
-        status: 'COMPLETED',
-        surveyToken: 'abc-123-def',
-        expiresAt: '2023-12-15T10:00:00Z',
-        sentAt: '2023-11-15T10:00:00Z',
-        sentVia: 'EMAIL',
-        questions: [],
-        template: {
-          id: 't1',
-          name: 'Post-Surgery Patient Satisfaction',
-          description: 'Survey to gather feedback after surgical procedures.',
-          surveyType: 'PATIENT_SATISFACTION',
-          hasNPS: true,
-          npsQuestion: 'How likely are you to recommend our hospital to a friend or colleague?',
-        },
-        case: {
-          id: 'c1',
-          treatmentType: 'Heart Bypass Surgery',
-          patient: {
-            id: 'p1',
-            name: 'John Doe',
-            email: 'john.doe@example.com',
-          },
-        },
-        responses: [
-          {
-            id: 'r1',
-            questionId: 'q1',
-            questionText: 'Overall satisfaction with the surgical team?',
-            questionType: 'RATING',
-            answer: '5',
-            npsScore: null,
-            ratingScore: 5,
-            createdAt: '2023-11-16T11:00:00Z',
-          },
-          {
-            id: 'r2',
-            questionId: 'q2',
-            questionText: 'Cleanliness of the facilities?',
-            questionType: 'RATING',
-            answer: '4',
-            npsScore: null,
-            ratingScore: 4,
-            createdAt: '2023-11-16T11:00:00Z',
-          },
-          {
-            id: 'r3',
-            questionId: 'q3',
-            questionText: 'Would you recommend us?',
-            questionType: 'NPS',
-            answer: '10',
-            npsScore: 10,
-            ratingScore: null,
-            createdAt: '2023-11-16T11:00:00Z',
-          },
-        ],
-        createdAt: '2023-11-15T10:00:00Z',
-      },
-    };
+    const response = await apiClient.get<{ survey: SurveyDetail }>(`/api/hospital/surveys/${id}`);
+    return response.data;
   },
 
   /**
@@ -231,42 +109,8 @@ export const surveysService = {
       createdAt: string;
     }>;
   }> => {
-    // In a real scenario, this would come from the API
-    // const response = await apiClient.get('/api/hospital/surveys/templates');
-    // return response.data;
-
-    // Returning mock data for development
-    return {
-      templates: [
-        {
-          id: 't1',
-          name: 'Post-Surgery Patient Satisfaction',
-          description: 'Gather feedback after surgical procedures',
-          surveyType: 'PATIENT_SATISFACTION',
-          hasNPS: true,
-          questionCount: 12,
-          createdAt: '2023-01-15T10:00:00Z',
-        },
-        {
-          id: 't2',
-          name: 'Initial Consultation Feedback',
-          description: 'Review patient experience during first visit',
-          surveyType: 'CONSULTATION_FEEDBACK',
-          hasNPS: true,
-          questionCount: 8,
-          createdAt: '2023-02-20T14:30:00Z',
-        },
-        {
-          id: 't3',
-          name: 'Facility & Cleanliness Survey',
-          description: 'Monitor hospital maintenance standards',
-          surveyType: 'FACILITY_REVIEW',
-          hasNPS: false,
-          questionCount: 5,
-          createdAt: '2023-03-10T09:00:00Z',
-        },
-      ],
-    };
+    const response = await apiClient.get('/api/hospital/surveys/templates');
+    return response.data;
   },
 
   /**
@@ -297,44 +141,10 @@ export const surveysService = {
       count: number;
     }>;
   }> => {
-    // In a real scenario, this would come from the API
-    // const response = await apiClient.get('/api/hospital/surveys/analytics', {
-    //   params: surveyId ? { surveyId } : undefined,
-    // });
-    // return response.data;
-
-    // Returning mock data for development
-    return {
-      totalSurveys: 124,
-      totalSent: 450,
-      totalResponses: 312,
-      responseRate: 69.3,
-      averageRating: 4.75,
-      averageNPS: 78,
-      byType: [
-        { type: 'PATIENT_SATISFACTION', count: 156, responseRate: 72.5 },
-        { type: 'CONSULTATION_FEEDBACK', count: 98, responseRate: 65.2 },
-        { type: 'FACILITY_REVIEW', count: 58, responseRate: 68.4 },
-      ],
-      byStatus: [
-        { status: 'COMPLETED', count: 312 },
-        { status: 'SENT', count: 84 },
-        { status: 'PENDING', count: 54 },
-      ],
-      responseTrend: [
-        { date: '2023-Q1', responses: 65 },
-        { date: '2023-Q2', responses: 78 },
-        { date: '2023-Q3', responses: 82 },
-        { date: '2023-Q4', responses: 87 },
-      ],
-      ratingDistribution: [
-        { rating: 5, count: 215 },
-        { rating: 4, count: 72 },
-        { rating: 3, count: 18 },
-        { rating: 2, count: 5 },
-        { rating: 1, count: 2 },
-      ],
-    };
+    const response = await apiClient.get('/api/hospital/surveys/analytics', {
+      params: surveyId ? { surveyId } : undefined,
+    });
+    return response.data;
   },
 
   /**

@@ -117,6 +117,18 @@ export default function DoctorDashboard() {
   const handleViewAllCases = () => router.push('/(tabs)/cases');
   const handleViewAppointments = () => router.push('/(tabs)/appointments');
 
+  if (error && !data) {
+    return (
+      <View style={[styles.mainContainer, { justifyContent: 'center', alignItems: 'center', padding: 24 }]}>
+        <Ionicons name="alert-circle" size={48} color="#FF3B30" />
+        <Text style={{ color: '#666', marginTop: 12, marginBottom: 16, textAlign: 'center' }}>Failed to load dashboard</Text>
+        <TouchableOpacity onPress={() => refetch()} style={{ backgroundColor: '#007AFF', paddingHorizontal: 24, paddingVertical: 12, borderRadius: 8 }}>
+          <Text style={{ color: '#fff', fontWeight: '600' }}>Retry</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
   return (
     <ErrorBoundary>
       <View style={styles.mainContainer}>

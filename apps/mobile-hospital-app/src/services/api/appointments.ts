@@ -60,124 +60,18 @@ export const appointmentsService = {
     endDate?: string;
     doctorId?: string;
   }): Promise<AppointmentsResponse> => {
-    // In a real scenario, this would come from the API
-    // const response = await apiClient.get<AppointmentsResponse>('/api/hospital/appointments', { params });
-    // return response.data;
-
-    // Returning mock data for development
-    return {
-      appointments: [
-        {
-          id: '1',
-          title: 'Heart Bypass Surgery Consultation',
-          description: 'Initial consultation and pre-op review',
-          date: '2023-11-20T09:00:00Z',
-          duration: 60,
-          type: 'SURGERY_CONSULTATION',
-          status: 'CONFIRMED',
-          meetingLink: 'https://zoom.us/j/123456789',
-          case: {
-            id: 'c1',
-            treatmentType: 'Heart Bypass Surgery',
-            patient: {
-              id: 'p1',
-              name: 'James Wilson',
-              email: 'james.wilson@example.com',
-              phone: '+1 234 567 8901',
-            },
-          },
-        },
-        {
-          id: '2',
-          title: 'Hip Replacement Follow-up',
-          description: 'Post-operative checkup and physical therapy review',
-          date: '2023-11-20T10:30:00Z',
-          duration: 30,
-          type: 'FOLLOW_UP',
-          status: 'CHECKED_IN',
-          meetingLink: null,
-          case: {
-            id: 'c2',
-            treatmentType: 'Hip Replacement',
-            patient: {
-              id: 'p2',
-              name: 'Emma Thompson',
-              email: 'emma.t@example.com',
-              phone: '+44 7700 900000',
-            },
-          },
-        },
-        {
-          id: '3',
-          title: 'Dental Implant Consultation',
-          description: 'X-ray review and treatment planning',
-          date: '2023-11-20T11:00:00Z',
-          duration: 45,
-          type: 'CONSULTATION',
-          status: 'PENDING',
-          meetingLink: null,
-          case: {
-            id: 'c3',
-            treatmentType: 'Dental Implants',
-            patient: {
-              id: 'p3',
-              name: 'Hans Mueller',
-              email: 'hans.m@example.de',
-              phone: '+49 30 123456',
-            },
-          },
-        },
-      ],
-      stats: {
-        total: 25,
-        pending: 8,
-        confirmed: 12,
-        completed: 4,
-        cancelled: 1,
-      },
-    };
+    const response = await apiClient.get<AppointmentsResponse>('/api/hospital/appointments', { params });
+    return response.data;
   },
 
   /**
    * Get appointment by ID
    */
   getById: async (id: string): Promise<{ appointment: AppointmentDetail }> => {
-    // In a real scenario, this would come from the API
-    // const response = await apiClient.get<{ appointment: AppointmentDetail }>(
-    //   `/api/hospital/appointments/${id}`
-    // );
-    // return response.data;
-
-    // Returning mock data for development
-    return {
-      appointment: {
-        id,
-        title: 'Heart Bypass Surgery Consultation',
-        description: 'Initial consultation and pre-op review. Patient needs to bring all previous medical records.',
-        date: '2023-11-20T09:00:00Z',
-        duration: 60,
-        type: 'SURGERY_CONSULTATION',
-        status: 'CONFIRMED',
-        meetingLink: 'https://zoom.us/j/123456789',
-        case: {
-          id: 'c1',
-          treatmentType: 'Heart Bypass Surgery',
-          patient: {
-            id: 'p1',
-            name: 'James Wilson',
-            email: 'james.wilson@example.com',
-            phone: '+1 234 567 8901',
-          },
-        },
-        preAppointmentNotes: 'Patient has a history of hypertension.',
-        postAppointmentNotes: null,
-        timeSlot: {
-          id: 'ts1',
-          startTime: '2023-11-20T09:00:00Z',
-          endTime: '2023-11-20T10:00:00Z',
-        },
-      },
-    };
+    const response = await apiClient.get<{ appointment: AppointmentDetail }>(
+      `/api/hospital/appointments/${id}`
+    );
+    return response.data;
   },
 
   /**

@@ -33,30 +33,30 @@ export default function AdminDashboard() {
     useEffect(() => {
         const fetchDashboardData = async () => {
             try {
-                // Fetch System Status (Proxied to Express Backend)
-                const statusRes = await fetch('/api/admin/system-status');
+                const [statusRes, chartsRes] = await Promise.all([
+                    fetch('/api/admin/system-status'),
+                    fetch('/api/admin/dashboard/charts?period=7d'),
+                ]);
+
+                if (!statusRes.ok) throw new Error('System status fetch failed');
                 const statusData = await statusRes.json();
-
-                // Fetch Daily Tasks / Stats (Proxied)
-                // Note: Using dashboard/daily-tasks as a proxy for "stats" for now
-                // or assume an endpoint exists. For now, we'll use system-status 
-                // and mock the business metrics if the specific stats endpoint isn't ready.
-                // Checking API progress, /api/admin/dashboard/charts exists.
-
-                const chartsRes = await fetch('/api/admin/dashboard/charts?period=24h');
                 const chartsData = chartsRes.ok ? await chartsRes.json() : {};
 
+                const todayRevenue = chartsData.revenue
+                    ? chartsData.revenue.reduce((sum: number, d: any) => sum + (d.value || 0), 0)
+                    : 0;
+
                 setStats({
-                    totalUsers: statusData.stats?.users || 124, // Fallback if API doesn't return count
-                    activeCases: statusData.stats?.activeCases || 45,
-                    hospitals: statusData.stats?.hospitals || 12,
-                    revenue: 0, // Need finance endpoint
+                    totalUsers: statusData.stats?.users ?? 0,
+                    activeCases: statusData.stats?.activeCases ?? 0,
+                    hospitals: statusData.stats?.hospitals ?? 0,
+                    revenue: todayRevenue,
                     systemHealth: {
                         status: statusData.status || 'healthy',
                         uptime: statusData.uptime || 0,
                         lastCheck: new Date().toISOString()
                     },
-                    pendingTasks: 5
+                    pendingTasks: 0
                 });
             } catch (err) {
                 console.error('Failed to load admin dashboard:', err);

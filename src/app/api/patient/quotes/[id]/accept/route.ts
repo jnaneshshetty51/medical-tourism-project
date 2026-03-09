@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@medical-tourism-project/shared-utilities';
 import { sendEmail } from '@/lib/email';
+import { quoteAcceptedEmail, travelCoordinationEmail } from '@/lib/email-templates';
 import { handoffToTravelCoordination } from '@/lib/travel-handoff';
 import { createNotification } from '@/lib/notificationService';
 
@@ -212,33 +213,18 @@ export async function POST(
         // Notify patient via email
         const patientEmail = quote.case.patient?.email;
         if (patientEmail) {
-            const paymentCta = paymentToCollect
-                ? `<a href="${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/patient/payments?paymentId=${paymentToCollect.id}" style="display:inline-block;padding:12px 20px;background:#0284C7;color:#fff;border-radius:6px;text-decoration:none;margin-top:16px;">Complete Booking Payment</a>`
-                : '';
-            const amountText = paymentToCollect
-                ? `${quote.currency} ${paymentToCollect.amount.toFixed(2)}`
-                : depositAmount > 0
-                    ? `${quote.currency} ${depositAmount.toFixed(2)}`
-                    : null;
-            const paymentMessage = amountText
-                ? `To secure your booking, please complete the booking advance of <strong>${amountText}</strong>.`
-                : 'Our care coordination team will reach out to finalise the booking details with you.';
-
-            const emailBody = `
-                <p>Hi ${quote.case.patient?.name || 'there'},</p>
-                <p>Great news! You just accepted the quote for <strong>${quote.procedureName}</strong>${quote.hospital?.name ? ` at ${quote.hospital?.name}` : ''
-                }.</p>
-                <p>${paymentMessage}</p>
-                ${paymentCta}
-                <p>If you have any questions, reply to this email or message your care coordinator via the patient portal.</p>
-                <p>— AstraVeda Global Care Care Team</p>
-            `;
-
-            sendEmail(
-                patientEmail,
-                `Quote confirmed - ${quote.procedureName}`,
-                emailBody
-            ).catch((err) => console.error('Failed to send quote acceptance email:', err));
+            const dashboardUrl = `${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/patient/cases/${quote.caseId}`;
+            const tpl = quoteAcceptedEmail({
+                patientName: quote.case.patient?.name || 'Patient',
+                hospitalName: quote.hospital?.name || 'the hospital',
+                treatmentType: quote.procedureName,
+                totalAmount: quote.costMax || quote.costMin || 0,
+                currency: quote.currency,
+                caseId: quote.caseId,
+                dashboardUrl,
+            });
+            sendEmail(patientEmail, tpl.subject, tpl.html)
+                .catch((err) => console.error('Failed to send quote acceptance email:', err));
         }
 
         // Notify assigned staff if any
@@ -293,23 +279,15 @@ export async function POST(
                 if (travelHandoffResult.success) {
                     // Send notification to patient about travel coordination
                     if (patientEmail) {
-                        sendEmail(
-                            patientEmail,
-                            'Travel & Logistics Coordination Started',
-                            `
-                                <p>Hi ${quote.case.patient?.name || 'there'},</p>
-                                <p>Great news! We've automatically initiated your travel and logistics coordination.</p>
-                                <p><strong>What happens next:</strong></p>
-                                <ul>
-                                    <li>📋 <strong>Visa Assistance:</strong> Our team will help you with visa application and documentation</li>
-                                    <li>✈️ <strong>Flight Coordination:</strong> We'll coordinate flight options and travel dates</li>
-                                    <li>🏨 <strong>Hotel Booking:</strong> We'll arrange accommodation near your hospital</li>
-                                    <li>🚗 <strong>Airport Pickup:</strong> We'll arrange airport pickup service</li>
-                                </ul>
-                                <p>You can track all travel coordination updates in your patient dashboard. Our team will keep you updated as we finalize each detail.</p>
-                                <p>— AstraVeda Global Care Travel Team</p>
-                            `
-                        ).catch((err) => console.error('Failed to send travel coordination email:', err));
+                        const travelTpl = travelCoordinationEmail({
+                            patientName: quote.case.patient?.name || 'Patient',
+                            coordinatorName: quote.case.assignedTo?.name || 'Your Care Coordinator',
+                            treatmentType: quote.procedureName,
+                            hospitalName: quote.hospital?.name || 'the hospital',
+                            dashboardUrl: `${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/patient/cases/${quote.caseId}`,
+                        });
+                        sendEmail(patientEmail, travelTpl.subject, travelTpl.html)
+                            .catch((err) => console.error('Failed to send travel coordination email:', err));
                     }
                 }
             } catch (error) {

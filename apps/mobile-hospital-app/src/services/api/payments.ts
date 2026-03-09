@@ -78,140 +78,16 @@ export const paymentsService = {
     endDate?: string;
     paymentMethod?: string;
   }): Promise<PaymentsResponse> => {
-    // In a real scenario, this would come from the API
-    // const response = await apiClient.get<PaymentsResponse>('/api/hospital/finance/payments', { params });
-    // return response.data;
-
-    // Mock Data for development
-    const payments: Payment[] = [
-      {
-        id: 'pay1',
-        amount: 5000,
-        currency: 'USD',
-        status: 'PAID',
-        paymentMethod: 'WIRE_TRANSFER',
-        transactionId: 'TXN-99821',
-        receiptNumber: 'RCPT-1002',
-        createdAt: '2023-11-10T10:00:00Z',
-        dueDate: '2023-11-15T00:00:00Z',
-        paidDate: '2023-11-12T14:30:00Z',
-        notes: 'Deposit for Heart Bypass surgery.',
-        case: {
-          id: 'c1',
-          treatmentType: 'Heart Bypass Surgery',
-          patient: {
-            id: 'p1',
-            name: 'John Doe',
-            email: 'john.doe@example.com',
-          },
-        },
-        invoice: {
-          id: 'inv1',
-          invoiceNumber: 'INV-2023-001',
-          url: 'https://example.com/invoices/inv1.pdf',
-        },
-      },
-      {
-        id: 'pay2',
-        amount: 3500,
-        currency: 'USD',
-        status: 'PENDING',
-        paymentMethod: null,
-        transactionId: null,
-        receiptNumber: null,
-        createdAt: '2023-11-18T09:00:00Z',
-        dueDate: '2023-11-25T00:00:00Z',
-        paidDate: null,
-        notes: 'Interim payment for Knee Replacement.',
-        case: {
-          id: 'c2',
-          treatmentType: 'Knee Replacement',
-          patient: {
-            id: 'p2',
-            name: 'Jane Smith',
-            email: 'jane.smith@example.com',
-          },
-        },
-      },
-      {
-        id: 'pay3',
-        amount: 1500,
-        currency: 'USD',
-        status: 'OVERDUE',
-        paymentMethod: null,
-        transactionId: null,
-        receiptNumber: null,
-        createdAt: '2023-10-25T10:00:00Z',
-        dueDate: '2023-11-05T00:00:00Z',
-        paidDate: null,
-        isOverdue: true,
-        agingDays: 15,
-        notes: 'Follow-up consultation fees.',
-        case: {
-          id: 'c3',
-          treatmentType: 'Dental Implant',
-          patient: {
-            id: 'p3',
-            name: 'Robert Brown',
-            email: 'robert.b@example.com',
-          },
-        },
-      },
-    ];
-
-    return {
-      payments,
-      summary: {
-        totalRevenue: 10000,
-        paidAmount: 5000,
-        pendingAmount: 3500,
-        refundedAmount: 0,
-        totalPayments: 3,
-        paidCount: 1,
-        pendingCount: 1,
-        overdueCount: 1,
-      },
-    };
+    const response = await apiClient.get<PaymentsResponse>('/api/hospital/finance/payments', { params });
+    return response.data;
   },
 
   /**
    * Get payment by ID
    */
   getById: async (id: string): Promise<{ payment: Payment }> => {
-    // In a real scenario, this would come from the API
-    // const response = await apiClient.get<{ payment: Payment }>(`/api/hospital/finance/payments/${id}`);
-    // return response.data;
-
-    // Mock Data for development
-    return {
-      payment: {
-        id,
-        amount: 5000,
-        currency: 'USD',
-        status: 'PAID',
-        paymentMethod: 'WIRE_TRANSFER',
-        transactionId: 'TXN-99821',
-        receiptNumber: 'RCPT-1002',
-        createdAt: '2023-11-10T10:00:00Z',
-        dueDate: '2023-11-15T00:00:00Z',
-        paidDate: '2023-11-12T14:30:00Z',
-        notes: 'Deposit for Heart Bypass surgery.',
-        case: {
-          id: 'c1',
-          treatmentType: 'Heart Bypass Surgery',
-          patient: {
-            id: 'p1',
-            name: 'John Doe',
-            email: 'john.doe@example.com',
-          },
-        },
-        invoice: {
-          id: 'inv1',
-          invoiceNumber: 'INV-2023-001',
-          url: 'https://example.com/invoices/inv1.pdf',
-        },
-      },
-    };
+    const response = await apiClient.get<{ payment: Payment }>(`/api/hospital/finance/payments/${id}`);
+    return response.data;
   },
 
   /**
@@ -293,27 +169,15 @@ export const paymentsService = {
    * Upload final invoice for a case
    */
   uploadInvoice: async (caseId: string, invoiceData: any): Promise<{ success: boolean }> => {
-    // const response = await apiClient.post(`/api/hospital/finance/cases/${caseId}/invoice`, invoiceData);
-    // return response.data;
-    console.log(`Invoice uploaded for case ${caseId}:`, invoiceData);
-    return { success: true };
+    const response = await apiClient.post(`/api/hospital/finance/cases/${caseId}/invoice`, invoiceData);
+    return response.data;
   },
 
   /**
    * Get settlement details for a case
    */
   getSettlementDetails: async (caseId: string): Promise<any> => {
-    // const response = await apiClient.get(`/api/hospital/finance/cases/${caseId}/settlement`);
-    // return response.data;
-    return {
-      caseId,
-      estimateAmount: 12500,
-      finalAmount: 12800,
-      variance: 300,
-      commissionRate: 0.1,
-      commissionAmount: 1280,
-      netSettlement: 11520,
-      status: 'PENDING',
-    };
+    const response = await apiClient.get(`/api/hospital/finance/cases/${caseId}/settlement`);
+    return response.data;
   },
 };

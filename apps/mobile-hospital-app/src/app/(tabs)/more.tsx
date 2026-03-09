@@ -183,7 +183,7 @@ export default function MoreScreen() {
           >
             <View style={styles.optionLeft}>
               <View style={styles.optionIcon}>
-                <Ionicons name={option.icon as any} size={24} color="#8E8E93" />
+                <Ionicons name={option.icon as any} size={24} color={colors.text.tertiary} />
               </View>
               <View style={styles.optionContent}>
                 <Text style={styles.optionTitle}>{option.title}</Text>

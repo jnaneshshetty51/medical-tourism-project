@@ -1,21 +1,36 @@
 /**
- * Admin App - Hospitals List Screen
+ * Admin App - Hospitals List Screen (Clean Minimal Redesign)
  */
 
 import { useState } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, RefreshControl } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, RefreshControl, ScrollView, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
 import { hospitalsService, Hospital, HospitalStatus } from '../../services/api/hospitals';
-import { colors, spacing, typography, shadows } from '../../theme';
+
+const C = {
+  bg: '#F8FAFC', white: '#FFFFFF', primary: '#6366f1',
+  text1: '#0F172A', text2: '#64748B', text3: '#94A3B8', border: '#E2E8F0',
+  success: '#10b981', warning: '#f59e0b', error: '#ef4444',
+};
 
 const STATUS_COLORS: Record<HospitalStatus, string> = {
-  ACTIVE: colors.status.success,
-  SUSPENDED: colors.status.error,
-  INACTIVE: colors.text.tertiary,
-  PENDING_APPROVAL: colors.status.warning,
+  ACTIVE: C.success, SUSPENDED: C.error, INACTIVE: C.text3, PENDING_APPROVAL: C.warning,
 };
+
+const STATUS_FILTERS: (HospitalStatus | 'ALL')[] = ['ALL', 'ACTIVE', 'SUSPENDED', 'PENDING_APPROVAL'];
+
+const VerDot = ({ ok, pending, label }: { ok: boolean; pending?: boolean; label: string }) => (
+  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+    <Ionicons
+      name={ok ? 'checkmark-circle' : pending ? 'time-outline' : 'close-circle'}
+      size={13}
+      color={ok ? C.success : pending ? C.warning : C.error}
+    />
+    <Text style={{ fontSize: 11, color: C.text3 }}>{label}</Text>
+  </View>
+);
 
 export default function HospitalsScreen() {
   const router = useRouter();
@@ -34,159 +49,125 @@ export default function HospitalsScreen() {
     setRefreshing(false);
   };
 
+  if (isLoading && !data) {
+    return (
+      <View style={s.center}>
+        <ActivityIndicator size="large" color={C.primary} />
+      </View>
+    );
+  }
+
   const renderHospital = ({ item }: { item: Hospital }) => {
     const statusColor = STATUS_COLORS[item.status];
-    const onboardingComplete = item.onboardingStatus === 'COMPLETED';
     const isLive = item.goLiveStatus === 'LIVE';
 
     return (
       <TouchableOpacity
-        style={styles.hospitalCard}
-        onPress={() => router.push(`/(pages)/hospitals/${item.id}`)}
+        style={s.card}
+        onPress={() => router.push(`/(pages)/hospitals/${item.id}` as any)}
+        activeOpacity={0.8}
       >
-        <View style={styles.hospitalHeader}>
-          <View style={styles.hospitalInfo}>
-            <Text style={styles.hospitalName}>{item.name}</Text>
-            <View style={styles.hospitalLocation}>
-              <Ionicons name="location" size={14} color={colors.text.tertiary} />
-              <Text style={styles.hospitalLocationText}>{item.city}, {item.country}</Text>
+        {/* Header */}
+        <View style={s.cardHeader}>
+          <View style={s.iconWrap}>
+            <Ionicons name="business-outline" size={22} color={C.primary} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <View style={s.nameRow}>
+              <Text style={s.name} numberOfLines={1}>{item.name}</Text>
+              {isLive && (
+                <View style={s.liveBadge}>
+                  <Ionicons name="radio-outline" size={10} color={C.success} />
+                  <Text style={s.liveText}>LIVE</Text>
+                </View>
+              )}
+            </View>
+            <View style={s.metaRow}>
+              <Ionicons name="location-outline" size={12} color={C.text3} />
+              <Text style={s.location}>{item.city}, {item.country}</Text>
             </View>
           </View>
-          <View style={[styles.statusBadge, { backgroundColor: statusColor + '20' }]}>
-            <Text style={[styles.statusText, { color: statusColor }]}>
-              {item.status}
+          <View style={[s.badge, { backgroundColor: statusColor + '15' }]}>
+            <Text style={[s.badgeText, { color: statusColor }]}>
+              {item.status === 'PENDING_APPROVAL' ? 'PENDING' : item.status}
             </Text>
           </View>
         </View>
 
-        <View style={styles.onboardingStatus}>
-          <Text style={styles.onboardingLabel}>Onboarding:</Text>
-          <View style={styles.onboardingBadge}>
+        {/* Onboarding */}
+        <View style={s.onboardRow}>
+          <Text style={s.onboardLabel}>Onboarding</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
             <Ionicons
-              name={onboardingComplete ? 'checkmark-circle' : 'time'}
-              size={16}
-              color={onboardingComplete ? colors.status.success : colors.status.warning}
+              name={item.onboardingStatus === 'COMPLETED' ? 'checkmark-circle' : 'time-outline'}
+              size={13}
+              color={item.onboardingStatus === 'COMPLETED' ? C.success : C.warning}
             />
-            <Text style={[styles.onboardingText, { color: onboardingComplete ? colors.status.success : colors.status.warning }]}>
+            <Text style={[s.onboardStatus, { color: item.onboardingStatus === 'COMPLETED' ? C.success : C.warning }]}>
               {item.onboardingStatus.replace(/_/g, ' ')}
             </Text>
           </View>
         </View>
 
-        <View style={styles.verificationStatus}>
-          <View style={styles.verificationItem}>
-            <Ionicons
-              name={item.kycStatus === 'APPROVED' ? 'checkmark-circle' : item.kycStatus === 'PENDING' ? 'time' : 'close-circle'}
-              size={14}
-              color={
-                item.kycStatus === 'APPROVED' ? colors.status.success :
-                item.kycStatus === 'PENDING' ? colors.status.warning :
-                colors.status.error
-              }
-            />
-            <Text style={styles.verificationLabel}>KYC</Text>
-          </View>
-          <View style={styles.verificationItem}>
-            <Ionicons
-              name={item.licenseStatus === 'VERIFIED' ? 'checkmark-circle' : item.licenseStatus === 'PENDING' ? 'time' : 'close-circle'}
-              size={14}
-              color={
-                item.licenseStatus === 'VERIFIED' ? colors.status.success :
-                item.licenseStatus === 'PENDING' ? colors.status.warning :
-                colors.status.error
-              }
-            />
-            <Text style={styles.verificationLabel}>License</Text>
-          </View>
-          <View style={styles.verificationItem}>
-            <Ionicons
-              name={item.mouStatus === 'APPROVED' ? 'checkmark-circle' : item.mouStatus === 'PENDING' ? 'time' : 'close-circle'}
-              size={14}
-              color={
-                item.mouStatus === 'APPROVED' ? colors.status.success :
-                item.mouStatus === 'PENDING' ? colors.status.warning :
-                colors.status.error
-              }
-            />
-            <Text style={styles.verificationLabel}>MoU</Text>
-          </View>
-          <View style={styles.verificationItem}>
-            <Ionicons
-              name={item.rateCardStatus === 'APPROVED' ? 'checkmark-circle' : item.rateCardStatus === 'PENDING' ? 'time' : 'close-circle'}
-              size={14}
-              color={
-                item.rateCardStatus === 'APPROVED' ? colors.status.success :
-                item.rateCardStatus === 'PENDING' ? colors.status.warning :
-                colors.status.error
-              }
-            />
-            <Text style={styles.verificationLabel}>Rate Card</Text>
-          </View>
+        {/* Verification dots */}
+        <View style={s.verRow}>
+          <VerDot ok={item.kycStatus === 'APPROVED'} pending={item.kycStatus === 'PENDING'} label="KYC" />
+          <VerDot ok={item.licenseStatus === 'VERIFIED'} pending={item.licenseStatus === 'PENDING'} label="License" />
+          <VerDot ok={item.mouStatus === 'APPROVED'} pending={item.mouStatus === 'PENDING'} label="MoU" />
+          <VerDot ok={item.rateCardStatus === 'APPROVED'} pending={item.rateCardStatus === 'PENDING'} label="Rate Card" />
         </View>
-
-        {isLive && (
-          <View style={styles.goLiveBadge}>
-            <Ionicons name="rocket" size={14} color={colors.status.success} />
-            <Text style={styles.goLiveText}>LIVE</Text>
-          </View>
-        )}
       </TouchableOpacity>
     );
   };
 
   return (
-    <View style={styles.container}>
-      {/* Search and Filters */}
-      <View style={styles.searchContainer}>
-        <Ionicons name="search" size={20} color={colors.text.tertiary} style={styles.searchIcon} />
-        <TextInput
-          style={styles.searchInput}
-          placeholder="Search hospitals..."
-          placeholderTextColor={colors.text.tertiary}
-          value={searchQuery}
-          onChangeText={setSearchQuery}
-        />
-        {searchQuery.length > 0 && (
-          <TouchableOpacity onPress={() => setSearchQuery('')}>
-            <Ionicons name="close-circle" size={20} color={colors.text.tertiary} />
-          </TouchableOpacity>
-        )}
+    <View style={s.root}>
+      {/* Search */}
+      <View style={s.searchWrap}>
+        <View style={s.searchBar}>
+          <Ionicons name="search" size={18} color={C.text3} />
+          <TextInput
+            style={s.searchInput}
+            placeholder="Search hospitals..."
+            placeholderTextColor={C.text3}
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+          />
+          {searchQuery.length > 0 && (
+            <TouchableOpacity onPress={() => setSearchQuery('')}>
+              <Ionicons name="close-circle" size={18} color={C.text3} />
+            </TouchableOpacity>
+          )}
+        </View>
       </View>
 
-      {/* Status Filters */}
-      <View style={styles.filtersContainer}>
-        {(['ALL', 'ACTIVE', 'SUSPENDED', 'PENDING_APPROVAL'] as const).map((status) => (
+      {/* Filter chips */}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false}
+        style={s.filterStrip} contentContainerStyle={s.filterContent}>
+        {STATUS_FILTERS.map(status => (
           <TouchableOpacity
             key={status}
-            style={[
-              styles.filterButton,
-              statusFilter === status && styles.filterButtonActive,
-            ]}
+            style={[s.chip, statusFilter === status && s.chipActive]}
             onPress={() => setStatusFilter(status)}
           >
-            <Text
-              style={[
-                styles.filterText,
-                statusFilter === status && styles.filterTextActive,
-              ]}
-            >
-              {status.replace(/_/g, ' ')}
+            <Text style={[s.chipText, statusFilter === status && s.chipTextActive]}>
+              {status === 'ALL' ? 'All' : status.replace(/_/g, ' ')}
             </Text>
           </TouchableOpacity>
         ))}
-      </View>
+      </ScrollView>
 
-      {/* Hospitals List */}
+      {/* List */}
       <FlatList
         data={data?.hospitals || []}
         renderItem={renderHospital}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={styles.list}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+        keyExtractor={item => item.id}
+        contentContainerStyle={s.list}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={C.primary} />}
         ListEmptyComponent={
-          <View style={styles.empty}>
-            <Ionicons name="business-outline" size={64} color={colors.text.tertiary} />
-            <Text style={styles.emptyText}>No hospitals found</Text>
+          <View style={s.empty}>
+            <Ionicons name="business-outline" size={56} color={C.text3} />
+            <Text style={s.emptyText}>No hospitals found</Text>
           </View>
         }
       />
@@ -194,165 +175,47 @@ export default function HospitalsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background.primary,
+const s = StyleSheet.create({
+  root: { flex: 1, backgroundColor: C.bg },
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+
+  searchWrap: { backgroundColor: C.white, paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: C.border },
+  searchBar: {
+    flexDirection: 'row', alignItems: 'center', gap: 10,
+    backgroundColor: C.bg, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10,
+    borderWidth: 1, borderColor: C.border,
   },
-  searchContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.background.secondary,
-    borderRadius: 12,
-    paddingHorizontal: spacing.m,
-    margin: spacing.m,
-    borderWidth: 1,
-    borderColor: colors.border.light,
+  searchInput: { flex: 1, fontSize: 14, color: C.text1 },
+
+  filterStrip: { backgroundColor: C.white, borderBottomWidth: 1, borderBottomColor: C.border, maxHeight: 52 },
+  filterContent: { paddingHorizontal: 16, paddingVertical: 10, gap: 8 },
+  chip: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 99, borderWidth: 1, borderColor: C.border, backgroundColor: C.white },
+  chipActive: { backgroundColor: C.primary + '15', borderColor: C.primary },
+  chipText: { fontSize: 13, color: C.text2 },
+  chipTextActive: { color: C.primary, fontWeight: '600' },
+
+  list: { padding: 16, paddingBottom: 40 },
+  card: {
+    backgroundColor: C.white, borderRadius: 16, padding: 16, marginBottom: 10,
+    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2,
   },
-  searchIcon: {
-    marginRight: spacing.s,
-  },
-  searchInput: {
-    flex: 1,
-    height: 44,
-    color: colors.text.primary,
-    fontSize: typography.fontSize.base,
-  },
-  filtersContainer: {
-    flexDirection: 'row',
-    paddingHorizontal: spacing.m,
-    gap: spacing.s,
-    marginBottom: spacing.s,
-  },
-  filterButton: {
-    paddingHorizontal: spacing.m,
-    paddingVertical: spacing.s,
-    borderRadius: 8,
-    backgroundColor: colors.background.secondary,
-    borderWidth: 1,
-    borderColor: colors.border.light,
-  },
-  filterButtonActive: {
-    backgroundColor: colors.primary.DEFAULT,
-    borderColor: colors.primary.DEFAULT,
-  },
-  filterText: {
-    fontSize: typography.fontSize.sm,
-    color: colors.text.secondary,
-    fontWeight: typography.fontWeight.medium,
-  },
-  filterTextActive: {
-    color: colors.text.inverse,
-  },
-  list: {
-    padding: spacing.m,
-  },
-  hospitalCard: {
-    backgroundColor: colors.background.secondary,
-    borderRadius: 12,
-    padding: spacing.m,
-    marginBottom: spacing.m,
-    ...shadows.md,
-    borderWidth: 1,
-    borderColor: colors.border.light,
-  },
-  hospitalHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: spacing.m,
-  },
-  hospitalInfo: {
-    flex: 1,
-  },
-  hospitalName: {
-    fontSize: typography.fontSize.lg,
-    fontWeight: typography.fontWeight.bold,
-    color: colors.text.primary,
-    marginBottom: spacing.xs,
-  },
-  hospitalLocation: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-  },
-  hospitalLocationText: {
-    fontSize: typography.fontSize.sm,
-    color: colors.text.tertiary,
-  },
-  statusBadge: {
-    paddingHorizontal: spacing.s,
-    paddingVertical: spacing.xs,
-    borderRadius: 8,
-  },
-  statusText: {
-    fontSize: typography.fontSize.xs,
-    fontWeight: typography.fontWeight.semibold,
-    textTransform: 'uppercase',
-  },
-  onboardingStatus: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: spacing.m,
-    paddingTop: spacing.m,
-    borderTopWidth: 1,
-    borderTopColor: colors.border.light,
-  },
-  onboardingLabel: {
-    fontSize: typography.fontSize.sm,
-    color: colors.text.secondary,
-  },
-  onboardingBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-  },
-  onboardingText: {
-    fontSize: typography.fontSize.sm,
-    fontWeight: typography.fontWeight.medium,
-    textTransform: 'capitalize',
-  },
-  verificationStatus: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    paddingTop: spacing.m,
-    borderTopWidth: 1,
-    borderTopColor: colors.border.light,
-  },
-  verificationItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-  },
-  verificationLabel: {
-    fontSize: typography.fontSize.xs,
-    color: colors.text.tertiary,
-  },
-  goLiveBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-end',
-    marginTop: spacing.s,
-    paddingHorizontal: spacing.s,
-    paddingVertical: spacing.xs,
-    borderRadius: 8,
-    backgroundColor: colors.status.success + '20',
-    gap: spacing.xs,
-  },
-  goLiveText: {
-    fontSize: typography.fontSize.xs,
-    fontWeight: typography.fontWeight.bold,
-    color: colors.status.success,
-  },
-  empty: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: spacing.xxl,
-  },
-  emptyText: {
-    fontSize: typography.fontSize.base,
-    color: colors.text.tertiary,
-    marginTop: spacing.m,
-  },
+  cardHeader: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 10 },
+  iconWrap: { width: 46, height: 46, borderRadius: 12, backgroundColor: C.primary + '15', justifyContent: 'center', alignItems: 'center' },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 3 },
+  name: { fontSize: 15, fontWeight: '700', color: C.text1, flex: 1 },
+  liveBadge: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: C.success + '15', borderRadius: 99, paddingHorizontal: 6, paddingVertical: 2 },
+  liveText: { fontSize: 9, fontWeight: '800', color: C.success, letterSpacing: 0.5 },
+  metaRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  location: { fontSize: 12, color: C.text3 },
+  badge: { borderRadius: 99, paddingHorizontal: 10, paddingVertical: 4, alignSelf: 'flex-start' },
+  badgeText: { fontSize: 10, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.3 },
+
+  onboardRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: C.border },
+  onboardLabel: { fontSize: 12, color: C.text3 },
+  onboardStatus: { fontSize: 12, fontWeight: '600', textTransform: 'capitalize' },
+
+  verRow: { flexDirection: 'row', gap: 16, flexWrap: 'wrap' },
+
+  empty: { alignItems: 'center', paddingVertical: 60, gap: 12 },
+  emptyText: { fontSize: 14, color: C.text2 },
 });

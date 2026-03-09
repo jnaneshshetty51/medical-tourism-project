@@ -239,23 +239,14 @@ export default function HospitalDashboard() {
               <span>Today's Schedule</span>
             </div>
             <div className="space-y-3">
-              {/* Mock Schedule Items */}
-              <div className="flex gap-3 text-sm">
-                <span className="font-mono font-bold text-gray-600">09:00</span>
-                <div>
-                  <p className="font-semibold text-gray-800">Knee Replacement</p>
-                  <p className="text-gray-500">Dr. Smith • OR-1</p>
-                </div>
-              </div>
-              <div className="flex gap-3 text-sm">
-                <span className="font-mono font-bold text-gray-600">11:30</span>
-                <div>
-                  <p className="font-semibold text-gray-800">Initial Consultation</p>
-                  <p className="text-gray-500">Dr. Sarah • OPD-4</p>
-                </div>
-              </div>
+              <p className="text-sm text-gray-400 text-center py-3">
+                No scheduled procedures today
+              </p>
             </div>
-            <button className="w-full mt-4 py-2 text-sm text-blue-600 font-medium hover:bg-blue-50 rounded-lg transition-colors">
+            <button
+              className="w-full mt-4 py-2 text-sm text-blue-600 font-medium hover:bg-blue-50 rounded-lg transition-colors"
+              onClick={() => router.push('/hospital/calendar')}
+            >
               View Full Calendar
             </button>
           </div>
@@ -263,16 +254,28 @@ export default function HospitalDashboard() {
           <div className={styles.card}>
             <h3 className="font-semibold text-gray-700 mb-3">Quick Actions</h3>
             <div className="grid grid-cols-2 gap-3">
-              <button className="p-3 text-sm font-medium text-gray-600 bg-gray-50 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg transition-colors text-left">
+              <button
+                className="p-3 text-sm font-medium text-gray-600 bg-gray-50 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg transition-colors text-left"
+                onClick={() => router.push('/hospital/quotes')}
+              >
                 + New Quote
               </button>
-              <button className="p-3 text-sm font-medium text-gray-600 bg-gray-50 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg transition-colors text-left">
+              <button
+                className="p-3 text-sm font-medium text-gray-600 bg-gray-50 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg transition-colors text-left"
+                onClick={() => router.push('/hospital/team/doctors')}
+              >
                 + Add Doctor
               </button>
-              <button className="p-3 text-sm font-medium text-gray-600 bg-gray-50 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg transition-colors text-left">
-                Report Incident
+              <button
+                className="p-3 text-sm font-medium text-gray-600 bg-gray-50 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg transition-colors text-left"
+                onClick={() => router.push('/hospital/cases')}
+              >
+                View Cases
               </button>
-              <button className="p-3 text-sm font-medium text-gray-600 bg-gray-50 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg transition-colors text-left">
+              <button
+                className="p-3 text-sm font-medium text-gray-600 bg-gray-50 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg transition-colors text-left"
+                onClick={() => router.push('/hospital/finance')}
+              >
                 View Finance
               </button>
             </div>

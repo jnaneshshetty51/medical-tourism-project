@@ -57,7 +57,6 @@ export default function FinancialReportsScreen() {
           {
             text: 'View Data',
             onPress: () => {
-              console.log('Report Data:', JSON.stringify(data.reportData, null, 2));
               Alert.alert('Report Data', JSON.stringify(data.reportData, null, 2).substring(0, 500) + '...');
             },
           },

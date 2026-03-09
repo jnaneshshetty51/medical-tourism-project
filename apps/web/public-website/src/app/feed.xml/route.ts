@@ -4,7 +4,7 @@ import { getAllBlogPosts } from '@/lib/blog-data';
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://hospenz.com';
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://astraveda-global-care.com';
   const posts = getAllBlogPosts();
 
   const rssItems = posts
@@ -27,7 +27,7 @@ export async function GET() {
   const rss = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>Hospenz Medical Tourism Blog</title>
+    <title>AstraVeda Global Care Medical Tourism Blog</title>
     <description>Latest news, guides, and insights about medical tourism, healthcare trends, and patient success stories.</description>
     <link>${baseUrl}/blog</link>
     <atom:link href="${baseUrl}/feed.xml" rel="self" type="application/rss+xml"/>

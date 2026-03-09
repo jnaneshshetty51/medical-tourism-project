@@ -1,7 +1,7 @@
 {
     "expo": {
-        "name": "Hospenz Patient Care",
-        "slug": "hospenz-patient-care",
+        "name": "AstraVeda Global Care Patient Care",
+        "slug": "astraveda-global-care-patient-care",
         "version": "1.0.0",
         "orientation": "portrait",
         "icon": "./assets/icon.png",
@@ -16,14 +16,14 @@
         ],
         "ios": {
             "supportsTablet": true,
-            "bundleIdentifier": "com.hospenz.patient"
+            "bundleIdentifier": "com.astraveda-global-care.patient"
         },
         "android": {
             "adaptiveIcon": {
                 "foregroundImage": "./assets/adaptive-icon.png",
                 "backgroundColor": "#0d4f6e"
             },
-            "package": "com.hospenz.patient"
+            "package": "com.astraveda-global-care.patient"
         },
         "web": {
             "favicon": "./assets/favicon.png"
@@ -39,13 +39,13 @@
             ],
             "expo-localization"
         ],
-        "scheme": "hospenz-patient",
+        "scheme": "astraveda-global-care-patient",
         "extra": {
             "router": {
                 "origin": false
             },
             "eas": {
-                "projectId": "hospenz-patient-app"
+                "projectId": "astraveda-global-care-patient-app"
             }
         }
     }

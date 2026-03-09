@@ -68,7 +68,7 @@ export async function GET(
         case: {
           select: {
             id: true,
-            caseReference: true,
+            referenceNumber: true,
             treatmentType: true,
             patient: {
               select: {
@@ -91,13 +91,13 @@ export async function GET(
       procedureType: booking.procedureType,
       case: booking.case
         ? {
-            id: booking.case.id,
-            caseReference: booking.case.caseReference,
-            treatmentType: booking.case.treatmentType || '',
-            patient: {
-              name: booking.case.patient.name,
-            },
-          }
+          id: booking.case.id,
+          referenceNumber: booking.case.referenceNumber,
+          treatmentType: booking.case.treatmentType || '',
+          patient: {
+            name: booking.case.patient.name,
+          },
+        }
         : undefined,
     }));
 

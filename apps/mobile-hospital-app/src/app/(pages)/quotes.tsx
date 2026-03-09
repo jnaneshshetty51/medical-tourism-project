@@ -2,7 +2,7 @@
  * Hospital App - Quotes Screen
  */
 
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, RefreshControl, Modal, TextInput, ScrollView, Alert } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, RefreshControl, Modal, TextInput, ScrollView, Alert, ActivityIndicator } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { quotesService, Quote } from '../../services/api/quotes';
@@ -249,7 +249,7 @@ export default function QuotesScreen() {
         {isSelectionMode && (
           <View style={styles.checkboxContainer}>
             <View style={[styles.checkbox, isSelected && styles.checkboxChecked]}>
-              {isSelected && <Ionicons name="checkmark" size={16} color="#fff" />}
+              {isSelected && <Ionicons name="checkmark" size={16} color={colors.text.inverse} />}
             </View>
           </View>
         )}
@@ -296,7 +296,7 @@ export default function QuotesScreen() {
   if (isLoading && !data) {
     return (
       <View style={styles.center}>
-        <Text>Loading quotes...</Text>
+        <ActivityIndicator size="large" color={colors.primary.DEFAULT} />
       </View>
     );
   }
@@ -348,7 +348,7 @@ export default function QuotesScreen() {
             style={[styles.actionButton, hasActiveFilters && styles.actionButtonActive]}
             onPress={() => setShowAdvancedFilters(true)}
           >
-            <Ionicons name="filter" size={20} color={hasActiveFilters ? '#fff' : colors.text.secondary} />
+            <Ionicons name="filter" size={20} color={hasActiveFilters ? colors.text.inverse : colors.text.secondary} />
             {hasActiveFilters && <View style={styles.activeIndicator} />}
           </TouchableOpacity>
           <TouchableOpacity
@@ -386,7 +386,7 @@ export default function QuotesScreen() {
               style={[styles.bulkActionButton, styles.bulkActionButtonPrimary]} 
               onPress={handleCompareQuotes}
             >
-              <Ionicons name="stats-chart" size={18} color="#fff" />
+              <Ionicons name="stats-chart" size={18} color={colors.text.inverse} />
               <Text style={[styles.bulkActionText, styles.bulkActionTextPrimary]}>Compare</Text>
             </TouchableOpacity>
           )}
@@ -395,7 +395,7 @@ export default function QuotesScreen() {
             onPress={handleBulkExport}
             disabled={selectedQuotes.size === 0}
           >
-            <Ionicons name="download-outline" size={18} color="#fff" />
+            <Ionicons name="download-outline" size={18} color={colors.text.inverse} />
             <Text style={[styles.bulkActionText, styles.bulkActionTextPrimary]}>Export</Text>
           </TouchableOpacity>
         </View>
@@ -557,12 +557,12 @@ export default function QuotesScreen() {
 }
 
 function getStatusColor(status: string): string {
-  const colors: Record<string, string> = {
-    PENDING: '#FF9500',
-    ACCEPTED: '#34C759',
-    REJECTED: '#ff3b30',
+  const statusColors: Record<string, string> = {
+    PENDING: colors.status.warning,
+    ACCEPTED: colors.status.success,
+    REJECTED: colors.status.error,
   };
-  return colors[status] || '#8E8E93';
+  return statusColors[status] || colors.gray[400];
 }
 
 const styles = StyleSheet.create({
@@ -600,7 +600,7 @@ const styles = StyleSheet.create({
     fontWeight: typography.fontWeight.medium,
   },
   filterTextActive: {
-    color: '#fff',
+    color: colors.text.inverse,
   },
   actionButtons: {
     flexDirection: 'row',
@@ -628,7 +628,7 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#FF3B30',
+    backgroundColor: colors.status.error,
   },
   bulkActionsBar: {
     flexDirection: 'row',
@@ -651,16 +651,16 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.3)',
   },
   bulkActionText: {
-    color: '#fff',
+    color: colors.text.inverse,
     fontSize: typography.fontSize.base,
     fontWeight: typography.fontWeight.semibold,
   },
   bulkActionTextPrimary: {
-    color: '#fff',
+    color: colors.text.inverse,
   },
   bulkActionCount: {
     flex: 1,
-    color: '#fff',
+    color: colors.text.inverse,
     fontSize: typography.fontSize.base,
     fontWeight: typography.fontWeight.medium,
     textAlign: 'center',
@@ -729,7 +729,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   statusText: {
-    color: '#fff',
+    color: colors.text.inverse,
     fontSize: typography.fontSize.xs,
     fontWeight: typography.fontWeight.semibold,
   },
@@ -775,7 +775,7 @@ const styles = StyleSheet.create({
     ...shadows.md,
   },
   retryText: {
-    color: '#fff',
+    color: colors.text.inverse,
     fontSize: typography.fontSize.md,
     fontWeight: typography.fontWeight.semibold,
   },
@@ -830,7 +830,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   modalButtonTextPrimary: {
-    color: '#fff',
+    color: colors.text.inverse,
     fontSize: typography.fontSize.base,
     fontWeight: typography.fontWeight.semibold,
   },
@@ -880,7 +880,7 @@ const styles = StyleSheet.create({
     fontWeight: typography.fontWeight.medium,
   },
   filterChipTextActive: {
-    color: '#fff',
+    color: colors.text.inverse,
   },
   // Sort Styles
   sortOption: {

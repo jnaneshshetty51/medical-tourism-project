@@ -40,7 +40,7 @@ export async function POST(
         // Find the doctor record
         const doctor = await prisma.doctor.findFirst({
             where: { userId: session.user.id },
-            select: { id: true, hospitalId: true },
+            select: { id: true, hospitalId: true, name: true },
         });
 
         if (!doctor) {

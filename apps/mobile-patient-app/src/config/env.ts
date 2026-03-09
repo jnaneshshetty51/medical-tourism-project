@@ -13,8 +13,8 @@
 
 export const config = {
     // API base URL - defaults to localhost:3001
-    API_BASE_URL: process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3001',
+    API_BASE_URL: process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000',
     ENVIRONMENT: process.env.EXPO_PUBLIC_ENV || 'development',
-    APP_NAME: process.env.EXPO_PUBLIC_APP_NAME || 'Hospenz - Patient Portal',
+    APP_NAME: process.env.EXPO_PUBLIC_APP_NAME || 'AstraVeda Global Care - Patient Portal',
     APP_VERSION: process.env.EXPO_PUBLIC_APP_VERSION || '1.0.0',
 } as const;

@@ -134,46 +134,28 @@ export const complianceService = {
       const response = await apiClient.get<ConsentLogsResponse>('/api/admin/compliance/consents', { params });
       return response.data;
     } catch (error: any) {
-      // Mock data
-      return {
-        logs: [],
-        total: 0,
-        page: 1,
-        limit: 20,
-      };
+      throw error;
     }
   },
 
   getMedicalDisclaimers: async (): Promise<MedicalDisclaimer[]> => {
-    try {
-      const response = await apiClient.get<MedicalDisclaimer[]>('/api/admin/compliance/disclaimers');
-      return response.data;
-    } catch (error: any) {
-      return [];
-    }
+    const response = await apiClient.get<MedicalDisclaimer[]>('/api/admin/compliance/disclaimers');
+    return response.data;
   },
 
   getNoGuaranteeAcknowledgements: async (params?: {
     patientId?: string;
     caseId?: string;
   }): Promise<NoGuaranteeAcknowledgement[]> => {
-    try {
-      const response = await apiClient.get<NoGuaranteeAcknowledgement[]>('/api/admin/compliance/no-guarantee', { params });
-      return response.data;
-    } catch (error: any) {
-      return [];
-    }
+    const response = await apiClient.get<NoGuaranteeAcknowledgement[]>('/api/admin/compliance/no-guarantee', { params });
+    return response.data;
   },
 
   getDataPrivacyAcceptances: async (params?: {
     patientId?: string;
   }): Promise<DataPrivacyAcceptance[]> => {
-    try {
-      const response = await apiClient.get<DataPrivacyAcceptance[]>('/api/admin/compliance/data-privacy', { params });
-      return response.data;
-    } catch (error: any) {
-      return [];
-    }
+    const response = await apiClient.get<DataPrivacyAcceptance[]>('/api/admin/compliance/data-privacy', { params });
+    return response.data;
   },
 
   getIncidents: async (params?: {
@@ -187,13 +169,7 @@ export const complianceService = {
       const response = await apiClient.get<IncidentsResponse>('/api/admin/compliance/incidents', { params });
       return response.data;
     } catch (error: any) {
-      // Mock data
-      return {
-        incidents: [],
-        total: 0,
-        page: 1,
-        limit: 20,
-      };
+      throw error;
     }
   },
 
@@ -261,16 +237,7 @@ export const complianceService = {
       const response = await apiClient.get<ComplianceDashboard>('/api/admin/compliance/dashboard');
       return response.data;
     } catch (error: any) {
-      // Mock data
-      return {
-        totalConsents: 0,
-        pendingConsents: 0,
-        revokedConsents: 0,
-        activeDisclaimers: 0,
-        openIncidents: 0,
-        criticalIncidents: 0,
-        resolvedIncidents: 0,
-      };
+      throw error;
     }
   },
 };

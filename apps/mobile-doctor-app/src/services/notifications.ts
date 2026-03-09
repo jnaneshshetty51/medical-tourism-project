@@ -84,7 +84,7 @@ export async function registerForPushNotifications(): Promise<string | null> {
         deviceId,
         platform,
       });
-      console.log('✅ Device registered for push notifications');
+      if (__DEV__) console.log('✅ Device registered for push notifications');
     } catch (error) {
       console.error('Failed to register device with backend:', error);
       // Continue anyway - token is still valid
@@ -108,7 +108,7 @@ export async function unregisterDevice(): Promise<void> {
 
     const { notificationsService } = await import('./api/notifications');
     await notificationsService.unregisterDevice(tokenData.data);
-    console.log('✅ Device unregistered from push notifications');
+    if (__DEV__) console.log('✅ Device unregistered from push notifications');
   } catch (error) {
     console.error('Error unregistering device:', error);
   }
@@ -123,13 +123,13 @@ export function setupNotificationListeners(
 ) {
   // Listener for notifications received while app is foregrounded
   const receivedListener = Notifications.addNotificationReceivedListener((notification) => {
-    console.log('📬 Notification received:', notification);
+    if (__DEV__) console.log('📬 Notification received:', notification);
     onNotificationReceived(notification);
   });
 
   // Listener for when user taps on notification
   const responseListener = Notifications.addNotificationResponseReceivedListener((response) => {
-    console.log('👆 Notification tapped:', response);
+    if (__DEV__) console.log('👆 Notification tapped:', response);
     onNotificationTapped(response);
   });
 

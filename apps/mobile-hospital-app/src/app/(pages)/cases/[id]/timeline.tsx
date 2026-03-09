@@ -2,7 +2,7 @@
  * Hospital App - Case Timeline Screen (Enhanced)
  */
 
-import { View, Text, StyleSheet, ScrollView, RefreshControl, Modal, TouchableOpacity, TextInput, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, RefreshControl, Modal, TouchableOpacity, TextInput, Alert, ActivityIndicator } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { timelineService, Milestone } from '@/services/api/timeline';
@@ -189,7 +189,7 @@ export default function CaseTimelineScreen() {
   if (isLoading && !data) {
     return (
       <View style={styles.center}>
-        <Text>Loading timeline...</Text>
+        <ActivityIndicator size="large" color={colors.primary.DEFAULT} />
       </View>
     );
   }

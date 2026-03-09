@@ -129,23 +129,7 @@ export const contentService = {
       const response = await apiClient.get<ContentListResponse>('/api/admin/content', { params });
       return response.data;
     } catch (error: any) {
-      // Mock data
-      return {
-        items: [
-          {
-            id: '1',
-            type: 'TREATMENT',
-            title: 'Cardiac Surgery',
-            status: 'REVIEW',
-            createdBy: 'hospital@example.com',
-            createdAt: new Date().toISOString(),
-            version: 1,
-          },
-        ],
-        total: 1,
-        page: 1,
-        limit: 20,
-      };
+      throw error;
     }
   },
 

@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@medical-tourism-project/shared-utilities';
 import { sendEmail } from '@/lib/email';
+import { appointmentConfirmationEmail } from '@/lib/email-templates';
 
 // This endpoint can be called by admin to confirm appointments
 // Or can be called automatically when appointment is created
@@ -80,29 +81,17 @@ export async function POST(req: Request) {
             // Send email to patient
             if (patient?.email) {
                 try {
-                    await sendEmail(
-                        patient.email,
-                        `Appointment Confirmed - ${appointment.title}`,
-                        `
-                            <h2>Appointment Confirmed</h2>
-                            <p>Dear ${patient.name || 'Patient'},</p>
-                            <p>Your appointment has been confirmed.</p>
-                            <div style="background-color: #f3f4f6; padding: 20px; border-radius: 8px; margin: 20px 0;">
-                                <h3 style="margin-top: 0;">Appointment Details</h3>
-                                <p><strong>Title:</strong> ${appointment.title}</p>
-                                <p><strong>Date:</strong> ${formattedDate}</p>
-                                <p><strong>Time:</strong> ${formattedTime}</p>
-                                <p><strong>Duration:</strong> ${appointment.duration} minutes</p>
-                                <p><strong>Type:</strong> ${appointment.type}</p>
-                                ${appointment.description ? `<p><strong>Description:</strong> ${appointment.description}</p>` : ''}
-                                ${appointment.meetingLink ? `<p><strong>Meeting Link:</strong> <a href="${appointment.meetingLink}">${appointment.meetingLink}</a></p>` : ''}
-                            </div>
-                            ${appointment.meetingLink ? `<p><a href="${appointment.meetingLink}" style="display: inline-block; padding: 10px 20px; background-color: #2563eb; color: white; text-decoration: none; border-radius: 5px; margin: 10px 0;">Join Video Call</a></p>` : ''}
-                            <p><a href="${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/patient/appointments">View All Appointments</a></p>
-                            <p>We look forward to seeing you!</p>
-                            <p>— AstraVeda Global Care Care Team</p>
-                        `
-                    );
+                    const confirmTpl = appointmentConfirmationEmail({
+                        patientName: patient.name || 'Patient',
+                        doctorName: staff?.name || 'Your Care Team',
+                        hospitalName: 'AstraVeda Global Care',
+                        appointmentDate: formattedDate,
+                        appointmentTime: formattedTime,
+                        type: appointment.type,
+                        videoLink: appointment.meetingLink || undefined,
+                        calendarUrl: `${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/patient/appointments`,
+                    });
+                    await sendEmail(patient.email, confirmTpl.subject, confirmTpl.html);
                 } catch (emailError) {
                     console.error('Error sending confirmation email:', emailError);
                 }

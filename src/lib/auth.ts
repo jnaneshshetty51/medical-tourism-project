@@ -56,12 +56,10 @@ export const authOptions: NextAuthOptions = {
                     throw new Error("Invalid email or password");
                 }
 
-                // Removed email verification check for dev convenience
-                /*
-                if (!user.emailVerified) {
+                // Enforce email verification in production
+                if (process.env.NODE_ENV === 'production' && !user.emailVerified) {
                     throw new Error("EMAIL_NOT_VERIFIED");
                 }
-                */
 
                 const isPasswordValid = await bcrypt.compare(
                     credentials.password,

@@ -2,7 +2,7 @@
  * Hospital App - Payments Screen
  */
 
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, RefreshControl } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, RefreshControl, ActivityIndicator } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { paymentsService } from '../../../services/api/payments';
@@ -69,7 +69,7 @@ export default function PaymentsScreen() {
   if (isLoading && !data) {
     return (
       <View style={styles.center}>
-        <Text style={styles.loading}>Loading payments...</Text>
+        <ActivityIndicator size="large" color={colors.primary.DEFAULT} />
       </View>
     );
   }
@@ -78,6 +78,9 @@ export default function PaymentsScreen() {
     return (
       <View style={styles.center}>
         <Text style={styles.error}>Error loading payments</Text>
+        <TouchableOpacity onPress={() => refetch()} style={styles.retryButton}>
+          <Text style={styles.retryText}>Retry</Text>
+        </TouchableOpacity>
       </View>
     );
   }
@@ -373,5 +376,18 @@ const styles = StyleSheet.create({
   error: {
     fontSize: typography.fontSize.md,
     color: colors.status.error,
+    marginBottom: spacing.base,
+    textAlign: 'center',
+  },
+  retryButton: {
+    backgroundColor: colors.primary.DEFAULT,
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.md,
+    borderRadius: 8,
+  },
+  retryText: {
+    color: '#fff',
+    fontSize: typography.fontSize.base,
+    fontWeight: typography.fontWeight.semibold,
   },
 });

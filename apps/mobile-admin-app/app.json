@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Hospenz - Admin Portal",
-    "slug": "hospenz-admin",
+    "name": "AstraVeda Global Care - Admin Portal",
+    "slug": "astraveda-global-care-admin",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -13,14 +13,14 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.hospenz.admin"
+      "bundleIdentifier": "com.astraveda-global-care.admin"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "package": "com.hospenz.admin"
+      "package": "com.astraveda-global-care.admin"
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -29,7 +29,7 @@
     "plugins": [
       "expo-router"
     ],
-    "scheme": "hospenz-admin",
+    "scheme": "astraveda-global-care-admin",
     "experiments": {
       "typedRoutes": true
     },
@@ -38,7 +38,7 @@
         "origin": false
       },
       "eas": {
-        "projectId": "hospenz-admin-app"
+        "projectId": "astraveda-global-care-admin-app"
       }
     }
   }

@@ -55,44 +55,7 @@ export const financialOverridesService = {
       const response = await apiClient.get<FinancialOverridesResponse>('/api/admin/financial-overrides', { params });
       return response.data;
     } catch (error: any) {
-      // Mock data for development
-      return {
-        overrides: [
-          {
-            id: '1',
-            type: 'DISCOUNT',
-            status: 'PENDING',
-            entityType: 'PAYMENT',
-            entityId: 'payment_123',
-            entityReference: 'PAY-2024-001',
-            originalAmount: 10000,
-            overrideAmount: 8500,
-            reason: 'Patient hardship discount',
-            createdAt: new Date().toISOString(),
-            createdBy: 'admin1',
-            createdByName: 'Super Admin',
-          },
-          {
-            id: '2',
-            type: 'PENALTY',
-            status: 'APPROVED',
-            entityType: 'SETTLEMENT',
-            entityId: 'settlement_456',
-            entityReference: 'SET-2024-002',
-            originalAmount: 5000,
-            overrideAmount: 4500,
-            reason: 'SLA violation penalty',
-            approvedBy: 'admin2',
-            approvedAt: new Date(Date.now() - 86400000).toISOString(),
-            createdAt: new Date(Date.now() - 172800000).toISOString(),
-            createdBy: 'admin1',
-            createdByName: 'Super Admin',
-          },
-        ],
-        total: 2,
-        page: 1,
-        limit: 20,
-      };
+      throw error;
     }
   },
 
@@ -142,20 +105,7 @@ export const financialOverridesService = {
       const response = await apiClient.get<FinancialOverrideStats>('/api/admin/financial-overrides/stats');
       return response.data;
     } catch (error: any) {
-      // Mock data
-      return {
-        totalPending: 5,
-        totalApproved: 25,
-        totalRejected: 3,
-        totalAmount: 125000,
-        byType: {
-          DISCOUNT: 15,
-          PENALTY: 8,
-          ADJUSTMENT: 5,
-          WAIVER: 2,
-          BONUS: 3,
-        },
-      };
+      throw error;
     }
   },
 };

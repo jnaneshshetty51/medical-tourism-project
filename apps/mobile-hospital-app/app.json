@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Hospenz - Hospital Portal",
-    "slug": "hospenz-hospital",
+    "name": "AstraVeda Global Care - Hospital Portal",
+    "slug": "astraveda-global-care-hospital",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -16,14 +16,14 @@
     ],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.hospenz.hospital"
+      "bundleIdentifier": "com.astraveda-global-care.hospital"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#0d4f6e"
       },
-      "package": "com.hospenz.hospital"
+      "package": "com.astraveda-global-care.hospital"
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -39,13 +39,13 @@
       ],
       "expo-localization"
     ],
-    "scheme": "hospenz-hospital",
+    "scheme": "astraveda-global-care-hospital",
     "extra": {
       "router": {
         "origin": false
       },
       "eas": {
-        "projectId": "hospenz-hospital-app"
+        "projectId": "astraveda-global-care-hospital-app"
       }
     }
   }

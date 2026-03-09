@@ -719,7 +719,7 @@ export default function CaseDetailsScreen() {
                     maxLength={5000}
                     autoSaveKey={`case-${caseId}-opinion`}
                     onSaveDraft={(content) => {
-                      console.log('Draft saved for medical opinion');
+                      /* draft auto-saved via autoSaveKey */
                     }}
                   />
                 </View>
@@ -734,7 +734,7 @@ export default function CaseDetailsScreen() {
                     maxLength={5000}
                     autoSaveKey={`case-${caseId}-plan`}
                     onSaveDraft={(content) => {
-                      console.log('Draft saved for treatment plan');
+                      /* draft auto-saved via autoSaveKey */
                     }}
                   />
                 </View>
@@ -1079,7 +1079,6 @@ export default function CaseDetailsScreen() {
                 <TouchableOpacity
                   style={[styles.templateItem, applyingTemplate && styles.templateItemDisabled]}
                   onPress={async () => {
-                    if (applyingTemplate) return;
                     if (applyingTemplate) return;
                     
                     try {

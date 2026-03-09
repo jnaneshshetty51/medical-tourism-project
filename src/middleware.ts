@@ -15,10 +15,20 @@ const PUBLIC_PATHS = [
     '/destinations',
     '/hospitals',
     '/get-treatment-plan',
-    '/cost-calculator', // Cost calculator is public
-    '/treatments/compare', // Treatment comparison is public
-    '/hospital/register', // Hospital registration is public
-    '/locales', // Localization files are public
+    '/cost-calculator',
+    '/treatments/compare',
+    '/hospital/register',
+    '/locales',
+    '/about',
+    '/contact',
+    '/faq',
+    '/blog',
+    '/privacy',
+    '/terms',
+    '/careers',
+    '/success-stories',
+    '/auth/callback',
+    '/demo',
 ];
 
 const isPublicPath = (pathname: string) =>

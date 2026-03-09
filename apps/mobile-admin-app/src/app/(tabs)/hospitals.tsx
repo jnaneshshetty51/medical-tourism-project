@@ -1,33 +1,26 @@
 /**
- * Admin App - Hospitals Screen (Operations Admin)
+ * Admin App - Hospital Coordination Screen (Operations Admin)
+ * Redirects to the full hospitals page with tab context
  */
 
-import { View, Text, StyleSheet } from 'react-native';
-import { colors, spacing, typography } from '@/theme';
+import { useEffect } from 'react';
+import { View, ActivityIndicator, StyleSheet } from 'react-native';
+import { useRouter } from 'expo-router';
 
-export default function HospitalsScreen() {
+export default function HospitalsTabScreen() {
+  const router = useRouter();
+
+  useEffect(() => {
+    router.replace('/(pages)/hospitals');
+  }, []);
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Hospital Coordination</Text>
-      <Text style={styles.subtitle}>Manage hospital partnerships and coordination</Text>
+    <View style={s.root}>
+      <ActivityIndicator size="large" color="#6366f1" />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background.primary,
-    padding: spacing.m,
-  },
-  title: {
-    fontSize: typography.fontSize['2xl'],
-    fontWeight: typography.fontWeight.bold,
-    color: colors.text.primary,
-    marginBottom: spacing.s,
-  },
-  subtitle: {
-    fontSize: typography.fontSize.base,
-    color: colors.text.secondary,
-  },
+const s = StyleSheet.create({
+  root: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#F8FAFC' },
 });

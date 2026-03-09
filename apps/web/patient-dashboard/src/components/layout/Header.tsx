@@ -44,7 +44,7 @@ export function Header() {
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <Link href="/dashboard" className="flex items-center gap-2">
-            <span className="text-2xl font-bold text-blue-600">Hospenz</span>
+            <span className="text-2xl font-bold text-blue-600">AstraVeda Global Care</span>
             <span className="text-sm text-gray-500">Patient Portal</span>
           </Link>
 

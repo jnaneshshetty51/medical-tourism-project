@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, Alert, ScrollView, TouchableOpacity, Image, KeyboardAvoidingView, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useAuthStore } from '../../store/authStore';
+import { config } from '../../config/env';
 import { Input } from '@medical-tourism-project/mobile-shared';
 import {
   checkBiometricAvailability,
@@ -81,8 +82,7 @@ export default function LoginScreen() {
     } catch (err: any) {
       const errorMessage = err?.message || 'Login failed. Please check your credentials and try again.';
       if (err?.code === 'NETWORK_ERROR' || err?.code === 'CONNECTION_ERROR' || err?.code === 'TIMEOUT_ERROR') {
-        const config = require('../../config/env').config;
-        Alert.alert(
+          Alert.alert(
           'Connection Error',
           `Unable to connect to server at ${config.API_BASE_URL}.\n\n` +
           'Please ensure:\n' +

@@ -1,4 +1,4 @@
-// import 'react-native-reanimated';
+import 'react-native-reanimated';
 
 import { Stack } from 'expo-router';
 import { useEffect, useState } from 'react';

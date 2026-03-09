@@ -297,9 +297,7 @@ export default function AppointmentsScreen() {
         ) : (
           <AppointmentCalendar
             appointments={appointments}
-            onDateSelect={(date) => {
-              console.log('Date selected:', date);
-            }}
+            onDateSelect={(_date) => {}}
             onAppointmentPress={handleAppointmentPress}
           />
         )}

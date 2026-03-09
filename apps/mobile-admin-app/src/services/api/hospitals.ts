@@ -100,30 +100,7 @@ export const hospitalsService = {
       const response = await apiClient.get<HospitalsResponse>('/api/admin/hospitals', { params });
       return response.data;
     } catch (error: any) {
-      // Mock data
-      return {
-        hospitals: [
-          {
-            id: '1',
-            name: 'Apollo Hospitals',
-            country: 'India',
-            city: 'Chennai',
-            status: 'ACTIVE',
-            onboardingStatus: 'COMPLETED',
-            kycStatus: 'APPROVED',
-            licenseStatus: 'VERIFIED',
-            accreditationStatus: 'VERIFIED',
-            mouStatus: 'APPROVED',
-            rateCardStatus: 'APPROVED',
-            goLiveStatus: 'LIVE',
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-          },
-        ],
-        total: 1,
-        page: 1,
-        limit: 20,
-      };
+      throw error;
     }
   },
 

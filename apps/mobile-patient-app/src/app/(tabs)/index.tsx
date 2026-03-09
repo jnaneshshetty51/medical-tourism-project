@@ -1,22 +1,23 @@
-import { View, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { Text, Card, Button, Avatar, ProgressBar, useTheme, IconButton, Surface } from 'react-native-paper';
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ScreenWrapper } from '../../components/ScreenWrapper';
 import { useAuthStore } from '../../store/authStore';
+import { useQuery } from '@tanstack/react-query';
+import { caseService } from '../../services/caseService';
 
 export default function HomeDashboard() {
     const router = useRouter();
     const theme = useTheme();
     const { user, clearAuth } = useAuthStore();
 
-    const activeCase = {
-        title: 'Knee Replacement Surgery',
-        status: 'In Progress',
-        step: 2,
-        totalSteps: 5,
-        nextAction: 'Review Quote',
-    };
+    const { data: cases, isLoading: isLoadingCases } = useQuery({
+        queryKey: ['cases'],
+        queryFn: caseService.getCases,
+    });
+
+    const activeCase = cases?.[0] ?? null;
 
     const handleLogout = async () => {
         await clearAuth();
@@ -51,33 +52,48 @@ export default function HomeDashboard() {
                         end={{ x: 1, y: 1 }}
                         style={styles.heroGradient}
                     >
-                        <View style={styles.rowBetween}>
-                            <Text variant="titleMedium" style={{ color: 'rgba(255,255,255,0.9)' }}>Active Case</Text>
-                            <Surface style={[styles.statusBadge, { backgroundColor: 'rgba(255,255,255,0.2)' }]} elevation={0}>
-                                <Text style={{ color: 'white', fontSize: 10, fontWeight: 'bold' }}>{activeCase.status.toUpperCase()}</Text>
-                            </Surface>
-                        </View>
+                        {isLoadingCases ? (
+                            <ActivityIndicator color="white" size="large" style={{ paddingVertical: 32 }} />
+                        ) : activeCase ? (
+                            <>
+                                <View style={styles.rowBetween}>
+                                    <Text variant="titleMedium" style={{ color: 'rgba(255,255,255,0.9)' }}>Active Case</Text>
+                                    <Surface style={[styles.statusBadge, { backgroundColor: 'rgba(255,255,255,0.2)' }]} elevation={0}>
+                                        <Text style={{ color: 'white', fontSize: 10, fontWeight: 'bold' }}>{(activeCase.status ?? '').toUpperCase()}</Text>
+                                    </Surface>
+                                </View>
 
-                        <Text variant="headlineSmall" style={styles.caseTitle}>{activeCase.title}</Text>
+                                <Text variant="headlineSmall" style={styles.caseTitle}>{activeCase.treatmentType}</Text>
 
-                        <View style={{ marginTop: 24 }}>
-                            <View style={styles.rowBetween}>
-                                <Text variant="bodySmall" style={{ color: 'rgba(255,255,255,0.7)' }}>Treatment Progress</Text>
-                                <Text variant="bodySmall" style={{ color: 'white', fontWeight: 'bold' }}>{activeCase.step}/{activeCase.totalSteps}</Text>
-                            </View>
-                            <ProgressBar progress={activeCase.step / activeCase.totalSteps} color={theme.colors.secondary} style={styles.progressBar} />
-                        </View>
-
-                        <Surface style={styles.actionContainer} elevation={2}>
-                            <View style={styles.actionIcon}>
-                                <Avatar.Icon size={36} icon="bell-ring-outline" style={{ backgroundColor: theme.colors.errorContainer }} color={theme.colors.error} />
-                            </View>
-                            <View style={{ flex: 1, marginLeft: 16 }}>
-                                <Text variant="labelSmall" style={{ color: theme.colors.outline }}>Action Required</Text>
-                                <Text variant="bodyLarge" style={{ fontWeight: 'bold', color: theme.colors.onSurface }}>{activeCase.nextAction}</Text>
-                            </View>
-                            <IconButton icon="chevron-right" onPress={() => router.push('/(tabs)/cases')} />
-                        </Surface>
+                                <Surface style={styles.actionContainer} elevation={2}>
+                                    <View style={styles.actionIcon}>
+                                        <Avatar.Icon size={36} icon="bell-ring-outline" style={{ backgroundColor: theme.colors.errorContainer }} color={theme.colors.error} />
+                                    </View>
+                                    <View style={{ flex: 1, marginLeft: 16 }}>
+                                        <Text variant="labelSmall" style={{ color: theme.colors.outline }}>Status</Text>
+                                        <Text variant="bodyLarge" style={{ fontWeight: 'bold', color: theme.colors.onSurface }}>{activeCase.status ?? 'Pending'}</Text>
+                                    </View>
+                                    <IconButton icon="chevron-right" onPress={() => router.push('/(tabs)/cases')} />
+                                </Surface>
+                            </>
+                        ) : (
+                            <>
+                                <View style={styles.rowBetween}>
+                                    <Text variant="titleMedium" style={{ color: 'rgba(255,255,255,0.9)' }}>Active Case</Text>
+                                </View>
+                                <Text variant="headlineSmall" style={styles.caseTitle}>No active cases</Text>
+                                <Surface style={styles.actionContainer} elevation={2}>
+                                    <View style={styles.actionIcon}>
+                                        <Avatar.Icon size={36} icon="plus-circle-outline" style={{ backgroundColor: theme.colors.secondaryContainer }} color={theme.colors.primary} />
+                                    </View>
+                                    <View style={{ flex: 1, marginLeft: 16 }}>
+                                        <Text variant="labelSmall" style={{ color: theme.colors.outline }}>Get Started</Text>
+                                        <Text variant="bodyLarge" style={{ fontWeight: 'bold', color: theme.colors.onSurface }}>Create your first case</Text>
+                                    </View>
+                                    <IconButton icon="chevron-right" onPress={() => router.push('/(tabs)/cases/create')} />
+                                </Surface>
+                            </>
+                        )}
                     </LinearGradient>
                 </View>
 

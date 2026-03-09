@@ -14,7 +14,7 @@ function getApiBaseUrl(): string {
   // Default to localhost for development (works with simulators/emulators)
   // For physical devices, you'll need to set EXPO_PUBLIC_API_URL to your machine's IP
   // Common IPs: 192.168.1.2, 192.168.0.X, 10.0.2.2 (Android emulator)
-  return 'http://localhost:3001';
+  return 'http://localhost:3000';
 }
 
 export const config = {

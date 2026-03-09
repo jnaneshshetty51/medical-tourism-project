@@ -43,8 +43,6 @@ export default function ComplianceScreen() {
     };
 
     const submitIncident = () => {
-        // Mock API call
-        console.log('Submitting incident:', incidentData);
         Alert.alert('Incident Reported', 'Your report has been logged and escalated to the quality team.');
         setShowIncidentModal(false);
         setIncidentData({ type: 'MEDICAL', severity: 'LOW', description: '', caseId: '' });

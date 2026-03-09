@@ -3,8 +3,16 @@ import { razorpay } from '@/lib/razorpay';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@medical-tourism-project/shared-utilities';
+import { checkRateLimit, getRateLimitKey, rateLimitExceededResponse } from '@/lib/rateLimit';
 
 export async function POST(req: Request) {
+    // Rate limit: 10 requests per IP per 60 seconds
+    const rateLimitKey = getRateLimitKey(req, 'razorpay:order');
+    const rateLimit = checkRateLimit(rateLimitKey, { limit: 10, windowSeconds: 60 });
+    if (!rateLimit.allowed) {
+        return rateLimitExceededResponse(rateLimit.resetAt);
+    }
+
     const session = await getServerSession(authOptions);
     if (!session) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });

@@ -12,6 +12,52 @@ const serializeDocuments = (docs?: any) => {
     }
 };
 
+const parseDocuments = (docs?: string | null) => {
+    if (!docs) return [];
+    try {
+        return JSON.parse(docs);
+    } catch {
+        return [];
+    }
+};
+
+export async function GET(request: Request) {
+    try {
+        const session = await getServerSession(authOptions);
+        if (!session?.user?.id) {
+            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+        }
+
+        const { searchParams } = new URL(request.url);
+        const caseId = searchParams.get('caseId');
+
+        const where: any = {
+            case: { patientId: session.user.id },
+        };
+        if (caseId) where.caseId = caseId;
+
+        const claims = await prisma.insuranceClaim.findMany({
+            where,
+            include: {
+                case: {
+                    select: { id: true, treatmentType: true, destinationCity: true, referenceNumber: true },
+                },
+            },
+            orderBy: { createdAt: 'desc' },
+        });
+
+        const parsed = claims.map(c => ({
+            ...c,
+            documents: parseDocuments(c.documents as string | null),
+        }));
+
+        return NextResponse.json({ claims: parsed });
+    } catch (error) {
+        console.error('Error fetching insurance claims:', error);
+        return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    }
+}
+
 export async function POST(request: Request) {
     try {
         const session = await getServerSession(authOptions);

@@ -1,38 +1,71 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
+import { prisma } from '@medical-tourism-project/shared-utilities';
+import { subDays, startOfDay, endOfDay, format } from 'date-fns';
 
 export async function GET(request: Request) {
     const session = await getServerSession(authOptions);
-    if (!session) {
+    if (!session?.user) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    const user = await prisma.user.findUnique({
+        where: { id: session.user.id },
+        select: { role: true },
+    });
+
+    if (!user || (user.role !== 'SUPER_ADMIN' && user.role !== 'STAFF')) {
+        return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
+
     const { searchParams } = new URL(request.url);
-    const period = searchParams.get('period') || '24h';
+    const period = searchParams.get('period') || '7d';
 
-    // Mock chart data based on period
-    const chartData = {
+    let days = 7;
+    if (period === '24h') days = 1;
+    else if (period === '30d') days = 30;
+    else if (period === '90d') days = 90;
+
+    const dates = Array.from({ length: days }, (_, i) =>
+        subDays(new Date(), days - 1 - i)
+    );
+
+    const [usersData, casesData, revenueData] = await Promise.all([
+        Promise.all(
+            dates.map(async (date) => {
+                const count = await prisma.user.count({
+                    where: { createdAt: { gte: startOfDay(date), lte: endOfDay(date) } },
+                });
+                return { date: format(date, 'yyyy-MM-dd'), value: count };
+            })
+        ),
+        Promise.all(
+            dates.map(async (date) => {
+                const count = await prisma.case.count({
+                    where: { createdAt: { gte: startOfDay(date), lte: endOfDay(date) } },
+                });
+                return { date: format(date, 'yyyy-MM-dd'), value: count };
+            })
+        ),
+        Promise.all(
+            dates.map(async (date) => {
+                const result = await prisma.payment.aggregate({
+                    _sum: { amount: true },
+                    where: {
+                        createdAt: { gte: startOfDay(date), lte: endOfDay(date) },
+                        status: 'PAID',
+                    },
+                });
+                return { date: format(date, 'yyyy-MM-dd'), value: result._sum.amount ?? 0 };
+            })
+        ),
+    ]);
+
+    return NextResponse.json({
         period,
-        revenue: [
-            { date: '2023-11-01', value: 45000 },
-            { date: '2023-11-02', value: 52000 },
-            { date: '2023-11-03', value: 49000 },
-            { date: '2023-11-04', value: 60000 },
-            { date: '2023-11-05', value: 55000 },
-            { date: '2023-11-06', value: 65000 },
-            { date: '2023-11-07', value: 72000 },
-        ],
-        users: [
-            { date: '2023-11-01', value: 12 },
-            { date: '2023-11-02', value: 15 },
-            { date: '2023-11-03', value: 8 },
-            { date: '2023-11-04', value: 20 },
-            { date: '2023-11-05', value: 18 },
-            { date: '2023-11-06', value: 25 },
-            { date: '2023-11-07', value: 22 },
-        ]
-    };
-
-    return NextResponse.json(chartData);
+        revenue: revenueData,
+        users: usersData,
+        cases: casesData,
+    });
 }

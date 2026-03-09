@@ -33,7 +33,6 @@ export async function GET(
                         id: true,
                         name: true,
                         city: true,
-                        country: true,
                     },
                 },
             },
@@ -51,14 +50,14 @@ export async function GET(
         // Parse JSON fields
         const parsedQuote = {
             ...quote,
-            inclusions: quote.inclusions ? (typeof quote.inclusions === 'string' && quote.inclusions.startsWith('[') 
-                ? JSON.parse(quote.inclusions) 
+            inclusions: quote.inclusions ? (typeof quote.inclusions === 'string' && quote.inclusions.startsWith('[')
+                ? JSON.parse(quote.inclusions)
                 : quote.inclusions) : null,
-            exclusions: quote.exclusions ? (typeof quote.exclusions === 'string' && quote.exclusions.startsWith('[') 
-                ? JSON.parse(quote.exclusions) 
+            exclusions: quote.exclusions ? (typeof quote.exclusions === 'string' && quote.exclusions.startsWith('[')
+                ? JSON.parse(quote.exclusions)
                 : quote.exclusions) : null,
-            costBreakdown: quote.costBreakdown ? (typeof quote.costBreakdown === 'string' 
-                ? JSON.parse(quote.costBreakdown) 
+            costBreakdown: quote.costBreakdown ? (typeof quote.costBreakdown === 'string'
+                ? JSON.parse(quote.costBreakdown)
                 : quote.costBreakdown) : null,
         };
 

@@ -2,7 +2,7 @@
  * Hospital App - Settings Screen
  */
 
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, Switch } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, Switch, ActivityIndicator } from 'react-native';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { settingsService } from '../../services/api/settings';
 import { Ionicons } from '@expo/vector-icons';
@@ -11,6 +11,7 @@ import { Input, Button } from '@medical-tourism-project/mobile-shared';
 import { useRouter } from 'expo-router';
 import { useAuthStore } from '../../store/authStore';
 import { useTranslation } from '../../hooks/useTranslation';
+import { colors, spacing, typography } from '../../theme';
 
 type TabType = 'profile' | 'notifications' | 'privacy' | 'app' | 'account' | 'availability' | 'security';
 
@@ -399,7 +400,7 @@ export default function SettingsScreen() {
   if (isLoading && !data) {
     return (
       <View style={styles.center}>
-        <Text>Loading settings...</Text>
+        <ActivityIndicator size="large" color={colors.primary.DEFAULT} />
       </View>
     );
   }
@@ -428,7 +429,7 @@ export default function SettingsScreen() {
             <Ionicons
               name="person-outline"
               size={20}
-              color={activeTab === 'profile' ? '#007AFF' : '#666'}
+              color={activeTab === 'profile' ? colors.primary.DEFAULT : colors.text.secondary}
             />
             <Text style={[styles.tabText, activeTab === 'profile' && styles.tabTextActive]}>
               Profile
@@ -441,7 +442,7 @@ export default function SettingsScreen() {
             <Ionicons
               name="notifications-outline"
               size={20}
-              color={activeTab === 'notifications' ? '#007AFF' : '#666'}
+              color={activeTab === 'notifications' ? colors.primary.DEFAULT : colors.text.secondary}
             />
             <Text style={[styles.tabText, activeTab === 'notifications' && styles.tabTextActive]}>
               Notifications
@@ -454,7 +455,7 @@ export default function SettingsScreen() {
             <Ionicons
               name="lock-closed-outline"
               size={20}
-              color={activeTab === 'privacy' ? '#007AFF' : '#666'}
+              color={activeTab === 'privacy' ? colors.primary.DEFAULT : colors.text.secondary}
             />
             <Text style={[styles.tabText, activeTab === 'privacy' && styles.tabTextActive]}>
               Privacy
@@ -467,7 +468,7 @@ export default function SettingsScreen() {
             <Ionicons
               name="settings-outline"
               size={20}
-              color={activeTab === 'app' ? '#007AFF' : '#666'}
+              color={activeTab === 'app' ? colors.primary.DEFAULT : colors.text.secondary}
             />
             <Text style={[styles.tabText, activeTab === 'app' && styles.tabTextActive]}>
               App
@@ -480,7 +481,7 @@ export default function SettingsScreen() {
             <Ionicons
               name="key-outline"
               size={20}
-              color={activeTab === 'account' ? '#007AFF' : '#666'}
+              color={activeTab === 'account' ? colors.primary.DEFAULT : colors.text.secondary}
             />
             <Text style={[styles.tabText, activeTab === 'account' && styles.tabTextActive]}>
               Account
@@ -493,7 +494,7 @@ export default function SettingsScreen() {
             <Ionicons
               name="shield-checkmark-outline"
               size={20}
-              color={activeTab === 'security' ? '#007AFF' : '#666'}
+              color={activeTab === 'security' ? colors.primary.DEFAULT : colors.text.secondary}
             />
             <Text style={[styles.tabText, activeTab === 'security' && styles.tabTextActive]}>
               Security
@@ -506,7 +507,7 @@ export default function SettingsScreen() {
             <Ionicons
               name="calendar-outline"
               size={20}
-              color={activeTab === 'availability' ? '#007AFF' : '#666'}
+              color={activeTab === 'availability' ? colors.primary.DEFAULT : colors.text.secondary}
             />
             <Text style={[styles.tabText, activeTab === 'availability' && styles.tabTextActive]}>
               Availability
@@ -523,7 +524,7 @@ export default function SettingsScreen() {
               <Text style={styles.sectionTitle}>Hospital Information</Text>
               {!isEditing ? (
                 <TouchableOpacity onPress={() => setIsEditing(true)}>
-                  <Ionicons name="create-outline" size={24} color="#007AFF" />
+                  <Ionicons name="create-outline" size={24} color={colors.primary.DEFAULT} />
                 </TouchableOpacity>
               ) : (
                 <View style={styles.editActions}>
@@ -848,7 +849,7 @@ export default function SettingsScreen() {
                         : 'radio-button-off'
                     }
                     size={20}
-                    color={privacyPrefs.profileVisibility === option ? '#007AFF' : '#666'}
+                    color={privacyPrefs.profileVisibility === option ? colors.primary.DEFAULT : colors.text.secondary}
                   />
                   <Text style={styles.radioLabel}>
                     {option === 'public'
@@ -934,7 +935,7 @@ export default function SettingsScreen() {
                       appPrefs.theme === option ? 'radio-button-on' : 'radio-button-off'
                     }
                     size={20}
-                    color={appPrefs.theme === option ? '#007AFF' : '#666'}
+                    color={appPrefs.theme === option ? colors.primary.DEFAULT : colors.text.secondary}
                   />
                   <Text style={styles.radioLabel}>
                     {option === 'light'
@@ -963,7 +964,7 @@ export default function SettingsScreen() {
                   <Ionicons
                     name={appPrefs.language === lang ? 'radio-button-on' : 'radio-button-off'}
                     size={20}
-                    color={appPrefs.language === lang ? '#007AFF' : '#666'}
+                    color={appPrefs.language === lang ? colors.primary.DEFAULT : colors.text.secondary}
                   />
                   <Text style={styles.radioLabel}>
                     {lang === 'en'
@@ -991,7 +992,7 @@ export default function SettingsScreen() {
                   <Ionicons
                     name={appPrefs.fontSize === size ? 'radio-button-on' : 'radio-button-off'}
                     size={20}
-                    color={appPrefs.fontSize === size ? '#007AFF' : '#666'}
+                    color={appPrefs.fontSize === size ? colors.primary.DEFAULT : colors.text.secondary}
                   />
                   <Text style={styles.radioLabel}>
                     {size === 'small' ? 'Small' : size === 'medium' ? 'Medium' : 'Large'}
@@ -1201,7 +1202,7 @@ export default function SettingsScreen() {
                       Alert.alert('Copied', 'Secret key copied to clipboard');
                     }}
                   >
-                    <Ionicons name="copy-outline" size={20} color="#007AFF" />
+                    <Ionicons name="copy-outline" size={20} color={colors.primary.DEFAULT} />
                   </TouchableOpacity>
                 </View>
                 <Input
@@ -1261,7 +1262,7 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: colors.background.secondary,
   },
   center: {
     flex: 1,
@@ -1270,23 +1271,23 @@ const styles = StyleSheet.create({
   },
   header: {
     padding: 16,
-    backgroundColor: '#fff',
+    backgroundColor: colors.background.primary,
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    borderBottomColor: colors.border.DEFAULT,
   },
   title: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#333',
+    color: colors.text.primary,
   },
   tabsContainer: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.background.primary,
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    borderBottomColor: colors.border.DEFAULT,
   },
   tabs: {
     flexDirection: 'row',
-    backgroundColor: '#fff',
+    backgroundColor: colors.background.primary,
     paddingHorizontal: 8,
   },
   tab: {
@@ -1300,19 +1301,19 @@ const styles = StyleSheet.create({
     borderBottomColor: 'transparent',
   },
   tabActive: {
-    borderBottomColor: '#007AFF',
+    borderBottomColor: colors.primary.DEFAULT,
   },
   tabText: {
     fontSize: 14,
-    color: '#666',
+    color: colors.text.secondary,
     fontWeight: '500',
   },
   tabTextActive: {
-    color: '#007AFF',
+    color: colors.primary.DEFAULT,
     fontWeight: '600',
   },
   section: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.background.primary,
     marginTop: 12,
     padding: 20,
   },
@@ -1326,7 +1327,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '600',
     marginBottom: 16,
-    color: '#333',
+    color: colors.text.primary,
   },
   subsection: {
     marginBottom: 24,
@@ -1335,7 +1336,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     marginBottom: 12,
-    color: '#333',
+    color: colors.text.primary,
   },
   switchRow: {
     flexDirection: 'row',
@@ -1343,28 +1344,28 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
+    borderBottomColor: colors.border.light,
   },
   switchLabel: {
     fontSize: 14,
-    color: '#333',
+    color: colors.text.primary,
     flex: 1,
   },
   infoRow: {
     flexDirection: 'row',
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
+    borderBottomColor: colors.border.light,
   },
   infoLabel: {
     fontSize: 14,
-    color: '#666',
+    color: colors.text.secondary,
     fontWeight: '600',
     minWidth: 120,
   },
   infoValue: {
     fontSize: 14,
-    color: '#333',
+    color: colors.text.primary,
     flex: 1,
   },
   editActions: {
@@ -1376,18 +1377,18 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   cancelText: {
-    color: '#666',
+    color: colors.text.secondary,
     fontSize: 16,
     fontWeight: '600',
   },
   saveButton: {
     paddingHorizontal: 16,
     paddingVertical: 8,
-    backgroundColor: '#007AFF',
+    backgroundColor: colors.primary.DEFAULT,
     borderRadius: 8,
   },
   saveText: {
-    color: '#fff',
+    color: colors.text.inverse,
     fontSize: 16,
     fontWeight: '600',
   },
@@ -1396,12 +1397,12 @@ const styles = StyleSheet.create({
   },
   description: {
     fontSize: 14,
-    color: '#666',
+    color: colors.text.secondary,
     marginBottom: 16,
     lineHeight: 20,
   },
   error: {
-    color: '#ff3b30',
+    color: colors.status.error,
   },
   radioGroup: {
     marginTop: 8,
@@ -1414,7 +1415,7 @@ const styles = StyleSheet.create({
   },
   radioLabel: {
     fontSize: 14,
-    color: '#333',
+    color: colors.text.primary,
     flex: 1,
   },
   dangerButton: {
@@ -1422,7 +1423,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: 16,
-    backgroundColor: '#fee2e2',
+    backgroundColor: colors.status.errorLight,
     borderRadius: 12,
     gap: 8,
     marginTop: 8,
@@ -1430,77 +1431,72 @@ const styles = StyleSheet.create({
   dangerButtonText: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#DC2626',
+    color: colors.status.error,
   },
   switchDescription: {
     fontSize: 12,
-    color: '#666',
+    color: colors.text.secondary,
     marginTop: 4,
   },
   twoFactorSetup: {
     marginTop: 16,
     padding: 16,
-    backgroundColor: '#f9fafb',
+    backgroundColor: colors.background.secondary,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#e5e7eb',
+    borderColor: colors.border.DEFAULT,
   },
   setupTitle: {
     fontSize: 16,
     fontWeight: '600',
     marginBottom: 8,
-    color: '#333',
+    color: colors.text.primary,
   },
   setupDescription: {
     fontSize: 14,
-    color: '#666',
+    color: colors.text.secondary,
     marginBottom: 16,
   },
   qrCodeContainer: {
     alignItems: 'center',
     padding: 20,
-    backgroundColor: '#fff',
+    backgroundColor: colors.background.primary,
     borderRadius: 8,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: '#e5e7eb',
+    borderColor: colors.border.DEFAULT,
   },
   qrCodePlaceholder: {
     fontSize: 14,
-    color: '#999',
+    color: colors.text.muted,
     marginBottom: 8,
   },
   qrCodeNote: {
     fontSize: 10,
-    color: '#999',
+    color: colors.text.muted,
     textAlign: 'center',
   },
   manualEntryLabel: {
     fontSize: 14,
     fontWeight: '600',
     marginBottom: 8,
-    color: '#333',
+    color: colors.text.primary,
   },
   manualEntryContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: 12,
-    backgroundColor: '#fff',
+    backgroundColor: colors.background.primary,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#e5e7eb',
+    borderColor: colors.border.DEFAULT,
     marginBottom: 16,
   },
   manualEntryKey: {
     fontSize: 12,
     fontFamily: 'monospace',
-    color: '#333',
+    color: colors.text.primary,
     flex: 1,
-  },
-  description: {
-    fontSize: 14,
-    color: '#666',
-    marginBottom: 16,
   },
 });

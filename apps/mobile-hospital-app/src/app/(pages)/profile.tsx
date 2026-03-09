@@ -85,7 +85,7 @@ export default function ProfileScreen() {
           )}
           {profile?.emergencyServices && (
             <View style={styles.emergencyBadge}>
-              <Ionicons name="flash" size={12} color="#fff" />
+              <Ionicons name="flash" size={12} color={colors.text.inverse} />
               <Text style={styles.emergencyBadgeText}>24/7 ER</Text>
             </View>
           )}
@@ -114,7 +114,7 @@ export default function ProfileScreen() {
               <Text style={styles.infraLabel}>ICU Beds</Text>
             </PremiumCard>
             <PremiumCard style={styles.infraCard}>
-              <Ionicons name="medkit-outline" size={24} color="#AF52DE" />
+              <Ionicons name="medkit-outline" size={24} color={colors.hospital.DEFAULT} />
               <Text style={styles.infraValue}>{profile.infrastructure.operatingTheaters}</Text>
               <Text style={styles.infraLabel}>Surgery OTs</Text>
             </PremiumCard>
@@ -239,7 +239,7 @@ export default function ProfileScreen() {
           style={styles.editButton}
           onPress={() => router.push('/(pages)/profile/edit')}
         >
-          <Ionicons name="create" size={20} color="#fff" />
+          <Ionicons name="create" size={20} color={colors.text.inverse} />
           <Text style={styles.editText}>Update Profile & Capability</Text>
         </TouchableOpacity>
 
@@ -360,12 +360,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     borderWidth: 2,
-    borderColor: '#fff',
+    borderColor: colors.background.primary,
   },
   emergencyBadgeText: {
     fontSize: 10,
     fontWeight: typography.fontWeight.bold,
-    color: '#fff',
+    color: colors.text.inverse,
   },
   avatar: {
     width: 100,
@@ -375,7 +375,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 4,
-    borderColor: '#fff',
+    borderColor: colors.background.primary,
   },
   avatarImage: {
     width: 100,
@@ -383,7 +383,7 @@ const styles = StyleSheet.create({
     borderRadius: 50,
     backgroundColor: colors.primary.subtle,
     borderWidth: 4,
-    borderColor: '#fff',
+    borderColor: colors.background.primary,
   },
   name: {
     fontSize: typography.fontSize['2xl'],
@@ -546,7 +546,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.base,
   },
   editText: {
-    color: '#fff',
+    color: colors.text.inverse,
     fontSize: typography.fontSize.base,
     fontWeight: typography.fontWeight.bold,
   },

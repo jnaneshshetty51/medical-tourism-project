@@ -2,7 +2,7 @@
  * Hospital App - Quotes Screen
  */
 
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, RefreshControl, Modal, TextInput, ScrollView, Alert } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, RefreshControl, Modal, TextInput, ScrollView, Alert, ActivityIndicator } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { quotesService, Quote } from '@/services/api/quotes';
@@ -256,7 +256,7 @@ export default function QuotesScreen() {
           {isSelectionMode && (
             <View style={styles.checkboxContainer}>
               <View style={[styles.checkbox, isSelected && styles.checkboxChecked]}>
-                {isSelected && <Ionicons name="checkmark" size={16} color="#fff" />}
+                {isSelected && <Ionicons name="checkmark" size={16} color={colors.text.inverse} />}
               </View>
             </View>
           )}
@@ -315,7 +315,7 @@ export default function QuotesScreen() {
   if (isLoading && !data) {
     return (
       <View style={styles.center}>
-        <Text>Loading quotes...</Text>
+        <ActivityIndicator size="large" color={colors.primary.DEFAULT} />
       </View>
     );
   }
@@ -361,7 +361,7 @@ export default function QuotesScreen() {
             style={[styles.actionButton, hasActiveFilters && styles.actionButtonActive]}
             onPress={() => setShowAdvancedFilters(true)}
           >
-            <Ionicons name="filter" size={20} color={hasActiveFilters ? '#fff' : colors.text.secondary} />
+            <Ionicons name="filter" size={20} color={hasActiveFilters ? colors.text.inverse : colors.text.secondary} />
             {hasActiveFilters && <View style={styles.activeIndicator} />}
           </TouchableOpacity>
           <TouchableOpacity
@@ -392,7 +392,7 @@ export default function QuotesScreen() {
             <Ionicons
               name={selectedQuotes.size === filteredAndSortedQuotes.length ? "checkbox" : "square-outline"}
               size={20}
-              color="#fff"
+              color={colors.text.inverse}
             />
             <Text style={styles.bulkActionText}>
               {selectedQuotes.size === filteredAndSortedQuotes.length ? 'Deselect All' : 'Select All'}
@@ -581,11 +581,11 @@ export default function QuotesScreen() {
 
 function getStatusColor(status: string): string {
   const statusColors: Record<string, string> = {
-    PENDING: '#FF9500',
-    ACCEPTED: '#34C759',
-    REJECTED: '#ff3b30',
+    PENDING: colors.status.warning,
+    ACCEPTED: colors.status.success,
+    REJECTED: colors.status.error,
   };
-  return statusColors[status] || '#8E8E93';
+  return statusColors[status] || colors.gray[400];
 }
 
 const styles = StyleSheet.create({
@@ -623,7 +623,7 @@ const styles = StyleSheet.create({
     fontWeight: typography.fontWeight.medium,
   },
   filterTextActive: {
-    color: '#fff',
+    color: colors.text.inverse,
   },
   actionButtons: {
     flexDirection: 'row',
@@ -651,7 +651,7 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#FF3B30',
+    backgroundColor: colors.status.error,
   },
   quoteCard: {
     borderRadius: 16,
@@ -778,7 +778,7 @@ const styles = StyleSheet.create({
     ...shadows.md,
   },
   retryText: {
-    color: '#fff',
+    color: colors.text.inverse,
     fontSize: typography.fontSize.md,
     fontWeight: typography.fontWeight.semibold,
   },
@@ -797,12 +797,12 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   bulkActionText: {
-    color: '#fff',
+    color: colors.text.inverse,
     fontSize: typography.fontSize.sm,
     fontWeight: typography.fontWeight.bold,
   },
   bulkActionCount: {
-    color: '#fff',
+    color: colors.text.inverse,
     fontSize: typography.fontSize.sm,
     fontWeight: typography.fontWeight.medium,
     opacity: 0.9,
@@ -870,7 +870,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   modalButtonTextPrimary: {
-    color: '#fff',
+    color: colors.text.inverse,
     fontSize: typography.fontSize.base,
     fontWeight: typography.fontWeight.semibold,
   },
@@ -920,7 +920,7 @@ const styles = StyleSheet.create({
     fontWeight: typography.fontWeight.medium,
   },
   filterChipTextActive: {
-    color: '#fff',
+    color: colors.text.inverse,
   },
   // Sort Styles
   sortOption: {

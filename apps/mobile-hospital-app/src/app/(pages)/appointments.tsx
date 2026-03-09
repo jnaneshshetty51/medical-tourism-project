@@ -2,7 +2,7 @@
  * Hospital App - Appointments Screen
  */
 
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, RefreshControl, Modal, TextInput, Alert, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, RefreshControl, Modal, TextInput, Alert, ScrollView, ActivityIndicator } from 'react-native';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { appointmentsService } from '../../services/api/appointments';
@@ -10,6 +10,7 @@ import { casesService } from '../../services/api/cases';
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Button } from '@medical-tourism-project/mobile-shared';
+import { colors } from '../../theme';
 import AppointmentCalendar from '../../components/AppointmentCalendar';
 import VideoCallButton from '../../components/VideoCallButton';
 
@@ -152,18 +153,18 @@ export default function AppointmentsScreen() {
       </View>
       <View style={styles.appointmentDetails}>
         <View style={styles.detailRow}>
-          <Ionicons name="calendar" size={16} color="#666" />
+          <Ionicons name="calendar" size={16} color={colors.text.secondary} />
           <Text style={styles.detailText}>
             {new Date(item.date).toLocaleDateString()} at {new Date(item.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
           </Text>
         </View>
         <View style={styles.detailRow}>
-          <Ionicons name="time" size={16} color="#666" />
+          <Ionicons name="time" size={16} color={colors.text.secondary} />
           <Text style={styles.detailText}>{item.duration} minutes</Text>
         </View>
         {item.type && (
           <View style={styles.detailRow}>
-            <Ionicons name="medical" size={16} color="#666" />
+            <Ionicons name="medical" size={16} color={colors.text.secondary} />
             <Text style={styles.detailText}>{item.type}</Text>
           </View>
         )}
@@ -181,7 +182,7 @@ export default function AppointmentsScreen() {
           style={styles.actionButton}
           onPress={() => handleSetReminder(item)}
         >
-          <Ionicons name="notifications-outline" size={18} color="#007AFF" />
+          <Ionicons name="notifications-outline" size={18} color={colors.primary.DEFAULT} />
           <Text style={styles.actionButtonText}>Reminder</Text>
         </TouchableOpacity>
         {item.meetingLink && (
@@ -206,7 +207,7 @@ export default function AppointmentsScreen() {
   if (isLoading && !data) {
     return (
       <View style={styles.center}>
-        <Text>Loading appointments...</Text>
+        <ActivityIndicator size="large" color={colors.primary.DEFAULT} />
       </View>
     );
   }
@@ -231,7 +232,7 @@ export default function AppointmentsScreen() {
             style={[styles.viewButton, view === 'list' && styles.viewButtonActive]}
             onPress={() => setView('list')}
           >
-            <Ionicons name="list" size={20} color={view === 'list' ? '#fff' : '#666'} />
+            <Ionicons name="list" size={20} color={view === 'list' ? colors.text.inverse : colors.text.secondary} />
             <Text style={[styles.viewButtonText, view === 'list' && styles.viewButtonTextActive]}>
               List
             </Text>
@@ -240,7 +241,7 @@ export default function AppointmentsScreen() {
             style={[styles.viewButton, view === 'month' && styles.viewButtonActive]}
             onPress={() => setView('month')}
           >
-            <Ionicons name="calendar" size={20} color={view === 'month' ? '#fff' : '#666'} />
+            <Ionicons name="calendar" size={20} color={view === 'month' ? colors.text.inverse : colors.text.secondary} />
             <Text style={[styles.viewButtonText, view === 'month' && styles.viewButtonTextActive]}>
               Month
             </Text>
@@ -249,7 +250,7 @@ export default function AppointmentsScreen() {
             style={[styles.viewButton, view === 'week' && styles.viewButtonActive]}
             onPress={() => setView('week')}
           >
-            <Ionicons name="calendar-outline" size={20} color={view === 'week' ? '#fff' : '#666'} />
+            <Ionicons name="calendar-outline" size={20} color={view === 'week' ? colors.text.inverse : colors.text.secondary} />
             <Text style={[styles.viewButtonText, view === 'week' && styles.viewButtonTextActive]}>
               Week
             </Text>
@@ -258,7 +259,7 @@ export default function AppointmentsScreen() {
             style={[styles.viewButton, view === 'day' && styles.viewButtonActive]}
             onPress={() => setView('day')}
           >
-            <Ionicons name="today" size={20} color={view === 'day' ? '#fff' : '#666'} />
+            <Ionicons name="today" size={20} color={view === 'day' ? colors.text.inverse : colors.text.secondary} />
             <Text style={[styles.viewButtonText, view === 'day' && styles.viewButtonTextActive]}>
               Day
             </Text>
@@ -268,7 +269,7 @@ export default function AppointmentsScreen() {
           style={styles.createButton}
           onPress={() => setShowCreateModal(true)}
         >
-          <Ionicons name="add" size={24} color="#fff" />
+          <Ionicons name="add" size={24} color={colors.text.inverse} />
         </TouchableOpacity>
       </View>
 
@@ -321,7 +322,7 @@ export default function AppointmentsScreen() {
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
             ListEmptyComponent={
               <View style={styles.empty}>
-                <Ionicons name="calendar-outline" size={64} color="#ccc" />
+                <Ionicons name="calendar-outline" size={64} color={colors.gray[300]} />
                 <Text style={styles.emptyText}>No appointments found</Text>
               </View>
             }
@@ -351,7 +352,7 @@ export default function AppointmentsScreen() {
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Create Appointment</Text>
               <TouchableOpacity onPress={() => setShowCreateModal(false)}>
-                <Ionicons name="close" size={24} color="#333" />
+                <Ionicons name="close" size={24} color={colors.text.primary} />
               </TouchableOpacity>
             </View>
             <ScrollView style={styles.modalBody}>
@@ -370,7 +371,7 @@ export default function AppointmentsScreen() {
                       {caseItem.treatmentType} - {caseItem.patient.name}
                     </Text>
                     {formData.caseId === caseItem.id && (
-                      <Ionicons name="checkmark" size={20} color="#007AFF" />
+                      <Ionicons name="checkmark" size={20} color={colors.primary.DEFAULT} />
                     )}
                   </TouchableOpacity>
                 ))}
@@ -422,7 +423,7 @@ export default function AppointmentsScreen() {
                   >
                     <Text style={styles.selectOptionText}>{type}</Text>
                     {formData.type === type && (
-                      <Ionicons name="checkmark" size={20} color="#007AFF" />
+                      <Ionicons name="checkmark" size={20} color={colors.primary.DEFAULT} />
                     )}
                   </TouchableOpacity>
                 ))}
@@ -449,7 +450,7 @@ export default function AppointmentsScreen() {
                   >
                     <Text style={styles.selectOptionText}>{provider}</Text>
                     {formData.videoCallProvider === provider && (
-                      <Ionicons name="checkmark" size={20} color="#007AFF" />
+                      <Ionicons name="checkmark" size={20} color={colors.primary.DEFAULT} />
                     )}
                   </TouchableOpacity>
                 ))}
@@ -499,7 +500,7 @@ export default function AppointmentsScreen() {
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Set Reminder</Text>
               <TouchableOpacity onPress={() => setShowReminderModal(false)}>
-                <Ionicons name="close" size={24} color="#333" />
+                <Ionicons name="close" size={24} color={colors.text.primary} />
               </TouchableOpacity>
             </View>
             <ScrollView style={styles.modalBody}>
@@ -553,19 +554,19 @@ export default function AppointmentsScreen() {
 }
 
 function getStatusColor(status: string): string {
-  const colors: Record<string, string> = {
-    PENDING: '#FF9500',
-    CONFIRMED: '#007AFF',
-    COMPLETED: '#34C759',
-    CANCELLED: '#ff3b30',
+  const statusColors: Record<string, string> = {
+    PENDING: colors.status.warning,
+    CONFIRMED: colors.primary.DEFAULT,
+    COMPLETED: colors.status.success,
+    CANCELLED: colors.status.error,
   };
-  return colors[status] || '#8E8E93';
+  return statusColors[status] || colors.gray[400];
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: colors.background.secondary,
   },
   center: {
     flex: 1,
@@ -576,57 +577,57 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     padding: 16,
     gap: 12,
-    backgroundColor: '#fff',
+    backgroundColor: colors.background.primary,
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    borderBottomColor: colors.border.DEFAULT,
   },
   statCard: {
     flex: 1,
     alignItems: 'center',
     padding: 12,
-    backgroundColor: '#f8f8f8',
+    backgroundColor: colors.background.secondary,
     borderRadius: 8,
   },
   statNumber: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#007AFF',
+    color: colors.primary.DEFAULT,
     marginBottom: 4,
   },
   statLabel: {
     fontSize: 12,
-    color: '#666',
+    color: colors.text.secondary,
   },
   filters: {
     flexDirection: 'row',
     padding: 16,
     gap: 8,
-    backgroundColor: '#fff',
+    backgroundColor: colors.background.primary,
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    borderBottomColor: colors.border.DEFAULT,
   },
   filterButton: {
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 20,
-    backgroundColor: '#f0f0f0',
+    backgroundColor: colors.border.light,
   },
   filterButtonActive: {
-    backgroundColor: '#007AFF',
+    backgroundColor: colors.primary.DEFAULT,
   },
   filterText: {
     fontSize: 14,
-    color: '#666',
+    color: colors.text.secondary,
     fontWeight: '500',
   },
   filterTextActive: {
-    color: '#fff',
+    color: colors.text.inverse,
   },
   list: {
     padding: 16,
   },
   appointmentCard: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.background.primary,
     padding: 16,
     borderRadius: 12,
     marginBottom: 12,
@@ -647,17 +648,17 @@ const styles = StyleSheet.create({
   appointmentTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#333',
+    color: colors.text.primary,
     marginBottom: 4,
   },
   appointmentPatient: {
     fontSize: 14,
-    color: '#666',
+    color: colors.text.secondary,
     marginBottom: 2,
   },
   appointmentCase: {
     fontSize: 14,
-    color: '#666',
+    color: colors.text.secondary,
   },
   statusBadge: {
     paddingHorizontal: 12,
@@ -666,7 +667,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   statusText: {
-    color: '#fff',
+    color: colors.text.inverse,
     fontSize: 12,
     fontWeight: '600',
   },
@@ -674,7 +675,7 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: '#f0f0f0',
+    borderTopColor: colors.border.light,
   },
   detailRow: {
     flexDirection: 'row',
@@ -683,7 +684,7 @@ const styles = StyleSheet.create({
   },
   detailText: {
     fontSize: 14,
-    color: '#666',
+    color: colors.text.secondary,
   },
   empty: {
     alignItems: 'center',
@@ -692,21 +693,21 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 16,
-    color: '#999',
+    color: colors.text.muted,
     marginTop: 16,
   },
   error: {
-    color: '#ff3b30',
+    color: colors.status.error,
     marginBottom: 16,
   },
   retryButton: {
-    backgroundColor: '#007AFF',
+    backgroundColor: colors.primary.DEFAULT,
     paddingHorizontal: 24,
     paddingVertical: 12,
     borderRadius: 8,
   },
   retryText: {
-    color: '#fff',
+    color: colors.text.inverse,
     fontSize: 16,
     fontWeight: '600',
   },
@@ -715,9 +716,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: 16,
-    backgroundColor: '#fff',
+    backgroundColor: colors.background.primary,
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    borderBottomColor: colors.border.DEFAULT,
   },
   viewSwitcher: {
     flexDirection: 'row',
@@ -733,24 +734,24 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 12,
     borderRadius: 8,
-    backgroundColor: '#f0f0f0',
+    backgroundColor: colors.border.light,
   },
   viewButtonActive: {
-    backgroundColor: '#007AFF',
+    backgroundColor: colors.primary.DEFAULT,
   },
   viewButtonText: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#666',
+    color: colors.text.secondary,
   },
   viewButtonTextActive: {
-    color: '#fff',
+    color: colors.text.inverse,
   },
   createButton: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#007AFF',
+    backgroundColor: colors.primary.DEFAULT,
     justifyContent: 'center',
     alignItems: 'center',
     marginLeft: 8,
@@ -761,12 +762,12 @@ const styles = StyleSheet.create({
     gap: 6,
     marginTop: 8,
     padding: 8,
-    backgroundColor: '#E3F2FD',
+    backgroundColor: colors.status.infoLight,
     borderRadius: 8,
   },
   videoCallText: {
     fontSize: 14,
-    color: '#007AFF',
+    color: colors.primary.DEFAULT,
     fontWeight: '600',
   },
   appointmentActions: {
@@ -775,21 +776,21 @@ const styles = StyleSheet.create({
     marginTop: 12,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: '#f0f0f0',
+    borderTopColor: colors.border.light,
   },
   actionButton: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
     padding: 8,
-    backgroundColor: '#f8f8f8',
+    backgroundColor: colors.background.secondary,
     borderRadius: 8,
     flex: 1,
     justifyContent: 'center',
   },
   actionButtonText: {
     fontSize: 12,
-    color: '#007AFF',
+    color: colors.primary.DEFAULT,
     fontWeight: '600',
   },
   modalOverlay: {
@@ -798,7 +799,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   modalContent: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.background.primary,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     maxHeight: '90%',
@@ -809,12 +810,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 20,
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    borderBottomColor: colors.border.DEFAULT,
   },
   modalTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#333',
+    color: colors.text.primary,
   },
   modalBody: {
     padding: 20,
@@ -822,17 +823,17 @@ const styles = StyleSheet.create({
   modalLabel: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#333',
+    color: colors.text.primary,
     marginTop: 12,
     marginBottom: 8,
   },
   input: {
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: colors.border.DEFAULT,
     borderRadius: 8,
     padding: 12,
     fontSize: 14,
-    color: '#333',
+    color: colors.text.primary,
     marginBottom: 12,
   },
   textArea: {
@@ -847,18 +848,18 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: 12,
-    backgroundColor: '#f8f8f8',
+    backgroundColor: colors.background.secondary,
     borderRadius: 8,
     marginBottom: 8,
   },
   selectOptionActive: {
-    backgroundColor: '#E3F2FD',
+    backgroundColor: colors.status.infoLight,
     borderWidth: 2,
-    borderColor: '#007AFF',
+    borderColor: colors.primary.DEFAULT,
   },
   selectOptionText: {
     fontSize: 14,
-    color: '#333',
+    color: colors.text.primary,
   },
   reminderOptions: {
     flexDirection: 'row',
@@ -870,22 +871,22 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 20,
-    backgroundColor: '#f0f0f0',
+    backgroundColor: colors.border.light,
   },
   reminderOptionActive: {
-    backgroundColor: '#007AFF',
+    backgroundColor: colors.primary.DEFAULT,
   },
   reminderOptionText: {
     fontSize: 14,
-    color: '#666',
+    color: colors.text.secondary,
     fontWeight: '600',
   },
   reminderOptionTextActive: {
-    color: '#fff',
+    color: colors.text.inverse,
   },
   infoText: {
     fontSize: 14,
-    color: '#666',
+    color: colors.text.secondary,
     marginBottom: 4,
   },
 });

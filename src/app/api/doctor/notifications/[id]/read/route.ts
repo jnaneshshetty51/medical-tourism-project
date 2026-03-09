@@ -48,7 +48,7 @@ export async function PATCH(
         // Update notification
         await prisma.notification.update({
             where: { id },
-            data: { read: true, readAt: new Date() },
+            data: { read: true },
         });
 
         return NextResponse.json({ success: true });

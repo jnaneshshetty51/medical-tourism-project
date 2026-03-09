@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@medical-tourism-project/shared-utilities';
+import { sendEmail } from '@/lib/email';
+import { twoFASetupEmail } from '@/lib/email-templates';
 
 export async function POST() {
     try {
@@ -21,6 +23,19 @@ export async function POST() {
                 twoFactorSecret: null,
             },
         });
+
+        // Send 2FA disabled security alert email
+        try {
+            if (session.user.email) {
+                const tpl = twoFASetupEmail({
+                    name: session.user.name || session.user.email,
+                    action: 'DISABLED',
+                });
+                await sendEmail(session.user.email, tpl.subject, tpl.html);
+            }
+        } catch (emailErr) {
+            console.error('Error sending 2FA disable email:', emailErr);
+        }
 
         return NextResponse.json({
             message: 'Two-factor authentication disabled successfully',

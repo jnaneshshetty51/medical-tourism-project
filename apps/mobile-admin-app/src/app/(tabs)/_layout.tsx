@@ -79,30 +79,36 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: true,
-        tabBarActiveTintColor: colors.primary.DEFAULT,
-        tabBarInactiveTintColor: colors.text.tertiary,
+        tabBarActiveTintColor: '#6366f1',
+        tabBarInactiveTintColor: '#94A3B8',
         tabBarStyle: {
-          backgroundColor: colors.background.secondary,
-          borderTopColor: colors.border.light,
-          height: 90, // Increased height for better touch targets & safe area
-          paddingBottom: 30, // Safe area padding
+          backgroundColor: '#FFFFFF',
+          borderTopColor: '#E2E8F0',
+          borderTopWidth: 1,
+          height: 90,
+          paddingBottom: 30,
           paddingTop: 10,
+          shadowColor: '#000',
+          shadowOffset: { width: 0, height: -2 },
+          shadowOpacity: 0.05,
+          shadowRadius: 8,
+          elevation: 8,
         },
         headerStyle: {
-          backgroundColor: colors.background.secondary,
+          backgroundColor: '#FFFFFF',
           borderBottomWidth: 1,
-          borderBottomColor: colors.border.light,
+          borderBottomColor: '#E2E8F0',
         },
         headerTitleStyle: {
-          fontWeight: '600',
+          fontWeight: '700',
           fontSize: 18,
-          color: colors.text.primary,
+          color: '#0F172A',
         },
-        headerTintColor: colors.text.primary,
+        headerTintColor: '#6366f1',
         tabBarLabelStyle: {
-          fontSize: 12,
-          fontWeight: '500',
-          marginTop: 4,
+          fontSize: 11,
+          fontWeight: '600',
+          marginTop: 2,
         },
       }}
     >

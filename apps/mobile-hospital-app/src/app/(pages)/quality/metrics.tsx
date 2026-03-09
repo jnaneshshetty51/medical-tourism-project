@@ -2,7 +2,7 @@
  * Hospital App - Quality Metrics Screen
  */
 
-import { View, Text, StyleSheet, FlatList, RefreshControl, TouchableOpacity, ScrollView, Alert } from 'react-native';
+import { View, Text, StyleSheet, FlatList, RefreshControl, TouchableOpacity, ScrollView, Alert, ActivityIndicator } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { qualityService } from '@/services/api/quality';
 import { Ionicons } from '@expo/vector-icons';
@@ -147,7 +147,7 @@ export default function QualityMetricsScreen() {
   if (isLoading && !data) {
     return (
       <View style={styles.center}>
-        <Text style={styles.loading}>Loading quality metrics...</Text>
+        <ActivityIndicator size="large" color={colors.primary.DEFAULT} />
       </View>
     );
   }

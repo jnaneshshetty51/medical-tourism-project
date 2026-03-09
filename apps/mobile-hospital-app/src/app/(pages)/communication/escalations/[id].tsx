@@ -27,17 +27,17 @@ import {
 import { colors, spacing, typography, shadows } from '@/theme';
 
 const SEVERITY_COLORS: Record<EscalationSeverity, string> = {
-  LOW: '#34C759',
-  MEDIUM: '#FF9500',
-  HIGH: '#FF3B30',
-  CRITICAL: '#8B0000',
+  LOW: colors.status.success,
+  MEDIUM: colors.status.warning,
+  HIGH: colors.status.error,
+  CRITICAL: colors.status.error,
 };
 
 const STATUS_COLORS: Record<EscalationStatus, string> = {
-  OPEN: '#FF3B30',
-  IN_PROGRESS: '#FF9500',
-  RESOLVED: '#34C759',
-  CLOSED: '#8E8E93',
+  OPEN: colors.status.error,
+  IN_PROGRESS: colors.status.warning,
+  RESOLVED: colors.status.success,
+  CLOSED: colors.gray[400],
 };
 
 export default function EscalationDetailScreen() {
@@ -127,7 +127,7 @@ export default function EscalationDetailScreen() {
       return {
         status: 'BREACHED',
         text: `SLA Breached (${overdueHours}h overdue)`,
-        color: '#8B0000',
+        color: colors.status.error,
         icon: 'alert-circle',
       };
     }
@@ -135,14 +135,14 @@ export default function EscalationDetailScreen() {
       return {
         status: 'AT_RISK',
         text: `${diffHours}h ${diffMins}m remaining`,
-        color: '#FF9500',
+        color: colors.status.warning,
         icon: 'time',
       };
     }
     return {
       status: 'ON_TIME',
       text: `${Math.floor(diffHours / 24)}d ${diffHours % 24}h remaining`,
-      color: '#34C759',
+      color: colors.status.success,
       icon: 'checkmark-circle',
     };
   };
@@ -258,10 +258,10 @@ export default function EscalationDetailScreen() {
                       width: `${slaProgress}%`,
                       backgroundColor:
                         slaInfo.status === 'BREACHED'
-                          ? '#8B0000'
+                          ? colors.status.error
                           : slaInfo.status === 'AT_RISK'
-                          ? '#FF9500'
-                          : '#34C759',
+                          ? colors.status.warning
+                          : colors.status.success,
                     },
                   ]}
                 />

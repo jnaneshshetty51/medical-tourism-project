@@ -25,7 +25,7 @@ export default function ApprovalThresholdsScreen() {
   const [editAmount, setEditAmount] = useState('');
   const [editRequiresApproval, setEditRequiresApproval] = useState(false);
 
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['approval-thresholds'],
     queryFn: () => financeService.getApprovalThresholds(),
   });
@@ -84,6 +84,9 @@ export default function ApprovalThresholdsScreen() {
     return (
       <View style={styles.center}>
         <Text style={styles.error}>Error loading thresholds</Text>
+        <TouchableOpacity style={styles.retryButton} onPress={() => refetch()}>
+          <Text style={styles.retryText}>Retry</Text>
+        </TouchableOpacity>
       </View>
     );
   }
@@ -334,5 +337,17 @@ const styles = StyleSheet.create({
   error: {
     fontSize: typography.fontSize.md,
     color: colors.status.error,
+  },
+  retryButton: {
+    marginTop: 12,
+    backgroundColor: '#0D4F6E',
+    paddingHorizontal: 24,
+    paddingVertical: 10,
+    borderRadius: 8,
+  },
+  retryText: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: '600',
   },
 });

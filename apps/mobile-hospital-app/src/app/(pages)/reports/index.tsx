@@ -8,7 +8,8 @@ import { useRouter } from 'expo-router';
 import { useState, useEffect } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, typography, shadows } from '../../../theme';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
+import { analyticsService } from '../../../services/api/analytics';
 import * as FileSystem from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -70,67 +71,42 @@ export default function ReportsScreen() {
   }, []);
 
   const handleGenerateReport = async (type: string, format: string) => {
+    const exportFormat = format === 'pdf' || format === 'excel' ? 'csv' : 'csv';
     try {
       setExporting(true);
       setShowCreateModal(false);
 
-      // Simulate report generation
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      const blob = await analyticsService.exportReport({
+        period: '30d',
+        format: exportFormat,
+      });
 
-      const reportData = generateMockReport(type);
-      const fileName = `${type}_report_${new Date().toISOString().split('T')[0]}.${format === 'excel' ? 'xlsx' : format}`;
+      const csvText = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result as string);
+        reader.onerror = reject;
+        reader.readAsText(blob);
+      });
+
+      const fileName = `${type}_report_${new Date().toISOString().split('T')[0]}.csv`;
       const fileUri = `${FileSystem.documentDirectory}${fileName}`;
 
-      // Generate file content based on format
-      let fileContent: string;
-      if (format === 'csv') {
-        fileContent = generateCSV(reportData);
-        await FileSystem.writeAsStringAsync(fileUri, fileContent, {
-          encoding: FileSystem.EncodingType.UTF8,
-        });
-      } else {
-        // For PDF/Excel, use base64 mock data
-        const mockBase64 = 'mock_base64_content';
-        await FileSystem.writeAsStringAsync(fileUri, mockBase64, {
-          encoding: FileSystem.EncodingType.Base64,
-        });
-      }
+      await FileSystem.writeAsStringAsync(fileUri, csvText, {
+        encoding: FileSystem.EncodingType.UTF8,
+      });
 
       if (await Sharing.isAvailableAsync()) {
-        await Sharing.shareAsync(fileUri);
+        await Sharing.shareAsync(fileUri, { mimeType: 'text/csv' });
       } else {
-        Alert.alert('Success', `Report generated: ${fileName}`);
+        Alert.alert('Success', `Report saved: ${fileName}`);
       }
     } catch (error: any) {
-      Alert.alert('Error', error.message || 'Failed to generate report');
+      Alert.alert('Error', error?.message || 'Failed to generate report. Please try again.');
     } finally {
       setExporting(false);
     }
   };
 
-  const generateMockReport = (type: string) => {
-    return {
-      type,
-      generatedAt: new Date().toISOString(),
-      data: {
-        totalCases: 150,
-        totalRevenue: 2500000,
-        averageRating: 4.5,
-        completionRate: 85,
-      },
-    };
-  };
-
-  const generateCSV = (reportData: any) => {
-    const headers = ['Metric', 'Value'];
-    const rows = [
-      ['Total Cases', reportData.data.totalCases],
-      ['Total Revenue', reportData.data.totalRevenue],
-      ['Average Rating', reportData.data.averageRating],
-      ['Completion Rate', reportData.data.completionRate],
-    ];
-    return [headers.join(','), ...rows.map(row => row.join(','))].join('\n');
-  };
 
   const saveReportTemplate = async () => {
     if (!reportName.trim() || !selectedReportType) {
@@ -139,7 +115,7 @@ export default function ReportsScreen() {
     }
 
     const template: ReportTemplate = {
-      id: Math.random().toString(36).substring(7),
+      id: Date.now().toString(36) + Math.random().toString(36).substring(2, 6),
       name: reportName,
       type: selectedReportType,
       format: selectedFormat,

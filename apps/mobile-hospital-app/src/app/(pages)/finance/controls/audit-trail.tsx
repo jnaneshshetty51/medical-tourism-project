@@ -2,7 +2,7 @@
  * Hospital App - Audit Trail Screen
  */
 
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, RefreshControl } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, RefreshControl, ActivityIndicator } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { financeService } from '../../../../services/api/finance';
 import { Ionicons } from '@expo/vector-icons';
@@ -109,7 +109,7 @@ export default function AuditTrailScreen() {
   if (isLoading && !data) {
     return (
       <View style={styles.center}>
-        <Text style={styles.loading}>Loading audit trail...</Text>
+        <ActivityIndicator size="large" color={colors.primary.DEFAULT} />
       </View>
     );
   }
@@ -118,6 +118,9 @@ export default function AuditTrailScreen() {
     return (
       <View style={styles.center}>
         <Text style={styles.error}>Error loading audit trail</Text>
+        <TouchableOpacity onPress={() => refetch()} style={styles.retryButton}>
+          <Text style={styles.retryText}>Retry</Text>
+        </TouchableOpacity>
       </View>
     );
   }
@@ -292,5 +295,18 @@ const styles = StyleSheet.create({
   error: {
     fontSize: typography.fontSize.md,
     color: colors.status.error,
+    marginBottom: spacing.base,
+    textAlign: 'center',
+  },
+  retryButton: {
+    backgroundColor: colors.primary.DEFAULT,
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.md,
+    borderRadius: 8,
+  },
+  retryText: {
+    color: '#fff',
+    fontSize: typography.fontSize.base,
+    fontWeight: typography.fontWeight.semibold,
   },
 });

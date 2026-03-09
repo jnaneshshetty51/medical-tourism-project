@@ -70,7 +70,7 @@ export default function SplashScreen() {
           <View style={styles.iconWrapper}>
             <Ionicons name="medical" size={80} color="#FFFFFF" />
           </View>
-          <Text style={styles.appName}>Hospenz</Text>
+          <Text style={styles.appName}>AstraVeda Global Care</Text>
           <Text style={styles.subtitle}>Hospital Portal</Text>
         </View>
         

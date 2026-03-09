@@ -7,8 +7,8 @@ import { OfflineBanner } from '@/components/common/OfflineBanner';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'Hospenz Patient Dashboard',
-  description: 'Patient Dashboard for Hospenz Medical Tourism Platform',
+  title: 'AstraVeda Global Care Patient Dashboard',
+  description: 'Patient Dashboard for AstraVeda Global Care Medical Tourism Platform',
 };
 
 export default function RootLayout({

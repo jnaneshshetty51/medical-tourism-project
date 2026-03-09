@@ -56,12 +56,12 @@ export default function BlogPostPage({ params }: { params: Promise<{ id: string 
   // Get current URL for sharing
   const currentUrl = typeof window !== 'undefined' 
     ? window.location.href 
-    : `https://hospenz.com/blog/${slugOrId}`;
+    : `https://astraveda-global-care.com/blog/${slugOrId}`;
 
   // Update page title and meta tags
   useEffect(() => {
     if (post) {
-      document.title = `${post.title} | Hospenz Blog`;
+      document.title = `${post.title} | AstraVeda Global Care Blog`;
       
       // Update meta description
       const metaDescription = document.querySelector('meta[name="description"]');
@@ -122,7 +122,7 @@ export default function BlogPostPage({ params }: { params: Promise<{ id: string 
         '@type': 'Article',
         headline: post.title,
         description: post.excerpt,
-        image: post.image || 'https://hospenz.com/og-image.jpg',
+        image: post.image || 'https://astraveda-global-care.com/og-image.jpg',
         datePublished: new Date(post.date).toISOString(),
         dateModified: new Date(post.date).toISOString(),
         author: {
@@ -131,10 +131,10 @@ export default function BlogPostPage({ params }: { params: Promise<{ id: string 
         },
         publisher: {
           '@type': 'Organization',
-          name: 'Hospenz',
+          name: 'AstraVeda Global Care',
           logo: {
             '@type': 'ImageObject',
-            url: 'https://hospenz.com/logo.png',
+            url: 'https://astraveda-global-care.com/logo.png',
           },
         },
         mainEntityOfPage: {
@@ -192,7 +192,7 @@ export default function BlogPostPage({ params }: { params: Promise<{ id: string 
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex justify-between items-center h-16">
               <Link href="/" className="text-2xl font-bold text-blue-600">
-                Hospenz
+                AstraVeda Global Care
               </Link>
               <div className="flex items-center space-x-6">
                 <Link href="/" className="text-gray-700 hover:text-blue-600">

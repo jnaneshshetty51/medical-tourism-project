@@ -34,55 +34,8 @@ export const availabilityService = {
     endDate?: string;
     isAvailable?: boolean;
   }): Promise<AvailabilityResponse> => {
-    // In a real scenario, this would come from the API
-    // const response = await apiClient.get<AvailabilityResponse>('/api/hospital/availability', { params });
-    // return response.data;
-
-    // Returning mock data for development
-    return {
-      availabilities: [
-        {
-          id: 'av1',
-          resourceType: 'OT',
-          date: '2023-11-21',
-          startTime: '08:00',
-          endTime: '12:00',
-          isAvailable: false,
-          surgeon: {
-            id: 's1',
-            name: 'Dr. James Wilson',
-            specialization: 'Cardiac Surgery',
-          },
-        },
-        {
-          id: 'av2',
-          resourceType: 'OT',
-          date: '2023-11-21',
-          startTime: '13:00',
-          endTime: '17:00',
-          isAvailable: true,
-          surgeon: null,
-        },
-        {
-          id: 'av3',
-          resourceType: 'CONSULTATION_ROOM',
-          date: '2023-11-21',
-          startTime: '09:00',
-          endTime: '13:00',
-          isAvailable: true,
-          surgeon: null,
-        },
-        {
-          id: 'av4',
-          resourceType: 'OT',
-          date: '2023-11-22',
-          startTime: '09:00',
-          endTime: '13:00',
-          isAvailable: true,
-          surgeon: null,
-        },
-      ],
-    };
+    const response = await apiClient.get<AvailabilityResponse>('/api/hospital/availability', { params });
+    return response.data;
   },
 
   /**
