@@ -515,7 +515,7 @@ export default function BookingsScreen() {
                       setShowDetailsModal(false);
                       setShowCancelModal(true);
                     }}
-                    style={[styles.modalActionButton, styles.cancelButton]}
+                    style={StyleSheet.flatten([styles.modalActionButton, styles.cancelButton]) as any}
                   />
                 </>
               )}
@@ -763,7 +763,7 @@ export default function BookingsScreen() {
                   }}
                   disabled={cancelMutation.isPending}
                   loading={cancelMutation.isPending}
-                  style={[styles.cancelActionButton, styles.cancelConfirmButton]}
+                  style={StyleSheet.flatten([styles.cancelActionButton, styles.cancelConfirmButton]) as any}
                 />
               </View>
             </View>

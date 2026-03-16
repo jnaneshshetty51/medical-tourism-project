@@ -88,6 +88,13 @@ export const useAuthStore = create<AuthState>()(
             throw error;
           }
 
+          // Validate hospital role — reject any other account type
+          if (response.user.role !== ROLES.HOSPITAL) {
+            const error = new Error('Access denied. This app is for hospital administrators only.');
+            set({ isLoading: false, error: error.message, isAuthenticated: false });
+            throw error;
+          }
+
           // Store token and user securely
           await SecureStore.setItemAsync('auth_token', response.token);
           await SecureStore.setItemAsync('user', JSON.stringify(response.user));
@@ -127,6 +134,7 @@ export const useAuthStore = create<AuthState>()(
       },
 
       checkAuth: async () => {
+        set({ isLoading: true });
         try {
           const token = await SecureStore.getItemAsync('auth_token');
           const userStr = await SecureStore.getItemAsync('user');
@@ -134,36 +142,27 @@ export const useAuthStore = create<AuthState>()(
           if (token && userStr) {
             try {
               const user = JSON.parse(userStr);
-              set({
-                user,
-                token,
-                isAuthenticated: true,
-              });
+              set({ user, token, isAuthenticated: true });
 
-              // Verify token is still valid by calling getCurrentUser
+              // Verify token is still valid with server
               try {
                 await authService.getCurrentUser();
               } catch (error: any) {
-                // Token is invalid or expired, clear auth
                 console.error('Token validation failed:', error?.message);
-                get().logout();
+                await get().logout();
               }
             } catch (parseError) {
-              // Invalid user data, clear auth
               console.error('Error parsing user data:', parseError);
-              get().logout();
+              await get().logout();
             }
           } else {
-            // No token or user data, ensure logged out state
-            set({
-              user: null,
-              token: null,
-              isAuthenticated: false,
-            });
+            set({ user: null, token: null, isAuthenticated: false });
           }
         } catch (error) {
           console.error('Error checking auth:', error);
-          get().logout();
+          await get().logout();
+        } finally {
+          set({ isLoading: false });
         }
       },
 

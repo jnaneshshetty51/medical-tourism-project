@@ -20,18 +20,18 @@ export const useAuthStore = create<AuthState>((set) => ({
     isLoading: true,
 
     setAuth: async (user, token) => {
-        await SecureStore.setItemAsync('user_token', token);
+        await SecureStore.setItemAsync('auth_token', token);
         set({ user, token, isAuthenticated: true, isLoading: false });
     },
 
     clearAuth: async () => {
-        await SecureStore.deleteItemAsync('user_token');
+        await SecureStore.deleteItemAsync('auth_token');
         set({ user: null, token: null, isAuthenticated: false, isLoading: false });
     },
 
     checkAuth: async () => {
         try {
-            const token = await SecureStore.getItemAsync('user_token');
+            const token = await SecureStore.getItemAsync('auth_token');
             if (!token) {
                 set({ user: null, token: null, isAuthenticated: false, isLoading: false });
                 return;
@@ -48,7 +48,7 @@ export const useAuthStore = create<AuthState>((set) => ({
                 set({ user: serverUser, token, isAuthenticated: true, isLoading: false });
             } catch {
                 // Token rejected by server (expired / revoked) — force clear
-                await SecureStore.deleteItemAsync('user_token');
+                await SecureStore.deleteItemAsync('auth_token');
                 set({ user: null, token: null, isAuthenticated: false, isLoading: false });
             }
         } catch (error) {
