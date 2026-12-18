@@ -4,11 +4,13 @@ on:
   push:
     branches: [main, develop]
     paths:
+      - '.github/workflows/test-api.yml'
       - 'backend/api/**'
       - 'libs/shared/**'
   pull_request:
     branches: [main, develop]
     paths:
+      - '.github/workflows/test-api.yml'
       - 'backend/api/**'
       - 'libs/shared/**'
 
@@ -41,7 +43,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          npm ci
+          npm ci --legacy-peer-deps
           cd backend/api
           npm ci
 
