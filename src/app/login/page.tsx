@@ -5,7 +5,6 @@ import { signIn } from 'next-auth/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Mail, Lock, AlertCircle, CheckCircle2, ArrowRight, Shield } from 'lucide-react';
-import DevQuickLogin from '@/components/DevQuickLogin';
 
 function LoginPageContent() {
     const router = useRouter();
@@ -387,7 +386,6 @@ function LoginPageContent() {
                     </div>
                 </div>
 
-                <DevQuickLogin />
 
                 {/* Footer */}
                 <div className="mt-8 text-center">

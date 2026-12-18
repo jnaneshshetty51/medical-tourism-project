@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { useSession, signOut } from 'next-auth/react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import styles from './Header.module.css';
 
@@ -14,6 +14,7 @@ import LanguageSelector from '@/components/language/LanguageSelector';
 export default function Header() {
   const { data: session, status } = useSession();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
 
   const toggleMenu = () => {
@@ -36,7 +37,9 @@ export default function Header() {
   };
 
   return (
-    <header className={styles.header}>
+    <header className={styles.header} onKeyDown={event => {
+      if (event.key === 'Escape' && isMenuOpen) { setIsMenuOpen(false); menuButton.current?.focus(); }
+    }}>
       <div className={`container mx-auto px-4 ${styles.navContainer}`}>
         <Link href="/" className={styles.logo}>
           <Image
@@ -45,7 +48,6 @@ export default function Header() {
             width={180}
             height={64}
             className="h-16 w-auto"
-            quality={100}
             priority
           />
         </Link>
@@ -53,11 +55,11 @@ export default function Header() {
 
         {/* Desktop Navigation */}
         <nav className={`${styles.navLinks} ${styles.desktopNav}`}>
-          <Link href="/" className={getLinkClass('/')}>Home</Link>
-          <Link href="/treatments" className={getLinkClass('/treatments')} data-onboarding="treatments-link">Treatments</Link>
-          <Link href="/cost-calculator" className={getLinkClass('/cost-calculator')} data-onboarding="calculator-link">Calculator</Link>
-          <Link href="/destinations" className={getLinkClass('/destinations')}>Destinations</Link>
-          <Link href="/hospitals" className={getLinkClass('/hospitals')}>Hospitals</Link>
+          <Link href="/" aria-current={isActive('/') ? 'page' : undefined} className={getLinkClass('/')}>Home</Link>
+          <Link href="/treatments" aria-current={isActive('/treatments') ? 'page' : undefined} className={getLinkClass('/treatments')} data-onboarding="treatments-link">Treatments</Link>
+          <Link href="/cost-calculator" aria-current={isActive('/cost-calculator') ? 'page' : undefined} className={getLinkClass('/cost-calculator')} data-onboarding="calculator-link">Calculator</Link>
+          <Link href="/destinations" aria-current={isActive('/destinations') ? 'page' : undefined} className={getLinkClass('/destinations')}>Destinations</Link>
+          <Link href="/hospitals" aria-current={isActive('/hospitals') ? 'page' : undefined} className={getLinkClass('/hospitals')}>Hospitals</Link>
         </nav>
 
         <div className={`${styles.actions} ${styles.desktopActions} flex items-center gap-4`}>
@@ -92,19 +94,20 @@ export default function Header() {
         <button
           className={styles.mobileMenuBtn}
           onClick={toggleMenu}
-          aria-label="Toggle menu"
+          ref={menuButton}
+          aria-expanded={isMenuOpen} aria-controls="site-menu" aria-label="Toggle menu"
         >
           <span className={`${styles.hamburger} ${isMenuOpen ? styles.open : ''}`}></span>
         </button>
 
         {/* Mobile Navigation Overlay */}
-        <div className={`${styles.mobileNav} ${isMenuOpen ? styles.mobileNavOpen : ''}`}>
+        <div id="site-menu" inert={!isMenuOpen} className={`${styles.mobileNav} ${isMenuOpen ? styles.mobileNavOpen : ''}`}>
           <nav className={styles.mobileNavLinks}>
-            <Link href="/" className={getMobileLinkClass('/')} onClick={toggleMenu}>Home</Link>
-            <Link href="/treatments" className={getMobileLinkClass('/treatments')} onClick={toggleMenu}>Treatments</Link>
-            <Link href="/cost-calculator" className={getMobileLinkClass('/cost-calculator')} onClick={toggleMenu}>Cost Calculator</Link>
-            <Link href="/destinations" className={getMobileLinkClass('/destinations')} onClick={toggleMenu}>Destinations</Link>
-            <Link href="/hospitals" className={getMobileLinkClass('/hospitals')} onClick={toggleMenu}>Hospitals</Link>
+            <Link href="/" aria-current={isActive('/') ? 'page' : undefined} className={getMobileLinkClass('/')} onClick={toggleMenu}>Home</Link>
+            <Link href="/treatments" aria-current={isActive('/treatments') ? 'page' : undefined} className={getMobileLinkClass('/treatments')} onClick={toggleMenu}>Treatments</Link>
+            <Link href="/cost-calculator" aria-current={isActive('/cost-calculator') ? 'page' : undefined} className={getMobileLinkClass('/cost-calculator')} onClick={toggleMenu}>Cost Calculator</Link>
+            <Link href="/destinations" aria-current={isActive('/destinations') ? 'page' : undefined} className={getMobileLinkClass('/destinations')} onClick={toggleMenu}>Destinations</Link>
+            <Link href="/hospitals" aria-current={isActive('/hospitals') ? 'page' : undefined} className={getMobileLinkClass('/hospitals')} onClick={toggleMenu}>Hospitals</Link>
 
             <div className={styles.mobileActions}>
               {status === 'loading' ? (

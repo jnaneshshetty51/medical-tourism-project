@@ -3,11 +3,13 @@ import { CheckCircle2, Mail, MessageCircle, Calendar, FileText } from 'lucide-re
 import WhatsAppChatWidget from '@/components/patient/WhatsAppChatWidget';
 
 export default function ThankYou() {
-    const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '1234567890';
+    const whatsappNumber = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '').replace(/[^0-9]/g, '');
     const whatsappMessage = encodeURIComponent(
         'Hello! I just submitted a treatment plan request. I would like to know more about the next steps.'
     );
     const whatsappUrl = `https://wa.me/${whatsappNumber.replace(/[^0-9]/g, '')}?text=${whatsappMessage}`;
+
+    const hasWhatsApp = /^[1-9]\d{6,14}$/.test(whatsappNumber) && whatsappNumber !== '1234567890';
 
     return (
         <div className="container" style={{ padding: '6rem 1rem', maxWidth: '800px', margin: '0 auto' }}>
@@ -121,8 +123,8 @@ export default function ThankYou() {
                     Access Your Patient Portal
                 </Link>
                 <a 
-                    href={whatsappUrl}
-                    target="_blank"
+                    href={hasWhatsApp ? whatsappUrl : '/contact'}
+                    target={hasWhatsApp ? '_blank' : undefined}
                     rel="noopener noreferrer"
                     className="btn btn-secondary"
                     style={{ 
@@ -137,7 +139,7 @@ export default function ThankYou() {
                     }}
                 >
                     <MessageCircle size={20} />
-                    Chat with Us on WhatsApp
+                    {hasWhatsApp ? 'Chat with us on WhatsApp' : 'Contact our team'}
                 </a>
             </div>
 
@@ -153,12 +155,12 @@ export default function ThankYou() {
                     Need Immediate Assistance?
                 </h3>
                 <p style={{ color: 'var(--color-gray-600)', marginBottom: '1rem', lineHeight: '1.6' }}>
-                    If you have urgent questions or need to speak with someone right away, please reach out to us via WhatsApp. Our team is available to help you.
+                    If you have urgent questions or need to speak with someone right away, use the contact options below. Our team is available to help you.
                 </p>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', marginTop: '1rem' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--color-gray-700)' }}>
                         <MessageCircle size={18} />
-                        <span>WhatsApp: {whatsappNumber}</span>
+                        {hasWhatsApp ? <span>WhatsApp: {whatsappNumber}</span> : <Link href="/contact">Contact our team</Link>}
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--color-gray-700)' }}>
                         <Mail size={18} />
@@ -187,7 +189,7 @@ export default function ThankYou() {
             </div>
 
             {/* WhatsApp Chat Widget */}
-            <WhatsAppChatWidget />
+            {hasWhatsApp && <WhatsAppChatWidget />}
         </div>
     );
 }

@@ -14,10 +14,10 @@ export function FinalCta() {
                     <Link href="/get-treatment-plan" className="btn bg-primary-light hover:bg-sky-400 text-white border-none shadow-xl shadow-sky-900/50 px-8 py-4 text-lg w-full sm:w-auto rounded-xl font-semibold transition-all hover:-translate-y-1">
                         Get a Free Treatment Plan
                     </Link>
-                    <a href="https://wa.me/your-number" target="_blank" rel="noopener noreferrer" className="btn bg-white/10 hover:bg-white/20 text-white border border-sky-800 w-full sm:w-auto px-8 py-4 text-lg rounded-xl font-semibold flex items-center justify-center gap-2 transition-all hover:-translate-y-1 backdrop-blur-sm">
+                    <Link href="/contact" className="btn bg-white/10 hover:bg-white/20 text-white border border-sky-800 w-full sm:w-auto px-8 py-4 text-lg rounded-xl font-semibold flex items-center justify-center gap-2 transition-all hover:-translate-y-1 backdrop-blur-sm">
                         <MessageCircle className="w-5 h-5" />
-                        WhatsApp our team
-                    </a>
+                        Contact our team
+                    </Link>
                 </div>
 
                 <p className="mt-8 text-sm text-sky-200/80">

@@ -39,6 +39,7 @@ export function TreatmentFaq() {
                     {faqs.map((faq, idx) => (
                         <div key={idx} className="bg-white rounded-xl border border-gray-200 overflow-hidden">
                             <button
+                                aria-expanded={openIndex === idx}
                                 onClick={() => setOpenIndex(openIndex === idx ? null : idx)}
                                 className="w-full flex items-center justify-between p-6 text-left hover:bg-gray-50 transition-colors"
                             >

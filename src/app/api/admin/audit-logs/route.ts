@@ -38,8 +38,21 @@ export async function GET(request: Request) {
 
     const where: any = {};
 
+    const groups = [
+      ['AUTHENTICATION', ['LOGIN', 'LOGOUT']],
+      ['CASE_MANAGEMENT', ['CASE']],
+      ['FINANCIAL', ['PAYMENT', 'QUOTE', 'FINANCIAL']],
+      ['DATA_ACCESS', ['ACCESS', 'VIEW']],
+    ] as const;
+    if (category) {
+      const group = groups.find(([key]) => key === category);
+      const matches = (words: readonly string[]) => words.map(word => ({ action: { contains: word } }));
+      if (group) where.AND = [{ OR: matches(group[1]) }];
+      else if (category === 'SYSTEM') where.NOT = { OR: groups.flatMap(([, words]) => matches(words)) };
+    }
+
     if (action) {
-      where.action = { contains: action, mode: 'insensitive' };
+      where.action = { contains: action };
     }
 
     if (userId) {
@@ -47,7 +60,7 @@ export async function GET(request: Request) {
     }
 
     if (resourceType) {
-      where.resource = { contains: resourceType, mode: 'insensitive' };
+      where.resource = { contains: resourceType };
     }
 
     if (resourceId) {
@@ -67,10 +80,10 @@ export async function GET(request: Request) {
 
     if (search) {
       where.OR = [
-        { action: { contains: search, mode: 'insensitive' } },
-        { resource: { contains: search, mode: 'insensitive' } },
-        { resourceId: { contains: search, mode: 'insensitive' } },
-        { details: { contains: search, mode: 'insensitive' } },
+        { action: { contains: search } },
+        { resource: { contains: search } },
+        { resourceId: { contains: search } },
+        { details: { contains: search } },
       ];
     }
 

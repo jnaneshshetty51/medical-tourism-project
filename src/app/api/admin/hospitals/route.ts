@@ -31,9 +31,9 @@ export async function GET(request: Request) {
         }
         if (search.trim()) {
             where.OR = [
-                { name: { contains: search, mode: 'insensitive' } },
-                { city: { contains: search, mode: 'insensitive' } },
-                { slug: { contains: search, mode: 'insensitive' } },
+                { name: { contains: search } },
+                { city: { contains: search } },
+                { slug: { contains: search } },
             ];
         }
 

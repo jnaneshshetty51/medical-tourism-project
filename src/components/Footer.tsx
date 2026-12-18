@@ -57,7 +57,6 @@ export default function Footer() {
 
                 <div className={styles.bottom}>
                     <p>&copy; {new Date().getFullYear()} AstraVeda Global Care. All rights reserved.</p>
-                    <p>Designed for Medical Excellence.</p>
                 </div>
             </div>
         </footer>

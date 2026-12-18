@@ -4,6 +4,7 @@ import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Check, X, Download, Heart, Plus, Minus, ArrowLeft } from 'lucide-react';
+import { specialityBlocks } from '@/components/treatments/catalog';
 import styles from './compare.module.css';
 
 interface Treatment {
@@ -38,21 +39,26 @@ function TreatmentComparePageContent() {
     fetchTreatments();
     loadWishlist();
     
-    // Load pre-selected treatments from URL
-    const ids = searchParams?.get('ids')?.split(',') || [];
-    if (ids.length > 0 && allTreatments.length > 0) {
-      const preSelected = allTreatments.filter(t => ids.includes(t.id));
-      setSelectedTreatments(preSelected);
-      if (preSelected.length > 0) setShowSelector(false);
-    }
-  }, [searchParams]);
+  }, []);
+
+  useEffect(() => {
+    const ids = searchParams?.get('ids')?.split(',') ?? [];
+    const selected = allTreatments.filter(t => ids.includes(t.id)).slice(0, 3);
+    setSelectedTreatments(selected);
+    setShowSelector(selected.length < 2);
+  }, [allTreatments, searchParams]);
 
   const fetchTreatments = async () => {
+    const directory = specialityBlocks.map(block => ({
+      id: block.slug, slug: block.slug, name: block.title, tagline: block.desc,
+      procedures: block.procedures.map(p => p.name).join('\n')
+    }));
     try {
       const res = await fetch('/api/treatments');
       const data = await res.json();
-      setAllTreatments(data.treatments || []);
+      setAllTreatments(data.treatments?.length ? data.treatments : directory);
     } catch (error) {
+      setAllTreatments(directory);
       console.error('Error fetching treatments:', error);
     } finally {
       setLoading(false);
@@ -86,10 +92,13 @@ function TreatmentComparePageContent() {
   };
 
   const removeFromComparison = (treatmentId: string) => {
-    setSelectedTreatments(selectedTreatments.filter(t => t.id !== treatmentId));
+    const remaining = selectedTreatments.filter(t => t.id !== treatmentId);
+    setSelectedTreatments(remaining);
+    if (remaining.length < 2) setShowSelector(true);
   };
 
   const handleExportPDF = async () => {
+    if (selectedTreatments.some(t => t.id === t.slug)) { window.print(); return; }
     try {
       const response = await fetch('/api/treatments/compare/pdf', {
         method: 'POST',
@@ -328,7 +337,7 @@ function TreatmentComparePageContent() {
               {selectedTreatments.map((treatment) => (
                 <div key={treatment.id} className={styles.valueCell}>
                   <span className={styles.hospitalCount}>
-                    {treatment.hospitalCount || 0} hospitals
+                    {treatment.hospitalCount == null ? 'Count unavailable' : `${treatment.hospitalCount} hospitals`}
                   </span>
                   <Link
                     href={`/hospitals?treatment=${treatment.slug}`}
@@ -344,10 +353,10 @@ function TreatmentComparePageContent() {
             <div className={styles.comparisonRow}>
               <div className={styles.labelCell}>
                 <span className={styles.icon}>✨</span>
-                Key Benefits
+                Procedures
               </div>
               {selectedTreatments.map((treatment) => {
-                const benefits = parseList(treatment.benefits?.toString());
+                const benefits = parseList(treatment.procedures);
                 return (
                   <div key={treatment.id} className={styles.valueCell}>
                     {benefits.length > 0 ? (

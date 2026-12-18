@@ -92,6 +92,7 @@ export async function GET(request: NextRequest) {
 
       category === 'all' || category === 'hospitals' ? prisma.hospital.findMany({
         where: {
+          verifiedAt: { not: null },
           OR: [
             { name: { contains: query } },
             { city: { contains: query } },
@@ -110,6 +111,7 @@ export async function GET(request: NextRequest) {
 
       category === 'all' || category === 'destinations' ? prisma.destination.findMany({
         where: {
+          verifiedAt: { not: null },
           OR: [
             { name: { contains: query } },
             { tagline: { contains: query } },

@@ -48,10 +48,9 @@ const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: 'urgency',
     title: 'How urgent is your treatment?',
-    subtitle: 'Help us prioritize your care',
+    subtitle: 'For a medical emergency, contact your local emergency services now. This form is for planned travel.',
     type: 'single',
     options: [
-      { value: 'emergency', label: 'Emergency (Within 1 week)', icon: '🚨' },
       { value: 'urgent', label: 'Urgent (Within 1 month)', icon: '⏰' },
       { value: 'soon', label: 'Soon (Within 3 months)', icon: '📅' },
       { value: 'planning', label: 'Planning Ahead (3-6 months)', icon: '🗓️' },
@@ -145,6 +144,7 @@ export default function TreatmentPlanQuiz() {
   
   const [currentStep, setCurrentStep] = useState(0);
   const [answers, setAnswers] = useState<QuizAnswer[]>([]);
+  const [submissionError, setSubmissionError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showResults, setShowResults] = useState(false);
 
@@ -153,9 +153,18 @@ export default function TreatmentPlanQuiz() {
   // Restore saved progress on mount
   useEffect(() => {
     const saved = restoreFromSession<{ currentStep: number; answers: QuizAnswer[] }>(STORAGE_KEY);
-    if (saved) {
-      setCurrentStep(saved.currentStep || 0);
-      setAnswers(saved.answers || []);
+    const restored = Array.isArray(saved?.answers) ? saved.answers : [];
+    const requested = new URLSearchParams(window.location.search).get('treatment') ?? '';
+    const concerns: Record<string, string> = {
+      'cardiac-surgery': 'cardiac', oncology: 'cancer', 'ivf-fertility': 'fertility',
+      'cosmetic-surgery': 'cosmetic', 'dental-care': 'dental', ayurveda: 'wellness', neurology: 'neurology'
+    };
+    const concern = Object.hasOwn(concerns, requested) ? concerns[requested] : undefined;
+    if (concern && !restored.some(answer => answer.questionId === 'concern' && answer.answer === concern)) {
+      setAnswers([...restored.filter(answer => answer.questionId !== 'concern'), { questionId: 'concern', answer: concern }]);
+    } else {
+      setCurrentStep(Math.max(0, Math.min(saved?.currentStep || 0, QUIZ_QUESTIONS.length - 1)));
+      setAnswers(restored);
     }
   }, []);
 
@@ -249,6 +258,7 @@ export default function TreatmentPlanQuiz() {
   };
 
   const handleSubmit = async () => {
+    setSubmissionError('');
     setIsSubmitting(true);
     
     try {
@@ -261,7 +271,8 @@ export default function TreatmentPlanQuiz() {
         }),
       });
 
-      if (response.ok) {
+      if (!response.ok) throw new Error(`Request failed (${response.status})`);
+      {
         const data = await response.json();
         // Store results in sessionStorage
         sessionStorage.setItem('quiz-results', JSON.stringify(data));
@@ -272,7 +283,7 @@ export default function TreatmentPlanQuiz() {
       }
     } catch (error) {
       console.error('Error submitting quiz:', error);
-      alert('Failed to get recommendations. Please try again.');
+      setSubmissionError('Your answers are saved. Please try submitting again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -333,6 +344,7 @@ export default function TreatmentPlanQuiz() {
           {currentQuestion.options?.map((option) => (
             <button
               key={option.value}
+              aria-pressed={isSelected(option.value)}
               onClick={() => handleAnswer(option.value)}
               className={`${styles.optionCard} ${isSelected(option.value) ? styles.selected : ''}`}
             >
@@ -348,6 +360,8 @@ export default function TreatmentPlanQuiz() {
             </button>
           ))}
         </div>
+
+        {submissionError && <p role="alert">{submissionError}</p>}
 
         {/* Navigation */}
         <div className={styles.navigation}>
@@ -389,39 +403,6 @@ export default function TreatmentPlanQuiz() {
         )}
       </div>
 
-      {/* Trust Indicators */}
-      <div className={styles.trustSection}>
-        <div className={styles.trustGrid}>
-          <div className={styles.trustCard}>
-            <Heart className={styles.trustIcon} />
-            <div className={styles.trustText}>
-              <strong>100% Free</strong>
-              <span>No hidden charges</span>
-            </div>
-          </div>
-          <div className={styles.trustCard}>
-            <Clock className={styles.trustIcon} />
-            <div className={styles.trustText}>
-              <strong>2 Min Quiz</strong>
-              <span>Quick & easy</span>
-            </div>
-          </div>
-          <div className={styles.trustCard}>
-            <MapPin className={styles.trustIcon} />
-            <div className={styles.trustText}>
-              <strong>500+ Hospitals</strong>
-              <span>Nationwide network</span>
-            </div>
-          </div>
-          <div className={styles.trustCard}>
-            <DollarSign className={styles.trustIcon} />
-            <div className={styles.trustText}>
-              <strong>Save 60-80%</strong>
-              <span>Compared to US/UK</span>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

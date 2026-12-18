@@ -3201,6 +3201,7 @@ model Treatment {
 }
 
 model Destination {
+  verifiedAt DateTime?
   id                String  @id @default(cuid())
   slug              String  @unique
   name              String
@@ -3224,6 +3225,7 @@ model Destination {
 }
 
 model Hospital {
+  verifiedAt DateTime?
   id                 String                      @id @default(cuid())
   slug               String                      @unique
   name               String

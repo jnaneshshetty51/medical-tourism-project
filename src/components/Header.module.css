@@ -15,6 +15,7 @@
 }
 
 .logo {
+    flex: 0 0 auto;
     font-size: 1.5rem;
     font-weight: 700;
     color: var(--color-primary);
@@ -170,7 +171,7 @@
 }
 
 /* Responsive Breakpoints */
-@media (max-width: 768px) {
+@media (max-width: 1279px) {
 
     .desktopNav,
     .desktopActions {
@@ -181,3 +182,5 @@
         display: flex;
     }
 }
+@media (min-width: 1280px) { .mobileNav { display: none; } }
+.mobileNav:not(.mobileNavOpen) { visibility: hidden; }

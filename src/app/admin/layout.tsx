@@ -26,11 +26,11 @@ export default async function AdminLayout({
     return (
         <div className="min-h-screen bg-slate-50">
             <AdminSidebar />
-            <main className="pl-64 min-h-screen">
-                <div className="p-8 max-w-7xl mx-auto">
+            <div className="md:pl-64 min-h-screen">
+                <div className="p-4 md:p-8 max-w-7xl mx-auto">
                     {children}
                 </div>
-            </main>
+            </div>
         </div>
     );
 }

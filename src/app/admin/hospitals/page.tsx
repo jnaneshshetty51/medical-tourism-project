@@ -59,7 +59,7 @@ export default function AdminHospitalsPage() {
         <div className="space-y-6">
             <header className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-2xl font-bold text-slate-900">Hospital Partners</h1>
+                    <h1 className="text-2xl font-bold text-slate-900">Hospital records</h1>
                     <p className="text-slate-500 mt-1">{total} hospitals registered</p>
                 </div>
                 <div className="p-3 bg-emerald-50 rounded-lg">
@@ -73,7 +73,7 @@ export default function AdminHospitalsPage() {
                         <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                         <input
                             className="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                            placeholder="Search by name or city..."
+                            aria-label="Hospital name or city" placeholder="Search by name or city..."
                             value={searchInput}
                             onChange={e => setSearchInput(e.target.value)}
                         />
@@ -83,7 +83,7 @@ export default function AdminHospitalsPage() {
                     </button>
                 </form>
                 <select
-                    value={partnerFilter}
+                    aria-label="Partnership status" value={partnerFilter}
                     onChange={e => { setPartnerFilter(e.target.value); setPage(1); }}
                     className="px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
@@ -106,7 +106,7 @@ export default function AdminHospitalsPage() {
                 </div>
             ) : (
                 <>
-                    <div className="bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden">
+                    <div className="bg-white rounded-xl border border-slate-100 shadow-sm overflow-x-auto">
                         <table className="w-full text-sm">
                             <thead className="bg-slate-50 border-b border-slate-100">
                                 <tr>
