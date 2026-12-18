@@ -39,6 +39,15 @@ export async function submitEnquiry(formData: FormData) {
         };
     }
 
+    const history = rawData.existingConditions?.trim();
+    let conditions: string[] = history ? [history] : [];
+    if (history?.startsWith('[')) {
+        try {
+            const parsed = JSON.parse(history);
+            if (Array.isArray(parsed) && parsed.every(item => typeof item === 'string')) conditions = parsed;
+        } catch { /* Free-text history may include brackets. */ }
+    }
+
     try {
         // Check if user exists
         let user = await prisma.user.findUnique({
@@ -75,7 +84,7 @@ export async function submitEnquiry(formData: FormData) {
                     city: rawData.city,
                     phone: rawData.whatsapp,
                     medicalHistory: JSON.stringify({
-                        existingConditions: JSON.parse(rawData.existingConditions || '[]'),
+                        existingConditions: conditions,
                         medications: rawData.medications || '',
                         allergies: rawData.allergies || '',
                     }),
@@ -92,7 +101,7 @@ export async function submitEnquiry(formData: FormData) {
                     city: rawData.city || patient.city,
                     phone: rawData.whatsapp || patient.phone,
                     medicalHistory: JSON.stringify({
-                        existingConditions: JSON.parse(rawData.existingConditions || '[]'),
+                        existingConditions: conditions,
                         medications: rawData.medications || '',
                         allergies: rawData.allergies || '',
                     }),

@@ -1,11 +1,4 @@
-const conditions = [
-    { category: "Heart & Circulation", items: ["Heart Attack", "Blocked Arteries", "Valve Leakage", "Arrhythmia"] },
-    { category: "Cancer", items: ["Breast Cancer", "Lung Cancer", "Colorectal Cancer", "Leukemia", "Prostate Cancer"] },
-    { category: "Bones & Joints", items: ["Knee Arthritis", "Hip Pain", "Slipped Disc", "ACL Tear", "Scoliosis"] },
-    { category: "Fertility", items: ["Unexplained Infertility", "PCOS", "Low Sperm Count", "Endometriosis"] },
-    { category: "Dental", items: ["Missing Teeth", "Root Canal", "Crooked Teeth", "Gum Disease"] },
-    { category: "Wellness", items: ["Chronic Pain", "Post-Covid Rehab", "Detox", "Stress & Burnout"] }
-];
+import { conditions } from './catalog';
 
 export function ConditionShortcuts() {
     return (
@@ -14,16 +7,16 @@ export function ConditionShortcuts() {
                 <h2 className="text-2xl font-semibold text-gray-900 mb-8">Common conditions we frequently coordinate treatment for</h2>
                 <div className="space-y-8">
                     {conditions.map((group) => (
-                        <div key={group.category} className="flex flex-col md:flex-row md:items-start gap-4">
+                        <div id={group.category.toLowerCase().replace(/[^a-z]+/g, "-")} key={group.category} className="flex flex-col md:flex-row md:items-start gap-4">
                             <h3 className="text-sm font-bold text-gray-400 uppercase tracking-wider w-40 pt-2">{group.category}</h3>
                             <div className="flex flex-wrap gap-3 flex-1">
                                 {group.items.map((item) => (
-                                    <button
+                                    <span
                                         key={item}
-                                        className="px-4 py-2 rounded-full bg-gray-50 hover:bg-primary/10 text-gray-700 hover:text-primary-dark border border-gray-200 hover:border-sky-200 transition-all text-sm font-medium"
+                                        className="px-4 py-2 rounded-full bg-gray-50 text-gray-700 border border-gray-200 transition-all text-sm font-medium"
                                     >
                                         {item}
-                                    </button>
+                                    </span>
                                 ))}
                             </div>
                         </div>

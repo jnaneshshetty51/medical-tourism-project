@@ -20,7 +20,7 @@ export default function CostCalculatorPage() {
             <h1 className={styles.heroTitle}>Treatment Cost Calculator</h1>
             <p className={styles.heroSubtitle}>
               Get instant, transparent cost estimates for your medical treatment in India. 
-              See detailed breakdowns and compare savings vs US/UK prices.
+              See detailed breakdowns and compare savings against US comparison prices.
             </p>
           </div>
         </div>
@@ -32,8 +32,8 @@ export default function CostCalculatorPage() {
           <div className={styles.trustBadge}>
             <TrendingDown className={styles.trustIcon} />
             <div className={styles.trustText}>
-              <strong>Save 60-80%</strong>
-              <span>vs US/UK Prices</span>
+              <strong>Compare costs</strong>
+              <span>US comparison prices</span>
             </div>
           </div>
           <div className={styles.trustBadge}>

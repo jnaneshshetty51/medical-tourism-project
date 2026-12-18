@@ -24,6 +24,7 @@ export default function AdminSidebar() {
         { href: '/admin/cases', icon: Briefcase, label: 'Case Management' },
         { href: '/admin/patients', icon: Users, label: 'Patients' },
         { href: '/admin/hospitals', icon: Building2, label: 'Hospitals' },
+        { href: '/admin/hospitals/review', icon: Shield, label: 'Directory review' },
         { href: '/admin/doctors', icon: Stethoscope, label: 'Doctors' },
         { href: '/admin/reports', icon: Activity, label: 'Reports & Analytics' },
         { href: '/admin/audit', icon: FileText, label: 'Audit Logs' },
@@ -31,18 +32,18 @@ export default function AdminSidebar() {
     ];
 
     return (
-        <aside className="fixed left-0 top-0 h-screen w-64 bg-slate-900 text-white flex flex-col z-50">
+        <aside className="md:fixed md:left-0 md:top-0 md:h-screen md:w-64 bg-slate-900 text-white flex flex-col z-50">
             {/* Logo Area */}
             <div className="p-6 border-b border-slate-800 flex items-center gap-3">
                 <Shield className="w-8 h-8 text-blue-500" />
                 <div>
-                    <h1 className="font-bold text-lg leading-none">AstraVeda</h1>
+                    <span className="block font-bold text-lg leading-none">AstraVeda</span>
                     <span className="text-xs text-slate-400">Admin Console</span>
                 </div>
             </div>
 
             {/* Navigation */}
-            <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
+            <nav aria-label="Staff navigation" className="flex gap-2 overflow-x-auto p-3 md:block md:flex-1 md:space-y-1 md:overflow-y-auto">
                 {menuItems.map((item) => {
                     const isActive = pathname.startsWith(item.href);
                     const Icon = item.icon;
@@ -50,7 +51,8 @@ export default function AdminSidebar() {
                         <Link
                             key={item.href}
                             href={item.href}
-                            className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${isActive
+                            aria-current={pathname === item.href ? "page" : undefined}
+                            className={`flex shrink-0 items-center gap-3 px-4 py-3 rounded-xl transition-all ${isActive
                                     ? 'bg-blue-600 text-white shadow-lg shadow-blue-900/20'
                                     : 'text-slate-400 hover:bg-slate-800 hover:text-white'
                                 }`}

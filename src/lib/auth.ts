@@ -37,6 +37,12 @@ export const authOptions: NextAuthOptions = {
                     throw new Error("Email and password are required");
                 }
 
+                const demoAccounts = ['admin@astraveda.com', 'hospital1@test.com', 'patient1@test.com', 'staff@astraveda.com'];
+                const allowDemoLogin = process.env.NODE_ENV === 'development' && process.env.ENABLE_LOCAL_DEMO_LOGIN === 'true';
+                if (!allowDemoLogin && demoAccounts.includes(credentials.email.trim().toLowerCase())) {
+                    throw new Error("Invalid email or password");
+                }
+
                 const user = await prisma.user.findUnique({
                     where: {
                         email: credentials.email,

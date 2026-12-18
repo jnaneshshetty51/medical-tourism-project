@@ -74,6 +74,10 @@ export default function CostCalculator() {
   const [showResults, setShowResults] = useState(false);
   const [breakdown, setBreakdown] = useState<CostBreakdown | null>(null);
 
+  useEffect(() => {
+    setShowResults(false);
+  }, [treatment, destination, hospitalGrade, stayDuration, accommodation, includeFlights, companions]);
+
   const calculateCost = () => {
     if (!treatment) {
       alert('Please select a treatment');
@@ -112,7 +116,7 @@ export default function CostCalculator() {
 
     // Savings compared to US
     const savings = selectedTreatment.usPrice - total;
-    const savingsPercent = Math.round((savings / selectedTreatment.usPrice) * 100);
+
 
     const result: CostBreakdown = {
       treatment: treatmentCost,
@@ -164,11 +168,11 @@ export default function CostCalculator() {
       <div className={styles.calculatorBody}>
         {/* Currency Selector */}
         <div className={styles.formGroup}>
-          <label className={styles.label}>
+          <label htmlFor="estimate-currency" className={styles.label}>
             <RefreshCw size={18} />
             Currency
           </label>
-          <select
+          <select id="estimate-currency"
             value={currency}
             onChange={(e) => setCurrency(e.target.value)}
             className={styles.select}
@@ -183,11 +187,11 @@ export default function CostCalculator() {
 
         {/* Treatment Selection */}
         <div className={styles.formGroup}>
-          <label className={styles.label}>
+          <label htmlFor="estimate-treatment" className={styles.label}>
             <Heart size={18} />
             Select Treatment
           </label>
-          <select
+          <select id="estimate-treatment"
             value={treatment}
             onChange={(e) => setTreatment(e.target.value)}
             className={styles.select}
@@ -201,11 +205,11 @@ export default function CostCalculator() {
 
         {/* Destination Selector */}
         <div className={styles.formGroup}>
-          <label className={styles.label}>
+          <label htmlFor="estimate-destination" className={styles.label}>
             <MapPin size={18} />
             Destination City
           </label>
-          <select
+          <select id="estimate-destination"
             value={destination}
             onChange={(e) => setDestination(e.target.value)}
             className={styles.select}
@@ -334,7 +338,7 @@ export default function CostCalculator() {
             <div className={styles.totalAmount}>{formatCurrency(breakdown.total)}</div>
             <div className={styles.savingsRow}>
               <TrendingDown size={20} />
-              <span>You save {formatCurrency(breakdown.savings)} (60-80% less than US/UK)</span>
+              <span>{formatCurrency(Math.abs(breakdown.savings))} {breakdown.savings >= 0 ? 'below' : 'above'} the US comparison price</span>
             </div>
           </div>
 

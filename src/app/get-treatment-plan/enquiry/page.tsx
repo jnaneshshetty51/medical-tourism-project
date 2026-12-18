@@ -87,15 +87,10 @@ export default function MedicalEnquiryPage() {
         setFormData(prev => ({ ...prev, [name]: value }));
     };
 
-    const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const files = Array.from(e.target.files || []);
-        const newFiles: UploadedFile[] = files.map(file => ({
-            file,
-            status: 'uploading' as const,
-            progress: 0,
-        }));
-
-        setUploadedFiles(prev => [...prev, ...newFiles]);
+    const addFiles = (files: File[]) => {
+        const valid = files.filter(file => /\.(pdf|docx?|jpe?g|png|dcm)$/i.test(file.name) && file.size <= 10 * 1024 * 1024);
+        setError(valid.length === files.length ? null : 'Choose a supported report format of 10 MB or less.');
+        setUploadedFiles(previous => [...previous, ...valid.map(file => ({ file }))]);
     };
 
     const removeFile = (index: number) => {
@@ -133,10 +128,10 @@ export default function MedicalEnquiryPage() {
                 
                 // Redirect to success page or dashboard
                 setTimeout(() => {
-                    router.push(`/patient/cases/${result.caseId}`);
+                    router.push(session?.user ? `/patient/cases/${result.caseId}` : '/thank-you');
                 }, 2000);
             } else {
-                setError(result.error || 'Failed to submit enquiry. Please try again.');
+                setError(result.validationErrors?.map(issue => issue.message).join(' ') || result.error || 'Failed to submit enquiry. Please try again.');
             }
         } catch (err) {
             console.error('Error submitting enquiry:', err);
@@ -153,7 +148,7 @@ export default function MedicalEnquiryPage() {
                     <CheckCircle2 size={64} className={styles.successIcon} />
                     <h1>Request Submitted Successfully!</h1>
                     <p>Your medical request has been received. Our team will review it and get back to you within 24-48 hours.</p>
-                    <p>Redirecting to your case...</p>
+                    <p>Opening your confirmation...</p>
                 </div>
             </div>
         );
@@ -164,7 +159,7 @@ export default function MedicalEnquiryPage() {
             <div className={styles.header}>
                 <h1 className={styles.title}>Submit Medical Request</h1>
                 <p className={styles.subtitle}>
-                    Provide details about your medical condition and treatment needs
+                    Use this form for planned care. For a medical emergency, contact your local emergency services now.
                 </p>
             </div>
 
@@ -323,7 +318,6 @@ export default function MedicalEnquiryPage() {
                                 onChange={handleInputChange}
                             >
                                 <option value="">Select timing</option>
-                                <option value="emergency">Emergency (Within 1 week)</option>
                                 <option value="urgent">Urgent (Within 1 month)</option>
                                 <option value="soon">Soon (Within 3 months)</option>
                                 <option value="planning">Planning Ahead (3-6 months)</option>
@@ -429,14 +423,14 @@ export default function MedicalEnquiryPage() {
                     </h2>
                     <div className={styles.formGroupFull}>
                         <label htmlFor="files">Upload Medical Reports</label>
-                        <div className={styles.fileUploadArea}>
+                        <div className={styles.fileUploadArea} onDragOver={event => event.preventDefault()} onDrop={event => { event.preventDefault(); addFiles(Array.from(event.dataTransfer.files)); }}>
                             <input
                                 type="file"
                                 id="files"
                                 name="files"
                                 multiple
                                 accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.dcm"
-                                onChange={handleFileSelect}
+                                onChange={event => { addFiles(Array.from(event.target.files ?? [])); event.target.value = ''; }}
                                 className={styles.fileInput}
                             />
                             <label htmlFor="files" className={styles.fileInputLabel}>
@@ -457,6 +451,7 @@ export default function MedicalEnquiryPage() {
                                         </span>
                                         <button
                                             type="button"
+                                            aria-label={`Remove ${uploadedFile.file.name}`}
                                             onClick={() => removeFile(index)}
                                             className={styles.removeFileButton}
                                         >
@@ -471,7 +466,7 @@ export default function MedicalEnquiryPage() {
 
                 {/* Error Message */}
                 {error && (
-                    <div className={styles.errorMessage}>
+                    <div role="alert" className={styles.errorMessage}>
                         <AlertCircle size={20} />
                         <span>{error}</span>
                     </div>

@@ -9,9 +9,6 @@ import LiveChatWidget from "@/components/chat/LiveChatWidget";
 import { OnboardingProvider } from "@/contexts/OnboardingContext";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import LanguageUpdater from "@/components/language/LanguageUpdater";
-import WelcomeModal from "@/components/onboarding/WelcomeModal";
-import OnboardingTooltip from "@/components/onboarding/OnboardingTooltip";
-import OnboardingProgress from "@/components/onboarding/OnboardingProgress";
 import ToastProvider from "@/components/notifications/ToastProvider";
 import SessionTimeoutHandler from "@/components/SessionTimeoutHandler";
 
@@ -108,9 +105,6 @@ export default function RootLayout({
                             <ConditionalFooter />
                             <LiveChatWidget />
 
-                            <WelcomeModal />
-                            <OnboardingTooltip />
-                            <OnboardingProgress />
                             <ToastProvider />
                             <SessionTimeoutHandler />
                         </OnboardingProvider>

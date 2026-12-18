@@ -61,6 +61,7 @@ export default function SuccessStoriesPage() {
   const [selectedTreatment, setSelectedTreatment] = useState('All Treatments');
   const [selectedCountry, setSelectedCountry] = useState('All Countries');
   const [sortBy, setSortBy] = useState<'recent' | 'popular' | 'rating' | 'featured'>('featured');
+  const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [playingVideo, setPlayingVideo] = useState<string | null>(null);
   const [showFilters, setShowFilters] = useState(false);
@@ -75,13 +76,16 @@ export default function SuccessStoriesPage() {
 
   const fetchStories = async () => {
     try {
+      setLoading(true);
+      setFailed(false);
       const response = await fetch('/api/testimonials/videos');
+      if (!response.ok) throw new Error('Stories unavailable');
       if (response.ok) {
         const data = await response.json();
         setStories(data.testimonials || []);
       }
     } catch (error) {
-      console.error('Error fetching stories:', error);
+      setFailed(true);
     } finally {
       setLoading(false);
     }
@@ -168,6 +172,8 @@ export default function SuccessStoriesPage() {
     );
   }
 
+  if (failed) return <section className={styles.container}><h1>Patient stories</h1><p role="alert">Stories could not be loaded.</p><button onClick={fetchStories}>Try again</button></section>;
+
   const featuredStories = filteredStories.filter(s => s.featured).slice(0, 3);
   const regularStories = filteredStories.filter(s => !s.featured);
 
@@ -181,20 +187,12 @@ export default function SuccessStoriesPage() {
           </div>
           <h1 className={styles.heroTitle}>Patient Success Stories</h1>
           <p className={styles.heroSubtitle}>
-            Real patients, real results. Watch inspiring stories from patients who transformed their lives through medical treatment in India.
+            Read experiences patients have agreed to share.
           </p>
           <div className={styles.heroStats}>
             <div className={styles.statItem}>
               <strong>{stories.length}</strong>
               <span>Success Stories</span>
-            </div>
-            <div className={styles.statItem}>
-              <strong>95%+</strong>
-              <span>Satisfaction Rate</span>
-            </div>
-            <div className={styles.statItem}>
-              <strong>50+</strong>
-              <span>Countries</span>
             </div>
           </div>
         </div>
@@ -261,6 +259,8 @@ export default function SuccessStoriesPage() {
         </div>
       </div>
 
+      {!filteredStories.length && <p role="status" className={styles.resultsCount}>{stories.length ? 'No stories match these filters.' : 'There are no published patient stories yet.'}</p>}
+      {(selectedCountry !== 'All Countries' || selectedTreatment !== 'All Treatments') && <button onClick={() => { setSelectedCountry('All Countries'); setSelectedTreatment('All Treatments'); }}>Clear filters</button>}
       {/* Featured Stories */}
       {featuredStories.length > 0 && (
         <div className={styles.featuredSection}>
@@ -412,11 +412,7 @@ export default function SuccessStoriesPage() {
           <Link href="/success-stories/submit" className={styles.ctaButton}>
             Share Your Story
           </Link>
-          <div className={styles.ctaFeatures}>
-            <span>✓ Get Featured</span>
-            <span>✓ Help Others</span>
-            <span>✓ Win Rewards</span>
-          </div>
+
         </div>
       </div>
 

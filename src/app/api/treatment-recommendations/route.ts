@@ -65,17 +65,18 @@ export async function POST(request: NextRequest) {
 
     // Fetch all treatments with related data
     const treatments = await prisma.treatment.findMany({
+      where: { NOT: { slug: { startsWith: 'sample-' } }, hospitals: { some: { verifiedAt: { not: null } } } },
       include: {
         _count: {
           select: {
-            hospitals: true,
+            hospitals: { where: { verifiedAt: { not: null } } },
           },
         },
       },
     });
 
     // Calculate match scores for each treatment
-    const scoredTreatments = treatments.map(treatment => {
+    const scoredTreatments = treatments.flatMap(treatment => {
       let totalScore = 0;
       const reasons: string[] = [];
 
@@ -83,6 +84,7 @@ export async function POST(request: NextRequest) {
       const concernCategories = CATEGORY_MAPPING[concern] || [];
       const concernMatch = concernCategories.some(cat =>
         treatment.tagline?.toLowerCase().includes(cat.toLowerCase()) ||
+        treatment.name.toLowerCase().includes(cat.toLowerCase()) ||
         treatment.name.toLowerCase().includes(concern.toLowerCase())
       );
 
@@ -90,7 +92,7 @@ export async function POST(request: NextRequest) {
         totalScore += WEIGHTS.concern;
         reasons.push(`Directly addresses your ${concern} concern`);
       } else {
-        totalScore += WEIGHTS.concern * 0.3; // Partial credit for related treatments
+        return [];
       }
 
       // 2. Budget Match (25%) - Skip since priceRange doesn't exist
@@ -111,7 +113,7 @@ export async function POST(request: NextRequest) {
           if (treatment._count.hospitals > 5) {
             reasons.push(`Available in multiple locations (${treatment._count.hospitals} hospitals)`);
           } else if (treatment._count.hospitals > 0) {
-            reasons.push(`Available in your preferred locations`);
+            reasons.push(`Listed with a hospital in the directory`);
           }
         } else {
           totalScore += WEIGHTS.location * 0.5;
@@ -137,19 +139,6 @@ export async function POST(request: NextRequest) {
 
       // Normalize score to 0-100
       const matchScore = Math.min(Math.round(totalScore), 100);
-
-      // Ensure at least 2-3 reasons
-      if (reasons.length < 2) {
-        if (treatment._count.hospitals > 0) {
-          reasons.push(`${treatment._count.hospitals} accredited hospitals available`);
-        }
-        if (treatment.overview) {
-          reasons.push(`Comprehensive treatment approach`);
-        }
-        if (reasons.length < 2) {
-          reasons.push(`Recommended by medical experts`);
-        }
-      }
 
       return {
         id: treatment.id,

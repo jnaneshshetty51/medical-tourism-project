@@ -88,7 +88,7 @@ export default function AdminAuditPage() {
                         <input
                             className="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                             placeholder="Search actions, resources..."
-                            value={searchInput}
+                            aria-label="Search audit logs" value={searchInput}
                             onChange={e => setSearchInput(e.target.value)}
                         />
                     </div>
@@ -97,7 +97,7 @@ export default function AdminAuditPage() {
                     </button>
                 </form>
                 <select
-                    value={categoryFilter}
+                    aria-label="Audit category" value={categoryFilter}
                     onChange={e => { setCategoryFilter(e.target.value); setPage(1); }}
                     className="px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
@@ -120,7 +120,7 @@ export default function AdminAuditPage() {
                 </div>
             ) : (
                 <>
-                    <div className="bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden">
+                    <div className="bg-white rounded-xl border border-slate-100 shadow-sm overflow-x-auto">
                         <table className="w-full text-sm">
                             <thead className="bg-slate-50 border-b border-slate-100">
                                 <tr>

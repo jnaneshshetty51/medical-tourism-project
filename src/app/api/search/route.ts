@@ -51,6 +51,7 @@ export async function GET(request: NextRequest) {
     if (category === 'all' || category === 'hospitals') {
       const hospitals = await prisma.hospital.findMany({
         where: {
+          verifiedAt: { not: null },
           OR: [
             { name: { contains: query } },
             { city: { contains: query } },
@@ -79,6 +80,7 @@ export async function GET(request: NextRequest) {
     if (category === 'all' || category === 'destinations') {
       const destinations = await prisma.destination.findMany({
         where: {
+          verifiedAt: { not: null },
           OR: [
             { name: { contains: query } },
             { tagline: { contains: query } },

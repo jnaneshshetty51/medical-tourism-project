@@ -4,13 +4,12 @@ import { prisma } from '@medical-tourism-project/shared-utilities';
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const status = searchParams.get('status') || 'APPROVED';
     const treatmentType = searchParams.get('treatment');
     const country = searchParams.get('country');
     const featured = searchParams.get('featured');
 
     const where: any = {
-      status,
+      status: 'APPROVED', isVerified: true, consentGiven: true, publishedAt: { lte: new Date() },
     };
 
     if (treatmentType && treatmentType !== 'All Treatments') {
@@ -36,21 +35,19 @@ export async function GET(request: NextRequest) {
         { overallRating: 'desc' },
         { publishedAt: 'desc' },
       ],
+      select: {
+        id: true, patientName: true, patientCountry: true, videoUrl: true, videoThumbnail: true,
+        videoDuration: true, videoTitle: true, videoDescription: true, treatmentType: true,
+        treatmentCategory: true, hospitalName: true, hospitalCity: true, treatmentDate: true,
+        overallRating: true, isVerified: true, featured: true, views: true, likes: true,
+      },
       take: 50,
     });
 
-    // Parse JSON fields
-    const parsed = testimonials.map(t => ({
-      ...t,
-      beforePhotos: t.beforePhotos ? JSON.parse(t.beforePhotos) : [],
-      afterPhotos: t.afterPhotos ? JSON.parse(t.afterPhotos) : [],
-      tags: t.tags ? JSON.parse(t.tags) : [],
-    }));
-
     return NextResponse.json({
       success: true,
-      testimonials: parsed,
-      count: parsed.length,
+      testimonials,
+      count: testimonials.length,
     });
   } catch (error) {
     console.error('Error fetching video testimonials:', error);

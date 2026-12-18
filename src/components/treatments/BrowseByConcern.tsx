@@ -43,7 +43,7 @@ export function BrowseByConcern() {
                 <h2 className="text-2xl font-semibold text-gray-900 mb-8">Browse by Concern</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                     {concerns.map((item) => (
-                        <div key={item.title} className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow group cursor-pointer">
+                        <div key={item.title} className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow group">
                             <div className={`w-12 h-12 rounded-xl ${item.bg} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
                                 <item.icon className={`w-6 h-6 ${item.color}`} />
                             </div>

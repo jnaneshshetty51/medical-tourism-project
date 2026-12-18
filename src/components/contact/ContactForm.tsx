@@ -1,40 +1,28 @@
 'use client';
 
 import { trackEvent } from '@/lib/analytics';
-import { FormEvent } from 'react';
+import { FormEvent, useState } from 'react';
 
 export default function ContactForm() {
-    const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
-        // We don't prevent default because we want the standard form submission to /api/contact to happen
-        // unless we want to handle it via fetch. 
-        // For simplicity and to match existing behavior, we allow default but track the attempt.
-        // However, standard form submission unloads the page, so tracking might be lost.
-        // Better approach: prevent default, track, then submit via fetch or form.submit().
-
-        // Given this is a simple implementation, let's use fetch for better UX anyway (no page reload)
-        e.preventDefault();
-
-        const formData = new FormData(e.currentTarget);
-        const data = Object.fromEntries(formData.entries());
-
-        trackEvent('contact_form_submit', { category: 'Contact', label: 'General Inquiry' });
-
-        // Submit to API
+    const [pending, setPending] = useState(false);
+    const [status, setStatus] = useState('');
+    const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        if (pending) return;
+        const form = event.currentTarget;
+        setPending(true);
+        setStatus('');
         try {
-            const response = await fetch('/api/contact', {
-                method: 'POST',
-                body: formData,
-            });
-
-            if (response.ok) {
-                alert('Message sent successfully!');
-                (e.target as HTMLFormElement).reset();
-            } else {
-                alert('Something went wrong. Please try again.');
-            }
+            const response = await fetch('/api/contact', { method: 'POST', body: new FormData(form) });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error || 'Message delivery failed.');
+            form.reset();
+            setStatus('Message sent.');
+            trackEvent('contact_form_submit', { category: 'Contact', label: 'General Inquiry' });
         } catch (error) {
-            console.error('Submission error:', error);
-            alert('Error sending message.');
+            setStatus(error instanceof Error ? error.message : 'Message delivery failed. Please try again.');
+        } finally {
+            setPending(false);
         }
     };
 
@@ -90,11 +78,12 @@ export default function ContactForm() {
                 />
             </div>
             <button
-                type="submit"
+                type="submit" disabled={pending}
                 style={{ padding: '1rem 2rem', background: 'var(--color-primary)', color: 'white', border: 'none', borderRadius: 'var(--radius)', fontWeight: 600, cursor: 'pointer' }}
             >
-                Send Message
+                {pending ? 'Sending…' : 'Send Message'}
             </button>
+            <p role="status">{status}</p>
         </form>
     );
 }

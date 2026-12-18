@@ -1,90 +1,28 @@
-import { DestinationsHero } from '@/components/destinations/DestinationsHero';
-import { DestinationFilter } from '@/components/destinations/DestinationFilter';
-import { FeaturedCities } from '@/components/destinations/FeaturedCities';
-import { CityTreatmentMatrix } from '@/components/destinations/CityTreatmentMatrix';
-import { CityTypeExplainer } from '@/components/destinations/CityTypeExplainer';
-import { CitySpotlight } from '@/components/destinations/CitySpotlight';
-import { HospitalsByCity } from '@/components/destinations/HospitalsByCity';
-import { TravelConnectivity } from '@/components/destinations/TravelConnectivity';
-import { ClimateRecovery } from '@/components/destinations/ClimateRecovery';
-import { AccommodationOverview } from '@/components/destinations/AccommodationOverview';
-import { CulturalComfort } from '@/components/destinations/CulturalComfort';
-import { PatientStories } from '@/components/destinations/PatientStories';
-import { DestinationsUnsure } from '@/components/destinations/DestinationsUnsure';
-import { DestinationsFaq } from '@/components/destinations/DestinationsFaq';
-import { DestinationsFinalCta } from '@/components/destinations/DestinationsFinalCta';
+import Link from 'next/link';
+import { prisma } from '@medical-tourism-project/shared-utilities';
 
-import type { Metadata } from 'next';
+export const metadata = { title: 'Destination directory' };
 
-export const metadata: Metadata = {
-    title: 'Medical Tourism Destinations in India | Top Cities for Treatment',
-    description: 'Discover the best cities for medical tourism in India including Bangalore, Delhi, and Mumbai. Combine world-class healthcare with travel and recovery.',
-    keywords: 'medical tourism destinations India, healthcare cities India, medical travel Bangalore, Delhi medical tourism, Mumbai hospitals',
-    openGraph: {
-        title: 'Medical Tourism Destinations in India',
-        description: 'Discover the best cities for medical tourism in India.',
-        type: 'website',
-    },
-};
+export default async function Directory({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+    const params = await searchParams;
+    const query = typeof params.q === 'string' ? params.q.trim() : '';
 
-export default function DestinationsPage() {
-    return (
-        <main className="min-h-screen bg-white">
-            <DestinationsHero />
+    const records = await prisma.destination.findMany({
+        where: { verifiedAt: { not: null }, name: { contains: query },  },
+        select: { id: true, name: true, slug: true,  },
+        orderBy: { name: 'asc' },
+    });
+    return <section className="container mx-auto max-w-5xl px-5 py-12">
+        <h1 className="text-4xl font-semibold">Destination directory</h1>
+        <form role="search" action="/destinations" className="my-6 flex flex-wrap items-end gap-3">
+            <label>Search by name<input key={query} name="q" type="search" defaultValue={query} className="block rounded-lg border p-3" /></label>
 
-            <div className="bg-white">
-                <DestinationFilter />
-            </div>
-
-            <div className="bg-gray-50">
-                <FeaturedCities />
-            </div>
-
-            <div className="bg-white">
-                <CityTreatmentMatrix />
-            </div>
-
-            <div className="bg-primary/10">
-                <CityTypeExplainer />
-            </div>
-
-            <div className="bg-white">
-                <CitySpotlight />
-            </div>
-
-            <div className="bg-gray-50">
-                <HospitalsByCity />
-            </div>
-
-            <div className="bg-white">
-                <TravelConnectivity />
-            </div>
-
-            <div className="bg-primary/5">
-                <ClimateRecovery />
-            </div>
-
-            <div className="bg-white">
-                <AccommodationOverview />
-            </div>
-
-            <div className="bg-gray-50">
-                <CulturalComfort />
-            </div>
-
-            <div className="bg-white">
-                <PatientStories />
-            </div>
-
-            <div className="bg-gradient-to-br from-primary-dark to-primary text-white">
-                <DestinationsUnsure />
-            </div>
-
-            <div className="bg-white">
-                <DestinationsFaq />
-            </div>
-
-            <DestinationsFinalCta />
-        </main>
-    );
+            <button className="btn btn-primary">Search</button>
+            <Link href="/destinations" className="underline">Clear filters</Link>
+        </form>
+        <p role="status">{records.length} {records.length === 1 ? 'destination' : 'destinations'}</p>
+        {records.length ? <ul className="my-5 grid gap-4 md:grid-cols-2">{records.map(record =>
+            <li key={record.id} className="rounded-xl border p-5"><Link className="text-xl underline" href={`/destinations/${record.slug}`}>{record.name}</Link></li>
+        )}</ul> : <p className="my-5">No reviewed profiles available for this selection. <Link href="/contact" className="underline">Ask the coordination team</Link>.</p>}
+    </section>;
 }

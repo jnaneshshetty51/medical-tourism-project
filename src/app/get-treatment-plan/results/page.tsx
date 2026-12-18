@@ -43,53 +43,23 @@ export default function TreatmentResultsPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Load results from sessionStorage
-    const savedResults = sessionStorage.getItem('quiz-results');
-    if (savedResults) {
-      setResults(JSON.parse(savedResults));
-    } else {
-      // Redirect back to quiz if no results
-      router.push('/get-treatment-plan');
-    }
-    setLoading(false);
-  }, [router]);
-
-  const handleSaveResults = async () => {
     try {
-      const response = await fetch('/api/patient/quiz-results', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(results),
-      });
-
-      if (response.ok) {
-        alert('Results saved to your profile!');
+      const stored = JSON.parse(sessionStorage.getItem('quiz-results') ?? 'null');
+      if (Array.isArray(stored?.recommendations) && stored.recommendations.every(
+        (item: TreatmentRecommendation) => item && typeof item.name === 'string' && typeof item.slug === 'string' && Array.isArray(item.reasons)
+      )) {
+        setResults({ ...stored, recommendations: stored.recommendations.filter((item: TreatmentRecommendation) => item.hospitalCount > 0 && !item.slug.startsWith('sample-')) });
+        setLoading(false);
+        return;
       }
-    } catch (error) {
-      console.error('Error saving results:', error);
+    } catch {
+      // Missing or unreadable results can be recreated by taking the quiz.
     }
-  };
+    router.replace('/get-treatment-plan');
+  }, [router]);
 
   const handleDownloadPDF = () => {
     window.print();
-  };
-
-  const handleShare = async () => {
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: 'My Treatment Recommendations - AstraVeda',
-          text: 'Check out my personalized treatment recommendations!',
-          url: window.location.href,
-        });
-      } catch (error) {
-        console.log('Share cancelled');
-      }
-    } else {
-      // Fallback: copy to clipboard
-      navigator.clipboard.writeText(window.location.href);
-      alert('Link copied to clipboard!');
-    }
   };
 
   if (loading) {
@@ -106,6 +76,15 @@ export default function TreatmentResultsPage() {
 
   const topMatch = results.recommendations[0];
 
+  if (!topMatch) return (
+    <main className={styles.container}>
+      <h1>No matching treatments found</h1>
+      <p>You can browse the treatment directory or ask the team to review your enquiry.</p>
+      <Link className={styles.viewDetailsButton} href="/treatments">Browse treatments</Link>
+      <Link className={styles.submitButton} href="/get-treatment-plan/enquiry">Submit an enquiry</Link>
+    </main>
+  );
+
   return (
     <div className={styles.container}>
       {/* Hero Section */}
@@ -114,9 +93,9 @@ export default function TreatmentResultsPage() {
           <div className={styles.sparkleIcon}>
             <Sparkles size={50} />
           </div>
-          <h1 className={styles.heroTitle}>Your Personalized Treatment Plan</h1>
+          <h1 className={styles.heroTitle}>Your treatment directory matches</h1>
           <p className={styles.heroSubtitle}>
-            Based on your responses, we've found {results.recommendations.length} treatments that match your needs
+            Options based on your preferences. A coordinator and clinical specialists review suitability.
           </p>
         </div>
       </div>
@@ -128,17 +107,9 @@ export default function TreatmentResultsPage() {
             Results generated: {new Date(results.timestamp).toLocaleDateString()}
           </div>
           <div className={styles.actionButtons}>
-            <button onClick={handleSaveResults} className={styles.saveButton}>
-              <Heart size={18} />
-              Save to Profile
-            </button>
             <button onClick={handleDownloadPDF} className={styles.downloadButton}>
               <Download size={18} />
-              Download PDF
-            </button>
-            <button onClick={handleShare} className={styles.shareButton}>
-              <Share2 size={18} />
-              Share
+              Print or save PDF
             </button>
             <Link href="/get-treatment-plan/enquiry" className={styles.submitButton}>
               <FileText size={18} />
@@ -153,7 +124,7 @@ export default function TreatmentResultsPage() {
         <div className={styles.topMatchCard}>
           <div className={styles.topMatchBadge}>
             <Star size={16} />
-            Best Match
+            Directory match
           </div>
           <div className={styles.topMatchContent}>
             <div className={styles.topMatchLeft}>
@@ -174,43 +145,9 @@ export default function TreatmentResultsPage() {
                 </span>
               </div>
             </div>
-            <div className={styles.topMatchRight}>
-              <div className={styles.matchScoreCircle}>
-                <svg className={styles.progressRing} width="120" height="120">
-                  <circle
-                    className={styles.progressRingBackground}
-                    stroke="#e5e7eb"
-                    strokeWidth="8"
-                    fill="transparent"
-                    r="52"
-                    cx="60"
-                    cy="60"
-                  />
-                  <circle
-                    className={styles.progressRingProgress}
-                    stroke="url(#gradient)"
-                    strokeWidth="8"
-                    fill="transparent"
-                    r="52"
-                    cx="60"
-                    cy="60"
-                    strokeDasharray={`${2 * Math.PI * 52}`}
-                    strokeDashoffset={`${2 * Math.PI * 52 * (1 - topMatch.matchScore / 100)}`}
-                  />
-                  <defs>
-                    <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="#11766e" />
-                      <stop offset="100%" stopColor="#14b8a6" />
-                    </linearGradient>
-                  </defs>
-                </svg>
-                <div className={styles.scoreValue}>{topMatch.matchScore}%</div>
-              </div>
-              <div className={styles.matchLabel}>Match Score</div>
-            </div>
           </div>
           <div className={styles.topMatchReasons}>
-            <strong>Why this is a great match:</strong>
+            <strong>How this matches your preferences</strong>
             <ul className={styles.reasonsList}>
               {topMatch.reasons.map((reason, idx) => (
                 <li key={idx}>{reason}</li>
@@ -232,9 +169,7 @@ export default function TreatmentResultsPage() {
             <div key={treatment.id} className={styles.recommendationCard}>
               <div className={styles.cardHeader}>
                 <h3 className={styles.cardTitle}>{treatment.name}</h3>
-                <div className={styles.matchBadge}>
-                  {treatment.matchScore}% Match
-                </div>
+
               </div>
               <p className={styles.cardCategory}>{treatment.category}</p>
               
